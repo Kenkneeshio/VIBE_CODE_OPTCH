@@ -65,6 +65,8 @@ To rebuild the release assets, run `python scripts/build_card_fronts.py` and the
 
 ## Rules, functions and effect coverage
 
+[Simulator feature inventory and design decisions](docs/simulator-features.md) compares other One Piece clients, four-player tables and deck simulation tools. It records how future features should protect active gameplay during traffic spikes.
+
 - [Rules-engine plan](docs/rules-engine.md) covers card and printing identity, aliases and traits, selectors, costs, targets, timing, choices, modifiers, replacements, battle, hidden information, errata, multiplayer seat binding, and promotion tests for playable abilities.
 - [Effect inventory](docs/effect-inventory.md) maps every distinct bracketed term to its role and lists type references, quoted fragments, candidate operation families and example card numbers. To export the per-card audit, run `python scripts/effect_inventory.py --json inventory.json`.
 - [Practice engine](engine.mjs) validates moves and resolves the two curated decks. Bots submit moves through the same action processor. Clients receive counts for hidden zones and their own hand.
