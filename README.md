@@ -111,3 +111,11 @@ Set `TEST_POSTGRES_URL` to a test database whose role can create schemas to run 
 The suite covers deck construction, combat, card timing, private zones, 1v1 duels, team-round scoring, saved games and stale actions. Run `npm run sim:formats` to regenerate the per-deck [format simulation results](public/format-results.json).
 
 Grand Line Table is an unofficial fan project. One Piece and the One Piece Card Game belong to their respective rights holders.
+
+### Codex opponents and reconnecting
+
+On the catalog match table, select a Codex model under **AI opponent** to play the first seat against it. Both Astra options use low reasoning effort. Model access follows the server's Codex login. Each AI decision uses that account's allowance. The built-in AI runs locally.
+
+To enable Codex on a trusted LAN server, set `GAME_CODEX_BIN` to the absolute path of the signed-in Codex CLI executable before starting the server. On Windows use the native `codex.exe`. Each decision receives the active player's view and a numbered list of game actions. The server checks the selected action against the saved revision before committing it.
+
+The catalog table checkpoints every accepted move, including unresolved card prompts. Reopen the same URL in the same browser to resume. Guests need their session cookie. Starting a replacement match overwrites the current checkpoint.

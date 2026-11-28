@@ -30,6 +30,18 @@ async function request(action, body) {
   return v;
 }
 function pretty(value) { return String(value).toLowerCase().replaceAll("_"," ").replace(/^./, c=>c.toUpperCase()); }
+const model = el("ai-model");
+model.value = localStorage.getItem("table-ai-model") || "";
+model.onchange = () => {
+  localStorage.setItem("table-ai-model", model.value);
+  if (model.value) {
+    el("driver").value = "first";
+    localStorage.setItem("catalog-seat-control", "first");
+  }
+  aiPaused = false;
+  pause();
+  if (obs) render();
+};
 function render() {
   clearTimeout(aiTimer);
   const team = obs.format === "2v2";
@@ -87,6 +99,9 @@ function render() {
       " (" + obs.turnPlayer + ") · " + pretty(obs.turnPhase) +
       (obs.battleStep ? " · " + pretty(obs.battleStep) : "") +
       (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
+  el("checkpoint").textContent = "Saved · Move " + obs.revision + (obs.winner ? " · Match complete" :
+    computer ? " · " + (aiPaused ? "AI paused" : model.selectedOptions[0].text + " to act") :
+    " · Choose an action for " + obs.activePlayer);
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
@@ -339,6 +354,10 @@ async function move(action, payload, auto = false) {
   if (!auto) pause();
   busy = true;
   try {
+    if (action === "bot" && model.value) {
+      payload = {...payload, model:model.value};
+      el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + model.selectedOptions[0].text;
+    } else el("checkpoint").textContent = "Saving move…";
     obs = await request(action, { ...payload, revision: obs?.revision ?? null });
     if (action === "start") el("setup").open = false;
     render();
@@ -356,7 +375,12 @@ async function move(action, payload, auto = false) {
       } catch (reloadError) {
         el("status").textContent = reloadError.message;
       }
-    } else el("status").textContent = e.message;
+    } else {
+      aiPaused = true;
+      if (obs) render();
+      el("status").textContent = e.message;
+      if (!e.status) el("checkpoint").textContent = "Connection interrupted · Reconnect to check the last saved move.";
+    }
   } finally {
     busy = false;
   }
@@ -368,9 +392,9 @@ el("pause-ai").onclick = () => {
 };
 el("step").onclick = () => move("bot", {});
 el("driver").value =
-  sessionStorage.getItem("catalog-seat-control") === "first" ? "first" : "all";
+  localStorage.getItem("catalog-seat-control") === "first" ? "first" : "all";
 el("driver").onchange = () => {
-  sessionStorage.setItem("catalog-seat-control", el("driver").value);
+  localStorage.setItem("catalog-seat-control", el("driver").value);
   pause();
   render();
 };
@@ -476,3 +500,9 @@ try {
 } catch (e) {
   el("status").textContent = e.message;
 }
+
+window.addEventListener("offline", () => {
+  pause(); clearTimeout(aiTimer);
+  el("checkpoint").textContent = "Offline · The server keeps your last confirmed move.";
+});
+window.addEventListener("online", () => location.reload());

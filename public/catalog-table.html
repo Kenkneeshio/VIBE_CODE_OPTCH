@@ -58,6 +58,12 @@
           <option value="first">Play first seat against AI</option>
         </select></label
       >
+      <label>AI opponent<select id="ai-model">
+        <option value="">Built-in game AI</option>
+        <option value="gpt-6.2-astra">Codex · GPT-6.2 Astra · Low</option>
+        <option value="gpt-6-astra">Codex · GPT-6 Astra · Low</option>
+      </select></label>
+      <p id="checkpoint" role="status" aria-live="polite"></p>
       <section id="scoreboard" aria-label="Team standings" hidden></section>
       <div class="live-strip"><p id="status" role="status"></p><aside id="match-history" hidden><strong>Match log</strong><ol id="match-events"></ol></aside></div>
       <section id="board"></section>

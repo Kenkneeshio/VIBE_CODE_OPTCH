@@ -1,3 +1,4 @@
+import { codexModels, chooseCodexMove } from "./codex-opponent.mjs";
 import { createCatalogMatch, catalogDeck, coverage } from "./catalog-game.mjs";
 import { createTeamMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
@@ -319,6 +320,17 @@ async function catalogMatchApi(req, res, path, a) {
   }
   if (req.method !== "POST" || !["start", "act", "bot"].includes(action))
     fail(404, "Unknown catalog match action");
+  let modelAction;
+  if (action === "bot" && a.model) {
+    const owner = (await session(req))?.owner;
+    const row = owner && await db.one("SELECT revision,state FROM catalog_matches WHERE owner=?", owner);
+    if (!row || row.revision !== a.revision) fail(409, "Reload the saved match.");
+    if (!codexModels.includes(a.model)) fail(400, "Unknown Codex model.");
+    const view = restoreMatch(JSON.parse(row.state)).observe();
+    if (view.winner) fail(409, "Match complete.");
+    try { modelAction = await chooseCodexMove(a.model, view); }
+    catch (e) { fail(422, e.message); }
+  }
   const result = await db.transaction(async (tx) => {
     let s = await session(req, tx, true);
     if (!s && action !== "start") fail(404, "Start a catalog match first.");
@@ -352,7 +364,8 @@ async function catalogMatchApi(req, res, path, a) {
         m = restoreMatch(initial);
       } else {
         m = restoreMatch(JSON.parse(row.state));
-        if (action === "bot") m.bot();
+        if (modelAction) m.act(a.revision, modelAction);
+        else if (action === "bot") m.bot();
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
       }
