@@ -970,11 +970,41 @@ dialog label {
   }
 }
 
-.playmat {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin:12px 0}
-.field-zone {display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;background:#10202b;border:1px solid #354d5c;border-radius:8px;padding:8px;min-width:0}
-.field-zone>div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;flex:1;color:#edf4f8}
-.field-zone>small {display:block;color:#e9c985;margin-top:6px;font-weight:600}
-.enemy .playmat {grid-template-columns:repeat(2,minmax(0,1fr))}
-.enemy .field-zone {padding:4px;font-size:.85rem}
 .ai-options label {display:grid;gap:5px;margin:.7rem 0}
 .ai-options select {width:100%;padding:8px;background:#172a38;border:1px solid #456173;border-radius:5px}
+
+/* Bandai English play sheet: Life spans the upper two rows. */
+.playmat {
+  display:grid; grid-template-columns: .85fr 1.6fr 1fr 1fr .95fr;
+  grid-template-areas:"life characters characters characters characters"
+                      "life phases leader stage deck"
+                      "don cost cost cost trash";
+  gap:clamp(3px,.7vw,10px); margin-top:10px; padding:8px;
+  background:#0b1922; border:1px solid #344e5d; border-radius:10px;
+}
+.mat-life {grid-area:life}
+.mat-characters {grid-area:characters}
+.mat-leader {grid-area:leader}
+.mat-stage {grid-area:stage}
+.mat-deck {grid-area:deck}
+.mat-don {grid-area:don}
+.mat-cost {grid-area:cost}
+.mat-trash {grid-area:trash}
+.mat-phases {grid-area:phases;align-self:center;text-align:center;color:#aac0cb;font-size:.76rem}
+.field-zone {min-width:0;display:grid;align-content:center;justify-items:center;gap:5px;padding:6px;background:#162936;border:1px solid #3a5260;border-radius:5px;text-align:center}
+.field-zone>div {min-width:0;max-width:100%;color:#f2ede2;font-weight:650}
+.field-zone>small {color:#eaca8e;font-size:clamp(.65rem,1vw,.8rem)}
+.mat-characters>div {display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.empty-slot {display:block;margin:auto;width:min(100%,46px);min-width:16px;aspect-ratio:5/7;border:1px dashed #55707d;border-radius:4px}
+.playmat .unit {margin:auto;display:grid;justify-items:center;width:100%;padding:3px;gap:2px;text-align:center;overflow-wrap:anywhere}
+.playmat .unit img {width:min(100%,56px)}
+.playmat .unit small {font-size:.67rem}
+.playmat .unit.rested img {transform:rotate(12deg)}
+.opponent-picker {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.opponent-picker [aria-pressed=true] {background:#355168;color:white}
+@media(max-width:600px){
+  .playmat {grid-template-columns:.85fr .65fr 1.2fr 1fr .9fr;padding:3px}
+  .field-zone {padding:3px}
+  .mat-phases {font-size:.61rem}
+  .playmat .unit b {font-size:.68rem}
+}
