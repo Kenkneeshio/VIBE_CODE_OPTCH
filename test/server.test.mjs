@@ -42,6 +42,18 @@ test("account creation, session isolation, stale moves, logout and saved-match r
       cookie = r.headers.get("set-cookie").split(";")[0];
     return { code: r.status, body: await r.json() };
   }
+  await t.test("catalog match persists across requests and rejects stale or foreign moves", async () => {
+    const a=(await api("decks/generate",{leader:"OP01-031"})).body;
+    const b=(await api("decks/generate",{leader:"ST01-001"})).body;
+    const started=await api("catalog-match/start",{one:a.text,two:b.text});
+    assert.equal(started.code,200);
+    const command={revision:started.body.revision,actionId:started.body.legalActions[0].actionId};
+    assert.equal((await api("catalog-match/state",undefined,"")).body,null);
+    const played=await api("catalog-match/act",command);
+    assert.equal(played.code,200);
+    assert.equal((await api("catalog-match/act",command)).code,409);
+    assert.deepEqual((await api("catalog-match/state")).body,played.body);
+  });
   const g = await api("new", { leader: "ST01-001", seats: 4, revision: 0 });
   assert.equal(g.body.game.players.length, 4);
   const guest = cookie;

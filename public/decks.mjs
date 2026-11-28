@@ -47,14 +47,14 @@ export async function openDeckBox({
   <label>Folder<input id="folder" list="folders" maxlength="80" placeholder="Unfiled"><datalist id="folders"></datalist></label>
   <details><summary>Generate a deck</summary><label>Leader<select id="gen-leader">${options.leaders.map((c) => selectOption(c.id, c.name + " · " + c.id + " · " + c.color)).join("")}</select></label>
   <label class="inline-check"><input type="checkbox" id="alt"> Use available alternate arts</label>
-  <button id="generate" class="outline">Generate 50-card deck</button><p>The Luffy ST01-001 and Zoro OP01-001 builds work in practice. Other leaders generate color-matched print lists.</p></details>
+  <button id="generate" class="outline">Generate 50-card deck</button><p>Play your generated list at the catalog table. The Luffy ST01-001 and Zoro OP01-001 builds also work in practice.</p></details>
   <details><summary>Add a card or printing</summary><label>Card name or number<input id="find-card" list="card-options" placeholder="Search by name or card number"></label>
   <datalist id="card-options"></datalist><div class="print-row"><label>Printing<select id="printing" aria-label="Printing"></select></label>
   <label>Copies<input type="number" id="qty" min="1" max="999" value="1"></label><button id="append" class="outline">Add copies</button></div><img id="print-preview" alt="Selected printing" hidden></details>
   <label>OPPP deck list<textarea id="deck-text" rows="13" spellcheck="false" placeholder="1xST01-001AA1&#10;4xST01-006&#10;…"></textarea></label>
   <p>Paste a list or edit individual copy counts. Keep alternate printings on separate lines.</p>
   <div class="actions"><button id="save" class="primary">${email ? "Save deck" : "Sign in to save"}</button><button id="copy" class="outline">Copy for OPPP</button>
-  <button id="download" class="outline">Download .txt</button><a href="https://oppp.online/print" target="_blank" rel="noreferrer">Open OPPP Print</a></div>
+  <button id="catalog-table" class="outline">Play at catalog table</button><button id="download" class="outline">Download .txt</button><a href="https://oppp.online/print" target="_blank" rel="noreferrer">Open OPPP Print</a></div>
   <p id="deck-status" role="status"></p></section></div>`;
   const el = (id) => panel.querySelector("#" + id);
   let current = null;
@@ -69,8 +69,7 @@ export async function openDeckBox({
     name.value = deck?.name || "";
     text.value = deck?.text || "";
     el("gen-leader").value = deck?.leader || firstLeader;
-    status.textContent =
-      deck?.issues?.join(" ") || (deck?.playable ? "Ready for practice." : "");
+    status.textContent = deck?.issues ? readiness(deck) : "";
   }
   function grouped(decks, item) {
     const folders = new Map();
@@ -88,14 +87,24 @@ export async function openDeckBox({
     const preset = presets.find(d => d.leader === e.target.closest("[data-preset]")?.dataset.preset);
     if (preset) load(preset);
   };
+  const catalogReady = d => d.leader && d.main === 50 && d.issues.every(issue=>issue.startsWith("Effects outside the practice pool:"));
+  function readiness(d) {
+    if (d.playable) return "Ready for practice and the catalog table.";
+    if (catalogReady(d)) return "Ready for the catalog table.";
+    return d.issues.join(" ");
+  }
+  function openCatalog(text) {
+    sessionStorage.setItem("catalog-player-one",text);
+    location.href="/catalog-table.html";
+  }
   function list() {
     el("folders").innerHTML = [...new Set([...saved,...presets].map(d => d.folder).filter(Boolean))]
       .map(f => selectOption(f,f)).join("");
     el("saved-list").innerHTML = saved.length
       ? grouped(saved,
             (d) => `<div class="deck-item"><strong>${esc(d.name)}</strong>
-      <small>${d.main}/50 main · ${d.playable ? "Ready for practice" : "Print / edit"}</small><div class="actions">
-      <button data-edit="${d.id}" class="outline">Edit</button>${d.playable ? `<button data-use="${d.id}" class="outline">Use for match</button>` : ""}
+      <small>${d.main}/50 main · ${d.playable ? "Ready for practice" : catalogReady(d) ? "Ready for catalog table" : "Print / edit"}</small><div class="actions">
+      <button data-edit="${d.id}" class="outline">Edit</button>${d.playable ? `<button data-use="${d.id}" class="outline">Use for match</button>` : catalogReady(d) ? `<button data-catalog="${d.id}" class="outline">Play at catalog table</button>` : ""}
       <button data-remove="${d.id}" class="subtle">Delete</button></div></div>`,
           )
       : `<p>${email ? "Your saved decks will appear here." : "Sign in to keep decks across sessions."}</p>`;
@@ -108,9 +117,10 @@ export async function openDeckBox({
     if (!b) return;
     const deck = saved.find(
       (d) =>
-        d.id === Number(b.dataset.edit || b.dataset.use || b.dataset.remove),
+        d.id === Number(b.dataset.edit || b.dataset.use || b.dataset.catalog || b.dataset.remove),
     );
     if (!deck) return;
+    if (b.dataset.catalog) return openCatalog(deck.text);
     if (b.dataset.use) {
       choose(deck);
       return;
@@ -161,7 +171,7 @@ export async function openDeckBox({
       ...generated,
       name:
         options.names[leader] +
-        (generated.playable ? " practice" : " print deck"),
+        (generated.playable ? " practice" : " deck"),
     });
   });
   function candidates() {
@@ -231,9 +241,7 @@ export async function openDeckBox({
     changed(deck.id);
     load(deck);
     list();
-    status.textContent =
-      "Saved. " +
-      (deck.playable ? "Ready for practice." : deck.issues.join(" "));
+    status.textContent = "Saved. " + readiness(deck);
   });
   action("copy", async () => {
     const d = await request("decks/inspect", { text: text.value });
@@ -245,6 +253,9 @@ export async function openDeckBox({
       text.select();
       status.textContent = "List selected. Use your device’s Copy command.";
     }
+  });
+  action("catalog-table", async () => {
+    openCatalog(text.value);
   });
   action("download", async () => {
     const d = await request("decks/inspect", { text: text.value });

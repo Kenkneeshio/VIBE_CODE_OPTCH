@@ -1053,3 +1053,10 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 .replay-seat strong {flex:1}
 .replay-slot {background:#34465a;border:1px solid #9aaabc;border-radius:.2rem;width:2rem;aspect-ratio:5/7}
 #replay small {display:block;margin:.6rem 0}
+
+.catalog-table #board { display: grid; grid-template-columns: repeat(auto-fit,minmax(15rem,1fr)); gap: .65rem; }
+.catalog-table #board section { padding: .6rem; background: var(--panel, #17202b); }
+.catalog-table figure { display:inline-grid; width:5.5rem; margin:.25rem; vertical-align:top; }
+.catalog-table figcaption { font-size:.75rem; }
+.catalog-table #actions { display:flex; flex-wrap:wrap; gap:.25rem; margin:.6rem 0; }
+.catalog-table pre { max-height:18rem; overflow:auto; }

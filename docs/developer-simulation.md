@@ -15,3 +15,22 @@ The separate practice server supports GET /api/state and POST /api/new and /api/
 Run `node scripts/benchmark-sim.mjs` for the paired baseline, one-card variant and one-ply DON!! trials. Run `node scripts/confirm-sim.mjs` for paired validation of all nineteen list changes and Karoo's opening policy. Reports are in data/simulation-results.json and data/simulation-confirmation.json. A simulator win rate describes these agents, decks, opponents and seeds. Registry coverage and reaching a winner do not establish card-by-card rules conformance.
 
 The bundled runtime originates from daavoo/open-optcg commit d166a66ea01037cf336b71933de5a3420fa06153. It contains GameService, RegistryRulesAgent and their dependencies. Licenses are in public/vendor/open-optcg. Local card and policy extensions live in public/preload-engine.mjs.
+
+
+## Full-catalog timing and controls
+
+Open `/catalog-table.html` for a two-seat game with OPPP lists, or click **Play at catalog table** from the deck editor. The active seat can select a legal action or have the bot decide. For a custom arrangement, target combination or DON!! transfer, the decision details expose the current prompt and accept a structured engine command. The server preserves the game and pending decision in SQLite or PostgreSQL. Both seats are controlled by the same account or guest session.
+
+Use the MCP tool `start_catalog` with `one` and `two` (OPPP text) and a `seed`. The existing observe, act, step, finish and trace tools then control this match. `catalog_command` accepts an engine command and expected revision. For the visible browser session, use GET `/api/catalog-match/state`, POST `/api/catalog-match/start` with the two lists, POST `/api/catalog-match/act` with the observed revision and an actionId or command, and POST `/api/catalog-match/bot` with the revision. GET `/api/catalog-match/coverage` lists catalog entries missing schemas or failing schema validation.
+
+The catalog rules backend is built at npm install time from [corycunanan/optcg-sim](https://github.com/corycunanan/optcg-sim/tree/a12178c22e9a93ccd4e05727ea241f2ba457249c), pinned to the tested commit. Git, tar and network access to GitHub are required for a fresh install. The bundle stays in the server's local build cache. Run `node scripts/build-catalog-engine.mjs` to populate a missing cache. The client-side preload AI and its seeded benchmark remain available in Simulation.
+
+To repeat the 619-card exercise, run `node scripts/check-catalog-cards.mjs`. It uses controlled hand, Life and DON!! arrangements to enter the printed windows. Run `node scripts/check-catalog-leaders.mjs` for full matches with the 40 affected Leaders. Run `node scripts/check-catalog-matches.mjs` for every pairing of the 19 preloads, going first and second, for a total of 342 games.
+
+The timing regressions in `test/catalog-timing.test.mjs` check targeting, costs, power duration, Life triggers, end-of-turn effects, alternate wins and deck order. Doflamingo OP01-073 returns all five cards in the chosen order to the same end of the deck. The browser offers both destinations for that choice. [Bandai's OP01 Q&A](https://en.onepiece-cardgame.com/pdf/qa_op01.pdf)
+
+### Expansion verification
+
+The 619 IDs in `data/catalog-expansion.json` comprise 524 cards with authored effects and 95 with empty effect and trigger fields. Controlled board states exercised 539 Main-phase plays, 42 Counter Events and 135 damage-to-Life triggers, including their immediate decision prompts. A card with multiple timing windows contributes to more than one count. The 40 Leaders were also exercised in full games. Include the expansion checks locally with `npm run test:catalog`; CI runs them on pushes and pull requests.
+
+In the pinned upstream checkout, we ran the worker test files selected by references to these card IDs, including counter windows, replacement effects, duration and replay fidelity. 3,017 checks passed and six were skipped. Read fixture files as the Git blob bytes: Windows line-ending conversion changes the expected replay hashes. These runs supplement the in-repo tests for the adapter, persistence and specific card interactions.

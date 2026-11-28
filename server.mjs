@@ -1,3 +1,4 @@
+import { createCatalogMatch, hydrate, catalogDeck, coverage } from "./catalog-game.mjs";
 import http from "node:http";
 import { Admission } from "./admission.mjs";
 import { openStore } from "./storage.mjs";
@@ -78,6 +79,7 @@ async function garbageCollect() {
     )
       return;
     await tx.all("DELETE FROM sessions WHERE expires <= ?", Date.now());
+    await tx.all("DELETE FROM catalog_matches WHERE owner LIKE 'g:%' AND NOT EXISTS (SELECT 1 FROM sessions WHERE sessions.owner=catalog_matches.owner)");
     await tx.all("DELETE FROM login_attempts WHERE expires <= ?", Date.now());
     await tx.all(
       "DELETE FROM matches WHERE owner LIKE 'g:%' AND NOT EXISTS (SELECT 1 FROM sessions WHERE sessions.owner=matches.owner)",
@@ -246,6 +248,7 @@ function sendCached(req, res, { body, etag }) {
   res.end(body);
 }
 const manualCatalog = cachedJSON(cards);
+const catalogGaps = cachedJSON(coverage(Object.keys(cards)).filter(c=>c.errors.length));
 const deckOptions = cachedJSON({
   leaders: Object.values(cards)
     .filter((c) => c.kind === "LEADER")
@@ -287,7 +290,70 @@ async function api(req, res, path, url) {
     admission.release(turn);
   }
 }
+async function catalogMatchApi(req, res, path, a) {
+  const action = path.slice("/api/catalog-match/".length);
+  if (req.method === "GET" && action === "coverage")
+    return sendCached(req, res, catalogGaps);
+  if (req.method === "GET" && action === "state") {
+    const owner = (await session(req))?.owner;
+    const row =
+      owner &&
+      (await db.one("SELECT state FROM catalog_matches WHERE owner=?", owner));
+    return send(res, row ? hydrate(JSON.parse(row.state)).observe() : null);
+  }
+  if (req.method !== "POST" || !["start", "act", "bot"].includes(action))
+    fail(404, "Unknown catalog match action");
+  const result = await db.transaction(async (tx) => {
+    let s = await session(req, tx, true);
+    if (!s && action !== "start") fail(404, "Start a catalog match first.");
+    s ||= await makeSession(tx);
+    const row = await tx.one(
+      "SELECT revision,state FROM catalog_matches WHERE owner=?" +
+        (db.postgres ? " FOR UPDATE" : ""),
+      s.owner,
+    );
+    if (
+      action === "start" &&
+      a.revision !== undefined &&
+      row &&
+      a.revision !== row.revision
+    )
+      fail(409, "The match changed. Reload the table.");
+    if (action !== "start" && (!row || a.revision !== row.revision))
+      fail(409, "The match changed. Reload the table.");
+    let m;
+    try {
+      if (action === "start") {
+        const [p1, p2] = [a.one, a.two].map((text) =>
+          catalogDeck(inspectDeck(text)),
+        );
+        m = createCatalogMatch(p1, p2, randomBytes(16).toString("hex"));
+        const initial = m.snapshot();
+        initial.revision = (row?.revision ?? -1) + 1;
+        m = hydrate(initial);
+      } else {
+        m = hydrate(JSON.parse(row.state));
+        if (action === "bot") m.bot();
+        else if (a.command) m.command(a.revision, a.command);
+        else m.act(a.revision, a.actionId);
+      }
+    } catch (e) {
+      fail(e instanceof Failure ? e.code : 400, e.message);
+    }
+    const snap = m.snapshot();
+    await tx.all(
+      "INSERT INTO catalog_matches(owner,revision,state) VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET revision=excluded.revision,state=excluded.state",
+      s.owner,
+      snap.revision,
+      JSON.stringify(snap),
+    );
+    return { token: s.token, view: m.observe() };
+  });
+  if (result.token) setCookie(res, result.token);
+  return send(res, result.view);
+}
 async function handleApi(req, res, path, url, a) {
+  if (path.startsWith("/api/catalog-match/")) return catalogMatchApi(req,res,path,a);
   if (req.method === "GET") {
     if (path === "/api/state")
       return send(res, await publicState(await session(req)));
@@ -377,12 +443,14 @@ async function handleApi(req, res, path, url, a) {
         if (!user) fail(409, "This email already has an account. Sign in.");
       }
       const owner = "u:" + user.id;
-      if (previous?.owner.startsWith("g:"))
+      if (previous?.owner.startsWith("g:")) {
         await tx.all(
           "INSERT INTO matches(owner,revision,state) SELECT ?,revision,state FROM matches WHERE owner=? ON CONFLICT(owner) DO NOTHING",
           owner,
           previous.owner,
         );
+        await tx.all("INSERT INTO catalog_matches(owner,revision,state) SELECT ?,revision,state FROM catalog_matches WHERE owner=? ON CONFLICT(owner) DO NOTHING",owner,previous.owner);
+      }
       if (previous)
         await tx.all("DELETE FROM sessions WHERE key=?", previous.key);
       const current = await makeSession(tx, owner);

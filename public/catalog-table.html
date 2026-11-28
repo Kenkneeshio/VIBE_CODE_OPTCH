@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Catalog table · OP Sim Game</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/catalog-table.mjs"></script>
+  </head>
+  <body>
+    <main class="catalog-table">
+      <a href="/simulation.html">← Simulation</a>
+      <h1>Catalog table</h1>
+      <details id="setup" open>
+        <summary>Decks</summary>
+        <div class="lobby-grid">
+          <label
+            >Player 1 deck<select id="deck1"></select
+            ><textarea
+              id="one"
+              rows="5"
+              aria-label="Player one OPPP list"
+            ></textarea>
+          </label>
+          <label
+            >Player 2 deck<select id="deck2"></select
+            ><textarea
+              id="two"
+              rows="5"
+              aria-label="Player two OPPP list"
+            ></textarea>
+          </label>
+        </div>
+        <button id="deal" disabled>Deal match</button>
+      </details>
+      <p id="status" role="status"></p>
+      <section id="board"></section>
+      <div id="actions"></div>
+      <section id="selection"></section>
+      <button id="step" hidden>AI step</button
+      ><button id="auto" hidden>Watch AI play</button>
+      <button id="forfeit" hidden>Forfeit</button>
+      <details id="debug" hidden>
+        <summary>Decision details</summary>
+        <pre id="prompt"></pre>
+        <label
+          >Engine command (JSON)<textarea
+            id="command"
+            rows="3"
+          ></textarea></label
+        ><button id="send">Submit decision</button>
+      </details>
+    </main>
+  </body>
+</html>

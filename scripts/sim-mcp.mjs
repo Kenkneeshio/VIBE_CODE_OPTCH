@@ -1,3 +1,4 @@
+import { createCatalogMatch, coverage, catalogDeck } from "../catalog-game.mjs";
 import { createInterface } from "node:readline";
 import { game, decks, audit } from "./sim-engine.mjs";
 import { readFileSync } from "node:fs";
@@ -8,6 +9,16 @@ const statistics = JSON.parse(
 const string = { type: "string" },
   integer = { type: "integer" };
 const definitions = [
+  [
+    "start_catalog",
+    "Start a full-catalog game with two OPPP lists",
+    { one: string, two: string, seed: string },
+  ],
+  [
+    "catalog_command",
+    "Submit a detailed prompt reply or engine command",
+    { revision: integer, command: { type: "object" } },
+  ],
   ["audit", "Catalog and preload identity coverage", {}],
   [
     "start",
@@ -33,7 +44,38 @@ const definitions = [
 let match,
   errors = [];
 async function call(name, p) {
-  if (name === "audit") return audit();
+  if (name === "audit") {
+    const result = audit(),
+      missing = result.missingCatalog;
+    const checked = coverage(missing);
+    return {
+      ...result,
+      preloadEngineMissing: missing,
+      missingCatalog: checked.filter((c) => c.errors.length).map((c) => c.id),
+      catalogExpansion: checked.length,
+    };
+  }
+  if (name === "start_catalog") {
+    const { readDeck } = await import("../deck-box.mjs");
+    const catalog = JSON.parse(
+      readFileSync(new URL("../data/cards.json", import.meta.url)),
+    );
+    const prints = JSON.parse(
+      readFileSync(new URL("../data/oppp-print-codes.json", import.meta.url)),
+    );
+    const toDeck = (text) =>
+      catalogDeck(
+        readDeck(text, catalog, prints, new Set(Object.keys(catalog))),
+      );
+    match = createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed);
+    errors = [];
+    return match.observe();
+  }
+  if (name === "catalog_command") {
+    if (!match?.command) throw Error("Start a catalog match first");
+    match.command(p.revision, p.command);
+    return match.observe();
+  }
   if (name === "statistics") return statistics;
   if (name === "start" || name === "start_variant") {
     if (!decks[p.p1] || !decks[p.p2] || typeof p.seed !== "string")

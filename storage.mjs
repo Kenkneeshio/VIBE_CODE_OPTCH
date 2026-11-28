@@ -92,6 +92,7 @@ export async function openStore({ url, dataDir, poolSize = 5 }) {
         "CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires)",
         "CREATE TABLE IF NOT EXISTS matches(owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL)",
         `CREATE TABLE IF NOT EXISTS saved_decks(id ${identity}, owner TEXT NOT NULL, name TEXT NOT NULL, list TEXT NOT NULL, revision INTEGER NOT NULL)`,
+        "CREATE TABLE IF NOT EXISTS catalog_matches(owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL)",
         "CREATE INDEX IF NOT EXISTS saved_decks_owner ON saved_decks(owner)",
         "CREATE TABLE IF NOT EXISTS login_attempts(key TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires BIGINT NOT NULL)",
         "CREATE INDEX IF NOT EXISTS login_attempts_expiry ON login_attempts(expires)",

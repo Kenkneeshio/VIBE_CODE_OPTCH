@@ -1,0 +1,493 @@
+import { readFileSync } from "node:fs";
+import {
+  getEffectivePower,
+  getEffectiveCostForRead,
+  getEffectiveCounterValue,
+  filterPromptOptionsForPlayer,
+  prepareDecksAndLeaders,
+  createDeterministicExecutionContext,
+  startPregame,
+  advancePregame,
+  SessionCoordinator,
+  resumePromptLifecycle,
+  getEffectSchema,
+  validateEffectSchema,
+  validate,
+  checkProhibitions,
+  GameActionSchema,
+} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v4.mjs";
+
+const cards = JSON.parse(
+  readFileSync(new URL("./data/cards.json", import.meta.url)),
+);
+const coord = new SessionCoordinator();
+const definitions = new Map();
+for (const c of Object.values(cards)) {
+  const schema =
+    c.id === "P-118"
+      ? {
+          card_id: c.id,
+          card_name: c.name,
+          card_type: "Character",
+          effects: [
+            {
+              id: "play_egghead_or_trigger",
+              category: "auto",
+              trigger: { keyword: "ON_PLAY" },
+              conditions: {
+                type: "LEADER_PROPERTY",
+                controller: "SELF",
+                property: { trait: "Egghead" },
+              },
+              actions: [
+                {
+                  type: "PLAY_CARD",
+                  target: {
+                    type: "CHARACTER_CARD",
+                    source_zone: "HAND",
+                    count: { up_to: 1 },
+                    filter: {
+                      card_type: "CHARACTER",
+                      cost_max: 5,
+                      any_of: [{ traits: ["Egghead"] }, { has_trigger: true }],
+                    },
+                  },
+                  params: { source_zone: "HAND" },
+                },
+              ],
+            },
+          ],
+        }
+      : getEffectSchema(c.id);
+  const card = {
+    id: c.id,
+    name: c.name,
+    type: c.kind[0] + c.kind.slice(1).toLowerCase(),
+    color: c.color.split("/"),
+    attribute: c.attribute.split("/"),
+    types: c.traits.split("/"),
+    cost: c.printedStats.cost === "" ? null : c.cost,
+    power: c.printedStats.power === "" ? null : c.power,
+    counter: c.printedStats.counter === "" ? null : c.counter,
+    life: c.kind === "LEADER" ? c.life : null,
+    effectText: c.effect,
+    triggerText: c.trigger || null,
+    effectSchema: schema,
+    keywords: {
+      rush: false,
+      rushCharacter: false,
+      blocker: false,
+      trigger: false,
+      banish: false,
+      doubleAttack: false,
+      unblockable: false,
+    },
+    imageUrl: null,
+  };
+  definitions.set(c.id, card);
+}
+export function coverage(ids) {
+  return ids.map((id) => {
+    const d = definitions.get(id);
+    const vanilla = d && !d.effectText && !d.triggerText;
+    const errors = d?.effectSchema
+      ? validateEffectSchema(d.effectSchema, id)
+      : vanilla
+        ? []
+        : ["Missing effect schema"];
+    return { id, kind: vanilla ? "vanilla" : "effect", errors };
+  });
+}
+function player(d, id) {
+  const entry = (number, quantity) => {
+    const cardData = definitions.get(number);
+    if (!cardData) throw Error("Unknown card " + number);
+    return { cardId: number, quantity, cardData };
+  };
+  const leader = entry(d.leader, 1);
+  if (leader.cardData.type !== "Leader") throw Error("Choose one Leader");
+  const deck = Object.entries(d.cards).map(([c, n]) => entry(c, n));
+  if (
+    deck.some(
+      (e) =>
+        e.cardData.type === "Leader" ||
+        !Number.isInteger(e.quantity) ||
+        e.quantity < 1,
+    ) ||
+    deck.reduce((n, e) => n + e.quantity, 0) !== 50
+  )
+    throw Error("Expected 50 main-deck cards");
+  return { userId: id, leader, deck };
+}
+function services(db) {
+  const auto = (s) => coord.advanceStartOfTurn(s, db);
+  return {
+    advanceStartOfTurn: auto,
+    drainPregame(s) {
+      const r = advancePregame(s, db, null);
+      return r.done ? auto(r.state) : r.state;
+    },
+  };
+}
+export function catalogDeck(parsed) {
+  const issues = parsed.issues.filter(
+    (issue) => !issue.startsWith("Effects outside the practice pool:"),
+  );
+  if (issues.length) throw Error(issues.join(" "));
+  const cards = {};
+  for (const [print, n] of Object.entries(parsed.mainCards)) {
+    const id = print.replace(/AA\d*$/, "");
+    cards[id] = (cards[id] || 0) + n;
+  }
+  return { leader: parsed.leader, cards };
+}
+export function createCatalogMatch(a, b, seed, first = "p1") {
+  const payload = {
+    gameId: seed,
+    player1: player(a, "p1"),
+    player2: player(b, "p2"),
+    format: "standard",
+    mode: "SOLITAIRE",
+    pregameMode: first === "p1" ? "SIDE_A_FIRST" : "SIDE_B_FIRST",
+  };
+  const { state, cardDb } = prepareDecksAndLeaders(
+    payload,
+    createDeterministicExecutionContext(seed),
+  );
+  const start = services(cardDb).drainPregame(
+    startPregame(state, payload.pregameMode),
+  );
+  return hydrate(
+    { state: start, revision: 0, trace: [], ids: [...cardDb.keys()] },
+    cardDb,
+  );
+}
+function promptMoves(o) {
+  switch (o.promptType) {
+    case "PLAYER_CHOICE":
+      return o.choices
+        .filter((c) => !c.disabled)
+        .map((c) => [{ type: "PLAYER_CHOICE", choiceId: c.id }, c.label]);
+    case "OPTIONAL_EFFECT":
+      return [
+        [{ type: "PLAYER_CHOICE", choiceId: "accept" }, "Activate effect"],
+        [{ type: "PASS" }, "Decline"],
+      ];
+    case "REVEAL_TRIGGER":
+      return [true, false].map((reveal) => [
+        { type: "REVEAL_TRIGGER", reveal },
+        reveal ? "Use Trigger" : "Take Life into hand",
+      ]);
+    case "SELECT_TARGET": {
+      const lists = [];
+      const ids = o.validTargets;
+      if (o.countMin <= 1) for (const id of ids) lists.push([id]);
+      if (o.countMin === 0) lists.push([]);
+      if (o.countMax > 1)
+        for (
+          let n = Math.max(2, o.countMin);
+          n <= Math.min(o.countMax, ids.length);
+          n++
+        )
+          lists.push(ids.slice(0, n));
+      if (!lists.length) lists.push(ids.slice(0, o.countMin));
+      if (o.dualTargets)
+        lists.unshift([
+          ...new Set(
+            o.dualTargets.slots.flatMap((s) => s.validIds.slice(0, s.countMin)),
+          ),
+        ]);
+      return lists.map((selectedInstanceIds) => [
+        { type: "SELECT_TARGET", selectedInstanceIds },
+        "Choose " +
+          (selectedInstanceIds
+            .map(
+              (id) => o.cards?.find((c) => c.instanceId === id)?.cardId || id,
+            )
+            .join(", ") || "none"),
+      ]);
+    }
+    case "ARRANGE_TOP_CARDS": {
+      const ids = o.cards.map((c) => c.instanceId);
+      const destinations =
+        o.restDestination?.toUpperCase() === "TOP_OR_BOTTOM"
+          ? ["top", "bottom"]
+          : [o.canSendToBottom ? "bottom" : "top"];
+      const picks = o.maxKeep === 0 ? [] : (o.validTargets ?? ids);
+      return destinations.flatMap((destination) =>
+        [...picks, ""].map((id) => [
+          {
+            type: "ARRANGE_TOP_CARDS",
+            keptCardInstanceId: id,
+            keptCardInstanceIds: id ? [id] : [],
+            orderedInstanceIds: ids.filter((i) => i !== id),
+            destination,
+          },
+          (id
+            ? "Keep " + o.cards.find((c) => c.instanceId === id)?.cardId
+            : "Keep none") +
+            (destinations.length > 1 ? " Â· Return to " + destination : ""),
+        ]),
+      );
+    }
+    case "REDISTRIBUTE_DON":
+      return [
+        [{ type: "REDISTRIBUTE_DON", transfers: [] }, "Finish moving DON!!"],
+      ];
+    default:
+      return [];
+  }
+}
+export function hydrate(snapshot, preparedDb) {
+  let { state, revision, trace, ids } = snapshot;
+  const db =
+    preparedDb ?? new Map(ids.map((id) => [id, { ...definitions.get(id) }]));
+  if (!preparedDb) for (const [id, d] of db) d.keywords = snapshot.keywords[id];
+  const keywords =
+    snapshot.keywords ??
+    Object.fromEntries([...db].map(([id, d]) => [id, d.keywords]));
+  const seat = () =>
+    state.pendingPrompt?.respondingPlayer ??
+    (state.turn.battleSubPhase != null
+      ? 1 - state.turn.activePlayerIndex
+      : state.turn.activePlayerIndex);
+  const current = () => state.players[seat()];
+  const publicPrompt = () =>
+    state.pendingPrompt
+      ? filterPromptOptionsForPlayer(state.pendingPrompt.options)
+      : undefined;
+  const card = (c) => ({
+    cardNumber: c.cardId,
+    name: cards[c.cardId]?.name,
+    effect: cards[c.cardId]?.effect,
+    trigger: cards[c.cardId]?.trigger,
+    cost: getEffectiveCostForRead(c, db.get(c.cardId), state, db),
+    counter:
+      c.zone === "HAND"
+        ? getEffectiveCounterValue(c, db.get(c.cardId), state, db)
+        : undefined,
+    instanceId: c.instanceId,
+    rested: c.state === "RESTED",
+    power: getEffectivePower(c, db.get(c.cardId), state, db),
+    don: c.attachedDon?.length ?? 0,
+    attachedDon: c.attachedDon?.map((d) => d.instanceId) ?? [],
+  });
+  function moves() {
+    if (state.status === "FINISHED") return [];
+    const prompt = state.pendingPrompt;
+    if (prompt)
+      return promptMoves(publicPrompt()).map(([cmd, label]) => [
+        { ...cmd, promptId: prompt.promptId },
+        label,
+      ]);
+    const me = current(),
+      enemy = state.players[1 - seat()],
+      field = [me.leader, ...me.characters.filter(Boolean)];
+    const commands = [];
+    const add = (cmd, label) => {
+      if (
+        !validate(state, cmd, db, seat()) &&
+        !checkProhibitions(state, cmd, db, seat())
+      )
+        commands.push([cmd, label]);
+    };
+    if (state.turn.battleSubPhase) {
+      for (const c of me.characters.filter(Boolean))
+        add(
+          { type: "DECLARE_BLOCKER", blockerInstanceId: c.instanceId },
+          "Block with " + cards[c.cardId].name,
+        );
+      const target = state.turn.battle?.targetInstanceId;
+      if (target) {
+        const targets = [...field].sort(
+          (a, b) =>
+            Number(b.instanceId === target) - Number(a.instanceId === target),
+        );
+        for (const c of me.hand) {
+          const type =
+            db.get(c.cardId).type === "Event"
+              ? "USE_COUNTER_EVENT"
+              : "USE_COUNTER";
+          for (const dest of targets) {
+            add(
+              {
+                type,
+                cardInstanceId: c.instanceId,
+                counterTargetInstanceId: dest.instanceId,
+              },
+              "Counter with " +
+                cards[c.cardId].name +
+                " Â· " +
+                cards[dest.cardId].name,
+            );
+            if (type === "USE_COUNTER_EVENT") break;
+          }
+        }
+      }
+      add({ type: "PASS" }, "Pass");
+      return commands;
+    }
+    for (const c of me.hand) {
+      const positions =
+        me.characters.every(Boolean) && db.get(c.cardId).type === "Character"
+          ? [0, 1, 2, 3, 4]
+          : [undefined];
+      for (const position of positions)
+        add(
+          { type: "PLAY_CARD", cardInstanceId: c.instanceId, position },
+          "Play " +
+            cards[c.cardId].name +
+            (position === undefined ? "" : " into slot " + (position + 1)),
+        );
+    }
+    for (const c of [
+      ...field,
+      ...(me.stage ? [me.stage] : []),
+      ...me.hand,
+      ...me.trash,
+    ]) {
+      for (const e of db.get(c.cardId).effectSchema?.effects || [])
+        if (
+          e.trigger?.keyword === "ACTIVATE_MAIN" ||
+          e.trigger?.any_of?.some((t) => t.keyword === "ACTIVATE_MAIN")
+        )
+          add(
+            {
+              type: "ACTIVATE_EFFECT",
+              cardInstanceId: c.instanceId,
+              effectId: e.id,
+            },
+            "Activate " + cards[c.cardId].name,
+          );
+    }
+    for (const c of field)
+      for (const t of [enemy.leader, ...enemy.characters.filter(Boolean)])
+        add(
+          {
+            type: "DECLARE_ATTACK",
+            attackerInstanceId: c.instanceId,
+            targetInstanceId: t.instanceId,
+          },
+          cards[c.cardId].name + " attacks " + cards[t.cardId].name,
+        );
+    for (const c of field)
+      add(
+        { type: "ATTACH_DON", count: 1, targetInstanceId: c.instanceId },
+        "Attach DON!! to " + cards[c.cardId].name,
+      );
+    add({ type: "ADVANCE_PHASE" }, "End turn");
+    return commands;
+  }
+  function act(rev, cmd) {
+    if (rev !== revision) throw Error("Stale revision");
+    if (state.status === "FINISHED") throw Error("Match is complete");
+    if (!cmd || typeof cmd.type !== "string")
+      throw Error("Supply an engine command with a type");
+    if (!GameActionSchema.safeParse(cmd).success)
+      throw Error("Invalid game command or fields for " + cmd.type);
+    if (
+      cmd.type === "ATTACH_DON" &&
+      (!Number.isInteger(cmd.count) || cmd.count < 1 || cmd.count > 10)
+    )
+      throw Error("Invalid DON!! count");
+    if (["UNDO", "MANUAL_EFFECT"].includes(cmd.type))
+      throw Error("Unsupported simulation action");
+    const i = seat(),
+      before = state.turn.number;
+    const result = coord.executeAction(state, [], i, cmd, db);
+    if (result.kind === "reject") throw Error(result.reason);
+    if (result.kind === "resume") {
+      const r = resumePromptLifecycle(result.state, cmd, db, services(db));
+      if (r.responseRejected) throw Error("Invalid prompt response");
+      state = coord.surfaceRevealTrigger(r.state, db);
+    } else state = result.state;
+    trace.push({
+      revision: revision++,
+      turn: before,
+      player: i ? "p2" : "p1",
+      action: cmd.type,
+      command: structuredClone(cmd),
+    });
+  }
+  const view = (p) => ({
+    leader: card(p.leader),
+    board: p.characters.filter(Boolean).map(card),
+    stage: p.stage ? card(p.stage) : null,
+    deckCount: p.deck.length,
+    lifeCount: p.life.length,
+    faceUpLife: p.life.flatMap((c, i) =>
+      c.face === "UP"
+        ? [
+            {
+              cardNumber: c.cardId,
+              name: cards[c.cardId]?.name,
+              position: i + 1,
+            },
+          ]
+        : [],
+    ),
+    handCount: p.hand.length,
+    trash: p.trash.map((c) => ({
+      cardNumber: c.cardId,
+      name: cards[c.cardId]?.name,
+    })),
+    donDeckCount: p.donDeck.length,
+    activeDon: p.donCostArea.filter((d) => d.state === "ACTIVE").length,
+    restedDon: p.donCostArea.filter((d) => d.state === "RESTED").length,
+  });
+  function observe() {
+    return {
+      revision,
+      turn: state.turn.number,
+      activePlayer: seat() ? "p2" : "p1",
+      phase:
+        state.status === "FINISHED"
+          ? "finished"
+          : (state.pendingPrompt?.options.promptType ??
+            state.turn.battleSubPhase ??
+            state.turn.phase),
+      winner: state.winner == null ? null : state.winner ? "p2" : "p1",
+      self: { ...view(current()), hand: current().hand.map(card) },
+      opponent: view(state.players[1 - seat()]),
+      prompt: publicPrompt(),
+      promptId: state.pendingPrompt?.promptId,
+      legalActions: moves().map(([command, summary], i) => ({
+        actionId: revision + ":" + i,
+        command,
+        summary,
+      })),
+    };
+  }
+  function offered(rev, id) {
+    const o = observe(),
+      a = o.legalActions.find((a) => a.actionId === id);
+    if (!a) throw Error("Action not offered");
+    act(rev, a.command);
+    return observe();
+  }
+  function bot() {
+    const choices = moves();
+    let reason;
+    for (const [cmd] of choices)
+      try {
+        act(revision, cmd);
+        return observe();
+      } catch (e) {
+        reason = e.message;
+      }
+    throw Error(
+      "No valid bot response in " +
+        (state.pendingPrompt?.options.promptType || state.turn.phase) +
+        ": " +
+        (reason || "empty action list"),
+    );
+  }
+  return {
+    observe,
+    bot,
+    trace,
+    act: offered,
+    command: act,
+    snapshot: () => ({ state, revision, trace, ids, keywords }),
+  };
+}

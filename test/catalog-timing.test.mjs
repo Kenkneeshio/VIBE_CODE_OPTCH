@@ -1,0 +1,277 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createCatalogMatch, hydrate, coverage } from "../catalog-game.mjs";
+const ids = JSON.parse(
+  readFileSync(new URL("../data/catalog-expansion.json", import.meta.url)),
+);
+test("every expansion identity has a valid executable schema or empty printed text", () => {
+  const checked = coverage(ids);
+  assert.equal(checked.length, 619);
+  assert.equal(checked.filter((c) => c.kind === "effect").length, 524);
+  assert.deepEqual(
+    checked.filter((c) => c.errors.length),
+    [],
+  );
+});
+const crew = { leader: "OP01-001", cards: { "OP01-012": 50 } };
+test("Newgate adds the top Life card to hand at the end of his own turn", () => {
+  const snap = main({ ...crew, leader: "OP02-001" }, crew);
+  const p = snap.state.players[0];
+  const top = p.life[0].cardId;
+  const m = hydrate(snap);
+  const endTurn = () =>
+    m.command(m.observe().revision, { type: "ADVANCE_PHASE" });
+  endTurn();
+  const after = m.snapshot().state.players[0];
+  assert.deepEqual(
+    after.life.map((c) => c.instanceId),
+    p.life.slice(1).map((c) => c.instanceId),
+  );
+  assert.equal(after.hand.length, p.hand.length + 1);
+  assert.equal(after.hand.at(-1).cardId, top);
+  endTurn();
+  assert.equal(m.snapshot().state.players[0].life.length, after.life.length);
+});
+test("a face-down Life card stays hidden even from its owner", () => {
+  const snap = main(crew, crew);
+  const p = snap.state.players[1];
+  p.life[1] = { ...p.life[1], face: "UP" };
+  const o = hydrate(snap).observe();
+  assert.deepEqual(o.self.faceUpLife, []);
+  assert.deepEqual(o.opponent.faceUpLife, [
+    { position: 2, cardNumber: p.life[1].cardId, name: o.self.hand[0].name },
+  ]);
+  assert.equal(o.opponent.hand, undefined);
+  assert.equal(o.opponent.lifeCount, p.life.length);
+});
+test("OP01-073 lets the player reorder all five cards together at either end of the deck", () => {
+  const snap = main({ leader: "OP01-060", cards: { "OP01-073": 50 } }, crew);
+  const p = snap.state.players[0];
+  p.donCostArea.push(...p.donDeck.splice(0, 3));
+  const m = hydrate(snap);
+  m.command(snap.revision, {
+    type: "PLAY_CARD",
+    cardInstanceId: p.hand[0].instanceId,
+  });
+  const o = m.observe();
+  assert.equal(o.phase, "ARRANGE_TOP_CARDS");
+  const ids = o.prompt.cards.map((c) => c.instanceId).reverse();
+  assert.equal(ids.length, 5);
+  assert.deepEqual(o.legalActions.map((a) => a.command.destination).sort(), [
+    "bottom",
+    "top",
+  ]);
+  for (const { command } of o.legalActions) {
+    const copy = hydrate(structuredClone(m.snapshot()));
+    copy.command(o.revision, { ...command, orderedInstanceIds: ids });
+    const deck = copy.snapshot().state.players[0].deck;
+    const placed =
+      command.destination === "top" ? deck.slice(0, 5) : deck.slice(-5);
+    assert.deepEqual(
+      placed.map((c) => c.instanceId),
+      ids,
+    );
+  }
+});
+test("P-118 Lilith's free play checks the Leader, cost, type and Trigger separately", () => {
+  for (const leader of ["OP07-097", "ST01-001"]) {
+    const cards = {
+      "P-118": 10,
+      "EB04-053": 10,
+      "EB02-055": 10,
+      "OP01-012": 10,
+      "ST01-015": 10,
+    };
+    const snap = main({ leader, cards }, crew);
+    const p = snap.state.players[0];
+    // Build the same hand for both Leaders, retaining each card instance and zone size.
+    const hand = [
+      "P-118",
+      "P-118",
+      "EB04-053",
+      "EB02-055",
+      "OP01-012",
+      "ST01-015",
+    ];
+    while (p.hand.length < hand.length)
+      p.hand.push({ ...p.deck.shift(), zone: "HAND" });
+    hand.forEach((id, i) => {
+      if (p.hand[i].cardId === id) return;
+      const j = p.deck.findIndex((c) => c.cardId === id);
+      assert.notEqual(j, -1);
+      const out = p.hand[i];
+      p.hand[i] = { ...p.deck[j], zone: "HAND" };
+      p.deck[j] = { ...out, zone: "DECK" };
+    });
+    p.donCostArea.push(...p.donDeck.splice(0));
+    const m = hydrate(snap);
+    m.command(snap.revision, {
+      type: "PLAY_CARD",
+      cardInstanceId: p.hand[0].instanceId,
+    });
+    const o = m.observe();
+    if (leader === "ST01-001") {
+      assert.equal(o.prompt, undefined);
+      continue;
+    }
+    assert.equal(o.phase, "SELECT_TARGET");
+    assert.deepEqual(
+      new Set(o.prompt.validTargets),
+      new Set([p.hand[2].instanceId, p.hand[3].instanceId]),
+    );
+    for (const id of o.prompt.validTargets) {
+      const fork = hydrate(structuredClone(m.snapshot()));
+      fork.command(o.revision, {
+        type: "SELECT_TARGET",
+        selectedInstanceIds: [id],
+        promptId: o.promptId,
+      });
+      const printed = o.self.hand.find((c) => c.instanceId === id).cardNumber;
+      assert.deepEqual(
+        fork.observe().self.board.map((c) => c.cardNumber),
+        ["P-118", printed],
+      );
+      assert.equal(fork.observe().self.activeDon, o.self.activeDon);
+    }
+  }
+});
+function main(a, b) {
+  const m = createCatalogMatch(a, b, "timing-fixture");
+  m.bot();
+  m.bot();
+  return m.snapshot();
+}
+function place(p, id, slot) {
+  const n = p.deck.findIndex((c) => c.cardId === id);
+  assert.notEqual(n, -1);
+  p.characters[slot] = {
+    ...p.deck.splice(n, 1)[0],
+    zone: "CHARACTER",
+    turnPlayed: 0,
+  };
+  return p.characters[slot];
+}
+test("Zoro buffs his Characters after DON!! attachment, only during his turn", () => {
+  const s = main(crew, crew);
+  const p = s.state.players[0];
+  place(p, "OP01-012", 0);
+  const m = hydrate(s),
+    before = m.observe().self.board[0].power;
+  m.command(m.observe().revision, {
+    type: "ATTACH_DON",
+    targetInstanceId: p.leader.instanceId,
+    count: 1,
+  });
+  assert.equal(m.observe().self.board[0].power, before + 1000);
+  const restored = hydrate(JSON.parse(JSON.stringify(m.snapshot())));
+  assert.deepEqual(restored.observe(), m.observe());
+  restored.command(restored.observe().revision, { type: "ADVANCE_PHASE" });
+  assert.equal(restored.observe().opponent.board[0].power, before);
+});
+test("Izo opens a choice on play, filters cost, and rests only the selected target", () => {
+  const me = { leader: "OP01-031", cards: { "OP01-033": 50 } };
+  const them = {
+    leader: "ST01-001",
+    cards: { "OP01-012": 25, "ST01-012": 25 },
+  };
+  const s = main(me, them),
+    [p, q] = s.state.players;
+  const small = place(q, "OP01-012", 0),
+    large = place(q, "ST01-012", 1);
+  p.donCostArea.push(...p.donDeck.splice(0, 3));
+  const m = hydrate(s),
+    c = p.hand[0];
+  assert.ok(!m.observe().prompt);
+  m.command(s.revision, { type: "PLAY_CARD", cardInstanceId: c.instanceId });
+  const choice = m.observe();
+  assert.equal(choice.phase, "SELECT_TARGET");
+  assert.ok(choice.prompt.validTargets.includes(small.instanceId));
+  assert.ok(!choice.prompt.validTargets.includes(large.instanceId));
+  const resumed = hydrate(JSON.parse(JSON.stringify(m.snapshot())));
+  const cmd = {
+    type: "SELECT_TARGET",
+    selectedInstanceIds: [small.instanceId],
+    promptId: resumed.snapshot().state.pendingPrompt.promptId,
+  };
+  assert.throws(() => resumed.command(choice.revision - 1, cmd), /Stale/);
+  assert.throws(() =>
+    resumed.command(choice.revision, {
+      ...cmd,
+      selectedInstanceIds: [large.instanceId],
+    }),
+  );
+  assert.equal(resumed.observe().revision, choice.revision);
+  resumed.command(choice.revision, cmd);
+  assert.deepEqual(
+    resumed.observe().opponent.board.map((c) => c.rested),
+    [true, false],
+  );
+});
+test("Jet Pistol can be declined from Life or trigger its Main effect without paying DON!!", () => {
+  const snap = main({ leader: "ST01-001", cards: { "ST01-015": 50 } }, crew);
+  const state = snap.state,
+    [victim, attacker] = state.players;
+  state.turn.activePlayerIndex = 1;
+  state.turn.number = 4;
+  const target = place(attacker, "OP01-012", 0);
+  victim.donCostArea.forEach((d) => (d.state = "RESTED"));
+  const m = hydrate(snap);
+  m.command(snap.revision, {
+    type: "DECLARE_ATTACK",
+    attackerInstanceId: attacker.leader.instanceId,
+    targetInstanceId: victim.leader.instanceId,
+  });
+  for (const phase of ["BLOCK_STEP", "COUNTER_STEP"]) {
+    assert.equal(m.observe().phase, phase);
+    m.command(m.observe().revision, { type: "PASS" });
+  }
+  const offered = m.observe();
+  assert.equal(offered.phase, "REVEAL_TRIGGER");
+  const copy = hydrate(JSON.parse(JSON.stringify(m.snapshot())));
+  copy.command(offered.revision, {
+    type: "REVEAL_TRIGGER",
+    reveal: false,
+    promptId: offered.promptId,
+  });
+  assert.equal(
+    copy.snapshot().state.players[0].hand.length,
+    victim.hand.length + 1,
+  );
+  assert.equal(
+    copy.snapshot().state.players[1].characters[0].instanceId,
+    target.instanceId,
+  );
+  m.command(offered.revision, {
+    type: "REVEAL_TRIGGER",
+    reveal: true,
+    promptId: offered.promptId,
+  });
+  const choice = m.observe();
+  assert.ok(choice.prompt.validTargets.includes(target.instanceId));
+  m.command(choice.revision, {
+    type: "SELECT_TARGET",
+    selectedInstanceIds: [target.instanceId],
+    promptId: choice.promptId,
+  });
+  assert.ok(
+    m.snapshot().state.players[1].trash.some((c) => c.cardId === target.cardId),
+  );
+  assert.equal(m.snapshot().state.players[1].characters[0], null);
+});
+test("Nami wins as her last deck card is drawn; an ordinary leader loses at the same boundary", () => {
+  for (const [leader, winner] of [
+    ["OP03-040", "p1"],
+    ["ST01-001", "p2"],
+  ]) {
+    const s = main({ ...crew, leader }, crew);
+    const p = s.state.players[0];
+    p.trash.push(...p.deck.splice(1).map((c) => ({ ...c, zone: "TRASH" })));
+    s.state.turn.number = 3;
+    s.state.turn.activePlayerIndex = 1;
+    const m = hydrate(s);
+    m.command(s.revision, { type: "ADVANCE_PHASE" });
+    assert.equal(m.observe().phase, "finished");
+    assert.equal(m.observe().winner, winner);
+  }
+});

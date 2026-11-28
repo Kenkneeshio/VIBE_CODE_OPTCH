@@ -76,10 +76,11 @@ const data = async (url) => {
   return r.json();
 };
 try {
-  const [cards, presets, results] = await Promise.all([
+  const [cards, presets, results, catalogGaps] = await Promise.all([
     data("/api/manual-catalog"),
     data("/preloaded-decks.json"),
     data("/tuning.json"),
+    data("/api/catalog-match/coverage"),
   ]);
   const { decks, audit } = initialize(cards, presets);
   for (const id of ["one", "two"])
@@ -122,7 +123,7 @@ try {
     },
     observe: () => match?.observe(),
     step,
-    audit,
+    audit(){const details=audit();return {...details,preloadEngineMissing:details.missingCatalog,missingCatalog:catalogGaps.map(row=>row.id)};},
     act(revision, id) {
       stop();
       try {
