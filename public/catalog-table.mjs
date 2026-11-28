@@ -420,7 +420,17 @@ try {
     for (const p of presets)
       select.add(new Option(p.name + " · " + p.leader, p.leader));
     select.selectedIndex = idx;
-    select.onchange = () => (el(id).value = presets[select.selectedIndex].text);
+    const portrait = el("portrait" + (idx + 1));
+    select.onchange = () => {
+      const deck = presets[select.selectedIndex];
+      el(id).value = deck.text;
+      portrait.src = "/thumbnails/" + deck.leader + ".webp";
+      portrait.hidden = false;
+    };
+    el(id).oninput = () => {
+      select.selectedIndex = -1;
+      portrait.hidden = true;
+    };
     select.onchange();
   }
   const transferred = sessionStorage.getItem("catalog-player-one");
@@ -436,7 +446,8 @@ try {
   el("resume").hidden = !obs;
   if (transferred) {
     el("one").value = transferred;
-    el("deck1").selectedIndex = -1;
+    el("one").oninput();
+    el("one").closest("details").open = true;
     sessionStorage.removeItem("catalog-player-one");
   } else if (obs && mode === (obs.format || "1v1")) {
     el("setup").open = false;
