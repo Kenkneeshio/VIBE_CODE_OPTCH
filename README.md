@@ -139,3 +139,17 @@ The deck workshop and all catalog table seats search the tournament library by l
 Run `python scripts/import-tournaments.py` to rebuild from the Limitless One Piece tournament index (Python requests and Beautiful Soup). The importer caches event pages under `.cache/limitless-events`. Run `node scripts/check-tournament-decks.mjs` for deck validation and seeded 1v1 and 2v2 completion checks across the imported library.
 
 For Astra training, append `tournament 0` to the model and format arguments, e.g. `node scripts/train-codex.mjs gpt-6.2-astra 2v2 tournament 0`. Each numbered batch freezes 50 entrants, interleaves leaders, and schedules 100 games or team rounds with independent checkpoints and held-out evaluation.
+
+### Match recordings
+
+The server archives catalog duels, team rounds and starter practice games. Opening a new table keeps the previous recording. A successful move and its recording commit in the same database transaction. Signed-in accounts and guest sessions can read their own histories.
+
+| Request | Result |
+| --- | --- |
+| `GET /api/recordings` | Recording IDs, formats and start times for the current session owner |
+| `GET /api/recordings/{id}` | Ordered events with timestamps, acting seats, controller and move |
+| `POST /api/catalog-match/act` | An external Astra controller can submit `controller: "gpt-6.2-astra"` and a short `reason` alongside its usual move. This attribution is supplied by the client. |
+
+Server-hosted Astra opponents submit the legal move and a short tactical reason together. The built-in AI, browser client and external controllers have separate labels. On a shared device the seat identifies the player. The stdio MCP simulator writes one JSONL file per game under `GAME_DATA_DIR/mcp-recordings` (default `runtime/mcp-recordings`). The standalone browser simulator stores its journal in this browser's IndexedDB. Use `await window.opSim.recording()` to read the current browser simulation.
+
+The fixed Astra mirror benchmark saves every accepted action. Its export includes deck manifests and seeds in `scripts/astra-mirror-30.json`, the acting seat, controller, decisions, and a replay-verified winner. Forced moves have a single legal option. Astra choices made before tactical reasons were enabled have no recorded rationale.

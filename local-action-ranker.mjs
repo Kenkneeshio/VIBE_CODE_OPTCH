@@ -46,3 +46,18 @@ export function preferDon(view,action,table){
   if(!bin || bin.attach<3 || bin.attach<=bin.attack)return;
   return view.legalActions.find(a=>a.command.type==="ATTACH_DON" && a.command.targetInstanceId===action.attackerInstanceId);
 }
+
+export function counterDecisionKey(battle,view){
+  if(!battle || view.battleStep!=="COUNTER_STEP")return;
+  const leader=battle.targetInstanceId===view.self.leader.instanceId;
+  const gap=battle.attackerPower-battle.defenderPower;
+  return [leader?"leader":"character",Math.min(3,view.self.lifeCount),
+    gap<0?"safe":gap===0?"tie":gap<=2000?"close":"large"].join("/");
+}
+export function conserveCounter(battle,view,table){
+  if(!battle || !table || !view.legalActions.some(a=>a.command.type==="USE_COUNTER"))return false;
+  if(!view.self.lifeCount && battle.targetInstanceId===view.self.leader.instanceId &&
+     battle.attackerPower>=battle.defenderPower)return false;
+  const bin=table[counterDecisionKey(battle,view)];
+  return bin?.pass>=4 && bin.pass>=2*(bin.spend || 0);
+}

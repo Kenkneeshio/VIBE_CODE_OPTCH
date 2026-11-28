@@ -1,4 +1,5 @@
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from "node:fs";
+import {counterDecisionKey} from "../local-action-ranker.mjs";
 import {gzipSync} from "node:zlib";
 import assert from "node:assert/strict";
 import {catalogDeck,createCatalogMatch} from "../catalog-game.mjs";
@@ -6,6 +7,7 @@ import {readDeck} from "../deck-box.mjs";
 const dir=".cache/astra-mirror-30", load=p=>JSON.parse(readFileSync(p)),manifest=load("scripts/astra-mirror-30.json");
 const cards=load("data/cards.json"),prints=load("data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
 const deckFor=id=>catalogDeck(readDeck(manifest.decks.find(d=>d.leader===id).text,cards,prints,ids));
+const defenseTable={};
 const decisions=[],games=[];const clean=x=>JSON.parse(JSON.stringify(x));
 for(const [game,setup] of manifest.games.entries()){
  const file=dir+"/"+game+".jsonl";if(!existsSync(file))continue;
@@ -17,6 +19,12 @@ for(const [game,setup] of manifest.games.entries()){
     assert.equal(view.activePlayer,setup.astraSeat);
     assert.deepEqual(clean(view.legalActions[r.index].command),r.command);
     assert.deepEqual(clean(view),r.view);
+    const key=counterDecisionKey(m.snapshot().state.turn.battle,view);
+    if(key && ["PASS","USE_COUNTER","USE_COUNTER_EVENT"].includes(r.command.type) &&
+       view.legalActions.some(a=>a.command.type==="USE_COUNTER") && view.legalActions.some(a=>a.command.type==="PASS")){
+      const bin=defenseTable[key]??={pass:0,spend:0};
+      bin[r.command.type==="PASS"?"pass":"spend"]++;
+    }
   }
   if(!firstSeat && !m.snapshot().state.pregame)firstSeat=view.turnPlayer;
   if(r.command.type==="DECLARE_ATTACK"){
@@ -46,13 +54,17 @@ function summaryRow(g){
 }
 const summary=["| Deck | Game | First | Winner | Turn | Attacker Life | Defender Life | Characters A–D | Final attack vs defense |",
  "|---|---:|---|---|---:|---:|---:|---:|---:|",...completed.map(g=>"| "+summaryRow(g)+" |")].join("\n");
+if(process.argv.includes("--fit-defense")){writeFileSync(dir+"/defense.json",JSON.stringify(defenseTable));process.exit(0);}
 if(process.argv.includes("--progress")){console.log(summary);process.exit(0);}
 assert.equal(games.filter(g=>g.winner).length,30,"Export after all 30 games finish");
+writeFileSync(dir+"/defense.json",JSON.stringify(defenseTable));
 mkdirSync("data/training",{recursive:true});
 writeFileSync("data/training/astra-mirror-summary.md",summary+"\n");
 writeFileSync("data/training/astra-mirror-30.jsonl.gz",gzipSync(decisions.map(JSON.stringify).join("\n")+"\n",{level:9}));
 const updates=existsSync(dir+"/validation.jsonl")?readFileSync(dir+"/validation.jsonl","utf8").trim().split("\n").map(JSON.parse):[];
 const policyUpdates=readFileSync(dir+"/per-game.jsonl","utf8").trim().split("\n").map(JSON.parse);
+const policies=policyUpdates.map(update=>({...update,policy:load(dir+"/policy-"+update.version+".json")}));
+writeFileSync("data/training/astra-mirror-checkpoints.jsonl.gz",gzipSync(policies.map(row=>JSON.stringify(row)).join("\n")+"\n",{level:9}));
 const reasonCount=decisions.filter(d=>d.source===manifest.model && d.reason).length;
 const result={policyUpdates,reasonCount,model:manifest.model,reasoning:manifest.reasoning,paidGames:games.length,
  astraWins:games.filter(g=>g.winner===g.astraSeat).length,localWins:games.filter(g=>g.winner!==g.astraSeat).length,

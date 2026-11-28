@@ -312,10 +312,12 @@ async function recordAction(tx,id,event) {
 }
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
-  const log = match.trace.slice(-60).map(({table, turn, player, action}) => ({
+  const view=match.observe();
+  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason}) => ({
+    controller,reason:view.winner ? reason : undefined,
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
   }));
-  return {...match.observe(), log};
+  return {...view, log};
 }
 async function catalogMatchApi(req, res, path, a) {
   const action = path.slice("/api/catalog-match/".length);
@@ -410,9 +412,15 @@ async function catalogMatchApi(req, res, path, a) {
     snap.recording=recording;
     if(action!=="ready" || !previousReady) {
       const entry=["act","bot"].includes(action) ? m.trace.at(-1) : null;
-      await recordAction(tx,recording,{controller:a.model && ["ready","bot"].includes(action) ? a.model : action==="bot" ? "local-ai" : externalModel ? "gpt-6.2-astra" : caller(req),
-        ...((a.model && ["ready","bot"].includes(action)) || externalModel ? {reasoning:"low"} : {}),source:caller(req),seat:seat ?? "host",action,
-        revision:snap.revision,entry,reason:modelAction?.reason ?? (externalModel?a.reason.trim().slice(0,600):undefined),winner:m.observe().winner});
+      const model=(["ready","bot"].includes(action) && a.model) || (externalModel && "gpt-6.2-astra");
+      const controller=model || (action==="bot" || (action==="ready" && a.controller==="local-ai") ? "local-ai" : caller(req));
+      const reason=modelAction?.reason ?? (externalModel ? a.reason.trim().slice(0,600) : undefined);
+      if(entry){
+        const trace=entry.table ? snap.tables[entry.table-1].trace : snap.trace;
+        Object.assign(trace.at(-1),{controller,reason});
+      }
+      await recordAction(tx,recording,{controller,reason,...(model?{reasoning:"low"}:{}),
+        source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
     }
     const encoded = JSON.stringify(snap);
     const saved = row

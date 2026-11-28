@@ -25,7 +25,7 @@ def main():
     print(node("fit-mirror-ranker.mjs"), flush=True)
     node("fit-mirror-don.mjs")
     path = cache / "ranker.json"
-    candidate = {"weights": read(path), "don": read(cache / "don-policy.json")}
+    candidate = {"weights": read(path), "don": read(cache / "don-policy.json"), "defense": read(cache / "defense.json")}
     write(path, candidate)
     def shard(args):
         split, offset = args

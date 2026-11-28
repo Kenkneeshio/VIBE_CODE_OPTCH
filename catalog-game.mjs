@@ -1,4 +1,4 @@
-import {rankedChoice, preferDon} from "./local-action-ranker.mjs";
+import {rankedChoice, preferDon, conserveCounter} from "./local-action-ranker.mjs";
 import {defenseKey} from "./local-defense.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -578,6 +578,12 @@ export function hydrate(snapshot, preparedDb) {
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===key);
         if(index>0)choices.unshift(...choices.splice(index,1));
       }
+    }
+    if(ranker?.defense && state.turn.battleSubPhase==="COUNTER_STEP" &&
+       ["USE_COUNTER","USE_COUNTER_EVENT"].includes(choices[0]?.[0].type) &&
+       conserveCounter(state.turn.battle,observe(),ranker.defense)){
+      const pass=choices.findIndex(([cmd])=>cmd.type==="PASS");
+      if(pass>0)choices.unshift(...choices.splice(pass,1));
     }
     let reason;
     // A declined optional value changes no resources. Remember every source

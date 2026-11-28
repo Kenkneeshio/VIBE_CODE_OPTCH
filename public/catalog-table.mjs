@@ -103,7 +103,7 @@ function renderLobby() {
     if(busy) return;
     if(next && seats.every(s=>controller(s).value!=="human" || ready.includes(s)) && !aiPaused) {
       el("ready-message").textContent=modelFor(next) ? "Researching the matchup and preparing "+leaders[next]+"…" : "Preparing "+leaders[next]+"…";
-      await move("ready",{seat:next,model:modelFor(next)},true);
+      await move("ready",{seat:next,model:modelFor(next),controller:modelFor(next) || "local-ai"},true);
     } else {
       try { obs=await request("state"); render(); }
       catch { el("status").textContent="Connection interrupted. Reopen the match to resume."; }
@@ -188,7 +188,7 @@ function render() {
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
-    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action);
+    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+e.controller:"") + (e.reason?" — "+e.reason:"");
     return li;
   });
   el("match-events").replaceChildren(...(events.length ? events : ["Match dealt."]));

@@ -1,0 +1,1781 @@
+{
+  "policyUpdates": [
+    {
+      "game": 27,
+      "version": 1,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 12,
+      "version": 2,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 15,
+      "version": 3,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 6,
+      "version": 4,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 18,
+      "version": 5,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 21,
+      "version": 6,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 3,
+      "version": 7,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 0,
+      "version": 8,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 24,
+      "version": 9,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 9,
+      "version": 10,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 13,
+      "version": 11,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 28,
+      "version": 12,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 19,
+      "version": 13,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 7,
+      "version": 14,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 16,
+      "version": 15,
+      "backfilled": true,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 22,
+      "version": 16,
+      "backfilled": false,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 25,
+      "version": 17,
+      "backfilled": false,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 10,
+      "version": 18,
+      "backfilled": false,
+      "controller": "independent trainer"
+    },
+    {
+      "game": 1,
+      "version": 19,
+      "observations": 1261,
+      "backfilled": false
+    },
+    {
+      "game": 4,
+      "version": 20,
+      "observations": 1282,
+      "backfilled": false
+    },
+    {
+      "game": 29,
+      "version": 21,
+      "observations": 1642,
+      "backfilled": false
+    },
+    {
+      "game": 14,
+      "version": 22,
+      "observations": 1660,
+      "backfilled": false
+    },
+    {
+      "game": 23,
+      "version": 23,
+      "observations": 1684,
+      "backfilled": false
+    },
+    {
+      "game": 5,
+      "version": 24,
+      "observations": 1726,
+      "backfilled": false
+    },
+    {
+      "game": 26,
+      "version": 25,
+      "observations": 1756,
+      "backfilled": false
+    },
+    {
+      "game": 20,
+      "version": 26,
+      "observations": 1776,
+      "backfilled": false
+    },
+    {
+      "game": 11,
+      "version": 27,
+      "observations": 1796,
+      "backfilled": false
+    },
+    {
+      "game": 17,
+      "version": 28,
+      "observations": 1796,
+      "backfilled": false
+    },
+    {
+      "game": 8,
+      "version": 29,
+      "observations": 1826,
+      "backfilled": false
+    },
+    {
+      "game": 2,
+      "version": 30,
+      "observations": 1831,
+      "backfilled": false
+    }
+  ],
+  "reasonCount": 580,
+  "model": "gpt-6.2-astra",
+  "reasoning": "low",
+  "paidGames": 30,
+  "astraWins": 30,
+  "localWins": 0,
+  "labeledDecisions": 1831,
+  "updates": [
+    {
+      "observations": 100,
+      "wins": 21,
+      "losses": 19,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 200,
+      "wins": 16,
+      "losses": 24,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 300,
+      "wins": 20,
+      "losses": 20,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 408,
+      "wins": 23,
+      "losses": 17,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 512,
+      "wins": 23,
+      "losses": 17,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 612,
+      "wins": 17,
+      "losses": 23,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 718,
+      "wins": 18,
+      "losses": 22,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 818,
+      "wins": 15,
+      "losses": 25,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 918,
+      "wins": 23,
+      "losses": 17,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 1021,
+      "wins": 14,
+      "losses": 26,
+      "stalls": 0,
+      "promote": false
+    },
+    {
+      "observations": 1123,
+      "wins": 15,
+      "losses": 23,
+      "stalls": 2,
+      "promote": false
+    },
+    {
+      "observations": 1223,
+      "wins": 19,
+      "losses": 20,
+      "stalls": 1,
+      "promote": false
+    },
+    {
+      "observations": 1332,
+      "wins": 15,
+      "losses": 23,
+      "stalls": 2,
+      "promote": false
+    },
+    {
+      "observations": 1432,
+      "wins": 18,
+      "losses": 19,
+      "stalls": 3,
+      "promote": false
+    },
+    {
+      "observations": 1532,
+      "wins": 18,
+      "losses": 20,
+      "stalls": 2,
+      "promote": false
+    },
+    {
+      "observations": 1632,
+      "wins": 16,
+      "losses": 23,
+      "stalls": 1,
+      "promote": false
+    },
+    {
+      "observations": 1732,
+      "wins": 23,
+      "losses": 15,
+      "stalls": 2,
+      "promote": false
+    },
+    {
+      "observations": 1831,
+      "wins": 16,
+      "losses": 22,
+      "stalls": 2,
+      "promote": false
+    }
+  ],
+  "games": [
+    {
+      "game": 0,
+      "seed": "astra-mirror/OP18-021/1",
+      "leader": "OP18-021",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 134,
+      "turn": 5,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 130,
+        "turn": 5,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 1,
+        "defendingHand": 6,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 8000
+          }
+        ]
+      }
+    },
+    {
+      "game": 1,
+      "seed": "astra-mirror/OP18-021/2",
+      "leader": "OP18-021",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 193,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 189,
+        "turn": 5,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 5,
+        "defendingHand": 6,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 8000
+          }
+        ]
+      }
+    },
+    {
+      "game": 2,
+      "seed": "astra-mirror/OP18-021/3",
+      "leader": "OP18-021",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 174,
+      "turn": 5,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 170,
+        "turn": 5,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 4,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 3,
+      "seed": "astra-mirror/OP18-079/1",
+      "leader": "OP18-079",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 125,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 122,
+        "turn": 5,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 0,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 4,
+      "seed": "astra-mirror/OP18-079/2",
+      "leader": "OP18-079",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 282,
+      "turn": 8,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 277,
+        "turn": 8,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 0,
+        "defendingCharacters": 4,
+        "defendingHand": 4,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 12000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 5,
+      "seed": "astra-mirror/OP18-079/3",
+      "leader": "OP18-079",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 124,
+      "turn": 6,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 120,
+        "turn": 6,
+        "life": 4,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 1,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER_EVENT",
+            "offered": [
+              "USE_COUNTER_EVENT",
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 6,
+      "seed": "astra-mirror/OP13-079/1",
+      "leader": "OP13-079",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 148,
+      "turn": 5,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 144,
+        "turn": 5,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 3,
+        "defendingCharacters": 3,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 7,
+      "seed": "astra-mirror/OP13-079/2",
+      "leader": "OP13-079",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 151,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 147,
+        "turn": 5,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 3,
+        "defendingCharacters": 2,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 8,
+      "seed": "astra-mirror/OP13-079/3",
+      "leader": "OP13-079",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 159,
+      "turn": 5,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 155,
+        "turn": 5,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 3,
+        "defendingCharacters": 0,
+        "defendingHand": 4,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 9,
+      "seed": "astra-mirror/OP18-060/1",
+      "leader": "OP18-060",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 200,
+      "turn": 6,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 197,
+        "turn": 6,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 2,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 10,
+      "seed": "astra-mirror/OP18-060/2",
+      "leader": "OP18-060",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 177,
+      "turn": 6,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 174,
+        "turn": 6,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 4,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 11,
+      "seed": "astra-mirror/OP18-060/3",
+      "leader": "OP18-060",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 141,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 138,
+        "turn": 5,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 3,
+        "defendingHand": 0,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 5000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 5000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 12,
+      "seed": "astra-mirror/OP02-001/1",
+      "leader": "OP02-001",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 99,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 96,
+        "turn": 5,
+        "life": 0,
+        "defendingLife": 0,
+        "attackingCharacters": 3,
+        "defendingCharacters": 1,
+        "defendingHand": 5,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 15000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 15000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 13,
+      "seed": "astra-mirror/OP02-001/2",
+      "leader": "OP02-001",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 84,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 80,
+        "turn": 4,
+        "life": 0,
+        "defendingLife": 0,
+        "attackingCharacters": 3,
+        "defendingCharacters": 1,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 14,
+      "seed": "astra-mirror/OP02-001/3",
+      "leader": "OP02-001",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 92,
+      "turn": 4,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 88,
+        "turn": 4,
+        "life": 0,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 2,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 15,
+      "seed": "astra-mirror/ST13-003/1",
+      "leader": "ST13-003",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 99,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 95,
+        "turn": 4,
+        "life": 0,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 3,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 16,
+      "seed": "astra-mirror/ST13-003/2",
+      "leader": "ST13-003",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 119,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 115,
+        "turn": 5,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 3,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 17,
+      "seed": "astra-mirror/ST13-003/3",
+      "leader": "ST13-003",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 120,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 116,
+        "turn": 4,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 1,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 18,
+      "seed": "astra-mirror/OP05-041/1",
+      "leader": "OP05-041",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 147,
+      "turn": 5,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 143,
+        "turn": 5,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 3,
+        "defendingCharacters": 3,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 19,
+      "seed": "astra-mirror/OP05-041/2",
+      "leader": "OP05-041",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 124,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 120,
+        "turn": 4,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 1,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 20,
+      "seed": "astra-mirror/OP05-041/3",
+      "leader": "OP05-041",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 150,
+      "turn": 5,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 147,
+        "turn": 5,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 2,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 8000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 21,
+      "seed": "astra-mirror/OP01-060/1",
+      "leader": "OP01-060",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 143,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 138,
+        "turn": 5,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 1,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 6000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    },
+    {
+      "game": 22,
+      "seed": "astra-mirror/OP01-060/2",
+      "leader": "OP01-060",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 124,
+      "turn": 5,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 119,
+        "turn": 5,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 2,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 23,
+      "seed": "astra-mirror/OP01-060/3",
+      "leader": "OP01-060",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 90,
+      "turn": 4,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 86,
+        "turn": 4,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 3,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 24,
+      "seed": "astra-mirror/OP07-079/1",
+      "leader": "OP07-079",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 194,
+      "turn": 7,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 191,
+        "turn": 7,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 2,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 25,
+      "seed": "astra-mirror/OP07-079/2",
+      "leader": "OP07-079",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 151,
+      "turn": 6,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 147,
+        "turn": 6,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 1,
+        "defendingHand": 4,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 10000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 26,
+      "seed": "astra-mirror/OP07-079/3",
+      "leader": "OP07-079",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 141,
+      "turn": 6,
+      "firstSeat": "p2",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 137,
+        "turn": 6,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 4,
+        "defendingCharacters": 1,
+        "defendingHand": 3,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 11000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 11000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 11000,
+            "defensePower": 6000
+          }
+        ]
+      }
+    },
+    {
+      "game": 27,
+      "seed": "astra-mirror/OP01-001/1",
+      "leader": "OP01-001",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 94,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 91,
+        "turn": 4,
+        "life": 1,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 4,
+        "defendingHand": 1,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 28,
+      "seed": "astra-mirror/OP01-001/2",
+      "leader": "OP01-001",
+      "astraSeat": "p1",
+      "winner": "p1",
+      "revision": 84,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p1",
+        "revision": 81,
+        "turn": 4,
+        "life": 2,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 3,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 9000,
+            "defensePower": 5000
+          }
+        ]
+      }
+    },
+    {
+      "game": 29,
+      "seed": "astra-mirror/OP01-001/3",
+      "leader": "OP01-001",
+      "astraSeat": "p2",
+      "winner": "p2",
+      "revision": 101,
+      "turn": 4,
+      "firstSeat": "p1",
+      "lastAttack": {
+        "attacker": "p2",
+        "revision": 96,
+        "turn": 4,
+        "life": 3,
+        "defendingLife": 0,
+        "attackingCharacters": 5,
+        "defendingCharacters": 5,
+        "defendingHand": 2,
+        "targetIsLeader": true,
+        "responses": [
+          {
+            "step": "BLOCK_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "USE_COUNTER",
+            "offered": [
+              "USE_COUNTER",
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 5000
+          },
+          {
+            "step": "COUNTER_STEP",
+            "chosen": "PASS",
+            "offered": [
+              "PASS"
+            ],
+            "attackPower": 7000,
+            "defensePower": 7000
+          }
+        ]
+      }
+    }
+  ]
+}
