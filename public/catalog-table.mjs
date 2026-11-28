@@ -39,22 +39,46 @@ el("sound").onclick=async()=>{
 };
 const model = el("ai-model");
 model.value = localStorage.getItem("table-ai-model") || "";
-model.onchange = () => {
-  localStorage.setItem("table-ai-model", model.value);
-  if (!model.value && el("driver").value === "codex") {
-    el("driver").value = "all"; localStorage.setItem("catalog-seat-control","all");
-  }
-  if (model.value && el("driver").value !== "codex") {
-    el("driver").value = "first";
-    localStorage.setItem("catalog-seat-control", "first");
-  }
-  aiPaused = false;
+const seatNumber = {p1:1,p2:2,A1:1,B1:2,A2:3,B2:4};
+const controllers = Array.from({length:4},(_,i)=>el("controller"+(i+1)));
+const controller = seat => controllers[seatNumber[seat]-1];
+const modelFor = seat => controller(seat).value.startsWith("gpt-") ? controller(seat).value : "";
+const computerSeat = seat => !["human","external"].includes(controller(seat).value);
+const driver = el("driver");
+driver.value = localStorage.getItem("catalog-seat-control") || "all";
+const options = [["human","Human"],["builtin","Built-in game AI"],["external","External API"],
+  ...Array.from(model.options).filter(o=>o.value).map(o=>[o.value,o.text])];
+function presetSeat(index) {
+  if(driver.value==="all" || (driver.value==="first" && index===0)) return "human";
+  return model.value || (driver.value==="codex" ? "gpt-6-astra" : "builtin");
+}
+function changed() {
+  localStorage.setItem("catalog-seat-control",driver.value);
+  controllers.forEach((select,i)=>localStorage.setItem("table-controller-"+i,select.value));
+  aiPaused=false;
   pause();
-  if (obs) render();
+  if(obs) render();
+}
+controllers.forEach((select,i)=>{
+  for(const [value,label] of options) select.add(new Option(label,value));
+  select.value=driver.value==="custom" ? localStorage.getItem("table-controller-"+i) || "human" : presetSeat(i);
+  select.onchange=()=>{driver.value="custom";changed();};
+});
+driver.onchange=()=>{
+  if(driver.value==="codex" && !model.value) model.value="gpt-6-astra";
+  localStorage.setItem("table-ai-model",model.value);
+  if(driver.value!=="custom") controllers.forEach((select,i)=>select.value=presetSeat(i));
+  changed();
+};
+model.onchange=()=>{
+  localStorage.setItem("table-ai-model",model.value);
+  if(driver.value==="custom") return;
+  if(driver.value!=="codex" || !model.value) driver.value="first";
+  driver.onchange();
 };
 function renderLobby() {
   const {seats, ready, leaders, startsAt} = obs.lobby;
-  const computer = seat => el("driver").value === "codex" || el("driver").value === "first" && seat !== seats[0];
+  const computer = computerSeat;
   el("driver-label").hidden = false;
   for(const id of ["scoreboard","match-history","step","auto","pause-ai","forfeit","debug"]) el(id).hidden=true;
   for(const id of ["board","actions","selection"]) el(id).replaceChildren();
@@ -64,8 +88,8 @@ function renderLobby() {
     "Confirm each seat to begin. AI seats prepare automatically.";
   el("ready-seats").replaceChildren(...seats.map((seat,i)=>{
     const button=document.createElement("button");
-    button.textContent="Player #"+(i+1)+": "+leaders[seat]+" · "+(ready.includes(seat)?"Ready":computer(seat)?"AI preparing":"Accept ready");
-    button.disabled=ready.includes(seat)||computer(seat);
+    button.textContent="Player #"+(i+1)+": "+leaders[seat]+" · "+(ready.includes(seat)?"Ready":controller(seat).value==="external"?"Waiting for API":computer(seat)?"AI preparing":"Accept ready");
+    button.disabled=ready.includes(seat)||controller(seat).value!=="human";
     button.onclick=()=>move("ready",{seat});
     return button;
   }));
@@ -77,9 +101,9 @@ function renderLobby() {
   aiTimer=setTimeout(async()=>{
 
     if(busy) return;
-    if(next && (computer(seats[0]) || ready.includes(seats[0])) && !aiPaused) {
-      el("ready-message").textContent=model.value ? "Researching the matchup and preparing "+leaders[next]+"…" : "Preparing "+leaders[next]+"…";
-      await move("ready",{seat:next,model:model.value},true);
+    if(next && seats.every(s=>controller(s).value!=="human" || ready.includes(s)) && !aiPaused) {
+      el("ready-message").textContent=modelFor(next) ? "Researching the matchup and preparing "+leaders[next]+"…" : "Preparing "+leaders[next]+"…";
+      await move("ready",{seat:next,model:modelFor(next)},true);
     } else {
       try { obs=await request("state"); render(); }
       catch { el("status").textContent="Connection interrupted. Reopen the match to resume."; }
@@ -92,8 +116,8 @@ function render() {
   el("waiting-room").hidden = !obs.lobby;
   if(obs.lobby) return renderLobby();
   const team = obs.format === "2v2";
-  const computer = el("driver").value === "codex" ||
-    el("driver").value === "first" && obs.activePlayer !== (team ? "A1" : "p1");
+  const external = controller(obs.activePlayer).value==="external";
+  const computer = external || computerSeat(obs.activePlayer);
   el("driver-label").hidden = !!obs.winner;
   el("resume").hidden = true;
   el("scoreboard").hidden = !team;
@@ -159,7 +183,7 @@ function render() {
   }
   lastSoundRevision=obs.revision;
   el("checkpoint").textContent = "Saved · Move " + obs.revision + (obs.winner ? " · Match complete" :
-    computer ? " · " + (aiPaused ? "AI paused" : model.selectedOptions[0].text + " to act") :
+    computer ? " · " + (aiPaused ? "AI paused" : controller(obs.activePlayer).selectedOptions[0].text + " to act") :
     " · Choose an action for " + obs.activePlayer);
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
@@ -250,7 +274,13 @@ function render() {
   );
   el("pause-ai").hidden = !!obs.winner;
   el("pause-ai").textContent = aiPaused ? "Resume AI" : "Pause AI";
+  if(driver.value==="custom") el("auto").hidden=true;
+  if(external) el("step").hidden=true;
   if (obs.winner) pause();
+  else if(external) aiTimer=setTimeout(async()=>{
+    try {obs=await request("state");render();}
+    catch(e){el("status").textContent=e.message;}
+  },1000);
   else if (computer && !aiPaused && !running)
     aiTimer = setTimeout(() => move("bot", {}, true), 240);
 }
@@ -407,9 +437,9 @@ async function move(action, payload, auto = false) {
   if (!auto) pause();
   busy = true;
   try {
-    if (action === "bot" && model.value) {
-      payload = {...payload, model:model.value};
-      el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + model.selectedOptions[0].text;
+    if (action === "bot" && modelFor(obs.activePlayer)) {
+      payload = {...payload, model:modelFor(obs.activePlayer)};
+      el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + controller(obs.activePlayer).selectedOptions[0].text;
     } else el("checkpoint").textContent = "Saving move…";
     obs = await request(action, { ...payload, revision: obs?.revision ?? null });
     if (action === "start") { aiPaused=false;  }
@@ -444,22 +474,6 @@ el("pause-ai").onclick = () => {
   else { aiPaused = false; render(); if (resumeWatch) el("auto").click(); }
 };
 el("step").onclick = () => move("bot", {});
-el("driver").value =
-  localStorage.getItem("catalog-seat-control") || "all";
-function selectCodexDefault() {
-  if (el("driver").value === "codex" && !model.value) {
-    model.value = "gpt-6-astra";
-    localStorage.setItem("table-ai-model", model.value);
-  }
-}
-selectCodexDefault();
-el("driver").onchange = () => {
-  selectCodexDefault();
-  aiPaused = false;
-  localStorage.setItem("catalog-seat-control", el("driver").value);
-  pause();
-  if(obs) render();
-};
 el("forfeit").onclick = () => {
   pause();
   if (!busy && confirm("Concede this duel for " + obs.activePlayer + "?"))
