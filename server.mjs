@@ -325,8 +325,7 @@ async function catalogMatchApi(req, res, path, a) {
     if (
       action === "start" &&
       a.revision !== undefined &&
-      row &&
-      a.revision !== row.revision
+      (row ? a.revision !== row.revision : a.revision !== null && a.revision !== 0)
     )
       fail(409, "The match changed. Reload the table.");
     if (action !== "start" && (!row || a.revision !== row.revision))
@@ -355,12 +354,13 @@ async function catalogMatchApi(req, res, path, a) {
       fail(e instanceof Failure ? e.code : 400, e.message);
     }
     const snap = m.snapshot();
-    await tx.all(
-      "INSERT INTO catalog_matches(owner,revision,state) VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET revision=excluded.revision,state=excluded.state",
-      s.owner,
-      snap.revision,
-      JSON.stringify(snap),
-    );
+    const encoded = JSON.stringify(snap);
+    const saved = row
+      ? await tx.one("UPDATE catalog_matches SET revision=?,state=? WHERE owner=? AND revision=? RETURNING revision",
+        snap.revision, encoded, s.owner, row.revision)
+      : await tx.one("INSERT INTO catalog_matches(owner,revision,state) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING RETURNING revision",
+        s.owner, snap.revision, encoded);
+    if (!saved) fail(409, "The match changed. Reload the table.");
     return { token: s.token, view: m.observe() };
   });
   if (result.token) setCookie(res, result.token);

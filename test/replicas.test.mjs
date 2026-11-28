@@ -143,6 +143,17 @@ test(
     );
     const otherSession = (await ok(b, "login", user)).cookie;
     const sessions = [account, otherSession];
+    const lists = await (await fetch(a.url + "/preloaded-decks.json")).json();
+    const teamStart = { format: "2v2", one: lists[0].text, two: lists[1].text,
+      three: lists[2].text, four: lists[3].text };
+    await t.test("two sessions racing the first team deal retain one opening position", async () => {
+      const results = await Promise.all(replicas.map((replica,i) =>
+        api(replica, "catalog-match/start", {...teamStart, revision:null}, sessions[i])));
+      assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+      const accepted = results.find(r=>r.status===200).body;
+      for (const [i, replica] of replicas.entries())
+        assert.deepEqual((await ok(replica,"catalog-match/state",null,sessions[i])).body,accepted);
+    });
     const afterMigration = (await ok(b, "decks/save", deck, otherSession)).body;
     assert.ok(afterMigration.id > saved.id);
     await ok(b, "register", { ...user, email: "new@example.test" });
@@ -222,9 +233,6 @@ test(
     assert.ok(
       Number.isFinite(secondsToRun) && secondsToRun >= 0 && secondsToRun <= 60,
     );
-    const lists = await (await fetch(a.url + "/preloaded-decks.json")).json();
-    const teamStart = { format: "2v2", one: lists[0].text, two: lists[1].text,
-      three: lists[2].text, four: lists[3].text };
     const start = performance.now();
     await Promise.all(
       Array.from({ length: 64 }, async (_, i) => {

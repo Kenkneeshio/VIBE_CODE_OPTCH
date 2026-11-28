@@ -66,6 +66,7 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     const opened = await api("catalog-match/start",{format:"2v2",one,two,three,four,round:2});
     assert.equal(opened.code,200);
     assert.equal(opened.body.tables[1].points,3);
+    assert.equal((await api("catalog-match/start",{format:"2v2",one,two,three,four,revision:null})).code,409);
     const action={revision:opened.body.revision,actionId:opened.body.legalActions[0].actionId};
     const did=await api("catalog-match/act",action);
     assert.equal(did.code,200);

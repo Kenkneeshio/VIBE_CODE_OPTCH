@@ -326,7 +326,7 @@ async function move(action, payload, auto = false) {
   if (!auto) pause();
   busy = true;
   try {
-    obs = await request(action, { ...payload, revision: obs?.revision });
+    obs = await request(action, { ...payload, revision: obs?.revision ?? null });
     if (action === "start") el("setup").open = false;
     render();
   } catch (e) {
