@@ -88,6 +88,15 @@ for (const c of Object.values(cards)) {
   definitions.set(c.id, card);
 }
 primeCatalogDefinitions(definitions);
+export function cardClassification(id) {
+  const d = definitions.get(id);
+  return {
+    cardType: d.type, traits: d.types, colors: d.color, attributes: d.attribute,
+    printed: {cost:d.cost, power:d.power, counter:d.counter, life:d.life},
+    keywords: Object.keys(d.keywords).filter(k => d.keywords[k] === true),
+    effectSchema: d.effectSchema ?? null,
+  };
+}
 export function coverage(ids) {
   return ids.map((id) => {
     const d = definitions.get(id);

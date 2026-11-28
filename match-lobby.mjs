@@ -1,3 +1,4 @@
+import { cardClassification } from "./catalog-game.mjs";
 import { readFileSync } from "node:fs";
 const catalog = JSON.parse(readFileSync(new URL("./data/cards.json", import.meta.url)));
 export const preparation = "Before accepting ready, analyze both deck lists and their card text. Search online for matchup strategy and relevant Bandai rulings. Summarize mulligan priorities, DON!! curve, threats, counters and win conditions for your seat. Include source URLs and distinguish inference from rulings.";
@@ -9,7 +10,7 @@ export function briefing(lobby,seat) {
   if (!lobby?.seats.includes(seat)) throw Error("Choose a seat in this match.");
   const ids = new Set(Object.values(lobby.decks).flatMap(d=>[d.leader,...Object.keys(d.cards)]));
   return {seat,decks:lobby.decks,cards:Object.fromEntries([...ids].map(id=>{
-    const {printings, ...card}=catalog[id]; return [id,card];
+    const {printings, ...card}=catalog[id]; return [id,{...card, classification:cardClassification(id)}];
   })), instructions:preparation, plan:lobby.plans[seat] || ""};
 }
 export function accept(lobby,seat,plan) {

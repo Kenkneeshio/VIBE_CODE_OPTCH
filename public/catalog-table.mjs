@@ -34,7 +34,10 @@ const model = el("ai-model");
 model.value = localStorage.getItem("table-ai-model") || "";
 model.onchange = () => {
   localStorage.setItem("table-ai-model", model.value);
-  if (model.value) {
+  if (!model.value && el("driver").value === "codex") {
+    el("driver").value = "all"; localStorage.setItem("catalog-seat-control","all");
+  }
+  if (model.value && el("driver").value !== "codex") {
     el("driver").value = "first";
     localStorage.setItem("catalog-seat-control", "first");
   }
@@ -44,7 +47,7 @@ model.onchange = () => {
 };
 function renderLobby() {
   const {seats, ready, leaders, startsAt} = obs.lobby;
-  const computer = seat => el("driver").value === "first" && seat !== seats[0];
+  const computer = seat => el("driver").value === "codex" || el("driver").value === "first" && seat !== seats[0];
   el("driver-label").hidden = false;
   for(const id of ["scoreboard","match-history","step","auto","pause-ai","forfeit","debug"]) el(id).hidden=true;
   for(const id of ["board","actions","selection"]) el(id).replaceChildren();
@@ -67,7 +70,7 @@ function renderLobby() {
   aiTimer=setTimeout(async()=>{
     if(el("setup").open) return;
     if(busy) return;
-    if(next && ready.includes(seats[0]) && !aiPaused) {
+    if(next && (computer(seats[0]) || ready.includes(seats[0])) && !aiPaused) {
       el("ready-message").textContent=model.value ? "Researching the matchup and preparing "+leaders[next]+"…" : "Preparing "+leaders[next]+"…";
       await move("ready",{seat:next,model:model.value},true);
     } else {
@@ -81,7 +84,7 @@ function render() {
   el("waiting-room").hidden = !obs.lobby;
   if(obs.lobby) return renderLobby();
   const team = obs.format === "2v2";
-  const computer =
+  const computer = el("driver").value === "codex" ||
     el("driver").value === "first" && obs.activePlayer !== (team ? "A1" : "p1");
   el("driver-label").hidden = !!obs.winner;
   el("resume").hidden = true;
@@ -428,8 +431,17 @@ el("pause-ai").onclick = () => {
 };
 el("step").onclick = () => move("bot", {});
 el("driver").value =
-  localStorage.getItem("catalog-seat-control") === "first" ? "first" : "all";
+  localStorage.getItem("catalog-seat-control") || "all";
+function selectCodexDefault() {
+  if (el("driver").value === "codex" && !model.value) {
+    model.value = "gpt-6-astra";
+    localStorage.setItem("table-ai-model", model.value);
+  }
+}
+selectCodexDefault();
 el("driver").onchange = () => {
+  selectCodexDefault();
+  aiPaused = false;
   localStorage.setItem("catalog-seat-control", el("driver").value);
   pause();
   if(obs) render();
