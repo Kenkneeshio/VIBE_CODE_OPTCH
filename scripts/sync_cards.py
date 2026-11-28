@@ -9,6 +9,8 @@ import argparse
 import json
 import re
 import tempfile
+from uuid import uuid4
+from threading import Lock
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from io import BytesIO
@@ -29,6 +31,7 @@ DATA = ROOT / "data"
 ART = ROOT / "public" / "art"
 BANDAI = "https://en.onepiece-cardgame.com/cardlist/"
 OPPP = "https://oppp.online/print"
+PDF_READER = Lock()
 
 
 def session():
@@ -138,7 +141,7 @@ def sync_catalog():
 
 
 def printable_images(codes):
-    fields = dict(generate="1", deck_name="Practice", deck_list="\n".join(f"1x{code}" for code in codes),
+    fields = dict(generate="1", deck_name="Grand Line "+uuid4().hex[:12], deck_list="\n".join(f"1x{code}" for code in codes),
                   duplex_flip="long", line_style="none", paper_size="LETTER", orientation="portrait",
                   card_width="2.49", card_height="3.48", gap_px="0", printer_margin_mm="6.35",
                   back_offset_x_mm="0", back_offset_y_mm="0", line_distance="0", line_thickness="0.5", email="")
@@ -154,7 +157,7 @@ def printable_images(codes):
             response = get(client, urljoin(OPPP, location["url"]))
         if not response.content.startswith(b"%PDF"):
             raise RuntimeError("OPPP returned an unexpected print format")
-    with pymupdf.open(stream=response.content, filetype="pdf") as pdf:
+    with PDF_READER, pymupdf.open(stream=response.content, filetype="pdf") as pdf:
         images = []
         for page in pdf:
             entries = sorted(page.get_image_info(xrefs=True), key=lambda i: (round(i["bbox"][1]), i["bbox"][0]))
