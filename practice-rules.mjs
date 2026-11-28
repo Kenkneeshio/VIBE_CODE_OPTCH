@@ -33,5 +33,5 @@ export function hasKeyword(card, keyword) {
 }
 
 export function leaderAbility(leaderId) {
-  return ABILITIES[leaderId + ".a1"];
+  return ABILITIES[leaderId.replace(/AA\d*$/, "") + ".a1"];
 }

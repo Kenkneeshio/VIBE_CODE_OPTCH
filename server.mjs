@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGame, move, view } from "./engine.mjs";
+import { baseCode, readDeck, generateDeck } from "./deck-box.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.GAME_DATA_DIR || join(root, "runtime");
@@ -16,16 +17,30 @@ if (!existsSync(join(root, "data/cards.json"))) {
 }
 const cards = JSON.parse(readFileSync(join(root, "data/cards.json"), "utf8"));
 const decks = JSON.parse(readFileSync(join(root, "data/decks.json"), "utf8"));
+const prints = JSON.parse(
+  readFileSync(join(root, "data/oppp-print-codes.json"), "utf8"),
+);
 const practiceIds = [
   ...new Set(
     Object.values(decks).flatMap((d) => [d.leader, ...Object.keys(d.cards)]),
   ),
 ];
+const practice = new Set(practiceIds);
+const practiceArt = Object.fromEntries(
+  Object.entries(prints).filter(
+    ([code]) => code !== baseCode(code) && practice.has(baseCode(code)),
+  ),
+);
+const gameCards = { ...cards };
+for (const code of Object.keys(practiceArt))
+  gameCards[code] = cards[baseCode(code)];
 const db = new DatabaseSync(join(dataDir, "table.sqlite"));
 db.exec(`PRAGMA journal_mode=WAL;
   CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS sessions(key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL);
-  CREATE TABLE IF NOT EXISTS matches(owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL);`);
+  CREATE TABLE IF NOT EXISTS matches(owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS saved_decks(id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, name TEXT NOT NULL, list TEXT NOT NULL, revision INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS saved_decks_owner ON saved_decks(owner);`);
 const query = (sql) => db.prepare(sql);
 const derive = promisify(scrypt);
 const tokenHash = (token) => createHash("sha256").update(token).digest("hex");
@@ -87,7 +102,7 @@ function publicState(s) {
   return {
     email,
     revision: row?.revision || 0,
-    game: row ? view(JSON.parse(row.state), cards) : null,
+    game: row ? view(JSON.parse(row.state), gameCards) : null,
   };
 }
 async function body(req) {
@@ -133,13 +148,57 @@ function send(res, data) {
   res.setHeader("Cache-Control", "no-store");
   res.end(JSON.stringify(data));
 }
+function member(s) {
+  if (!s?.owner.startsWith("u:")) fail(401, "Sign in to use your saved decks.");
+  return s.owner;
+}
+function inspectDeck(text) {
+  try {
+    return readDeck(text, cards, prints, practice);
+  } catch (e) {
+    fail(400, e.message);
+  }
+}
+function ownedDeck(s, id) {
+  const owner = member(s);
+  if (!Number.isSafeInteger(id)) fail(400, "Invalid deck ID.");
+  const row = query(
+    "SELECT id,name,list,revision FROM saved_decks WHERE owner=? AND id=?",
+  ).get(owner, id);
+  if (!row) fail(404, "Saved deck could not be found.");
+  return row;
+}
+function deckVersion(row, expected) {
+  if (row.revision !== expected)
+    fail(409, "This deck changed. Reopen it before continuing.");
+}
 async function api(req, res, path, url) {
   let s = session(req);
   if (req.method === "GET") {
     if (path === "/api/state") return send(res, publicState(s));
+    if (path === "/api/decks") {
+      const rows = query(
+        "SELECT id,name,list,revision FROM saved_decks WHERE owner=? ORDER BY id DESC",
+      ).all(member(s));
+      return send(
+        res,
+        rows.map(({ list, ...row }) => ({ ...row, ...inspectDeck(list) })),
+      );
+    }
+    if (path === "/api/deck-options")
+      return send(res, {
+        leaders: Object.values(cards)
+          .filter((c) => c.kind === "LEADER")
+          .map(({ id, name, color }) => ({ id, name, color })),
+        names: Object.fromEntries(
+          Object.values(cards).map((c) => [c.id, c.name]),
+        ),
+        printCodes: prints,
+      });
     if (path === "/api/setup")
       return send(res, {
         decks,
+        practiceArt,
         cards: Object.fromEntries(practiceIds.map((id) => [id, cards[id]])),
         count: Object.keys(cards).length,
       });
@@ -167,6 +226,58 @@ async function api(req, res, path, url) {
   }
   if (req.method !== "POST") fail(405, "Unsupported method.");
   const a = await body(req);
+  if (path === "/api/decks/generate") {
+    try {
+      return send(
+        res,
+        generateDeck(
+          a.leader,
+          cards,
+          prints,
+          decks,
+          practice,
+          a.alternate === true,
+        ),
+      );
+    } catch (e) {
+      fail(400, e.message);
+    }
+  }
+  if (path === "/api/decks/inspect") return send(res, inspectDeck(a.text));
+  if (path === "/api/decks/save") {
+    const owner = member(s);
+    if (
+      typeof a.name !== "string" ||
+      !a.name.trim() ||
+      a.name.trim().length > 80
+    )
+      fail(400, "Give this deck a name of 1–80 characters.");
+    const name = a.name.trim(),
+      parsed = inspectDeck(a.text);
+    let id = a.id,
+      revision = 1;
+    if (id == null) {
+      id = Number(
+        query(
+          "INSERT INTO saved_decks(owner,name,list,revision) VALUES(?,?,?,1)",
+        ).run(owner, name, parsed.text).lastInsertRowid,
+      );
+    } else {
+      const row = ownedDeck(s, id);
+      deckVersion(row, a.revision);
+      revision = row.revision + 1;
+      query(
+        "UPDATE saved_decks SET name=?,list=?,revision=? WHERE owner=? AND id=?",
+      ).run(name, parsed.text, revision, owner, id);
+    }
+    return send(res, { id, name, revision, ...parsed });
+  }
+  if (path === "/api/decks/remove") {
+    const row = ownedDeck(s, a.id);
+    deckVersion(row, a.revision);
+    query("DELETE FROM saved_decks WHERE owner=? AND id=?").run(s.owner, a.id);
+    return send(res, { removed: true });
+  }
   if (path === "/api/register" || path === "/api/login") {
     throttle(req.socket.remoteAddress);
     const email =
@@ -228,11 +339,25 @@ async function api(req, res, path, url) {
     fail(409, "Your table changed. The latest position has been loaded.");
   let game;
   try {
-    if (path === "/api/new") game = createGame(a.seats, a.leader, cards, decks);
-    else {
+    if (path === "/api/new") {
+      let saved = null;
+      if (a.deckId != null) {
+        const row = ownedDeck(s, a.deckId);
+        deckVersion(row, a.deckRevision);
+        saved = inspectDeck(row.list);
+        if (!saved.playable) fail(400, saved.issues.join(" "));
+      }
+      game = createGame(
+        a.seats,
+        saved?.leader ?? a.leader,
+        gameCards,
+        decks,
+        saved,
+      );
+    } else {
       if (!row) fail(404, "No saved match.");
       game = JSON.parse(row.state);
-      move(game, a, cards);
+      move(game, a, gameCards);
     }
   } catch (e) {
     fail(e instanceof Failure ? e.code : 400, e.message);
@@ -266,7 +391,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD")
       fail(405, "Unsupported method.");
     const file = resolve(pub, "." + (path === "/" ? "/index.html" : path));
-    const front = path.match(/^\/(?:art|thumbnails)\/([A-Z0-9]+-[0-9]+)\.webp$/);
+    const front = path.match(
+      /^\/(?:art|thumbnails)\/([A-Z0-9]+-[0-9]+)\.webp$/,
+    );
     if (front && !existsSync(file) && Object.hasOwn(cards, front[1])) {
       res.writeHead(302, {
         Location:

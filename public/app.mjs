@@ -1,3 +1,4 @@
+import { openDeckBox } from "./decks.mjs";
 const $ = (s) => document.querySelector(s);
 const screen = $("#screen"),
   dialog = $("#dialog"),
@@ -21,10 +22,14 @@ let term = "",
   kind = "",
   offset = 0,
   noticeTimer;
-const card = (id) => setup.cards[id];
-const art = (id) => "/art/" + encodeURIComponent(id) + ".webp";
-const galleryArt = (id) =>
-  "/thumbnails/" + encodeURIComponent(id) + ".webp";
+let chosenDeck = null;
+const card = (id) =>
+  setup.cards[id] ?? { ...setup.cards[id.replace(/AA\d*$/, "")], id };
+const art = (id) =>
+  setup.practiceArt[id]
+    ? "https://oppp.online" + setup.practiceArt[id]
+    : "/art/" + encodeURIComponent(id) + ".webp";
+const galleryArt = (id) => "/thumbnails/" + encodeURIComponent(id) + ".webp";
 const img = (id, alt = "", other = false) =>
   `<img loading="lazy" src="${esc(other ? galleryArt(id) : art(id))}" alt="${esc(alt)}">`;
 const button = (label, act, attrs = "", cls = "") =>
@@ -62,7 +67,8 @@ function refreshAccount() {
 }
 function route() {
   page = location.hash.slice(1) || "table";
-  if (!["table", "match", "library", "guide"].includes(page)) page = "table";
+  if (!["table", "match", "library", "guide", "decks"].includes(page))
+    page = "table";
   document
     .querySelectorAll("nav a")
     .forEach((a) =>
@@ -72,6 +78,23 @@ function route() {
       ),
     );
   refreshAccount();
+  if (page === "decks")
+    return openDeckBox({
+      screen,
+      request,
+      esc,
+      notice,
+      email: state.email,
+      signIn: () => account(),
+      choose: (d) => {
+        chosenDeck = d;
+        leader = d.leader;
+        navigate("table");
+      },
+      changed: (id) => {
+        if (chosenDeck?.id === id) chosenDeck = null;
+      },
+    });
   if (page === "library") return library();
   if (page === "guide") return guide();
   if (page === "match" && state.game) return board();
@@ -99,7 +122,7 @@ function lobby() {
     <div class="ability"><span class="eyebrow">Leader ability</span><p>${esc(c.effect)}</p></div></section>
     <section class="config"><div class="eyebrow">Match setup</div><h2>Table size</h2>
     <div class="seatpicker">${[2, 3, 4].map((n) => button(n + " seats", "seats", `data-n="${n}" aria-pressed="${seats === n}"`, seats === n ? "selected" : "")).join("")}</div>
-    <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(d.name)}</strong></div>
+    <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(chosenDeck?.name ?? d.name)}</strong></div><p><a href="#decks">Choose a saved deck</a></p>
     ${button(resume ? "Resume match" : "Start match", resume ? "resume" : "new", "", "primary wide")}${resume ? button("Start a new match", "new", "", "subtle wide") : ""}</section></div>`;
 }
 function unitButton(u, i, own) {
@@ -344,6 +367,7 @@ document.addEventListener("click", async (e) => {
     index = n("index");
   switch (act) {
     case "captain":
+      chosenDeck = null;
       leader = id;
       lobby();
       break;
@@ -366,7 +390,12 @@ document.addEventListener("click", async (e) => {
         break;
       }
     case "confirmnew":
-      await mutate("new", { seats, leader });
+      await mutate("new", {
+        seats,
+        leader,
+        deckId: chosenDeck?.id,
+        deckRevision: chosenDeck?.revision,
+      });
       break;
     case "unit":
       showUnit(n("seat"), uid);
@@ -445,6 +474,7 @@ document.addEventListener("click", async (e) => {
     case "logout":
       try {
         state = await request("logout", {});
+        chosenDeck = null;
         dialog.close();
         navigate("table");
       } catch (err) {

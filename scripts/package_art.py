@@ -10,7 +10,7 @@ from sync_cards import ART, DATA, ROOT, OPPP
 CACHE = ROOT / ".cache"
 OUT = ROOT / "assets"
 UI_FILES = ("public/ui/compass.png", "public/ui/effects.css", "public/style.css",
-            "public/index.html", "public/app.mjs")
+            "public/index.html", "public/app.mjs", "public/decks.mjs")
 
 
 def put(archive, manifest, key, name, payload, **fields):
@@ -75,15 +75,21 @@ def build():
                 width=small.width, height=small.height)
         finish(full_zip, meta)
         finish(thumb_zip, thumbs)
+    for name in ("card-art", "card-thumbnails"):
+        verify_and_publish(name)
+    build_ui()
+    if meta["missing"] or thumbs["missing"]:
+        print("Missing fronts", meta["missing"], "missing thumbnails", thumbs["missing"])
+
+
+def build_ui():
+    OUT.mkdir(exist_ok=True)
     ui = {"scope": "Game identity, interface artwork, browser UI and visual effects", "files": {}}
     with ZipFile(OUT / "game-ui-effects.part", "w") as z:
         for name in UI_FILES:
             put(z, ui, name, name, (ROOT / name).read_bytes())
         finish(z, ui)
-    for name in ("card-art", "card-thumbnails", "game-ui-effects"):
-        verify_and_publish(name)
-    if meta["missing"] or thumbs["missing"]:
-        print("Missing fronts", meta["missing"], "missing thumbnails", thumbs["missing"])
+    verify_and_publish("game-ui-effects")
 
 
 if __name__ == "__main__":

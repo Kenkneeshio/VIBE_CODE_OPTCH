@@ -39,7 +39,7 @@ function power(g, p, u, cards) {
     (boost ? ability.amount : 0)
   );
 }
-export function createGame(seats, leader, cards, decks) {
+export function createGame(seats, leader, cards, decks, saved = null) {
   need(
     Number.isInteger(seats) && seats >= 2 && seats <= 4,
     "Choose two to four seats.",
@@ -59,11 +59,13 @@ export function createGame(seats, leader, cards, decks) {
   for (let i = 0; i < seats; i++) {
     const id = ids[(ids.indexOf(leader) + i) % ids.length];
     const deck = shuffle(
-      Object.entries(decks[id].cards).flatMap(([c, n]) => Array(n).fill(c)),
+      Object.entries(
+        i === 0 && saved ? saved.mainCards : decks[id].cards,
+      ).flatMap(([c, n]) => Array(n).fill(c)),
     );
     g.players.push({
       name: SEATS[i],
-      leader: unit(id, ++g.next, false),
+      leader: unit(i === 0 && saved ? saved.leaderPrint : id, ++g.next, false),
       deck,
       hand: deck.splice(-5),
       life: [],

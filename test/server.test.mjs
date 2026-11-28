@@ -63,4 +63,80 @@ test("account creation, session isolation, stale moves, logout and saved-match r
   assert.equal((await api("login", user)).body.game.phase, "main");
   const other = await api("cards?q=Monkey&kind=LEADER");
   assert.ok(other.body.total > 1);
+  await t.test(
+    "account decks persist, respect ownership and start independent games with selected printings",
+    async () => {
+      const generated = (
+        await api("decks/generate", { leader: "ST01-001", alternate: true })
+      ).body;
+      const fields = { name: "My alternate crew", text: generated.text };
+      const saved = (await api("decks/save", fields)).body;
+      assert.ok(saved.playable);
+      assert.match(saved.leaderPrint, /AA/);
+      assert.equal((await api("decks/save", fields, "")).code, 401);
+      const second = (
+        await api("decks/save", { ...fields, name: "Backup crew" })
+      ).body;
+      assert.equal((await api("decks")).body.length, 2);
+      await api(
+        "register",
+        { email: "test2@example.test", password: "another-test-password" },
+        "",
+      );
+      assert.deepEqual((await api("decks")).body, []);
+      for (const [path, data] of [
+        ["decks/save", { ...fields, id: saved.id, revision: 1 }],
+        ["decks/remove", { id: saved.id, revision: 1 }],
+        ["new", { deckId: saved.id, seats: 2, revision: 0 }],
+      ]) {
+        assert.equal((await api(path, data)).code, 404);
+      }
+      await api("logout", {});
+      await api("login", user);
+      assert.equal((await api("decks")).body.length, 2);
+      const match = await api("new", {
+        deckId: saved.id,
+        deckRevision: 1,
+        revision: 2,
+        seats: 4,
+      });
+      assert.equal(match.code, 200);
+      assert.equal(match.body.game.players[0].leader.card, saved.leaderPrint);
+      assert.equal(match.body.game.players[2].leader.card, "ST01-001");
+      const edited = await api("decks/save", {
+        ...fields,
+        id: saved.id,
+        revision: 1,
+        text: "1xOP18-001",
+      });
+      assert.equal(edited.body.playable, false);
+      assert.equal(
+        (await api("decks/save", { ...fields, id: saved.id, revision: 1 }))
+          .code,
+        409,
+      );
+      assert.equal(
+        (
+          await api("new", {
+            deckId: saved.id,
+            deckRevision: 2,
+            revision: 3,
+            seats: 2,
+          })
+        ).code,
+        400,
+      );
+      assert.equal(
+        (await api("decks/remove", { id: second.id, revision: 1 })).code,
+        200,
+      );
+      assert.equal(
+        (await api("decks/remove", { id: saved.id, revision: 2 })).code,
+        200,
+      );
+      const resumed = await api("move", { type: "keep", revision: 3 });
+      assert.equal(resumed.code, 200);
+      assert.equal(resumed.body.game.players[0].leader.card, saved.leaderPrint);
+    },
+  );
 });

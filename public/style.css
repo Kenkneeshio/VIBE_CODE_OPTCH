@@ -865,3 +865,107 @@ dialog label {
     right: 9px;
   }
 }
+.workshop {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.7fr) minmax(0, 1.7fr);
+  gap: 24px;
+  align-items: start;
+}
+.workshop aside p,
+.editor p,
+.deck-item small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+.workshop aside p,
+.editor p,
+.editor .actions {
+  margin: 12px 0;
+}
+.deck-item {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  overflow-wrap: anywhere;
+}
+.deck-item small {
+  display: block;
+  margin: 6px 0;
+}
+.deck-item .subtle {
+  padding: 6px;
+}
+.editor {
+  min-width: 0;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.editor details {
+  border-block-end: 1px solid var(--line);
+  padding: 14px 0;
+  margin: 8px 0;
+}
+.editor summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.editor details label {
+  margin: 10px 0;
+}
+.editor textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #aabbba;
+  font:
+    1rem/1.45 "Courier New",
+    monospace;
+  color: var(--ink);
+  resize: vertical;
+}
+.editor .inline-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.inline-check input {
+  width: auto;
+  margin: 0;
+}
+.print-row {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.print-row label:first-child {
+  flex: 1;
+  min-width: 150px;
+}
+.print-row label:nth-child(2) {
+  width: 75px;
+}
+.print-row button {
+  margin-bottom: 10px;
+}
+.editor .actions {
+  align-items: center;
+}
+#print-preview {
+  max-width: 100px;
+  border-radius: 5px;
+}
+.workshop + p {
+  margin-top: 10px;
+}
+@media (max-width: 700px) {
+  .workshop {
+    grid-template-columns: 1fr;
+  }
+  .editor {
+    padding: 15px;
+  }
+}

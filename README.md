@@ -8,7 +8,7 @@ A browser-based One Piece Card Game practice table for one human and one to thre
 | --- | --- |
 | [Rules and mechanics](RULES-AND-MECHANICS.md) | Single reference for play, effect timing, keyword interactions and the project's multiplayer house rules. Includes direct links to Bandai's full manuals and rulings. |
 | [Master card list](data/cards.json) | One JSON object keyed by card number. Includes effects, Triggers, costs, power, counter, Life, names, types, attributes, colors, rarity, block and printing/product records. An empty printed-stat field means that the card has no printed value for that stat. |
-| [Game art, UI and effects ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/game-ui-effects.zip) | Compass artwork, interface markup, browser interactions, styles and motion effects. |
+| [Game art, UI and effects ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/deck-workshop-v0.2.0/game-ui-effects.zip) | Compass artwork, interface markup, browser interactions, styles and motion effects. |
 | [Card art ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/card-art.zip) | OPPP print-sheet fronts under `public/art/<card number>.webp` for the inspector and table. |
 | [Card thumbnails ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/card-thumbnails.zip) | Small previews under `public/thumbnails/<card number>.webp` for the library grid. |
 
@@ -27,6 +27,10 @@ npm start
 Open [Grand Line Table on this computer](http://127.0.0.1:4197). The checkout includes the searchable English card catalog and deck lists. A fresh clone loads card thumbnails from OPPP over the internet. To cache higher-resolution fronts for the playable decks, use the importer below.
 
 ## Playing
+
+Open **My decks** to generate a 50-card list for a Leader, paste an existing OPPP list, or add cards by name and printing. An account can save multiple named decks and edit them later. Choose **Use for match** on a practice-ready deck to bring that exact list into a match against the built-in AI decks. Other catalog decks and unfinished drafts can be saved and exported for printing. General generation matches the Leader’s colors and a cost curve. Tournament restrictions and special construction effects require separate review.
+
+**Copy for OPPP** and **Download .txt** keep line order, quantities and exact art codes, including mixed copies such as `2xOP01-025` and `2xOP01-025AA1`. The picker offers the alternate arts listed by OPPP, DON!! designs and print backs. Numbered alternates use OPPP’s own labels. The browser loads alternate previews from OPPP. Refresh the print-label snapshot with `python scripts/sync_print_codes.py`. [OPPP Print](https://oppp.online/print)
 
 - Choose a captain, select two to four seats and start a match. Each deck has one Leader, 50 main-deck cards and ten available DON!!.
 - Keep your opening hand or redraw once. Select a card in hand to inspect it and pay its cost. Select a friendly card to attach DON!! or declare an attack. Defenders can use active Blockers and discard character counters.
