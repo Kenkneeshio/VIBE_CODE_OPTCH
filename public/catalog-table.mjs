@@ -75,7 +75,7 @@ function renderLobby() {
   }
   const next=seats.find(s=>computer(s)&&!ready.includes(s));
   aiTimer=setTimeout(async()=>{
-    if(el("setup").open) return;
+
     if(busy) return;
     if(next && (computer(seats[0]) || ready.includes(seats[0])) && !aiPaused) {
       el("ready-message").textContent=model.value ? "Researching the matchup and preparing "+leaders[next]+"…" : "Preparing "+leaders[next]+"…";
@@ -88,6 +88,7 @@ function renderLobby() {
 }
 function render() {
   clearTimeout(aiTimer);
+  document.querySelector(".catalog-table").classList.add("match-started");
   el("waiting-room").hidden = !obs.lobby;
   if(obs.lobby) return renderLobby();
   const team = obs.format === "2v2";
@@ -199,10 +200,10 @@ function render() {
         ["Face-up Life", p.faceUpLife],
       ]) {
         if (!cards?.length) continue;
-        const zone = document.createElement("details"),
-          heading = document.createElement("summary");
+        const zone = document.createElement("div"),
+          heading = document.createElement("h3");
         heading.textContent = label + " (" + cards.length + ")";
-        if(label==="Hand" && obs.prompt?.effectDescription==="PREGAME_MULLIGAN") zone.open=true;
+
         zone.append(
           heading,
           ...cards.map((c) => {
@@ -250,7 +251,7 @@ function render() {
   el("pause-ai").hidden = !!obs.winner;
   el("pause-ai").textContent = aiPaused ? "Resume AI" : "Pause AI";
   if (obs.winner) pause();
-  else if (computer && !aiPaused && !running && !el("setup").open)
+  else if (computer && !aiPaused && !running)
     aiTimer = setTimeout(() => move("bot", {}, true), 240);
 }
 function selection() {
@@ -411,7 +412,7 @@ async function move(action, payload, auto = false) {
       el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + model.selectedOptions[0].text;
     } else el("checkpoint").textContent = "Saving move…";
     obs = await request(action, { ...payload, revision: obs?.revision ?? null });
-    if (action === "start") { aiPaused=false; el("setup").open = false; }
+    if (action === "start") { aiPaused=false;  }
     render();
   } catch (e) {
     pause();
@@ -508,14 +509,8 @@ el("deal").onclick = () => {
   });
 };
 el("resume").onclick = () => {
-  el("setup").open = false;
+
   render();
-};
-el("setup").ontoggle = () => {
-  if (el("setup").open) {
-    pause();
-    clearTimeout(aiTimer);
-  } else if (obs) render();
 };
 try {
   const presets = (await Promise.all(["/preloaded-decks.json","/archive-decks.json"].map(url=>fetch(url).then(r=>r.json())))).flat();
@@ -551,10 +546,10 @@ try {
   if (transferred) {
     el("one").value = transferred;
     el("one").oninput();
-    el("one").closest("details").open = true;
+
     sessionStorage.removeItem("catalog-player-one");
   } else if (obs && mode === (obs.format || "1v1")) {
-    el("setup").open = false;
+
     render();
   }
   el("deal").disabled = false;

@@ -19,8 +19,8 @@ export function fieldCard(c, role) {
     const line=text("span",s.effects.map(words).join(", ")+(s.source?" from "+s.source:"")+(s.duration?" · "+words(s.duration):""));
     line.className="effect-status";caption.append(line);
   }
-  const rules=document.createElement("details");
-  rules.append(text("summary","Card text"),text("p",[c.cardNumber,c.effect,c.trigger].filter(Boolean).join(" · ")));
+  const rules=document.createElement("div");
+  rules.append(text("p",[c.cardNumber,c.effect,c.trigger].filter(Boolean).join(" · ")));
   figure.append(face,caption,rules);return figure;
 }
 let audio;
