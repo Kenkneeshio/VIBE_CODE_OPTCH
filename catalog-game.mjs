@@ -479,10 +479,23 @@ export function hydrate(snapshot, preparedDb) {
   function bot() {
     const choices = moves();
     let reason;
+    // A declined optional value changes no resources. Remember every source
+    // declined in succession so two copies cannot activate each other forever.
+    const skipped = new Set();
+    for (let i = trace.length - 1; i >= 1; i -= 2) {
+      const decision = trace[i], activation = trace[i - 1];
+      if (decision.command.choiceId !== "choose-value:0" ||
+          activation.command.type !== "ACTIVATE_EFFECT" || activation.turn !== state.turn.number) break;
+      skipped.add(activation.command.cardInstanceId + "/" + activation.command.effectId);
+    }
+    const last = trace.at(-1);
+    if (last?.turn === state.turn.number &&
+        last.command.effectId === 'activate_set_don_active_then_prohibit') {
+      skipped.add(last.command.cardInstanceId + '/' + last.command.effectId);
+    }
     for (const [cmd] of choices)
       try {
-        if (cmd.type === "ACTIVATE_EFFECT" && trace.slice(-2)[0]?.command.cardInstanceId === cmd.cardInstanceId &&
-            trace.slice(-2)[0]?.command.effectId === cmd.effectId && trace.at(-1)?.command.choiceId === "choose-value:0") continue;
+        if (cmd.type === "ACTIVATE_EFFECT" && skipped.has(cmd.cardInstanceId + "/" + cmd.effectId)) continue;
         act(revision, cmd);
         return observe();
       } catch (e) {

@@ -87,18 +87,20 @@ try {
   el("format-records").ontoggle = async () => {
     if (!el("format-records").open || el("format-rows").children.length) return;
     try {
-      const {duels,teams} = await data("/format-results.json");
+      const {duels,teams,builds} = await data("/format-results.json");
       el("format-totals").textContent = duels.games + " duels · " + teams.rounds + " team rounds · " +
         teams.partnerships + " legal partnerships. Records use seeded AI games.";
-      el("format-rows").replaceChildren(...presets.map(p => {
-        const row = document.createElement("tr"), solo = duels.records[p.leader], team = teams.records[p.leader];
-        for (const v of [p.name + " · " + p.leader, solo.wins + "–" + solo.losses, team.wins + "–" + team.losses, team.teamWins + "–" + team.teamLosses]) {
+      const record = (w,l) => (100*w/(w+l)).toFixed(1) + "% (" + w + "–" + l + ")";
+      el("format-rows").replaceChildren(...(builds || presets).map(p => {
+        const row = document.createElement("tr"), solo = duels.records[p.key || p.leader], team = teams.records[p.key || p.leader];
+        for (const v of [p.name + " · " + p.leader, record(solo.wins,solo.losses), record(team.wins,team.losses), record(team.teamWins,team.teamLosses)]) {
           const td = document.createElement("td"); td.textContent = v; row.append(td);
         }
         return row;
       }));
     } catch(e) { el("format-totals").textContent = e.message; }
   };
+  if (location.hash === "#format-records") el("format-records").open = true;
   for (const id of ["one", "two"])
     for (const p of presets)
       el(id).add(new Option(p.name + " · " + p.leader, p.leader));

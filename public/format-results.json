@@ -1,204 +1,608 @@
 {
   "duels": {
-    "games": 342,
+    "games": 1332,
     "records": {
       "OP18-060": {
-        "wins": 13,
-        "losses": 23
+        "wins": 29,
+        "losses": 43
       },
       "OP18-021": {
-        "wins": 3,
-        "losses": 33
+        "wins": 8,
+        "losses": 64
       },
       "OP18-079": {
-        "wins": 9,
-        "losses": 27
+        "wins": 17,
+        "losses": 55
       },
       "OP18-022": {
-        "wins": 28,
-        "losses": 8
+        "wins": 48,
+        "losses": 24
       },
       "OP18-041": {
-        "wins": 22,
-        "losses": 14
+        "wins": 51,
+        "losses": 21
       },
       "OP18-001": {
-        "wins": 24,
-        "losses": 12
+        "wins": 40,
+        "losses": 32
       },
       "EB05-010": {
-        "wins": 18,
-        "losses": 18
+        "wins": 35,
+        "losses": 37
       },
       "OP17-039": {
-        "wins": 25,
-        "losses": 11
+        "wins": 49,
+        "losses": 23
       },
       "OP06-022": {
-        "wins": 19,
-        "losses": 17
+        "wins": 40,
+        "losses": 32
       },
       "EB03-001": {
-        "wins": 18,
-        "losses": 18
+        "wins": 34,
+        "losses": 38
       },
       "OP11-041": {
-        "wins": 30,
-        "losses": 6
-      },
-      "OP12-041": {
-        "wins": 11,
-        "losses": 25
-      },
-      "ST10-002": {
-        "wins": 19,
-        "losses": 17
-      },
-      "OP07-097": {
-        "wins": 11,
-        "losses": 25
-      },
-      "OP09-042": {
-        "wins": 21,
+        "wins": 57,
         "losses": 15
       },
+      "OP12-041": {
+        "wins": 14,
+        "losses": 58
+      },
+      "ST10-002": {
+        "wins": 28,
+        "losses": 44
+      },
+      "OP07-097": {
+        "wins": 16,
+        "losses": 56
+      },
+      "OP09-042": {
+        "wins": 40,
+        "losses": 32
+      },
       "OP14-041": {
-        "wins": 18,
-        "losses": 18
+        "wins": 34,
+        "losses": 38
       },
       "OP13-003": {
-        "wins": 24,
-        "losses": 12
+        "wins": 54,
+        "losses": 18
       },
       "OP13-079": {
         "wins": 2,
-        "losses": 34
+        "losses": 70
       },
       "OP12-020": {
-        "wins": 27,
-        "losses": 9
+        "wins": 44,
+        "losses": 28
+      },
+      "archive/EB03-001": {
+        "wins": 25,
+        "losses": 47
+      },
+      "archive/OP16-079": {
+        "wins": 45,
+        "losses": 27
+      },
+      "archive/OP12-041": {
+        "wins": 24,
+        "losses": 48
+      },
+      "archive/OP12-020": {
+        "wins": 47,
+        "losses": 25
+      },
+      "archive/ST12-001": {
+        "wins": 40,
+        "losses": 32
+      },
+      "archive/PRB01-001": {
+        "wins": 59,
+        "losses": 13
+      },
+      "archive/OP06-022": {
+        "wins": 37,
+        "losses": 35
+      },
+      "archive/OP13-003": {
+        "wins": 59,
+        "losses": 13
+      },
+      "archive/OP09-042": {
+        "wins": 40,
+        "losses": 32
+      },
+      "archive/OP11-040": {
+        "wins": 40,
+        "losses": 32
+      },
+      "archive/ST10-002": {
+        "wins": 42,
+        "losses": 30
+      },
+      "archive/OP13-079": {
+        "wins": 11,
+        "losses": 61
+      },
+      "archive/OP18-001": {
+        "wins": 39,
+        "losses": 33
+      },
+      "archive/OP18-060": {
+        "wins": 25,
+        "losses": 47
+      },
+      "archive/OP18-021": {
+        "wins": 7,
+        "losses": 65
+      },
+      "archive/OP18-022": {
+        "wins": 41,
+        "losses": 31
+      },
+      "archive/OP18-041": {
+        "wins": 52,
+        "losses": 20
+      },
+      "archive/OP18-079": {
+        "wins": 59,
+        "losses": 13
       }
     }
   },
   "teams": {
-    "partnerships": 163,
-    "rounds": 326,
-    "duels": 652,
+    "partnerships": 625,
+    "rounds": 1250,
+    "duels": 2500,
     "records": {
       "OP18-060": {
-        "wins": 24,
-        "losses": 48,
-        "teamWins": 27,
-        "teamLosses": 45
+        "wins": 76,
+        "losses": 64,
+        "teamWins": 73,
+        "teamLosses": 67
       },
       "OP18-021": {
-        "wins": 1,
-        "losses": 71,
-        "teamWins": 20,
-        "teamLosses": 52
+        "wins": 28,
+        "losses": 112,
+        "teamWins": 44,
+        "teamLosses": 96
       },
       "OP18-079": {
-        "wins": 38,
-        "losses": 34,
-        "teamWins": 33,
-        "teamLosses": 39
+        "wins": 67,
+        "losses": 73,
+        "teamWins": 67,
+        "teamLosses": 73
       },
       "OP18-022": {
-        "wins": 38,
-        "losses": 30,
-        "teamWins": 36,
-        "teamLosses": 32
+        "wins": 45,
+        "losses": 85,
+        "teamWins": 59,
+        "teamLosses": 71
       },
       "OP18-041": {
-        "wins": 47,
-        "losses": 17,
-        "teamWins": 36,
-        "teamLosses": 28
+        "wins": 100,
+        "losses": 30,
+        "teamWins": 84,
+        "teamLosses": 46
       },
       "OP18-001": {
-        "wins": 42,
-        "losses": 22,
-        "teamWins": 37,
-        "teamLosses": 27
+        "wins": 84,
+        "losses": 50,
+        "teamWins": 76,
+        "teamLosses": 58
       },
       "EB05-010": {
-        "wins": 45,
-        "losses": 25,
-        "teamWins": 37,
-        "teamLosses": 33
+        "wins": 70,
+        "losses": 66,
+        "teamWins": 69,
+        "teamLosses": 67
       },
       "OP17-039": {
-        "wins": 54,
-        "losses": 10,
-        "teamWins": 42,
-        "teamLosses": 22
+        "wins": 76,
+        "losses": 52,
+        "teamWins": 70,
+        "teamLosses": 58
       },
       "OP06-022": {
-        "wins": 60,
-        "losses": 14,
-        "teamWins": 48,
-        "teamLosses": 26
+        "wins": 67,
+        "losses": 69,
+        "teamWins": 68,
+        "teamLosses": 68
       },
       "EB03-001": {
-        "wins": 24,
-        "losses": 40,
-        "teamWins": 33,
-        "teamLosses": 31
+        "wins": 68,
+        "losses": 64,
+        "teamWins": 74,
+        "teamLosses": 58
       },
       "OP11-041": {
-        "wins": 51,
-        "losses": 21,
-        "teamWins": 49,
-        "teamLosses": 23
+        "wins": 126,
+        "losses": 14,
+        "teamWins": 99,
+        "teamLosses": 41
       },
       "OP12-041": {
-        "wins": 13,
-        "losses": 57,
-        "teamWins": 27,
-        "teamLosses": 43
+        "wins": 42,
+        "losses": 90,
+        "teamWins": 58,
+        "teamLosses": 74
       },
       "ST10-002": {
-        "wins": 31,
-        "losses": 41,
-        "teamWins": 35,
-        "teamLosses": 37
+        "wins": 93,
+        "losses": 39,
+        "teamWins": 82,
+        "teamLosses": 50
       },
       "OP07-097": {
-        "wins": 19,
-        "losses": 51,
-        "teamWins": 31,
-        "teamLosses": 39
+        "wins": 77,
+        "losses": 73,
+        "teamWins": 73,
+        "teamLosses": 77
       },
       "OP09-042": {
-        "wins": 28,
-        "losses": 36,
-        "teamWins": 31,
-        "teamLosses": 33
+        "wins": 69,
+        "losses": 57,
+        "teamWins": 65,
+        "teamLosses": 61
       },
       "OP14-041": {
-        "wins": 36,
-        "losses": 32,
-        "teamWins": 32,
-        "teamLosses": 36
+        "wins": 74,
+        "losses": 64,
+        "teamWins": 75,
+        "teamLosses": 63
       },
       "OP13-003": {
-        "wins": 53,
-        "losses": 11,
-        "teamWins": 41,
-        "teamLosses": 23
+        "wins": 105,
+        "losses": 31,
+        "teamWins": 88,
+        "teamLosses": 48
       },
       "OP13-079": {
-        "wins": 1,
-        "losses": 69,
-        "teamWins": 17,
-        "teamLosses": 53
+        "wins": 2,
+        "losses": 130,
+        "teamWins": 37,
+        "teamLosses": 95
       },
       "OP12-020": {
-        "wins": 47,
+        "wins": 85,
+        "losses": 53,
+        "teamWins": 73,
+        "teamLosses": 65
+      },
+      "archive/EB03-001": {
+        "wins": 35,
+        "losses": 99,
+        "teamWins": 54,
+        "teamLosses": 80
+      },
+      "archive/OP16-079": {
+        "wins": 82,
+        "losses": 54,
+        "teamWins": 81,
+        "teamLosses": 55
+      },
+      "archive/OP12-041": {
+        "wins": 30,
+        "losses": 100,
+        "teamWins": 49,
+        "teamLosses": 81
+      },
+      "archive/OP12-020": {
+        "wins": 79,
+        "losses": 57,
+        "teamWins": 72,
+        "teamLosses": 64
+      },
+      "archive/ST12-001": {
+        "wins": 71,
+        "losses": 73,
+        "teamWins": 68,
+        "teamLosses": 76
+      },
+      "archive/PRB01-001": {
+        "wins": 125,
         "losses": 23,
+        "teamWins": 102,
+        "teamLosses": 46
+      },
+      "archive/OP06-022": {
+        "wins": 81,
+        "losses": 57,
+        "teamWins": 71,
+        "teamLosses": 67
+      },
+      "archive/OP13-003": {
+        "wins": 91,
+        "losses": 37,
+        "teamWins": 75,
+        "teamLosses": 53
+      },
+      "archive/OP09-042": {
+        "wins": 66,
+        "losses": 60,
+        "teamWins": 66,
+        "teamLosses": 60
+      },
+      "archive/OP11-040": {
+        "wins": 75,
+        "losses": 61,
+        "teamWins": 72,
+        "teamLosses": 64
+      },
+      "archive/ST10-002": {
+        "wins": 59,
+        "losses": 73,
+        "teamWins": 63,
+        "teamLosses": 69
+      },
+      "archive/OP13-079": {
+        "wins": 8,
+        "losses": 126,
+        "teamWins": 35,
+        "teamLosses": 99
+      },
+      "archive/OP18-001": {
+        "wins": 75,
+        "losses": 57,
+        "teamWins": 69,
+        "teamLosses": 63
+      },
+      "archive/OP18-060": {
+        "wins": 48,
+        "losses": 90,
+        "teamWins": 55,
+        "teamLosses": 83
+      },
+      "archive/OP18-021": {
+        "wins": 13,
+        "losses": 127,
         "teamWins": 40,
-        "teamLosses": 30
+        "teamLosses": 100
+      },
+      "archive/OP18-022": {
+        "wins": 66,
+        "losses": 68,
+        "teamWins": 66,
+        "teamLosses": 68
+      },
+      "archive/OP18-041": {
+        "wins": 78,
+        "losses": 46,
+        "teamWins": 65,
+        "teamLosses": 59
+      },
+      "archive/OP18-079": {
+        "wins": 64,
+        "losses": 76,
+        "teamWins": 63,
+        "teamLosses": 77
       }
     }
-  }
+  },
+  "builds": [
+    {
+      "key": "OP18-060",
+      "name": "Saint Gunko",
+      "folder": "OP18",
+      "leader": "OP18-060"
+    },
+    {
+      "key": "OP18-021",
+      "name": "Franky",
+      "folder": "OP18",
+      "leader": "OP18-021"
+    },
+    {
+      "key": "OP18-079",
+      "name": "Spandam",
+      "folder": "OP18",
+      "leader": "OP18-079"
+    },
+    {
+      "key": "OP18-022",
+      "name": "Monkey D. Luffy",
+      "folder": "OP18",
+      "leader": "OP18-022"
+    },
+    {
+      "key": "OP18-041",
+      "name": "Ms. All Sunday",
+      "folder": "OP18",
+      "leader": "OP18-041"
+    },
+    {
+      "key": "OP18-001",
+      "name": "Karoo",
+      "folder": "OP18",
+      "leader": "OP18-001"
+    },
+    {
+      "key": "EB05-010",
+      "name": "Nico Robin",
+      "folder": "EB05",
+      "leader": "EB05-010"
+    },
+    {
+      "key": "OP17-039",
+      "name": "Rocks D. Xebec",
+      "folder": "OP17",
+      "leader": "OP17-039"
+    },
+    {
+      "key": "OP06-022",
+      "name": "Yamato",
+      "folder": "Returning",
+      "leader": "OP06-022"
+    },
+    {
+      "key": "EB03-001",
+      "name": "Nefeltari Vivi",
+      "folder": "Returning",
+      "leader": "EB03-001"
+    },
+    {
+      "key": "OP11-041",
+      "name": "Nami",
+      "folder": "Returning",
+      "leader": "OP11-041"
+    },
+    {
+      "key": "OP12-041",
+      "name": "Sanji",
+      "folder": "Returning",
+      "leader": "OP12-041"
+    },
+    {
+      "key": "ST10-002",
+      "name": "Monkey D. Luffy",
+      "folder": "Returning",
+      "leader": "ST10-002"
+    },
+    {
+      "key": "OP07-097",
+      "name": "Vegapunk",
+      "folder": "Returning",
+      "leader": "OP07-097"
+    },
+    {
+      "key": "OP09-042",
+      "name": "Buggy",
+      "folder": "Returning",
+      "leader": "OP09-042"
+    },
+    {
+      "key": "OP14-041",
+      "name": "Boa Hancock",
+      "folder": "Returning",
+      "leader": "OP14-041"
+    },
+    {
+      "key": "OP13-003",
+      "name": "Gol D. Roger",
+      "folder": "Returning",
+      "leader": "OP13-003"
+    },
+    {
+      "key": "OP13-079",
+      "name": "Imu",
+      "folder": "Returning",
+      "leader": "OP13-079"
+    },
+    {
+      "key": "OP12-020",
+      "name": "Roronoa Zoro",
+      "folder": "Returning",
+      "leader": "OP12-020"
+    },
+    {
+      "key": "archive/EB03-001",
+      "name": "Nefeltari Vivi · Alabasta Rush",
+      "folder": "English Standard archive",
+      "leader": "EB03-001"
+    },
+    {
+      "key": "archive/OP16-079",
+      "name": "Yamato · Wano revival",
+      "folder": "English Standard archive",
+      "leader": "OP16-079"
+    },
+    {
+      "key": "archive/OP12-041",
+      "name": "Sanji · Straw Hat events",
+      "folder": "English Standard archive",
+      "leader": "OP12-041"
+    },
+    {
+      "key": "archive/OP12-020",
+      "name": "Roronoa Zoro · Slash and restand",
+      "folder": "English Standard archive",
+      "leader": "OP12-020"
+    },
+    {
+      "key": "archive/ST12-001",
+      "name": "Roronoa Zoro & Sanji · Bounce and restand",
+      "folder": "English Standard archive",
+      "leader": "ST12-001"
+    },
+    {
+      "key": "archive/PRB01-001",
+      "name": "Sanji · Red Rush",
+      "folder": "English Standard archive",
+      "leader": "PRB01-001"
+    },
+    {
+      "key": "archive/OP06-022",
+      "name": "Yamato · Double Attack and Big Mom",
+      "folder": "English Standard archive",
+      "leader": "OP06-022"
+    },
+    {
+      "key": "archive/OP13-003",
+      "name": "Gol D. Roger · Roger Pirates ramp",
+      "folder": "English Standard archive",
+      "leader": "OP13-003"
+    },
+    {
+      "key": "archive/OP09-042",
+      "name": "Buggy · Mihawk and Cross Guild",
+      "folder": "English Standard archive",
+      "leader": "OP09-042"
+    },
+    {
+      "key": "archive/OP11-040",
+      "name": "Monkey D. Luffy · Sanji and Roger ramp",
+      "folder": "English Standard archive",
+      "leader": "OP11-040"
+    },
+    {
+      "key": "archive/ST10-002",
+      "name": "Monkey D. Luffy · Extra-turn Luffy",
+      "folder": "English Standard archive",
+      "leader": "ST10-002"
+    },
+    {
+      "key": "archive/OP13-079",
+      "name": "Imu · Five Elders",
+      "folder": "English Standard archive",
+      "leader": "OP13-079"
+    },
+    {
+      "key": "archive/OP18-001",
+      "name": "Karoo · Alabasta Duck Rush",
+      "folder": "English Standard archive",
+      "leader": "OP18-001"
+    },
+    {
+      "key": "archive/OP18-060",
+      "name": "Saint Gunko · Holy Knights revival",
+      "folder": "English Standard archive",
+      "leader": "OP18-060"
+    },
+    {
+      "key": "archive/OP18-021",
+      "name": "Franky · Water Seven stages",
+      "folder": "English Standard archive",
+      "leader": "OP18-021"
+    },
+    {
+      "key": "archive/OP18-022",
+      "name": "Monkey D. Luffy · Water Seven restand",
+      "folder": "English Standard archive",
+      "leader": "OP18-022"
+    },
+    {
+      "key": "archive/OP18-041",
+      "name": "Ms. All Sunday · Baroque Works trades",
+      "folder": "English Standard archive",
+      "leader": "OP18-041"
+    },
+    {
+      "key": "archive/OP18-079",
+      "name": "Spandam · CP9 Life control",
+      "folder": "English Standard archive",
+      "leader": "OP18-079"
+    }
+  ]
 }
