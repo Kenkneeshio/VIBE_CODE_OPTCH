@@ -242,6 +242,9 @@ test(
           const next = await measured(first, "catalog-match/start", {...teamStart, revision}, cookie);
           cookie ||= next.cookie;
           revision = next.body.revision;
+          for(const seat of next.body.lobby.seats)
+            await measured(second,"catalog-match/ready",{seat,revision},cookie);
+          await new Promise(resolve=>setTimeout(resolve,2050));
           const step = await measured(second, "catalog-match/bot", {revision}, cookie);
           assert.equal(step.body.activeTable, 2);
           const step2 = await measured(first, "catalog-match/bot", {revision:step.body.revision}, cookie);

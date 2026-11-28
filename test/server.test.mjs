@@ -43,11 +43,24 @@ test("account creation, session isolation, stale moves, logout and saved-match r
       cookie = r.headers.get("set-cookie").split(";")[0];
     return { code: r.status, body: await r.json() };
   }
+  async function readyAll(started) {
+    const revision=started.body.revision;
+    assert.deepEqual(started.body.legalActions,[]);
+    assert.equal((await api("catalog-match/bot",{revision})).code,409);
+    for(const seat of started.body.lobby.seats) {
+      const r=await api("catalog-match/ready",{revision,seat});
+      assert.equal(r.code,200);
+    }
+    assert.equal((await api("catalog-match/bot",{revision})).code,409);
+    await new Promise(resolve=>setTimeout(resolve,2050));
+    return (await api("catalog-match/state")).body;
+  }
   await t.test("catalog match persists across requests and rejects stale or foreign moves", async () => {
     const a=(await api("decks/generate",{leader:"OP01-031"})).body;
     const b=(await api("decks/generate",{leader:"ST01-001"})).body;
     const started=await api("catalog-match/start",{one:a.text,two:b.text});
     assert.equal(started.code,200);
+    started.body=await readyAll(started);
     const command={revision:started.body.revision,actionId:started.body.legalActions[0].actionId};
     assert.equal((await api("catalog-match/state",undefined,"")).body,null);
     const played=await api("catalog-match/act",command);
@@ -65,6 +78,7 @@ test("account creation, session isolation, stale moves, logout and saved-match r
       assert.equal((await api("catalog-match/start",input)).code,400);
     const opened = await api("catalog-match/start",{format:"2v2",one,two,three,four,round:2});
     assert.equal(opened.code,200);
+    opened.body=await readyAll(opened);
     assert.equal(opened.body.tables[1].points,3);
     assert.equal((await api("catalog-match/start",{format:"2v2",one,two,three,four,revision:null})).code,409);
     const action={revision:opened.body.revision,actionId:opened.body.legalActions[0].actionId};

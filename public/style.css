@@ -1115,3 +1115,7 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 .match-table .unit {position:relative;}
 .unit-overlay {position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-style:normal;color:white;background:#071019ea;border-radius:3px;padding:2px;}
 .benchmark-table { max-width: 100%; overflow-x: auto; }
+#waiting-room { margin: 1rem 0; padding: clamp(1rem, 4vw, 2.5rem); border: 1px solid #476079; border-radius: 12px; background: #132233; }
+#waiting-room h2 { margin-top: 0; }
+#ready-seats { display: flex; flex-wrap: wrap; gap: .5rem; }
+#ready-seats button:disabled { opacity: .85; }

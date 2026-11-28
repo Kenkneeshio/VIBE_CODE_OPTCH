@@ -119,3 +119,11 @@ On the catalog match table, select a Codex model under **AI opponent** to play t
 To enable Codex on a trusted LAN server, set `GAME_CODEX_BIN` to the absolute path of the signed-in Codex CLI executable before starting the server. On Windows use the native `codex.exe`. Each decision receives the active player's view and a numbered list of game actions. The server checks the selected action against the saved revision before committing it.
 
 The catalog table checkpoints every accepted move, including unresolved card prompts. Reopen the same URL in the same browser to resume. Guests need their session cookie. Starting a replacement match overwrites the current checkpoint.
+
+### Match preparation for API and MCP players
+
+A new catalog match opens in a saved ready room. The controlling client has one match session and can submit readiness for each seat. Use the same session cookie for all REST calls. Seats are p1 and p2 in a duel, or A1, B1, A2 and B2 in a team round.
+
+1. Start the match, then GET `/api/catalog-match/briefing?seat=p2` (MCP tool `briefing`). The response includes every registered list, quantities, card text and stats, research instructions and that seat's saved plan.
+2. An external player uses its own search tool, analyzes the matchup, and POSTs `/api/catalog-match/ready` with `revision`, `seat` and its `plan` including source links (MCP tool `ready`). For a server-run Codex seat, provide `model` instead of a plan. Human and built-in seats can accept without notes.
+3. Poll `state` (MCP `observe`). Gameplay unlocks two seconds after every seat accepts. The lobby survives browser reconnects. For later decisions combine the seat's briefing and strategy with its current observation and legal actions. Server-run Codex receives these together automatically.

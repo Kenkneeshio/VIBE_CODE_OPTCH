@@ -42,8 +42,44 @@ model.onchange = () => {
   pause();
   if (obs) render();
 };
+function renderLobby() {
+  const {seats, ready, leaders, startsAt} = obs.lobby;
+  const computer = seat => el("driver").value === "first" && seat !== seats[0];
+  el("driver-label").hidden = false;
+  for(const id of ["scoreboard","match-history","step","auto","pause-ai","forfeit","debug"]) el(id).hidden=true;
+  for(const id of ["board","actions","selection"]) el(id).replaceChildren();
+  el("status").textContent = "";
+  el("checkpoint").textContent = "Lobby saved";
+  el("ready-message").textContent = startsAt ? "All players ready. Dealing shortly…" :
+    "Confirm each seat to begin. AI seats prepare automatically.";
+  el("ready-seats").replaceChildren(...seats.map((seat,i)=>{
+    const button=document.createElement("button");
+    button.textContent="Player #"+(i+1)+": "+leaders[seat]+" · "+(ready.includes(seat)?"Ready":computer(seat)?"AI preparing":"Accept ready");
+    button.disabled=ready.includes(seat)||computer(seat);
+    button.onclick=()=>move("ready",{seat});
+    return button;
+  }));
+  if(aiPaused && seats.some(s=>computer(s)&&!ready.includes(s))) {
+    const retry=document.createElement("button"); retry.textContent="Retry AI preparation";
+    retry.onclick=()=>{aiPaused=false; render();}; el("ready-seats").append(retry); return;
+  }
+  const next=seats.find(s=>computer(s)&&!ready.includes(s));
+  aiTimer=setTimeout(async()=>{
+    if(el("setup").open) return;
+    if(busy) return;
+    if(next && ready.includes(seats[0]) && !aiPaused) {
+      el("ready-message").textContent=model.value ? "Researching the matchup and preparing "+leaders[next]+"…" : "Preparing "+leaders[next]+"…";
+      await move("ready",{seat:next,model:model.value},true);
+    } else {
+      try { obs=await request("state"); render(); }
+      catch { el("status").textContent="Connection interrupted. Reopen the match to resume."; }
+    }
+  },startsAt?Math.max(50,startsAt-Date.now()+40):800);
+}
 function render() {
   clearTimeout(aiTimer);
+  el("waiting-room").hidden = !obs.lobby;
+  if(obs.lobby) return renderLobby();
   const team = obs.format === "2v2";
   const computer =
     el("driver").value === "first" && obs.activePlayer !== (team ? "A1" : "p1");
@@ -359,7 +395,7 @@ async function move(action, payload, auto = false) {
       el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + model.selectedOptions[0].text;
     } else el("checkpoint").textContent = "Saving move…";
     obs = await request(action, { ...payload, revision: obs?.revision ?? null });
-    if (action === "start") el("setup").open = false;
+    if (action === "start") { aiPaused=false; el("setup").open = false; }
     render();
   } catch (e) {
     pause();
@@ -396,7 +432,7 @@ el("driver").value =
 el("driver").onchange = () => {
   localStorage.setItem("catalog-seat-control", el("driver").value);
   pause();
-  render();
+  if(obs) render();
 };
 el("forfeit").onclick = () => {
   pause();

@@ -1,3 +1,4 @@
+import { lobbyFor, briefing, accept, waiting, lobbyView } from "../match-lobby.mjs";
 import { createCatalogMatch, coverage, catalogDeck } from "../catalog-game.mjs";
 import { createTeamMatch } from "../team-match.mjs";
 import { createInterface } from "node:readline";
@@ -10,6 +11,8 @@ const statistics = JSON.parse(
 const string = { type: "string" },
   integer = { type: "integer" };
 const definitions = [
+  ["briefing","Read all deck lists, matchup card data, research instructions and your saved plan",{seat:string}],
+  ["ready","Accept ready for your seat after researching. Supply your strategy and source URLs as plan.",{seat:string,plan:string}],
   [
     "start_team",
     "Start a Store 2v2 round with OPPP lists for A1, B1, A2 and B2",
@@ -54,7 +57,7 @@ const definitions = [
   ["finish", "Run remaining AI decisions to a winner", {}],
   ["trace", "Read the sequence of decisions and debug errors", {}],
 ];
-let match,
+let match, lobby,
   errors = [];
 async function call(name, p) {
   if (name === "audit") {
@@ -80,6 +83,7 @@ async function call(name, p) {
       catalogDeck(
         readDeck(text, catalog, prints, new Set(Object.keys(catalog))),
       );
+    lobby=lobbyFor((name==="start_team"?[p.a1,p.b1,p.a2,p.b2]:[p.one,p.two]).map(toDeck));
     match =
       name === "start_team"
         ? createTeamMatch(
@@ -89,10 +93,11 @@ async function call(name, p) {
           )
         : createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed);
     errors = [];
-    return match.observe();
+    return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
   if (name === "catalog_command") {
     if (!match?.command) throw Error("Start a catalog match first");
+    if(waiting(lobby)) throw Error("Waiting for all seats and the countdown.");
     match.command(p.revision, p.command);
     return match.observe();
   }
@@ -102,6 +107,7 @@ async function call(name, p) {
       throw Error("Supply two preload leader IDs and a seed");
     if (name === "start_variant" && !statistics[p.p1]?.promising)
       throw Error("No promoted variant for this leader");
+    lobby=lobbyFor([name==="start_variant"?tuned(decks[p.p1],statistics[p.p1]):decks[p.p1],decks[p.p2]]);
     match = game(
       name === "start_variant"
         ? tuned(decks[p.p1], statistics[p.p1])
@@ -113,10 +119,19 @@ async function call(name, p) {
       ["p1", "p2"],
     );
     errors = [];
-    return match.observe();
+    return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
   if (!match) throw Error("Start a match first");
-  if (name === "observe") return match.observe();
+  if(name==="briefing") return briefing(lobby,p.seat);
+  if(name==="ready") accept(lobby,p.seat,p.plan);
+  if(waiting(lobby)) {
+    if(name==="observe"||name==="ready") return lobbyView(lobby,match.observe().revision);
+    throw Error("Waiting for all seats and the countdown.");
+  }
+  if (name === "observe" || name==="ready") {
+    const view=match.observe();
+    return {...view, strategy:lobby.plans[view.activePlayer]};
+  }
   if (name === "trace") return { moves: match.trace, errors };
   if (name === "act") return match.act(p.revision, p.actionId);
   if (name === "step")

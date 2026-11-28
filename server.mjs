@@ -1,4 +1,5 @@
-import { codexModels, chooseCodexMove } from "./codex-opponent.mjs";
+import { lobbyFor, briefing, waiting, accept, lobbyView } from "./match-lobby.mjs";
+import { codexModels, chooseCodexMove, prepareCodex } from "./codex-opponent.mjs";
 import { createCatalogMatch, catalogDeck, coverage } from "./catalog-game.mjs";
 import { createTeamMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
@@ -311,24 +312,36 @@ async function catalogMatchApi(req, res, path, a) {
   const action = path.slice("/api/catalog-match/".length);
   if (req.method === "GET" && action === "coverage")
     return sendCached(req, res, catalogGaps);
-  if (req.method === "GET" && action === "state") {
+  if (req.method === "GET" && ["state","briefing"].includes(action)) {
     const owner = (await session(req))?.owner;
     const row =
       owner &&
       (await db.one("SELECT state FROM catalog_matches WHERE owner=?", owner));
-    return send(res, row ? loggedView(restoreMatch(JSON.parse(row.state))) : null);
+    if (!row) return send(res,null);
+    const saved = JSON.parse(row.state);
+    if(action==="briefing") {
+      try { return send(res,briefing(saved.lobby,new URL(req.url,"http://localhost").searchParams.get("seat"))); }
+      catch(e) { fail(400,e.message); }
+    }
+    return send(res,waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved)));
   }
-  if (req.method !== "POST" || !["start", "act", "bot"].includes(action))
+  if (req.method !== "POST" || !["start", "act", "bot","ready"].includes(action))
     fail(404, "Unknown catalog match action");
-  let modelAction;
-  if (action === "bot" && a.model) {
+  let modelAction, plan=a.plan ?? "";
+  if (["bot","ready"].includes(action) && a.model) {
     const owner = (await session(req))?.owner;
     const row = owner && await db.one("SELECT revision,state FROM catalog_matches WHERE owner=?", owner);
     if (!row || row.revision !== a.revision) fail(409, "Reload the saved match.");
     if (!codexModels.includes(a.model)) fail(400, "Unknown Codex model.");
-    const view = restoreMatch(JSON.parse(row.state)).observe();
+    const saved = JSON.parse(row.state);
+    if(action==="bot" && waiting(saved.lobby)) fail(409,"Waiting for players to be ready.");
+    const view = restoreMatch(saved).observe();
     if (view.winner) fail(409, "Match complete.");
-    try { modelAction = await chooseCodexMove(a.model, view); }
+    try {
+      if(action==="ready") {
+        if(!saved.lobby?.ready.includes(a.seat)) plan=await prepareCodex(a.model,briefing(saved.lobby,a.seat));
+      } else modelAction = await chooseCodexMove(a.model, view,saved.lobby ? briefing(saved.lobby,view.activePlayer) : undefined);
+    }
     catch (e) { fail(422, e.message); }
   }
   const result = await db.transaction(async (tx) => {
@@ -348,7 +361,7 @@ async function catalogMatchApi(req, res, path, a) {
       fail(409, "The match changed. Reload the table.");
     if (action !== "start" && (!row || a.revision !== row.revision))
       fail(409, "The match changed. Reload the table.");
-    let m;
+    let m, lobby;
     try {
       if (action === "start") {
         const mode = a.format ?? "1v1";
@@ -357,14 +370,19 @@ async function catalogMatchApi(req, res, path, a) {
         if (mode === "1v1" && (a.three !== undefined || a.four !== undefined))
           throw Error("A 1v1 duel takes exactly two decks.");
         const lists = (mode === "2v2" ? [a.one, a.two, a.three, a.four] : [a.one, a.two]).map(text=>catalogDeck(inspectDeck(text)));
+        lobby=lobbyFor(lists);
         const seed = randomBytes(16).toString("hex");
         m = mode === "2v2" ? createTeamMatch(...lists, seed, a.round) : createCatalogMatch(...lists, seed);
         const initial = m.snapshot();
         initial.revision = (row?.revision ?? -1) + 1;
         m = restoreMatch(initial);
       } else {
-        m = restoreMatch(JSON.parse(row.state));
-        if (modelAction) m.act(a.revision, modelAction);
+        const saved=JSON.parse(row.state);
+        lobby=saved.lobby;
+        m=restoreMatch(saved);
+        if(action==="ready") accept(lobby,a.seat,plan);
+        else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
+        else if (modelAction) m.act(a.revision, modelAction);
         else if (action === "bot") m.bot();
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
@@ -373,6 +391,7 @@ async function catalogMatchApi(req, res, path, a) {
       fail(e instanceof Failure ? e.code : 400, e.message);
     }
     const snap = m.snapshot();
+    if(lobby) snap.lobby=lobby;
     const encoded = JSON.stringify(snap);
     const saved = row
       ? await tx.one("UPDATE catalog_matches SET revision=?,state=? WHERE owner=? AND revision=? RETURNING revision",
@@ -380,7 +399,9 @@ async function catalogMatchApi(req, res, path, a) {
       : await tx.one("INSERT INTO catalog_matches(owner,revision,state) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING RETURNING revision",
         s.owner, snap.revision, encoded);
     if (!saved) fail(409, "The match changed. Reload the table.");
-    return { token: s.token, view: loggedView(m) };
+    const view = waiting(lobby) ? lobbyView(lobby,snap.revision) : loggedView(m);
+
+    return { token: s.token, view };
   });
   if (result.token) setCookie(res, result.token);
   return send(res, result.view);
