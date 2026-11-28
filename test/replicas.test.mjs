@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -49,9 +49,11 @@ async function api(server, path, data, cookie = "") {
     method: data ? "POST" : "GET",
     headers: { "Content-Type": "application/json", Cookie: cookie },
     body: data ? JSON.stringify(data) : undefined,
+    signal: AbortSignal.timeout(6000),
   });
   return {
     status: response.status,
+    retryAfter: response.headers.get("Retry-After"),
     body: await response.json(),
     cookie: response.headers.get("set-cookie")?.split(";")[0],
   };
@@ -157,6 +159,56 @@ test(
       ]);
     }
     assert.equal((await ok(b, "state", null, account)).body.revision, 2);
+    await t.test(
+      "new-match overflow leaves capacity for an existing turn",
+      async () => {
+        const limited = await startServer(
+          { ...pgEnv, PG_POOL_MAX: "2", API_QUEUE_LIMIT: "2" },
+          running,
+        );
+        const live = (await ok(limited, "new", newMatch)).cookie;
+        const lock = new Client({ connectionString: url.href });
+        await lock.connect();
+        let starts = [];
+        try {
+          await lock.query("BEGIN");
+          const token = guest.slice("table=".length);
+          const key = createHash("sha256").update(token).digest("hex");
+          assert.equal(
+            (
+              await lock.query(
+                "SELECT key FROM sessions WHERE key=$1 FOR UPDATE",
+                [key],
+              )
+            ).rowCount,
+            1,
+          );
+          starts = Array.from({ length: 10 }, () =>
+            api(limited, "new", { ...newMatch, revision: 1 }, guest),
+          );
+          const overflow = await Promise.race(starts);
+          assert.equal(overflow.status, 503);
+          assert.equal(overflow.retryAfter, "2");
+          assert.equal(
+            (await ok(limited, "move", { type: "keep", revision: 1 }, live))
+              .body.revision,
+            2,
+          );
+        } finally {
+          await lock.query("ROLLBACK");
+          await lock.end();
+        }
+        const outcomes = await Promise.all(starts);
+        assert.equal(outcomes.filter((r) => r.status === 200).length, 1);
+        assert.ok(outcomes.filter((r) => r.status === 503).length >= 7);
+        assert.ok(outcomes.every((r) => [200, 409, 503].includes(r.status)));
+        assert.equal(
+          (await ok(limited, "state", null, guest)).body.revision,
+          2,
+        );
+        await stop(limited.child);
+      },
+    );
     const durations = [];
     async function measured(...args) {
       const start = performance.now();

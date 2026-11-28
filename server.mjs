@@ -1,4 +1,5 @@
 import http from "node:http";
+import { Admission } from "./admission.mjs";
 import { openStore } from "./storage.mjs";
 import { stat } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
@@ -39,10 +40,15 @@ for (const code of Object.keys(practiceArt))
   gameCards[code] = cards[baseCode(code)];
 if (process.env.STORAGE_MODE === "postgres" && !process.env.DATABASE_URL)
   throw Error("DATABASE_URL is required for PostgreSQL.");
+const poolSize = Number(process.env.PG_POOL_MAX || 5);
+const admission = new Admission(
+  poolSize,
+  Number(process.env.API_QUEUE_LIMIT ?? 64),
+);
 const db = await openStore({
   url: process.env.DATABASE_URL,
   dataDir,
-  poolSize: Number(process.env.PG_POOL_MAX || 5),
+  poolSize,
 });
 const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
 if (!Number.isSafeInteger(proxyHops) || proxyHops < 0)
@@ -257,6 +263,29 @@ const searchIndex = Object.values(cards).map((card) => ({
   text: (card.id + " " + card.name + " " + card.color).toLowerCase(),
 }));
 async function api(req, res, path, url) {
+  if (req.method === "GET" && path === "/api/deck-options")
+    return sendCached(req, res, deckOptions);
+  if (req.method === "GET" && path === "/api/setup")
+    return sendCached(req, res, setup);
+  if (req.method !== "GET" && req.method !== "POST")
+    fail(405, "Unsupported method.");
+  const data = req.method === "POST" ? await body(req) : null;
+  const turn =
+    req.method === "POST" &&
+    path === "/api/move" &&
+    /(?:^|;\s*)table=[a-f0-9]{64}(?:;|$)/.test(req.headers.cookie || "");
+  if (!(await admission.acquire(turn, res))) {
+    if (res.destroyed) return;
+    res.setHeader("Retry-After", "2");
+    fail(503, "The table server is busy. Try again in a moment.");
+  }
+  try {
+    return await handleApi(req, res, path, url, data);
+  } finally {
+    admission.release(turn);
+  }
+}
+async function handleApi(req, res, path, url, a) {
   if (req.method === "GET") {
     if (path === "/api/state")
       return send(res, await publicState(await session(req)));
@@ -270,8 +299,6 @@ async function api(req, res, path, url) {
         rows.map(({ list, ...row }) => ({ ...row, ...inspectDeck(list) })),
       );
     }
-    if (path === "/api/deck-options") return sendCached(req, res, deckOptions);
-    if (path === "/api/setup") return sendCached(req, res, setup);
     if (path === "/api/cards") {
       const term = (url.searchParams.get("q") || "")
         .toLowerCase()
@@ -293,8 +320,6 @@ async function api(req, res, path, url) {
     }
     fail(404, "Unknown endpoint.");
   }
-  if (req.method !== "POST") fail(405, "Unsupported method.");
-  const a = await body(req);
   if (path === "/api/decks/generate") {
     try {
       return send(
