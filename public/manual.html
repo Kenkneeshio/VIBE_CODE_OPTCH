@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Match study · OP Sim Game</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/manual.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <a href="/#table">← Practice table</a>
+      <h1>Match study</h1>
+      <p>
+        Watch a recorded game, then pilot both decks. You resolve effects and
+        decide the winner. Generated lists use the selected Leaders. Paste the
+        original OPPP lists to reproduce their builds.
+      </p>
+      <div id="setup">
+        <label>Recorded matchup<select id="fixture"></select></label>
+        <p><a id="video" target="_blank" rel="noopener">Watch on YouTube</a></p>
+        <p id="focus"></p>
+        <label>Player 1 deck (optional)<textarea id="one"></textarea></label
+        ><label>Player 2 deck (optional)<textarea id="two"></textarea></label
+        ><button id="start">Deal match</button>
+      </div>
+      <p role="status" id="message"></p>
+      <section id="table" hidden>
+        <h2 id="turn"></h2>
+        <button id="mulligan">Mulligan selected seat</button>
+        <button id="begin">Begin game</button>
+        <button id="next">End turn</button> <button id="undo">Undo</button>
+        <button id="winner">Declare selected seat winner</button>
+        <label
+          >Inspect or edit seat<select id="seat">
+            <option>Player 1</option>
+            <option>Player 2</option>
+          </select></label
+        >
+        <label>Zone<select id="from"></select></label
+        ><label>Card (top first)<select id="which"></select></label>
+        <p id="detail"></p>
+        <label>Move to<select id="to"></select></label
+        ><button id="top">Move to top</button>
+        <button id="bottom">Move to bottom</button>
+        <button id="shuffle">Shuffle zone</button>
+        <button id="rest">Rest / set active</button>
+        <button id="flip">Flip card</button>
+        <label
+          >Attached DON!!<input
+            type="number"
+            id="attached"
+            min="0"
+            max="10" /></label
+        ><button id="assign">Set attached DON!!</button>
+        <label
+          >Power modifier<input type="number" step="1000" id="power" /></label
+        ><label>Cost modifier<input type="number" id="cost" /></label
+        ><button id="modify">Apply modifiers</button>
+        <p id="counts"></p>
+      </section>
+      <button id="again" hidden>Return to matchup selection</button>
+    </main>
+  </body>
+</html>

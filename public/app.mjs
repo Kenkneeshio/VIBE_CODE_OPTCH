@@ -1,3 +1,4 @@
+import {createGame, stepBots, view} from "./engine.mjs";
 import { openDeckBox } from "./decks.mjs";
 const $ = (s) => document.querySelector(s);
 const screen = $("#screen"),
@@ -69,9 +70,25 @@ async function request(path, data) {
 function refreshAccount() {
   $("#account").textContent = state.email ? "Account" : "Sign in";
 }
+let exhibition = null, playing = false, tick;
+function pauseExhibition() {
+  playing = false;
+  clearTimeout(tick);
+}
+function advanceExhibition() {
+  if (location.hash !== "#watch" || !exhibition || exhibition.phase === "finished") return pauseExhibition();
+  stepBots(exhibition, setup.cards);
+  if (exhibition.phase === "finished") pauseExhibition();
+  board();
+  if (playing) tick = setTimeout(advanceExhibition, 750);
+}
+function displayedGame() {
+  return page === "watch" ? view(exhibition,setup.cards) : state.game;
+}
 function route() {
   page = location.hash.slice(1) || "table";
-  if (!["table", "match", "library", "guide", "decks"].includes(page))
+  if (page !== "watch") pauseExhibition();
+  if (!["watch","table", "match", "library", "guide", "decks"].includes(page))
     page = "table";
   document
     .querySelectorAll("nav a")
@@ -101,6 +118,7 @@ function route() {
     });
   if (page === "library") return library();
   if (page === "guide") return guide();
+  if (page === "watch" && exhibition) return board();
   if (page === "match" && state.game) return board();
   lobby();
 }
@@ -128,6 +146,7 @@ function lobby() {
     <div class="seatpicker">${[2, 3, 4].map((n) => button(n + " seats", "seats", `data-n="${n}" aria-pressed="${seats === n}"`, seats === n ? "selected" : "")).join("")}</div>
     <div class="ai-options">${opponents.slice(0,seats-1).map((choice,i)=>`<label>AI seat ${i+2}<select data-opponent="${i}">${[["random","Random deck"],...Object.entries(setup.decks).map(([id,d])=>[id,card(id).name+" · "+d.name])].map(([id,label])=>`<option value="${esc(id)}" ${id===choice?"selected":""}>${esc(label)}</option>`).join("")}</select></label>`).join("")}</div>
     <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(chosenDeck?.name ?? d.name)}</strong></div><p><a href="#decks">Choose a saved deck</a></p>
+    <p><a href="/manual.html">Play a recorded matchup manually</a></p>${button("Watch AI vs AI","exhibition","","outline wide")}
     ${button(resume ? "Resume match" : "Start match", resume ? "resume" : "new", "", "primary wide")}${resume ? button("Start a new match", "new", "", "subtle wide") : ""}</section></div>`;
 }
 function unitButton(u, i, own) {
@@ -162,7 +181,7 @@ function fitMatch() {
 }
 new ResizeObserver(fitMatch).observe(screen);
 function board() {
-  const g = state.game,
+  const g = displayedGame(),
     p = g.players[0],
     b = g.battle,
     finished = g.phase === "finished";
@@ -170,7 +189,7 @@ function board() {
     "Select a hand card to play it, or a friendly card to attach DON!! or attack.";
   if (g.phase === "opening")
     prompt = "Keep your opening five or shuffle them back and draw five once.";
-  if (b) {
+  if (b && page !== "watch") {
     const attacker = [
       g.players[g.turn].leader,
       ...g.players[g.turn].field,
@@ -178,13 +197,14 @@ function board() {
     const target = [p.leader, ...p.field].find((u) => u.uid === b.to);
     prompt = `${g.players[g.turn].name} attacks your ${card(target.card).name} for ${attacker.power}. Your defense is ${target.power + b.counter}. ${g.phase === "block" ? "Choose a Blocker or pass." : "Discard counters from your hand or resolve the battle."}`;
   }
+  if (page === "watch") prompt = g.log.at(-1);
   if (finished)
     prompt =
-      (g.forfeited ? "You forfeited." : g.winner === 0 ? "You win!" : g.players[g.winner].name + " wins!") +
+      (g.forfeited ? "You forfeited." : g.winner === 0 && page !== "watch" ? "You win!" : g.players[g.winner].name + " wins!") +
       " The match is complete.";
   viewedOpponent = Math.min(viewedOpponent, g.players.length - 1);
-  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
-    <div>${button("Match log", "log", "", "outline")} ${finished?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button("AI "+(i+1)+" · "+card(r.leader.card).name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
+  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : page === "watch" ? "AI vs AI" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
+    <div>${button("Match log", "log", "", "outline")} ${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button("AI "+(i+1)+" · "+card(r.leader.card).name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
       .slice(1)
       .map(
         (
@@ -197,7 +217,7 @@ function board() {
     <div class="prompt" data-phase="${esc(g.phase)}" role="status"><span>${esc(prompt)}</span><div>${
       finished
         ? button("Back to setup", "setup", "", "primary")
-        : g.phase === "opening"
+        : page === "watch" ? button(playing?"Pause":"Play","toggleAI","","primary")+button("Next action","stepAI","","outline") : g.phase === "opening"
           ? button("Mulligan", "redraw", "", "outline") +
             button("Keep hand", "keep", "", "primary")
           : g.phase === "block"
@@ -206,9 +226,9 @@ function board() {
               ? button("Resolve battle", "resolve", "", "primary")
               : button("End turn", "end", "", "primary")
     }</div></div>
-    <section class="own"><div class="section-title"><h2>Your field</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
+    <section class="own"><div class="section-title"><h2>${page==="watch"?"AI 1 field":"Your field"}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
     ${playmat(p,0)}</section>
-    <div class="section-title"><h2>Your hand <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
+    <div class="section-title"><h2>${page==="watch"?"AI 1 hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
   fitMatch();
 }
 function detail(c, actions = "") {
@@ -217,9 +237,10 @@ function detail(c, actions = "") {
   <p>${esc(c.effect || "No printed effect.")}</p>${c.trigger ? `<p>${esc(c.trigger)}</p>` : ""}<div class="actions">${actions}</div></div></div>`);
 }
 function showUnit(i, uid) {
-  const g = state.game,
+  const g = displayedGame(),
     p = g.players[i],
     u = [p.leader, ...p.field].find((v) => v.uid === uid);
+  if (page==="watch") return detail(card(u.card));
   let actions = "";
   if (i === 0 && g.phase === "main") {
     if (p.ready)
@@ -251,9 +272,10 @@ function showUnit(i, uid) {
   detail(card(u.card), actions);
 }
 function hand(index) {
-  const g = state.game,
+  const g = displayedGame(),
     p = g.players[0],
     c = card(p.hand[index]);
+  if (page==="watch") return detail(c);
   let actions = "";
   if (g.phase === "main" && c.cost <= p.ready)
     actions = button(
@@ -400,6 +422,19 @@ document.addEventListener("click", async (e) => {
     uid = n("uid"),
     index = n("index");
   switch (act) {
+    case "exhibition":
+      pauseExhibition();
+      exhibition = createGame(seats,leader,setup.cards,setup.decks,null,opponents.slice(0,seats-1));
+      exhibition.players.forEach((p,i)=>p.name="AI "+(i+1));
+      playing = true;
+      navigate("watch");
+      tick=setTimeout(advanceExhibition,750);
+      break;
+    case "toggleAI":
+      if (playing) {pauseExhibition(); board();} else {playing=true; advanceExhibition();}
+      break;
+    case "stepAI":
+      pauseExhibition(); advanceExhibition(); break;
     case "viewOpponent":
       viewedOpponent = n("seat"); board(); break;
     case "captain":
@@ -490,11 +525,11 @@ document.addEventListener("click", async (e) => {
       await mutate(act);
       break;
     case "trash":
-      show("<h2>Trash</h2>"+state.game.players[n("seat")].trash.map(id=>`<p>${esc(card(id).name)}</p>`).join("")); break;
+      show("<h2>Trash</h2>"+displayedGame().players[n("seat")].trash.map(id=>`<p>${esc(card(id).name)}</p>`).join("")); break;
     case "log":
       show(
         '<h2>Match log</h2><ol class="log">' +
-          state.game.log
+          displayedGame().log
             .slice()
             .reverse()
             .map((s) => "<li>" + esc(s) + "</li>")

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createGame, move, view } from "../engine.mjs";
+import { createGame, move, view, stepBots } from "../engine.mjs";
 const json = (file) =>
   JSON.parse(readFileSync(new URL("../data/" + file, import.meta.url)));
 const cards = json("cards.json"),
@@ -183,3 +183,13 @@ for (const n of [2, 3, 4])
     assert.equal(g.players.filter((p) => !p.out).length, 1);
     invariants(g);
   });
+
+test("all-bot exhibitions reach a winner with every supported seat count and starting Leader", () => {
+  for(const leader of Object.keys(decks)) for(const n of [2,3,4]) for(let run=0;run<12;run++) {
+    const g=game(n,leader);
+    let decisions=0;
+    while(g.phase!=="finished" && decisions++<4000){stepBots(g,cards);invariants(g);}
+    assert.equal(g.phase,"finished");
+    assert.ok(Number.isInteger(g.winner));
+  }
+});

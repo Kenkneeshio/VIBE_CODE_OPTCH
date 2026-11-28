@@ -245,6 +245,7 @@ function sendCached(req, res, { body, etag }) {
   }
   res.end(body);
 }
+const manualCatalog = cachedJSON(cards);
 const deckOptions = cachedJSON({
   leaders: Object.values(cards)
     .filter((c) => c.kind === "LEADER")
@@ -263,6 +264,7 @@ const searchIndex = Object.values(cards).map((card) => ({
   text: (card.id + " " + card.name + " " + card.color).toLowerCase(),
 }));
 async function api(req, res, path, url) {
+  if(req.method==="GET" && path==="/api/manual-catalog") return sendCached(req,res,manualCatalog);
   if (req.method === "GET" && path === "/api/deck-options")
     return sendCached(req, res, deckOptions);
   if (req.method === "GET" && path === "/api/setup")
