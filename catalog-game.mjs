@@ -1,3 +1,4 @@
+import {defenseKey} from "./local-defense.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
@@ -22,6 +23,7 @@ import {
 const cards = JSON.parse(
   readFileSync(new URL("./data/cards.json", import.meta.url)),
 );
+const defenseExamples = JSON.parse(readFileSync(new URL("./data/local-defense-policy.json", import.meta.url))).hist;
 const coord = new SessionCoordinator();
 const definitions = new Map();
 for (const c of Object.values(cards)) {
@@ -503,7 +505,7 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command);
     return observe();
   }
-  function bot() {
+  function bot(useLearnedDefense = true) {
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -554,6 +556,16 @@ export function hydrate(snapshot, preparedDb) {
       };
       const scores = new Map(choices.map(choice => [choice, rank(choice)]));
       choices.sort((a,b) => scores.get(b) - scores.get(a));
+    }
+    const battle = state.turn.battle;
+    if (useLearnedDefense && battle && !state.pendingPrompt && battle.defenderPower > battle.attackerPower &&
+        choices.some(([cmd]) => cmd.type === "USE_COUNTER" || cmd.type === "USE_COUNTER_EVENT")) {
+      // Once the defender is ahead, the immediate attack already misses at any Life total.
+      const example = defenseExamples[defenseKey(battle, me.leader.instanceId, 2)];
+      if (example?.pass >= 4 && example.pass >= 3 * example.spend) {
+        const pass = choices.findIndex(([cmd]) => cmd.type === "PASS");
+        if (pass > 0) choices.unshift(...choices.splice(pass, 1));
+      }
     }
     let reason;
     // A declined optional value changes no resources. Remember every source

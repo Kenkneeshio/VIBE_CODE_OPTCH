@@ -1,0 +1,29 @@
+{
+  "decisions": 792,
+  "hist": {
+    "leader/2/tie": {
+      "pass": 19,
+      "spend": 14
+    },
+    "leader/2/safe": {
+      "pass": 57,
+      "spend": 3
+    },
+    "character/2/large": {
+      "pass": 1,
+      "spend": 0
+    },
+    "leader/2/close": {
+      "pass": 1,
+      "spend": 3
+    },
+    "character/2/safe": {
+      "pass": 5,
+      "spend": 0
+    },
+    "character/2/tie": {
+      "pass": 1,
+      "spend": 0
+    }
+  }
+}
