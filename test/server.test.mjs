@@ -12,7 +12,14 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     process.execPath,
     [fileURLToPath(new URL("../server.mjs", import.meta.url))],
     {
-      env: { ...process.env, GAME_DATA_DIR: dir, PORT: "0", HOST: "127.0.0.1" },
+      env: {
+        ...process.env,
+        DATABASE_URL: "",
+        STORAGE_MODE: "sqlite",
+        GAME_DATA_DIR: dir,
+        PORT: "0",
+        HOST: "127.0.0.1",
+      },
       stdio: ["ignore", "pipe", "pipe"],
     },
   );

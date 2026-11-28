@@ -1,6 +1,6 @@
 # Grand Line Table
 
-A browser-based One Piece Card Game practice table for one human and one to three AI opponents. Choose ST01-001 Monkey.D.Luffy or OP01-001 Roronoa Zoro, play as a guest, or create an email/password account to resume your match across browser sessions on the same server.
+A browser-based One Piece Card Game practice table for one human and one to three AI opponents. Choose ST01-001 Monkey.D.Luffy or OP01-001 Roronoa Zoro, play as a guest, or create an email/password account to resume your match across browser sessions.
 
 ## Rules, cards and assets
 
@@ -16,11 +16,12 @@ The image packs use one artwork per rules card number. Alternate printing IDs an
 
 ## First launch
 
-Install Node.js 24 or later. The server uses Node's built-in SQLite support and has no npm dependencies.
+Install Node.js 24 or later. Local play uses the built-in SQLite driver. Hosted replicas use the PostgreSQL driver installed by npm.
 
 ```sh
 git clone https://github.com/Kenkneeshio/VIBE_CODE_OPTCH.git
 cd VIBE_CODE_OPTCH
+npm ci
 npm start
 ```
 
@@ -70,11 +71,29 @@ To rebuild the release assets, run `python scripts/build_card_fronts.py` and the
 
 ## Accounts, saves and Android
 
-The Node server stores accounts, hashed opaque sessions and matches in `runtime/table.sqlite`. Passwords use salted scrypt. Each account keeps one match, saved after each accepted move. Signing into an empty account carries over the guest's match. Signing into an account with an existing match restores that account's table. Email is the sign-in identifier. Inbox verification, password recovery and human multiplayer are future work.
+By default, the Node server stores accounts, hashed opaque sessions, saved decks and matches in `runtime/table.sqlite`. Passwords use salted scrypt. Each account keeps one match, saved after each accepted move. Signing into an empty account carries over the guest's match. Signing into an account with an existing match restores that account's table. Email is the sign-in identifier. Inbox verification, password recovery and human multiplayer are future work.
 
 The HTML/CSS/JavaScript client works at phone widths. The rules and database run on the server. A future Android WebView or native client can use the same JSON API. Relevant routes are `GET /api/setup`, `GET /api/state`, `GET /api/cards`, and `POST /api/{new,move,register,login,logout}`. New matches and moves include the last observed revision for stale-request detection. Account identity uses a same-origin HttpOnly session cookie.
 
-For another deployment, configure `HOST`, `PORT`, and `GAME_DATA_DIR`. Use HTTPS and set `COOKIE_SECURE=1` behind an HTTPS reverse proxy. The default host is loopback. Keep the runtime directory on persistent storage.
+## Hosting and scaling
+
+[render.yaml](render.yaml) defines one Node web instance and a private PostgreSQL 17 database in Oregon. Applying the Blueprint provisions paid compute and database storage. Render supplies the public HTTPS address and routes clients to healthy instances. The application serves both the client and JSON API on that address. Set a custom domain to keep a stable endpoint for browsers and Android if you move hosts. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+
+- Increase `numInstances` to add servers behind the same URL. All replicas must run compatible engine and catalog versions and use the same `DATABASE_URL`. Accounts, sessions, login counters, saved decks and match revisions share that database. Two servers receiving the same turn can commit it only once. The client can resume on any healthy replica.
+- Each instance opens up to `PG_POOL_MAX` database connections (default 5). Budget for the maximum replica count, overlapping deployments, and administration. Before increasing capacity, measure move latency, database CPU, pool wait times and connection usage on the chosen cloud plan. Render also supports metric-based autoscaling on eligible workspace plans. [Render scaling](https://render.com/docs/scaling)
+- The load balancer checks `/healthz`, which reads from the database. Keep `COOKIE_SECURE=1` on HTTPS. `TRUST_PROXY_HOPS` counts trusted addresses from the right of the forwarded client chain. Verify the ingress appends the client address at the configured position and prevents bypass. The default for a directly exposed server is zero.
+- To serve art from a CDN, upload the extracted `art/` and `thumbnails/` directories under one public HTTPS prefix and set `ASSET_BASE_URL` to it. Keep the directory and filename case. The server redirects catalog artwork requests to the CDN. Alternate previews continue to use OPPP.
+- To host elsewhere, run `npm ci --omit=dev` and `node server.mjs` with `HOST=0.0.0.0`, `PORT`, `STORAGE_MODE=postgres` and the new `DATABASE_URL`. Use PostgreSQL's `pg_dump` and `pg_restore` to transfer the database. Quiesce writes during final cutover, retain the existing app domain for session cookies, and move the two artwork directories separately. Local SQLite play uses `GAME_DATA_DIR` on persistent storage.
+
+### Migrate an existing SQLite table
+
+Stop writes to the SQLite app. Set `DATABASE_URL` to an empty destination through your secret manager, then run the following command from a machine that can reach the database.
+
+```sh
+node scripts/migrate-sqlite.mjs runtime/table.sqlite
+```
+
+The importer opens the SQLite file read-only and commits accounts, password hashes, sessions, matches, decks and existing login counters in one PostgreSQL transaction. It preserves identifiers and revisions and refuses to merge into populated tables. Before routing traffic, check the reported row counts, sign in, open a saved deck and resume a match.
 
 ## Verification
 
@@ -82,6 +101,8 @@ For another deployment, configure `HOST`, `PORT`, and `GAME_DATA_DIR`. Use HTTPS
 npm test
 python scripts/effect_inventory.py --check
 ```
+
+Set `TEST_POSTGRES_URL` to a test database whose role can create schemas to run the two-server integration test. It creates and removes a unique test schema, migrates sample SQLite data, races moves and deck edits, stops one server, and drives 64 four-seat games through both replicas. `SCALE_TEST_SECONDS=30` repeats that traffic for 30 seconds.
 
 The suite covers deck legality within the practice pool, card conservation, hidden hands, combat, leader abilities, complete matches with two to four seats, account persistence and stale actions.
 

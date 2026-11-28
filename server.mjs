@@ -1,6 +1,9 @@
 import http from "node:http";
-import { DatabaseSync } from "node:sqlite";
-import { mkdirSync, readFileSync, existsSync, statSync } from "node:fs";
+import { openStore } from "./storage.mjs";
+import { stat } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import { isIP } from "node:net";
+import { createReadStream, readFileSync, existsSync } from "node:fs";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { dirname, extname, join, resolve, sep } from "node:path";
@@ -10,7 +13,7 @@ import { baseCode, readDeck, generateDeck } from "./deck-box.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.GAME_DATA_DIR || join(root, "runtime");
-mkdirSync(dataDir, { recursive: true });
+
 if (!existsSync(join(root, "data/cards.json"))) {
   console.error("First import the card catalog. See README.md, First launch.");
   process.exit(1);
@@ -34,25 +37,56 @@ const practiceArt = Object.fromEntries(
 const gameCards = { ...cards };
 for (const code of Object.keys(practiceArt))
   gameCards[code] = cards[baseCode(code)];
-const db = new DatabaseSync(join(dataDir, "table.sqlite"));
-db.exec(`PRAGMA journal_mode=WAL;
-  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS sessions(key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires INTEGER NOT NULL);
-  CREATE TABLE IF NOT EXISTS matches(owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL);
-  CREATE TABLE IF NOT EXISTS saved_decks(id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, name TEXT NOT NULL, list TEXT NOT NULL, revision INTEGER NOT NULL);
-  CREATE INDEX IF NOT EXISTS saved_decks_owner ON saved_decks(owner);`);
-const query = (sql) => db.prepare(sql);
+if (process.env.STORAGE_MODE === "postgres" && !process.env.DATABASE_URL)
+  throw Error("DATABASE_URL is required for PostgreSQL.");
+const db = await openStore({
+  url: process.env.DATABASE_URL,
+  dataDir,
+  poolSize: Number(process.env.PG_POOL_MAX || 5),
+});
+const proxyHops = Number(process.env.TRUST_PROXY_HOPS || 0);
+if (!Number.isSafeInteger(proxyHops) || proxyHops < 0)
+  throw Error("Invalid TRUST_PROXY_HOPS.");
+const assetBase = process.env.ASSET_BASE_URL
+  ? new URL(process.env.ASSET_BASE_URL)
+  : null;
+if (
+  assetBase &&
+  (assetBase.protocol !== "https:" ||
+    assetBase.username ||
+    assetBase.password ||
+    assetBase.search ||
+    assetBase.hash)
+)
+  throw Error("ASSET_BASE_URL must be an HTTPS directory URL.");
 const derive = promisify(scrypt);
 const tokenHash = (token) => createHash("sha256").update(token).digest("hex");
 const lifetime = 30 * 24 * 60 * 60 * 1000;
-const garbageCollect = () => {
-  db.exec("DELETE FROM sessions WHERE expires <= " + Date.now());
-  db.exec(
-    "DELETE FROM matches WHERE owner LIKE 'g:%' AND owner NOT IN (SELECT owner FROM sessions)",
-  );
-};
-garbageCollect();
-setInterval(garbageCollect, 3600000).unref();
+async function garbageCollect() {
+  await db.transaction(async (tx) => {
+    if (
+      db.postgres &&
+      !(
+        await tx.one("SELECT pg_try_advisory_xact_lock(1720330002) AS acquired")
+      ).acquired
+    )
+      return;
+    await tx.all("DELETE FROM sessions WHERE expires <= ?", Date.now());
+    await tx.all("DELETE FROM login_attempts WHERE expires <= ?", Date.now());
+    await tx.all(
+      "DELETE FROM matches WHERE owner LIKE 'g:%' AND NOT EXISTS (SELECT 1 FROM sessions WHERE sessions.owner=matches.owner)",
+    );
+  });
+}
+await garbageCollect();
+const cleanupTimer = setInterval(
+  () =>
+    garbageCollect().catch((e) =>
+      console.error("Session cleanup failed", e.name),
+    ),
+  3600000,
+);
+cleanupTimer.unref();
 class Failure extends Error {
   constructor(code, message) {
     super(message);
@@ -62,42 +96,50 @@ class Failure extends Error {
 function fail(code, message) {
   throw new Failure(code, message);
 }
-function session(req) {
+async function session(req, conn = db, lock = false) {
   const token = req.headers.cookie?.match(
     /(?:^|;\s*)table=([a-f0-9]{64})(?:;|$)/,
   )?.[1];
   if (!token) return;
-  return query("SELECT key,owner FROM sessions WHERE key=? AND expires>?").get(
+  return conn.one(
+    "SELECT key,owner FROM sessions WHERE key=? AND expires>?" +
+      (lock && db.postgres ? " FOR UPDATE" : ""),
     tokenHash(token),
     Date.now(),
   );
 }
-function makeSession(res, owner = "g:" + randomBytes(18).toString("hex")) {
+async function makeSession(tx, owner = "g:" + randomBytes(18).toString("hex")) {
   const token = randomBytes(32).toString("hex"),
     key = tokenHash(token);
-  query("INSERT INTO sessions VALUES(?,?,?)").run(
+  await tx.all(
+    "INSERT INTO sessions(key,owner,expires) VALUES(?,?,?)",
     key,
     owner,
     Date.now() + lifetime,
   );
+  return { owner, key, token };
+}
+function setCookie(res, token) {
   const secure = process.env.COOKIE_SECURE === "1" ? "; Secure" : "";
   res.setHeader(
     "Set-Cookie",
     `table=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${lifetime / 1000}${secure}`,
   );
-  return { owner, key };
 }
-function getMatch(owner) {
+async function getMatch(owner, conn = db) {
   return (
-    owner &&
-    query("SELECT revision,state FROM matches WHERE owner=?").get(owner)
+    owner && conn.one("SELECT revision,state FROM matches WHERE owner=?", owner)
   );
 }
-function publicState(s) {
-  const row = getMatch(s?.owner);
+async function publicState(s, conn = db) {
+  const row = await getMatch(s?.owner, conn);
   const email = s?.owner.startsWith("u:")
-    ? query("SELECT email FROM users WHERE id=?").get(Number(s.owner.slice(2)))
-        .email
+    ? (
+        await conn.one(
+          "SELECT email FROM users WHERE id=?",
+          Number(s.owner.slice(2)),
+        )
+      ).email
     : null;
   return {
     email,
@@ -130,17 +172,23 @@ async function body(req) {
     fail(400, "Expected an object.");
   return val;
 }
-const attempts = new Map();
-setInterval(() => {
-  for (const [k, v] of attempts) if (v.until < Date.now()) attempts.delete(k);
-}, 60000).unref();
-function throttle(key) {
-  let entry = attempts.get(key);
-  if (!entry || entry.until < Date.now()) {
-    entry = { n: 0, until: Date.now() + 600000 };
-    attempts.set(key, entry);
-  }
-  if (++entry.n > 35)
+async function throttle(req) {
+  const forwarded = String(req.headers["x-forwarded-for"] || "")
+    .split(",")
+    .map((v) => v.trim());
+  const client = proxyHops && forwarded.at(-proxyHops);
+  const key = tokenHash(
+    (client && isIP(client) && client) || req.socket.remoteAddress || "unknown",
+  );
+  const now = Date.now();
+  const { hits } = await db.one(
+    "INSERT INTO login_attempts(key,hits,expires) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN login_attempts.expires<=? THEN 1 ELSE login_attempts.hits+1 END, expires=CASE WHEN login_attempts.expires<=? THEN excluded.expires ELSE login_attempts.expires END RETURNING hits",
+    key,
+    now + 600000,
+    now,
+    now,
+  );
+  if (hits > 35)
     fail(429, "Too many sign-in attempts. Try again in ten minutes.");
 }
 function send(res, data) {
@@ -159,12 +207,14 @@ function inspectDeck(text) {
     fail(400, e.message);
   }
 }
-function ownedDeck(s, id) {
+async function ownedDeck(tx, s, id) {
   const owner = member(s);
   if (!Number.isSafeInteger(id)) fail(400, "Invalid deck ID.");
-  const row = query(
+  const row = await tx.one(
     "SELECT id,name,list,revision FROM saved_decks WHERE owner=? AND id=?",
-  ).get(owner, id);
+    owner,
+    id,
+  );
   if (!row) fail(404, "Saved deck could not be found.");
   return row;
 }
@@ -172,36 +222,56 @@ function deckVersion(row, expected) {
   if (row.revision !== expected)
     fail(409, "This deck changed. Reopen it before continuing.");
 }
+function cachedJSON(value) {
+  const body = Buffer.from(JSON.stringify(value));
+  return {
+    body,
+    etag: '"' + createHash("sha256").update(body).digest("hex") + '"',
+  };
+}
+function sendCached(req, res, { body, etag }) {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
+  res.setHeader("ETag", etag);
+  if (req.headers["if-none-match"] === etag) {
+    res.statusCode = 304;
+    return res.end();
+  }
+  res.end(body);
+}
+const deckOptions = cachedJSON({
+  leaders: Object.values(cards)
+    .filter((c) => c.kind === "LEADER")
+    .map(({ id, name, color }) => ({ id, name, color })),
+  names: Object.fromEntries(Object.values(cards).map((c) => [c.id, c.name])),
+  printCodes: prints,
+});
+const setup = cachedJSON({
+  decks,
+  practiceArt,
+  cards: Object.fromEntries(practiceIds.map((id) => [id, cards[id]])),
+  count: Object.keys(cards).length,
+});
+const searchIndex = Object.values(cards).map((card) => ({
+  card,
+  text: (card.id + " " + card.name + " " + card.color).toLowerCase(),
+}));
 async function api(req, res, path, url) {
-  let s = session(req);
   if (req.method === "GET") {
-    if (path === "/api/state") return send(res, publicState(s));
+    if (path === "/api/state")
+      return send(res, await publicState(await session(req)));
     if (path === "/api/decks") {
-      const rows = query(
+      const rows = await db.all(
         "SELECT id,name,list,revision FROM saved_decks WHERE owner=? ORDER BY id DESC",
-      ).all(member(s));
+        member(await session(req)),
+      );
       return send(
         res,
         rows.map(({ list, ...row }) => ({ ...row, ...inspectDeck(list) })),
       );
     }
-    if (path === "/api/deck-options")
-      return send(res, {
-        leaders: Object.values(cards)
-          .filter((c) => c.kind === "LEADER")
-          .map(({ id, name, color }) => ({ id, name, color })),
-        names: Object.fromEntries(
-          Object.values(cards).map((c) => [c.id, c.name]),
-        ),
-        printCodes: prints,
-      });
-    if (path === "/api/setup")
-      return send(res, {
-        decks,
-        practiceArt,
-        cards: Object.fromEntries(practiceIds.map((id) => [id, cards[id]])),
-        count: Object.keys(cards).length,
-      });
+    if (path === "/api/deck-options") return sendCached(req, res, deckOptions);
+    if (path === "/api/setup") return sendCached(req, res, setup);
     if (path === "/api/cards") {
       const term = (url.searchParams.get("q") || "")
         .toLowerCase()
@@ -212,14 +282,13 @@ async function api(req, res, path, url) {
           0,
           Number.parseInt(url.searchParams.get("offset")) || 0,
         );
-      const list = Object.values(cards).filter(
-        (c) =>
-          (!kind || c.kind === kind) &&
-          (c.id + " " + c.name + " " + c.color).toLowerCase().includes(term),
+      const list = searchIndex.filter(
+        ({ card, text }) =>
+          (!kind || card.kind === kind) && text.includes(term),
       );
       return send(res, {
         total: list.length,
-        items: list.slice(offset, offset + 24),
+        items: list.slice(offset, offset + 24).map((entry) => entry.card),
       });
     }
     fail(404, "Unknown endpoint.");
@@ -244,42 +313,8 @@ async function api(req, res, path, url) {
     }
   }
   if (path === "/api/decks/inspect") return send(res, inspectDeck(a.text));
-  if (path === "/api/decks/save") {
-    const owner = member(s);
-    if (
-      typeof a.name !== "string" ||
-      !a.name.trim() ||
-      a.name.trim().length > 80
-    )
-      fail(400, "Give this deck a name of 1–80 characters.");
-    const name = a.name.trim(),
-      parsed = inspectDeck(a.text);
-    let id = a.id,
-      revision = 1;
-    if (id == null) {
-      id = Number(
-        query(
-          "INSERT INTO saved_decks(owner,name,list,revision) VALUES(?,?,?,1)",
-        ).run(owner, name, parsed.text).lastInsertRowid,
-      );
-    } else {
-      const row = ownedDeck(s, id);
-      deckVersion(row, a.revision);
-      revision = row.revision + 1;
-      query(
-        "UPDATE saved_decks SET name=?,list=?,revision=? WHERE owner=? AND id=?",
-      ).run(name, parsed.text, revision, owner, id);
-    }
-    return send(res, { id, name, revision, ...parsed });
-  }
-  if (path === "/api/decks/remove") {
-    const row = ownedDeck(s, a.id);
-    deckVersion(row, a.revision);
-    query("DELETE FROM saved_decks WHERE owner=? AND id=?").run(s.owner, a.id);
-    return send(res, { removed: true });
-  }
   if (path === "/api/register" || path === "/api/login") {
-    throttle(req.socket.remoteAddress);
+    await throttle(req);
     const email =
       typeof a.email === "string" ? a.email.trim().toLowerCase() : "";
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
@@ -290,63 +325,123 @@ async function api(req, res, path, url) {
       a.password.length > 128
     )
       fail(400, "Use a password of 8–128 characters.");
-    let user = query("SELECT * FROM users WHERE email=?").get(email);
-    if (path.endsWith("register")) {
-      const salt = randomBytes(16).toString("hex"),
-        hash = (await derive(a.password, salt, 64)).toString("hex");
-      const result = query(
-        "INSERT OR IGNORE INTO users(email,salt,hash) VALUES(?,?,?)",
-      ).run(email, salt, hash);
-      if (!result.changes)
-        fail(409, "This email already has an account. Sign in.");
-      user = { id: result.lastInsertRowid };
-    } else {
-      const actual = await derive(
-        a.password,
-        user?.salt || "c523799a00918d17c27c90bd88c26fc4",
-        64,
-      );
-      if (!user || !timingSafeEqual(actual, Buffer.from(user.hash, "hex")))
-        fail(401, "Email or password is incorrect.");
-    }
-    const owner = "u:" + user.id;
-    db.exec("BEGIN");
-    try {
-      if (s?.owner.startsWith("g:") && !getMatch(owner))
-        query("UPDATE matches SET owner=? WHERE owner=?").run(owner, s.owner);
-      if (s) query("DELETE FROM sessions WHERE key=?").run(s.key);
-      s = makeSession(res, owner);
-      db.exec("COMMIT");
-    } catch (e) {
-      db.exec("ROLLBACK");
-      throw e;
-    }
-    return send(res, publicState(s));
+    const register = path.endsWith("register");
+    let user = register
+      ? null
+      : await db.one("SELECT * FROM users WHERE email=?", email);
+    const salt = register
+      ? randomBytes(16).toString("hex")
+      : user?.salt || "c523799a00918d17c27c90bd88c26fc4";
+    const hash = await derive(a.password, salt, 64);
+    if (
+      !register &&
+      (!user || !timingSafeEqual(hash, Buffer.from(user.hash, "hex")))
+    )
+      fail(401, "Email or password is incorrect.");
+    const result = await db.transaction(async (tx) => {
+      const previous = await session(req, tx, true);
+      if (register) {
+        user = await tx.one(
+          "INSERT INTO users(email,salt,hash) VALUES(?,?,?) ON CONFLICT(email) DO NOTHING RETURNING id",
+          email,
+          salt,
+          hash.toString("hex"),
+        );
+        if (!user) fail(409, "This email already has an account. Sign in.");
+      }
+      const owner = "u:" + user.id;
+      if (previous?.owner.startsWith("g:"))
+        await tx.all(
+          "INSERT INTO matches(owner,revision,state) SELECT ?,revision,state FROM matches WHERE owner=? ON CONFLICT(owner) DO NOTHING",
+          owner,
+          previous.owner,
+        );
+      if (previous)
+        await tx.all("DELETE FROM sessions WHERE key=?", previous.key);
+      const current = await makeSession(tx, owner);
+      return { token: current.token, state: await publicState(current, tx) };
+    });
+    setCookie(res, result.token);
+    return send(res, result.state);
   }
   if (path === "/api/logout") {
-    if (s) query("DELETE FROM sessions WHERE key=?").run(s.key);
+    const s = await session(req);
+    if (s) await db.all("DELETE FROM sessions WHERE key=?", s.key);
     res.setHeader(
       "Set-Cookie",
       "table=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0",
     );
-    return send(res, publicState(null));
+    return send(res, await publicState(null));
   }
-  if (path !== "/api/new" && path !== "/api/move")
+  if (
+    !["/api/new", "/api/move", "/api/decks/save", "/api/decks/remove"].includes(
+      path,
+    )
+  )
     fail(404, "Unknown endpoint.");
-  const row = getMatch(s?.owner),
+  const result = await db.transaction(async (tx) => {
+    const s = await session(req, tx, true);
+    if (path.startsWith("/api/decks/"))
+      return { state: await changeDeck(tx, s, path, a) };
+    return changeMatch(tx, s, path, a);
+  });
+  if (result.token) setCookie(res, result.token);
+  return send(res, result.state);
+}
+async function changeDeck(tx, s, path, a) {
+  const owner = member(s);
+  const remove = path.endsWith("remove");
+  if (
+    !remove &&
+    (typeof a.name !== "string" || !a.name.trim() || a.name.trim().length > 80)
+  )
+    fail(400, "Give this deck a name of 1–80 characters.");
+  const name = remove ? null : a.name.trim();
+  const parsed = remove ? null : inspectDeck(a.text);
+  if (!remove && a.id == null) {
+    const row = await tx.one(
+      "INSERT INTO saved_decks(owner,name,list,revision) VALUES(?,?,?,1) RETURNING id,revision",
+      owner,
+      name,
+      parsed.text,
+    );
+    return { ...row, name, ...parsed };
+  }
+  const row = await ownedDeck(tx, s, a.id);
+  deckVersion(row, a.revision);
+  const updated = remove
+    ? await tx.one(
+        "DELETE FROM saved_decks WHERE owner=? AND id=? AND revision=? RETURNING id",
+        owner,
+        a.id,
+        a.revision,
+      )
+    : await tx.one(
+        "UPDATE saved_decks SET name=?,list=?,revision=revision+1 WHERE owner=? AND id=? AND revision=? RETURNING id, revision",
+        name,
+        parsed.text,
+        owner,
+        a.id,
+        a.revision,
+      );
+  if (!updated) fail(409, "This deck changed. Reopen it before continuing.");
+  return remove ? { removed: true } : { ...updated, name, ...parsed };
+}
+async function changeMatch(tx, s, path, a) {
+  const row = await getMatch(s?.owner, tx),
     revision = row?.revision || 0;
   if (a.revision !== revision)
     fail(409, "Your table changed. The latest position has been loaded.");
+  let saved = null;
+  if (path === "/api/new" && a.deckId != null) {
+    const deck = await ownedDeck(tx, s, a.deckId);
+    deckVersion(deck, a.deckRevision);
+    saved = inspectDeck(deck.list);
+    if (!saved.playable) fail(400, saved.issues.join(" "));
+  }
   let game;
   try {
     if (path === "/api/new") {
-      let saved = null;
-      if (a.deckId != null) {
-        const row = ownedDeck(s, a.deckId);
-        deckVersion(row, a.deckRevision);
-        saved = inspectDeck(row.list);
-        if (!saved.playable) fail(400, saved.issues.join(" "));
-      }
       game = createGame(
         a.seats,
         saved?.leader ?? a.leader,
@@ -362,11 +457,24 @@ async function api(req, res, path, url) {
   } catch (e) {
     fail(e instanceof Failure ? e.code : 400, e.message);
   }
-  s ||= makeSession(res);
-  query(
-    "INSERT INTO matches VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET revision=excluded.revision,state=excluded.state",
-  ).run(s.owner, revision + 1, JSON.stringify(game));
-  return send(res, publicState(s));
+  s ||= await makeSession(tx);
+  const state = JSON.stringify(game);
+  const changed =
+    revision === 0
+      ? await tx.one(
+          "INSERT INTO matches(owner,revision,state) VALUES(?,1,?) ON CONFLICT(owner) DO NOTHING RETURNING revision",
+          s.owner,
+          state,
+        )
+      : await tx.one(
+          "UPDATE matches SET revision=revision+1,state=? WHERE owner=? AND revision=? RETURNING revision",
+          state,
+          s.owner,
+          revision,
+        );
+  if (!changed)
+    fail(409, "Your table changed. The latest position has been loaded.");
+  return { token: s.token, state: await publicState(s, tx) };
 }
 const pub = join(root, "public"),
   mime = {
@@ -383,18 +491,36 @@ const server = http.createServer(async (req, res) => {
     res.setHeader("Referrer-Policy", "no-referrer");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; img-src 'self' https://oppp.online; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+      "default-src 'self'; img-src 'self' https://oppp.online" +
+        (assetBase ? " " + assetBase.origin : "") +
+        "; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     );
     const url = new URL(req.url, "http://localhost"),
       path = decodeURIComponent(url.pathname);
     if (path.startsWith("/api/")) return await api(req, res, path, url);
     if (req.method !== "GET" && req.method !== "HEAD")
       fail(405, "Unsupported method.");
+    if (path === "/healthz") {
+      await db.one("SELECT 1");
+      return send(res, { ready: true });
+    }
     const file = resolve(pub, "." + (path === "/" ? "/index.html" : path));
     const front = path.match(
       /^\/(?:art|thumbnails)\/([A-Z0-9]+-[0-9]+)\.webp$/,
     );
-    if (front && !existsSync(file) && Object.hasOwn(cards, front[1])) {
+    if (!file.startsWith(pub + sep)) fail(404, "File not found.");
+    const knownArt = front && Object.hasOwn(cards, front[1]);
+    if (knownArt && assetBase) {
+      res.writeHead(302, {
+        Location: assetBase.href.replace(/\/$/, "") + path,
+        "Cache-Control": "public, max-age=300",
+      });
+      return res.end();
+    }
+    const info = await stat(file).catch((e) => {
+      if (e.code !== "ENOENT" && e.code !== "ENOTDIR") throw e;
+    });
+    if (knownArt && !info) {
       res.writeHead(302, {
         Location:
           "https://oppp.online/api/card-thumb/" +
@@ -403,18 +529,26 @@ const server = http.createServer(async (req, res) => {
       });
       return res.end();
     }
-    if (
-      !file.startsWith(pub + sep) ||
-      !existsSync(file) ||
-      !statSync(file).isFile()
-    )
-      fail(404, "File not found.");
+    if (!info?.isFile()) fail(404, "File not found.");
+    const etag = 'W/"' + info.size + "-" + Math.floor(info.mtimeMs) + '"';
+    res.setHeader("ETag", etag);
+    res.setHeader(
+      "Cache-Control",
+      knownArt ? "public, max-age=86400" : "no-cache",
+    );
+    if (req.headers["if-none-match"] === etag) {
+      res.statusCode = 304;
+      return res.end();
+    }
+    res.setHeader("Content-Length", info.size);
     res.setHeader(
       "Content-Type",
       mime[extname(file)] || "application/octet-stream",
     );
-    res.end(req.method === "HEAD" ? undefined : readFileSync(file));
+    if (req.method === "HEAD") return res.end();
+    await pipeline(createReadStream(file), res);
   } catch (e) {
+    if (res.headersSent || res.destroyed) return res.destroy();
     res.statusCode = e instanceof Failure ? e.code : 500;
     send(res, { error: e instanceof Failure ? e.message : "Server error." });
     if (!(e instanceof Failure)) console.error("Request failed:", e.name);
@@ -427,3 +561,12 @@ server.listen(port, host, () =>
     "Grand Line Table ready at http://" + host + ":" + server.address().port,
   ),
 );
+
+function shutdown() {
+  clearInterval(cleanupTimer);
+  server.close(async () => {
+    await db.close();
+  });
+}
+process.once("SIGTERM", shutdown);
+process.once("SIGINT", shutdown);
