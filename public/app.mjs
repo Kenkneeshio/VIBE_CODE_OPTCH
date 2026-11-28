@@ -1,4 +1,4 @@
-import {createGame, stepBots, view} from "./engine.mjs";
+import {aiName, createGame, stepBots, view} from "./engine.mjs";
 import { openDeckBox } from "./decks.mjs";
 const $ = (s) => document.querySelector(s);
 const screen = $("#screen"),
@@ -146,7 +146,7 @@ function lobby() {
     <div class="seatpicker">${[2, 3, 4].map((n) => button(n + " seats", "seats", `data-n="${n}" aria-pressed="${seats === n}"`, seats === n ? "selected" : "")).join("")}</div>
     <div class="ai-options">${opponents.slice(0,seats-1).map((choice,i)=>`<label>AI seat ${i+2}<select data-opponent="${i}">${[["random","Random deck"],...Object.entries(setup.decks).map(([id,d])=>[id,card(id).name+" · "+d.name])].map(([id,label])=>`<option value="${esc(id)}" ${id===choice?"selected":""}>${esc(label)}</option>`).join("")}</select></label>`).join("")}</div>
     <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(chosenDeck?.name ?? d.name)}</strong></div><p><a href="#decks">Choose a saved deck</a></p>
-    <p><a href="/manual.html">Play a recorded matchup manually</a></p>${button("Watch AI vs AI","exhibition","","outline wide")}
+    <p><a href="/manual.html">Match demos · Watch or play</a></p>${button("Watch AI vs AI","exhibition","","outline wide")}
     ${button(resume ? "Resume match" : "Start match", resume ? "resume" : "new", "", "primary wide")}${resume ? button("Start a new match", "new", "", "subtle wide") : ""}</section></div>`;
 }
 function unitButton(u, i, own) {
@@ -204,13 +204,13 @@ function board() {
       " The match is complete.";
   viewedOpponent = Math.min(viewedOpponent, g.players.length - 1);
   screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : page === "watch" ? "AI vs AI" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
-    <div>${button("Match log", "log", "", "outline")} ${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button("AI "+(i+1)+" · "+card(r.leader.card).name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
+    <div>${button("Match log", "log", "", "outline")} ${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button(r.name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
       .slice(1)
       .map(
         (
           s,
           j,
-        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${s.out ? "out" : ""}"><div class="enemy-title"><h3>${esc(s.name)} <small>AI</small></h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
+        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${s.out ? "out" : ""}"><div class="enemy-title"><h3>${esc(s.name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
     ${playmat(s,j+1)}</section>`,
       )
       .join("")}</div>
@@ -226,9 +226,9 @@ function board() {
               ? button("Resolve battle", "resolve", "", "primary")
               : button("End turn", "end", "", "primary")
     }</div></div>
-    <section class="own"><div class="section-title"><h2>${page==="watch"?"AI 1 field":"Your field"}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
+    <section class="own"><div class="section-title"><h2>${page==="watch"?esc(p.name)+" field":"Your field"}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
     ${playmat(p,0)}</section>
-    <div class="section-title"><h2>${page==="watch"?"AI 1 hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
+    <div class="section-title"><h2>${page==="watch"?esc(p.name)+" hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
   fitMatch();
 }
 function detail(c, actions = "") {
@@ -425,7 +425,7 @@ document.addEventListener("click", async (e) => {
     case "exhibition":
       pauseExhibition();
       exhibition = createGame(seats,leader,setup.cards,setup.decks,null,opponents.slice(0,seats-1));
-      exhibition.players.forEach((p,i)=>p.name="AI "+(i+1));
+      exhibition.players.forEach((p,i)=>p.name=aiName(card(p.leader.card).name,i+1));
       playing = true;
       navigate("watch");
       tick=setTimeout(advanceExhibition,750);

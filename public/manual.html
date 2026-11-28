@@ -3,26 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Match study · OP Sim Game</title>
+    <title>Match demos · OP Sim Game</title>
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/manual.mjs"></script>
   </head>
   <body>
     <main>
       <a href="/#table">← Practice table</a>
-      <h1>Match study</h1>
+      <h1>Match demos</h1>
       <p>
         Watch a recorded game, then pilot both decks. You resolve effects and
         decide the winner. Generated lists use the selected Leaders. Paste the
         original OPPP lists to reproduce their builds.
       </p>
       <div id="setup">
-        <label>Recorded matchup<select id="fixture"></select></label>
+        <label>Choose a demo<select id="fixture"></select></label>
         <p><a id="video" target="_blank" rel="noopener">Watch on YouTube</a></p>
-        <p id="focus"></p>
+        <p id="credits"></p><iframe id="recording" title="Recorded match demo" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p id="focus"></p>
         <label>Player 1 deck (optional)<textarea id="one"></textarea></label
         ><label>Player 2 deck (optional)<textarea id="two"></textarea></label
-        ><button id="start">Deal match</button>
+        ><button id="start">Play this matchup</button>
       </div>
       <p role="status" id="message"></p>
       <section id="table" hidden>

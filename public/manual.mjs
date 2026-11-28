@@ -67,7 +67,7 @@ function selected() {
 function render() {
   $("turn").textContent = game.opening
     ? "Opening hands"
-    : "Player " + (game.turn + 1) + " · Turn " + game.round;
+    : game.players[game.turn].name + " · Turn " + game.round;
   $("mulligan").hidden = $("begin").hidden = !game.opening;
   $("next").hidden = game.opening;
   $("mulligan").disabled = seat().redrawn;
@@ -128,9 +128,26 @@ function change(fn) {
   fn();
   render();
 }
+// Names are assigned to a seat only when the source identifies its deck.
+const credits = {
+  "q-ba3cUKzmM": { participants: "TheEgman and Yomy (seat assignments unconfirmed)" },
+  JvvWkbxyeos: { first: "Sirturmund", start: 695 },
+  CEfppGDNJN8: { first: "Sirturmund", start: 64 },
+  u8YvnRKlOOk: { first: "Pawse Plays", start: 350 },
+  wI9pEZJvEQY: { first: "Yeehaw Yadam", second: "LosFiends" },
+  "7alFeDUW_6s": { first: "Asyraf D. Chazz" },
+};
+function seatLabel(f, i) {
+  const player = credits[f[2]]?.[i ? "second" : "first"];
+  return (player || "Uncredited player") + " · " + name(f[i]);
+}
 function describe() {
   const f = fixtures[$("fixture").selectedIndex];
   $("video").href = "https://www.youtube.com/watch?v=" + f[2];
+  const info = credits[f[2]] || {};
+  $("recording").src = "https://www.youtube-nocookie.com/embed/" + f[2] + "?start=" + (info.start || 0);
+  if (info.start) $("video").href += "&t=" + info.start + "s";
+  $("credits").textContent = info.participants || [seatLabel(f,0), seatLabel(f,1)].join(" vs ");
   $("focus").textContent =
     f[3] +
     (recordedLists[f[2]] ? " Player 1 uses the creator’s published list." : "");
@@ -150,6 +167,7 @@ $("start").onclick = async () => {
         if (!d.leader || d.main !== 50)
           throw Error("Each deck needs one Leader and 50 main-deck cards.");
         const p = Object.fromEntries(zones.map((z) => [z, []]));
+        p.name = seatLabel(fixture, i);
         p.Leader.push(make(d.leaderPrint || d.leader));
         for (const [id, count] of Object.entries(d.mainCards))
           for (let j = 0; j < count; j++) p.Deck.push(make(id));
@@ -160,6 +178,7 @@ $("start").onclick = async () => {
       }),
     );
     game = { players, turn: 0, round: 1, opening: true };
+    options($("seat"), players.map(p => p.name));
     history = [];
     $("seat").selectedIndex = 0;
     $("from").selectedIndex = 2;
@@ -264,7 +283,7 @@ $("assign").onclick = () => {
 };
 $("winner").onclick = () => {
   $("message").textContent =
-    "Player " + ($("seat").selectedIndex + 1) + " wins.";
+    seat().name + " wins.";
   $("table").hidden = true;
   $("again").hidden = false;
 };

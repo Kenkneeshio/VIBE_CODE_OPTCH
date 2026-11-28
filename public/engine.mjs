@@ -6,7 +6,7 @@ function randomInt(max) {
   return value[0] % max;
 }
 import { hasKeyword, leaderAbility } from "./practice-rules.mjs";
-const SEATS = ["You", "Port", "Starboard", "Stern"];
+export const aiName = (leader, number) => leader + " AI #" + number;
 export function need(condition, message) {
   if (!condition) throw new Error(message);
 }
@@ -74,7 +74,7 @@ export function createGame(seats, leader, cards, decks, saved = null, opponents)
       ).flatMap(([c, n]) => Array(n).fill(c)),
     );
     g.players.push({
-      name: SEATS[i],
+      name: i ? aiName(cards[id].name, i) : "You",
       leader: unit(i === 0 && saved ? saved.leaderPrint : id, ++g.next, false),
       deck,
       hand: deck.splice(-5),

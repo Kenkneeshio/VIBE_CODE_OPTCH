@@ -1046,3 +1046,5 @@ body:has(.match-table) .top {min-height:0;padding-block:4px}
 .match-table .playmat {grid-template-columns:.85fr 1.6fr 1fr 1fr .95fr}
 body:has(.match-table) nav {height:32px}
 body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
+
+#recording { display: block; width: min(100%, 60rem); aspect-ratio: 16 / 9; height: auto; border: 0; background: #111; }
