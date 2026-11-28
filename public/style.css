@@ -1008,3 +1008,41 @@ dialog label {
   .mat-phases {font-size:.61rem}
   .playmat .unit b {font-size:.68rem}
 }
+
+/* A 1280 x 720 logical table fits inside the space below navigation. */
+body:has(.match-table) {height:100dvh;min-height:0;display:flex;flex-direction:column}
+body:has(.match-table) footer {display:none}
+body:has(.match-table) .top {min-height:0;padding-block:4px}
+#screen:has(.match-table) {position:relative;flex:1;min-height:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden}
+.match-table {
+  position:absolute;top:50%;left:50%;transform-origin:center;width:1280px;height:720px;
+  padding:8px;display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:42px minmax(0,1fr) 44px 172px;
+  grid-template-areas:"title picker" "mine opponent" "prompt prompt" "hand hand";
+  background:#101e28;
+}
+.match-table .board-head {grid-area:title;margin:0;display:flex;align-items:center}
+.match-table .board-head h1 {font-size:20px;margin:0}
+.match-table .board-head .eyebrow {font-size:10px;margin:0}
+.match-table .opponent-picker {grid-area:picker;margin:0;align-items:center;justify-content:end}
+.match-table .opponents {grid-area:opponent;display:block;min-height:0}
+.match-table .own,.match-table .enemy:not([hidden]) {height:100%;margin:0;padding:7px;display:grid;grid-template-rows:26px minmax(0,1fr)}
+.match-table .own {grid-area:mine}
+.match-table .section-title,.match-table .enemy-title {margin:0}
+.match-table .own h2,.match-table .enemy h3 {font-size:17px;margin:0}
+.match-table .own .stats {display:none}
+.match-table .playmat {margin:0;padding:4px;gap:4px;grid-template-rows:1.15fr 1.15fr .55fr}
+.match-table .field-zone {padding:3px;gap:2px}
+.match-table .field-zone>small,.match-table .unit small {font-size:12px}
+.match-table .unit img {width:auto;height:52px;max-width:100%;object-fit:contain}
+.match-table .unit b {font-size:12px}
+.match-table .prompt {grid-area:prompt;margin:0;padding:4px 10px;font-size:15px}
+.match-table>.section-title {grid-area:hand;align-self:start;pointer-events:none}
+.match-table>.section-title h2 {font-size:15px;margin:0}
+.match-table .hand {grid-area:hand;align-self:stretch;margin-top:20px;display:flex;gap:5px;overflow-x:auto}
+.match-table .handcard {flex:0 0 106px;align-items:center;justify-content:center;padding:3px}
+.match-table .handcard img {width:auto;height:92px;object-fit:contain}
+.match-table .handcard b,.match-table .handcard small {margin:1px 0;font-size:12px}
+.match-table .playmat {grid-template-columns:.85fr 1.6fr 1fr 1fr .95fr}
+body:has(.match-table) nav {height:32px}
+body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}

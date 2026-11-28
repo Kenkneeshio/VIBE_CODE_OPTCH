@@ -153,6 +153,14 @@ function playmat(p, seat) {
     ${zone("trash","Trash",p.trash.length ? button(p.trash.length+" cards","trash",`data-seat="${seat}"`,"outline") : "0")}
   </div>`;
 }
+// Match coordinates stay consistent as the browser resizes or a phone rotates.
+function fitMatch() {
+  const table = screen.querySelector(".match-table");
+  if (!table) return;
+  const scale = Math.min(screen.clientWidth / 1280, screen.clientHeight / 720);
+  table.style.transform = `translate(-50%, -50%) scale(${scale})`;
+}
+new ResizeObserver(fitMatch).observe(screen);
 function board() {
   const g = state.game,
     p = g.players[0],
@@ -175,7 +183,7 @@ function board() {
       (g.forfeited ? "You forfeited." : g.winner === 0 ? "You win!" : g.players[g.winner].name + " wins!") +
       " The match is complete.";
   viewedOpponent = Math.min(viewedOpponent, g.players.length - 1);
-  screen.innerHTML = `<div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
+  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
     <div>${button("Match log", "log", "", "outline")} ${finished?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button("AI "+(i+1)+" · "+card(r.leader.card).name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
       .slice(1)
       .map(
@@ -200,7 +208,8 @@ function board() {
     }</div></div>
     <section class="own"><div class="section-title"><h2>Your field</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
     ${playmat(p,0)}</section>
-    <div class="section-title"><h2>Your hand <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div>`;
+    <div class="section-title"><h2>Your hand <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
+  fitMatch();
 }
 function detail(c, actions = "") {
   show(`<div class="detail"><div class="detail-art">${img(c.id, c.name)}</div><div><div class="eyebrow">${esc(c.id)} · ${esc(c.kind)}</div><h2>${esc(c.name)}</h2><p>${esc([c.color, c.traits].filter(Boolean).join(" · "))}</p>
