@@ -18,7 +18,7 @@ export async function openDeckBox({
     [options, saved, presets] = await Promise.all([
       optionsCache || request("deck-options"),
       email ? request("decks") : [],
-      fetch("/preloaded-decks.json").then(r => r.json()),
+      Promise.all(["/preloaded-decks.json","/archive-decks.json"].map(url=>fetch(url).then(r=>r.json()))).then(groups=>groups.flat()),
     ]);
     optionsCache = options;
   } catch (e) {
@@ -82,9 +82,9 @@ export async function openDeckBox({
       entries.map(item).join("") + '</details>').join("");
   }
   el("preloads").innerHTML = grouped(presets, d =>
-    '<button class="outline" data-preset="' + esc(d.leader) + '">' + esc(d.name) + ' · ' + esc(d.leader) + '</button>');
+    '<button class="outline" data-preset="' + presets.indexOf(d) + '">' + esc(d.name) + ' · ' + esc(d.leader) + '</button>');
   el("preloads").onclick = e => {
-    const preset = presets.find(d => d.leader === e.target.closest("[data-preset]")?.dataset.preset);
+    const preset = presets[e.target.closest("[data-preset]")?.dataset.preset];
     if (preset) load(preset);
   };
   const catalogReady = d => d.leader && d.main === 50 && d.issues.every(issue=>issue.startsWith("Effects outside the practice pool:"));

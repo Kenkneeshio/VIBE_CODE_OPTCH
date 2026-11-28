@@ -178,7 +178,7 @@ function lobby() {
 }
 function unitButton(u, i, own) {
   return `<button class="unit ${u.rested ? "rested" : ""}" data-act="unit" data-seat="${i}" data-uid="${u.uid}">
-    ${img(u.card)}<span><b>${esc(card(u.card).name)}</b><small>${u.power} power · ${u.rested ? "Rested" : u.fresh ? "Just played" : "Active"}${u.don ? " · " + u.don + " DON!!" : ""}</small></span></button>`;
+    ${img(u.card)}<em class="unit-overlay">${card(u.card).kind === "LEADER" ? "Leader" : "Cost "+card(u.card).cost} · ${u.power} PWR</em><span><b>${esc(card(u.card).name)}</b><small>${u.power} power · ${u.rested ? "Rested" : u.fresh ? "Just played" : "Active"}${u.don ? " · " + u.don + " DON!!" : ""}</small></span></button>`;
 }
 let viewedOpponent = 1;
 function playmat(p, seat) {
@@ -237,7 +237,7 @@ function board() {
         (
           s,
           j,
-        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${!finished && g.turn===j+1?"turn-owner":""} ${s.out ? "out" : ""}"><div class="enemy-title"><h3>${esc(s.name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
+        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${!finished && g.turn===j+1?"turn-owner":""} ${s.out ? "out" : ""}"><div class="enemy-title"><h3>Player #${j+2}: ${esc(card(s.leader.card).name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
     ${playmat(s,j+1)}</section>`,
       )
       .join("")}</div>
@@ -255,7 +255,7 @@ function board() {
               ? button("Resolve battle", "resolve", "", "primary")
               : button("End turn", "end", "", "primary")
     }</div></div>
-    <section class="own ${!finished && g.turn===0?"turn-owner":""}"><div class="section-title"><h2>${page==="watch"?esc(p.name)+" field":"Your field"}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
+    <section class="own ${!finished && g.turn===0?"turn-owner":""}"><div class="section-title"><h2>Player #1: ${esc(card(p.leader.card).name)}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
     ${playmat(p,0)}</section>
     <div class="section-title"><h2>${page==="watch"?esc(p.name)+" hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
   fitMatch();

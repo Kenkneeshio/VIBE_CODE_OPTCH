@@ -1107,3 +1107,10 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 @media(max-width:650px){.live-strip{grid-template-columns:1fr;gap:0}.live-strip #status:not(:empty){margin:.2rem 0}.live-strip aside{font-size:.78rem}}
 
 .catalog-table #board section.turn-owner, .match-table .turn-owner, #field .turn-owner {outline:2px solid var(--gold);outline-offset:-2px;}
+.live-strip ol,.practice-history ol,#log {font-size:.72rem;line-height:1.4;}
+.live-strip li,.practice-history li {display:list-item;}
+.cost-summary,.match-table .mat-cost {background:#303020;border:1px solid var(--gold);border-radius:6px;color:#ffdf94;padding:.4rem .6rem;font-weight:700;}
+.catalog-table figure {position:relative;}
+.catalog-table .card-overlay {position:absolute;top:68px;left:0;background:#071019ee;color:white;padding:2px 3px;border-radius:3px;font-size:9px;}
+.match-table .unit {position:relative;}
+.unit-overlay {position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-style:normal;color:white;background:#071019ea;border-radius:3px;padding:2px;}

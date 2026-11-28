@@ -481,6 +481,8 @@ export function hydrate(snapshot, preparedDb) {
     let reason;
     for (const [cmd] of choices)
       try {
+        if (cmd.type === "ACTIVATE_EFFECT" && trace.slice(-2)[0]?.command.cardInstanceId === cmd.cardInstanceId &&
+            trace.slice(-2)[0]?.command.effectId === cmd.effectId && trace.at(-1)?.command.choiceId === "choose-value:0") continue;
         act(revision, cmd);
         return observe();
       } catch (e) {

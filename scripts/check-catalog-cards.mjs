@@ -4,7 +4,7 @@ import { createCatalogMatch, hydrate, coverage } from "../catalog-game.mjs";
 const load = (name) =>
   JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
 const cards = load("cards.json"),
-  ids = load("catalog-expansion.json");
+  ids = process.argv.includes("--all") ? Object.keys(cards) : load("catalog-expansion.json");
 const coverageRows = coverage(ids);
 assert.deepEqual(
   coverageRows.filter((r) => r.errors.length),
@@ -80,6 +80,12 @@ for (const id of ids) {
     if (c.trigger) {
       const trial = structuredClone(snap),
         p = trial.state.players[0];
+      if (["OP07-055","OP14-036"].includes(id)) {
+        for (const seat of trial.state.players) {
+          const i = seat.deck.findIndex(c => c.cardId === "OP01-012");
+          seat.characters[0] = {...seat.deck.splice(i,1)[0], zone:"CHARACTER", state:"ACTIVE", turnPlayed:0};
+        }
+      }
       const hand = p.hand.find((x) => x.cardId === id);
       [hand.cardId, p.life[0].cardId] = [p.life[0].cardId, hand.cardId];
       const battle = attackIntoP1(trial);

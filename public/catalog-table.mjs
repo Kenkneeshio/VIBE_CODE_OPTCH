@@ -1,7 +1,7 @@
 import { requestTable } from "./table-request.mjs";
 const el = (id) => document.getElementById(id);
 let obs,
-  aiTimer,
+  aiPaused = false, aiTimer,
   running = false,
   busy = false;
 async function request(action, body) {
@@ -99,21 +99,20 @@ function render() {
       const row = document.createElement("section"),
         title = document.createElement("h2");
       row.classList.toggle("turn-owner", !obs.winner && (p === obs.self) === (obs.activePlayer === obs.turnPlayer));
-      title.textContent =
-        p.leader.name +
-        " · " +
-        p.lifeCount +
-        " Life · " +
-        p.activeDon +
-        " active DON!!";
-      row.append(title);
+      const leftSeat = ["p1","A1","A2"].includes(obs.activePlayer) === (p === obs.self);
+      const number = (team ? 2*(obs.activeTable-1) : 0) + (leftSeat ? 1 : 2);
+      title.textContent = "Player #" + number + ": " + p.leader.name;
+      const costArea = document.createElement("div");
+      costArea.className = "cost-summary";
+      costArea.textContent = "Cost Area · " + p.activeDon + " active DON!! · " + p.restedDon + " rested";
+      row.append(title,costArea);
       const zones = document.createElement("p");
       zones.textContent = [
         p.deckCount + " Deck",
         p.handCount + " Hand",
         p.trash.length + " Trash",
         p.donDeckCount + " DON!! Deck",
-        p.restedDon + " rested DON!!",
+        p.lifeCount + " Life",
       ].join(" · ");
       row.append(zones);
       for (const c of [p.leader, ...p.board, ...(p.stage ? [p.stage] : [])]) {
@@ -123,9 +122,11 @@ function render() {
         im.title = [c.name, c.effect, c.trigger].filter(Boolean).join("\n");
         const figure = document.createElement("figure"),
           caption = document.createElement("figcaption");
-        caption.textContent =
-          c.name + " · " + c.power + (c.rested ? " · Rested" : "");
-        figure.append(im, caption);
+        const overlay = document.createElement("b");
+        overlay.className = "card-overlay";
+        overlay.textContent = (c === p.leader ? "Leader" : "Cost " + c.cost) + (c === p.stage ? "" : " · " + c.power + " PWR");
+        caption.textContent = c.name + " · " + (c.rested ? "Rested" : "Active") + (c.don ? " · DON!! ×" + c.don : "");
+        figure.append(im, overlay, caption);
         row.append(figure);
       }
       for (const [label, cards] of [
@@ -179,8 +180,10 @@ function render() {
     null,
     2,
   );
+  el("pause-ai").hidden = !!obs.winner;
+  el("pause-ai").textContent = aiPaused ? "Resume AI" : "Pause AI";
   if (obs.winner) pause();
-  else if (computer && !running && !el("setup").open)
+  else if (computer && !aiPaused && !running && !el("setup").open)
     aiTimer = setTimeout(() => move("bot", {}, true), 240);
 }
 function selection() {
@@ -358,6 +361,11 @@ async function move(action, payload, auto = false) {
     busy = false;
   }
 }
+let resumeWatch = false;
+el("pause-ai").onclick = () => {
+  if (!aiPaused) { resumeWatch = running; aiPaused = true; pause(); clearTimeout(aiTimer); render(); }
+  else { aiPaused = false; render(); if (resumeWatch) el("auto").click(); }
+};
 el("step").onclick = () => move("bot", {});
 el("driver").value =
   sessionStorage.getItem("catalog-seat-control") === "first" ? "first" : "all";
@@ -380,6 +388,7 @@ el("send").onclick = () => {
 };
 el("auto").onclick = async () => {
   if (running) return pause();
+  aiPaused = false;
   running = true;
   el("auto").textContent = "Pause";
   while (running) {
@@ -424,7 +433,7 @@ el("setup").ontoggle = () => {
   } else if (obs) render();
 };
 try {
-  const presets = await (await fetch("/preloaded-decks.json")).json();
+  const presets = (await Promise.all(["/preloaded-decks.json","/archive-decks.json"].map(url=>fetch(url).then(r=>r.json())))).flat();
   for (const [idx, id] of ["one", "two", "three", "four"].entries()) {
     const select = el("deck" + (idx + 1));
     for (const p of presets)
