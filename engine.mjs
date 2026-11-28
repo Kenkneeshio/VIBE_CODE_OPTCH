@@ -39,13 +39,16 @@ function power(g, p, u, cards) {
     (boost ? ability.amount : 0)
   );
 }
-export function createGame(seats, leader, cards, decks, saved = null) {
+export function createGame(seats, leader, cards, decks, saved = null, opponents) {
   need(
     Number.isInteger(seats) && seats >= 2 && seats <= 4,
     "Choose two to four seats.",
   );
   need(Object.hasOwn(decks, leader), "Choose a practice deck.");
   const ids = Object.keys(decks);
+  if (opponents !== undefined)
+    need(Array.isArray(opponents) && opponents.length === seats - 1 &&
+      opponents.every(id => id === "random" || ids.includes(id)), "Choose a supported deck for each AI.");
   const g = {
     version: 1,
     turn: 0,
@@ -57,7 +60,9 @@ export function createGame(seats, leader, cards, decks, saved = null) {
     battle: null,
   };
   for (let i = 0; i < seats; i++) {
-    const id = ids[(ids.indexOf(leader) + i) % ids.length];
+    const choice = i > 0 && opponents?.[i - 1];
+    const id = choice === "random" ? ids[Math.floor(Math.random()*ids.length)] :
+      choice || ids[(ids.indexOf(leader) + i) % ids.length];
     const deck = shuffle(
       Object.entries(
         i === 0 && saved ? saved.mainCards : decks[id].cards,
@@ -347,6 +352,14 @@ function botAction(g, cards) {
 }
 export function move(g, a, cards) {
   need(g.phase !== "finished" && actor(g) === 0, "It is not your decision.");
+  if (a.type === "forfeit") {
+    g.players[0].out = true;
+    g.phase = "finished";
+    g.battle = null;
+    g.forfeited = true;
+    note(g,"You forfeited the practice match.");
+    return;
+  }
   action(g, a, cards);
   // Stop exactly at the next human choice, including defensive responses.
   while (g.phase !== "finished" && actor(g) !== 0)

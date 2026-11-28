@@ -1,10 +1,10 @@
 :root {
-  color-scheme: light;
-  --ink: #112e3b;
-  --muted: #506875;
-  --line: #cbd4d1;
-  --paper: #f8f6f0;
-  --white: #fffefa;
+  color-scheme: dark;
+  --ink: #ecf2f4;
+  --muted: #aac0cb;
+  --line: #344858;
+  --paper: #0b131c;
+  --white: #16232e;
   --gold: #f2c86f;
   --red: #b93e2e;
   --blue: #123546;
@@ -325,7 +325,7 @@ h3 {
   max-width: 650px;
 }
 .ability .eyebrow {
-  color: #91632a;
+  color: #f3c880;
 }
 .ability p {
   margin-top: 6px;
@@ -359,7 +359,7 @@ h3 {
   font-weight: 650;
 }
 .seatpicker .selected {
-  background: var(--ink);
+  background: #355168;
   color: white;
 }
 .summary-line {
@@ -378,7 +378,7 @@ h3 {
 }
 .outline:hover,
 .account:hover {
-  background: #e9eeea;
+  background: #314455;
 }
 .wide {
   width: 100%;
@@ -482,7 +482,7 @@ h2 small {
   margin-top: 4px;
 }
 .unit.rested {
-  background: #e5e6dc;
+  background: #263744;
   border-style: dashed;
 }
 .prompt {
@@ -490,7 +490,7 @@ h2 small {
   justify-content: space-between;
   align-items: center;
   gap: 15px;
-  background: #eee7d5;
+  background: #324250;
   border-left: 4px solid #b48c40;
   border-radius: 5px;
   margin: 16px 0;
@@ -558,8 +558,8 @@ h2 small {
   grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
 }
 .missing {
-  background: #e2e9e5;
-  color: #445c65;
+  background: #2a3947;
+  color: #c2d4df;
   font-size: 1rem;
 }
 .filters {
@@ -578,7 +578,7 @@ label {
 input,
 select {
   display: block;
-  background: white;
+  background: #182936;
   border: 1px solid #aabbba;
   border-radius: 5px;
   padding: 11px 12px;
@@ -662,7 +662,7 @@ dialog label {
   transform: translateX(-50%);
   z-index: 3;
   max-width: 94vw;
-  background: var(--ink);
+  background: #355168;
   color: white;
   border-radius: 6px;
   padding: 12px 18px;
@@ -969,3 +969,12 @@ dialog label {
     padding: 15px;
   }
 }
+
+.playmat {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin:12px 0}
+.field-zone {display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;background:#10202b;border:1px solid #354d5c;border-radius:8px;padding:8px;min-width:0}
+.field-zone>div {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;flex:1;color:#edf4f8}
+.field-zone>small {display:block;color:#e9c985;margin-top:6px;font-weight:600}
+.enemy .playmat {grid-template-columns:repeat(2,minmax(0,1fr))}
+.enemy .field-zone {padding:4px;font-size:.85rem}
+.ai-options label {display:grid;gap:5px;margin:.7rem 0}
+.ai-options select {width:100%;padding:8px;background:#172a38;border:1px solid #456173;border-radius:5px}

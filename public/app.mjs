@@ -22,6 +22,10 @@ let term = "",
   kind = "",
   offset = 0,
   noticeTimer;
+const opponents = ["random","random","random"];
+screen.addEventListener("change", e => {
+  if (e.target.matches("[data-opponent]")) opponents[Number(e.target.dataset.opponent)] = e.target.value;
+});
 let chosenDeck = null;
 const card = (id) =>
   setup.cards[id] ?? { ...setup.cards[id.replace(/AA\d*$/, "")], id };
@@ -122,12 +126,23 @@ function lobby() {
     <div class="ability"><span class="eyebrow">Leader ability</span><p>${esc(c.effect)}</p></div></section>
     <section class="config"><div class="eyebrow">Match setup</div><h2>Table size</h2>
     <div class="seatpicker">${[2, 3, 4].map((n) => button(n + " seats", "seats", `data-n="${n}" aria-pressed="${seats === n}"`, seats === n ? "selected" : "")).join("")}</div>
+    <div class="ai-options">${opponents.slice(0,seats-1).map((choice,i)=>`<label>AI seat ${i+2}<select data-opponent="${i}">${[["random","Random deck"],...Object.entries(setup.decks).map(([id,d])=>[id,card(id).name+" · "+d.name])].map(([id,label])=>`<option value="${esc(id)}" ${id===choice?"selected":""}>${esc(label)}</option>`).join("")}</select></label>`).join("")}</div>
     <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(chosenDeck?.name ?? d.name)}</strong></div><p><a href="#decks">Choose a saved deck</a></p>
     ${button(resume ? "Resume match" : "Start match", resume ? "resume" : "new", "", "primary wide")}${resume ? button("Start a new match", "new", "", "subtle wide") : ""}</section></div>`;
 }
 function unitButton(u, i, own) {
   return `<button class="unit ${u.rested ? "rested" : ""}" data-act="unit" data-seat="${i}" data-uid="${u.uid}">
     ${img(u.card)}<span><b>${esc(card(u.card).name)}</b><small>${u.power} power · ${u.rested ? "Rested" : u.fresh ? "Just played" : "Active"}${u.don ? " · " + u.don + " DON!!" : ""}</small></span></button>`;
+}
+function playmat(p,seat) {
+  const zone=(label,content)=>`<div class="field-zone"><div>${content}</div><small>${label}</small></div>`;
+  return `<div class="playmat">${[
+    zone("Life",p.life),zone("Leader",unitButton(p.leader,seat,seat===0)),
+    zone("Characters · "+p.field.length+"/5",p.field.map(u=>unitButton(u,seat,seat===0)).join("") || "Empty"),
+    zone("Stage","Empty"),zone("Draw deck",p.deck),zone("DON!! deck",10-p.total),
+    zone("Cost area",p.ready+" active · "+p.restedDon+" rested"),
+    zone("Trash (graveyard)",p.trash.length ? button(p.trash.length+" cards","trash",`data-seat="${seat}"`,"outline") : "0")
+  ].join("")}</div>`;
 }
 function board() {
   const g = state.game,
@@ -148,17 +163,17 @@ function board() {
   }
   if (finished)
     prompt =
-      (g.winner === 0 ? "You win!" : g.players[g.winner].name + " wins!") +
+      (g.forfeited ? "You forfeited." : g.winner === 0 ? "You win!" : g.players[g.winner].name + " wins!") +
       " The match is complete.";
   screen.innerHTML = `<div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : g.phase === "opening" ? "Opening hand" : b ? "Defend your crew" : "Your turn"}</h1></div>
-    ${button("Match log", "log", "", "outline")}</div><div class="opponents">${g.players
+    <div>${button("Match log", "log", "", "outline")} ${finished?"":button("Forfeit","askforfeit","","outline")}</div></div><div class="opponents">${g.players
       .slice(1)
       .map(
         (
           s,
           j,
         ) => `<section class="enemy ${s.out ? "out" : ""}"><div class="enemy-title"><h3>${esc(s.name)} <small>AI</small></h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
-    <div class="pieces">${[s.leader, ...s.field].map((u) => unitButton(u, j + 1, false)).join("")}</div></section>`,
+    ${playmat(s,j+1)}</section>`,
       )
       .join("")}</div>
     <div class="prompt" data-phase="${esc(g.phase)}" role="status"><span>${esc(prompt)}</span><div>${
@@ -174,7 +189,7 @@ function board() {
               : button("End turn", "end", "", "primary")
     }</div></div>
     <section class="own"><div class="section-title"><h2>Your field</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
-    <div class="pieces">${[p.leader, ...p.field].map((u) => unitButton(u, 0, true)).join("")}</div></section>
+    ${playmat(p,0)}</section>
     <div class="section-title"><h2>Your hand <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div>`;
 }
 function detail(c, actions = "") {
@@ -392,6 +407,7 @@ document.addEventListener("click", async (e) => {
     case "confirmnew":
       await mutate("new", {
         seats,
+        opponents: opponents.slice(0,seats-1),
         leader,
         deckId: chosenDeck?.id,
         deckRevision: chosenDeck?.revision,
@@ -439,6 +455,12 @@ document.addEventListener("click", async (e) => {
     case "leader":
       await mutate(act, { uid });
       break;
+    case "askforfeit":
+      show("<h2>Forfeit this match?</h2><p>This ends the practice match for every seat.</p>"+button("Forfeit match","forfeit","","primary")+button("Keep playing","cancelForfeit","","outline"));
+      break;
+    case "cancelForfeit":
+      dialog.close(); break;
+    case "forfeit":
     case "end":
     case "pass":
     case "resolve":
@@ -446,6 +468,8 @@ document.addEventListener("click", async (e) => {
     case "redraw":
       await mutate(act);
       break;
+    case "trash":
+      show("<h2>Trash</h2>"+state.game.players[n("seat")].trash.map(id=>`<p>${esc(card(id).name)}</p>`).join("")); break;
     case "log":
       show(
         '<h2>Match log</h2><ol class="log">' +

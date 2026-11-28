@@ -473,6 +473,7 @@ async function changeMatch(tx, s, path, a) {
         gameCards,
         decks,
         saved,
+        a.opponents,
       );
     } else {
       if (!row) fail(404, "No saved match.");
