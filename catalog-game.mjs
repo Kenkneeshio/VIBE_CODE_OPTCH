@@ -1,3 +1,4 @@
+import {rankedChoice, preferDon} from "./local-action-ranker.mjs";
 import {defenseKey} from "./local-defense.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -20,6 +21,7 @@ import {
   primeCatalogDefinitions,
 } from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v5.mjs";
 
+const shippedRanker = JSON.parse(readFileSync(new URL("./data/local-action-policy.json", import.meta.url), "utf8"));
 const cards = JSON.parse(
   readFileSync(new URL("./data/cards.json", import.meta.url)),
 );
@@ -505,7 +507,7 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command);
     return observe();
   }
-  function bot(useLearnedDefense = true) {
+  function bot(useLearnedDefense = true, ranker = shippedRanker) {
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -565,6 +567,16 @@ export function hydrate(snapshot, preparedDb) {
       if (example?.pass >= 4 && example.pass >= 3 * example.spend) {
         const pass = choices.findIndex(([cmd]) => cmd.type === "PASS");
         if (pass > 0) choices.unshift(...choices.splice(pass, 1));
+      }
+    }
+    if (ranker && choices.length > 1 && ["PLAY_CARD","DECLARE_ATTACK","ATTACH_DON","USE_COUNTER"].includes(choices[0][0].type)) {
+      const view=observe();
+      const ranked=rankedChoice(view,ranker.weights ?? ranker,choices[0][0].type);
+      const preferred=preferDon(view,ranked?.command ?? choices[0][0],ranker.don) ?? ranked;
+      if(preferred){
+        const key=JSON.stringify(preferred.command);
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===key);
+        if(index>0)choices.unshift(...choices.splice(index,1));
       }
     }
     let reason;

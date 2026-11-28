@@ -1,5 +1,5 @@
 import { readFileSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
-import { resolve,join } from "node:path";
+import { join } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 import { askDesktop } from "../codex-app-server.mjs";
@@ -43,8 +43,11 @@ const fd=openSync(lock,"wx");closeSync(fd);process.on("exit",()=>{try{unlinkSync
 let plans;
 if(existsSync(join(dir,"plans.json"))) plans=load(join(dir,"plans.json"));
 else{
- plans=await ask("Research these ten One Piece mirror matchups online. Return only one JSON object mapping each leader ID to a concise seat-neutral game plan, mulligan and a real source URL. Both seats have the identical list. Cards use [copies,name,cost,power,counter,traits,effect,trigger]. "+JSON.stringify(refs),true);
- for(const id of decks.keys())assert.ok(typeof plans[id]==="string"&&plans[id].length);
+ // Keep matchup references local to avoid extra paid preparation calls.
+ // Only game decisions incur new model calls.
+ plans=Object.fromEntries(schedule.decks.map(d=>[d.leader,
+   "Mirror game. Evaluate mulligan, DON curve and defense against your own submitted list. "+
+   (d.source || "Use the supplied card text and leader restrictions.")]));
  write("plans.json",plans);
 }
 const games=schedule.games.map((g,i)=>{
@@ -93,12 +96,15 @@ async function advanceBatch(input){
  if(!pending.length)return;
  const leaders=[...new Set(pending.map(g=>g.leader))];
  const context=Object.fromEntries(leaders.map(id=>[id,{plan:plans[id],list:refs[id]}]));
- const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping game number to the chosen integer index. Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v)}))});
+ const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping game number to the chosen integer index. Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
  const choices=await ask(prompt);
  for(const g of pending){
   const v=g.v,index=choices[g.i],a=v.legalActions[index];
   if(!Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
-  g.v=g.m.act(v.revision,a.actionId);record(g,v,schedule.model,a.command,index);
+  if(g.seen.has(index))throw Error("Model repeated rejected move at "+g.i+"/"+v.revision);
+  try {g.v=g.m.act(v.revision,a.actionId);}
+  catch(e){g.seen.add(index);atomicLog("rejections.jsonl",{game:g.i,revision:v.revision,index,error:e.message});continue;}
+  g.seen.clear();record(g,v,schedule.model,a.command,index);
  }
 }
 for(let wave=0;wave<3;wave++){
