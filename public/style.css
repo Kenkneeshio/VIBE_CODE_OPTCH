@@ -1047,4 +1047,9 @@ body:has(.match-table) .top {min-height:0;padding-block:4px}
 body:has(.match-table) nav {height:32px}
 body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 
-#recording { display: block; width: min(100%, 60rem); aspect-ratio: 16 / 9; height: auto; border: 0; background: #111; }
+#replay-field { display:grid;gap:.4rem;background:#101823;padding:.65rem;border-radius:.5rem;max-width:60rem }
+.replay-seat {display:flex;align-items:center;gap:.65rem;border:1px solid #526274;padding:.6rem;min-height:5rem}
+.replay-seat img {width:3.3rem;border-radius:.25rem}
+.replay-seat strong {flex:1}
+.replay-slot {background:#34465a;border:1px solid #9aaabc;border-radius:.2rem;width:2rem;aspect-ratio:5/7}
+#replay small {display:block;margin:.6rem 0}

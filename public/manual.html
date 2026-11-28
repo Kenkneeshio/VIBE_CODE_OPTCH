@@ -12,14 +12,19 @@
       <a href="/#table">← Practice table</a>
       <h1>Match demos</h1>
       <p>
-        Watch a recorded game, then pilot both decks. You resolve effects and
-        decide the winner. Generated lists use the selected Leaders. Paste the
-        original OPPP lists to reproduce their builds.
+        Play timestamped highlights on the field, or deal the decks for manual practice.
       </p>
       <div id="setup">
         <label>Choose a demo<select id="fixture"></select></label>
         <p><a id="video" target="_blank" rel="noopener">Watch on YouTube</a></p>
-        <p id="credits"></p><iframe id="recording" title="Recorded match demo" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><p id="focus"></p>
+        <p id="credits"></p><section id="replay" aria-label="Simulated replay">
+          <div id="replay-field"></div>
+          <p id="cue" aria-live="polite"></p>
+          <button id="previous">Previous moment</button>
+          <button id="play-replay">Play highlights</button>
+          <button id="forward">Next moment</button>
+          <small>Selected public board observations. Hidden cards and intervening moves are omitted.</small>
+        </section><p id="focus"></p>
         <label>Player 1 deck (optional)<textarea id="one"></textarea></label
         ><label>Player 2 deck (optional)<textarea id="two"></textarea></label
         ><button id="start">Play this matchup</button>

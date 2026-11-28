@@ -1,3 +1,4 @@
+import { mountReplay } from "./replay.mjs";
 import { fixtures } from "./match-fixtures.mjs";
 const $ = (id) => document.getElementById(id);
 const zones = [
@@ -145,8 +146,8 @@ function describe() {
   const f = fixtures[$("fixture").selectedIndex];
   $("video").href = "https://www.youtube.com/watch?v=" + f[2];
   const info = credits[f[2]] || {};
-  $("recording").src = "https://www.youtube-nocookie.com/embed/" + f[2] + "?start=" + (info.start || 0);
-  if (info.start) $("video").href += "&t=" + info.start + "s";
+  mountReplay(f, [seatLabel(f,0),seatLabel(f,1)]);
+
   $("credits").textContent = info.participants || [seatLabel(f,0), seatLabel(f,1)].join(" vs ");
   $("focus").textContent =
     f[3] +

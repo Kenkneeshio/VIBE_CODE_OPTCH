@@ -521,7 +521,7 @@ const server = http.createServer(async (req, res) => {
       "Content-Security-Policy",
       "default-src 'self'; img-src 'self' https://oppp.online" +
         (assetBase ? " " + assetBase.origin : "") +
-        "; style-src 'self'; script-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     );
     const url = new URL(req.url, "http://localhost"),
       path = decodeURIComponent(url.pathname);
