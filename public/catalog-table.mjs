@@ -13,7 +13,7 @@ async function request(action, body) {
         body
           ? {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "X-OP-Client":"browser" },
               body: JSON.stringify(body),
             }
           : {},

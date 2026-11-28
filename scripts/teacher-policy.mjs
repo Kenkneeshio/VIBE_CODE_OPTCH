@@ -12,7 +12,7 @@ export function policyContext(view){
 }
 
 // Back off to the existing bot for unfamiliar decisions or weak evidence.
-export function candidateStep(match, view, counts){
+export function candidateStep(match, view, counts, ranker){
   const context=policyContext(view);
   const choices=view.legalActions.map(action=>{
     const row=counts[JSON.stringify([context,JSON.stringify(features(view,action))])];
@@ -22,5 +22,5 @@ export function candidateStep(match, view, counts){
     try{return match.act(view.revision,choices[0].action.actionId);}
     catch { /* State-dependent engine validation still governs the decision. */ }
   }
-  return match.bot();
+  return match.bot(true,ranker);
 }

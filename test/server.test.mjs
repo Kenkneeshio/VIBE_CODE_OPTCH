@@ -67,6 +67,12 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     assert.equal(played.code,200);
     assert.equal((await api("catalog-match/act",command)).code,409);
     assert.deepEqual((await api("catalog-match/state")).body,played.body);
+    const history=(await api("recordings")).body;
+    const entries=(await api("recordings/"+history[0].id)).body;
+    assert.deepEqual(entries.map(e=>e.action),["start","ready","ready","act"]);
+    assert.equal(entries.at(-1).seat,started.body.activePlayer);
+    assert.equal(entries.at(-1).entry.command.type,started.body.legalActions[0].command.type);
+    assert.equal((await api("recordings/"+history[0].id,undefined,"")).code,401);
   });
   for (const seats of [3, 4]) assert.equal((await api("new", {leader:"ST01-001",seats,revision:0})).code,400);
   await t.test("team API validates four decks, rejects stale decisions, and preserves both tables", async () => {

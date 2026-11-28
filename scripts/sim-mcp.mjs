@@ -3,7 +3,9 @@ import { createCatalogMatch, coverage, catalogDeck } from "../catalog-game.mjs";
 import { createTeamMatch } from "../team-match.mjs";
 import { createInterface } from "node:readline";
 import { game, decks, audit } from "./sim-engine.mjs";
-import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import {join} from "node:path";
+import { readFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { tuned } from "../public/preload-engine.mjs";
 const statistics = JSON.parse(
   readFileSync(new URL("../public/tuning.json", import.meta.url)),
@@ -59,6 +61,25 @@ const definitions = [
 ];
 let match, lobby,
   errors = [];
+let recording;
+function archive(event){
+  appendFileSync(recording,JSON.stringify({at:Date.now(),...event})+"\n");
+}
+function openRecording(name,p){
+  const dir=join(process.env.GAME_DATA_DIR || "runtime","mcp-recordings");
+  mkdirSync(dir,{recursive:true});
+  recording=join(dir,randomUUID()+".jsonl");
+  archive({type:"start",seat:"host",controller:"mcp-client",name,setup:p,initial:match.snapshot?.() ?? match.observe()});
+}
+function tracked(run,p,local=false){
+  const before=match.observe();
+  const controller=local?"local-ai":p.controller || "mcp-client";
+  if(controller==="gpt-6.2-astra" && !p.reason?.trim())throw Error("Supply a short tactical reason.");
+  const result=run();
+  archive({type:"move",controller,seat:before.activePlayer,revision:before.revision,entry:match.trace.at(-1),
+    ...(controller==="gpt-6.2-astra"?{reasoning:"low",reason:p.reason}:{}),winner:match.observe().winner});
+  return result;
+}
 async function call(name, p) {
   if (name === "audit") {
     const result = audit(),
@@ -93,12 +114,13 @@ async function call(name, p) {
           )
         : createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed, "coin");
     errors = [];
+    openRecording(name,p);
     return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
   if (name === "catalog_command") {
     if (!match?.command) throw Error("Start a catalog match first");
     if(waiting(lobby)) throw Error("Waiting for all seats and the countdown.");
-    match.command(p.revision, p.command);
+    tracked(()=>match.command(p.revision,p.command),p);
     return match.observe();
   }
   if (name === "statistics") return statistics;
@@ -119,11 +141,12 @@ async function call(name, p) {
       ["p1", "p2"],
     );
     errors = [];
+    openRecording(name,p);
     return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
   if (!match) throw Error("Start a match first");
   if(name==="briefing") return briefing(lobby,p.seat);
-  if(name==="ready") accept(lobby,p.seat,p.plan);
+  if(name==="ready" && !lobby.ready.includes(p.seat)){accept(lobby,p.seat,p.plan);archive({type:"ready",seat:p.seat,controller:p.controller || "mcp-client"}); }
   if(waiting(lobby)) {
     if(name==="observe"||name==="ready") return lobbyView(lobby,match.observe().revision);
     throw Error("Waiting for all seats and the countdown.");
@@ -133,14 +156,14 @@ async function call(name, p) {
     return {...view, strategy:lobby.plans[view.activePlayer]};
   }
   if (name === "trace") return { moves: match.trace, errors };
-  if (name === "act") return match.act(p.revision, p.actionId);
+  if (name === "act") return tracked(()=>match.act(p.revision,p.actionId),p);
   if (name === "step")
-    return match.observe().phase === "finished" ? match.observe() : match.bot();
+    return match.observe().phase === "finished" ? match.observe() : tracked(()=>match.bot(),p,true);
   if (name === "finish") {
     let remaining = match.observe().format === "2v2" ? 3000 : 1500;
     let final = match.observe();
     while (final.phase !== "finished" && remaining-- > 0)
-      final = await match.bot();
+      final = await tracked(()=>match.bot(),p,true);
     if (!match.observe().winner) throw Error("Action limit reached");
     return {
       winner: final.winner,
@@ -175,7 +198,7 @@ for await (const line of createInterface({
           description,
           inputSchema: {
             type: "object",
-            properties,
+            properties: ["act","catalog_command","ready"].includes(name)?{...properties,controller:string,reason:string}:properties,
             required: Object.keys(properties),
           },
         })),

@@ -54,7 +54,7 @@ async function request(path, data) {
     data
       ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-OP-Client":"browser" },
           body: JSON.stringify(data),
         }
       : {},

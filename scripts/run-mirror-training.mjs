@@ -1,4 +1,5 @@
-import { readFileSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
+import { readFileSync,statSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
@@ -61,9 +62,23 @@ const games=schedule.games.map((g,i)=>{
 });
 let live=existsSync(join(dir,"promoted.json"))?load(join(dir,"promoted.json")):{version:0,counts:{}};
 const report=()=>write("results.json",{model:schedule.model,reasoning:"low",observations,version:live.version,games:games.map(({i,leader,seed,astraSeat,v})=>({i,leader,seed,astraSeat,revision:v.revision,winner:v.winner}))});
-function record(g,v,source,cmd,index){
- atomicLog(g.file,{revision:v.revision,source,policy:live.version,seat:v.activePlayer,command:cmd,index,...(source===schedule.model?{view:v}:{} )});
+const trainedGames=rows("per-game.jsonl").map(r=>r.game);
+let perGameRanker=trainedGames.length ? load(join(dir,"policy-"+trainedGames.length+".json")) : null;
+function trainAfterGame(g,backfilled=false){
+ if(!g.v.winner || trainedGames.includes(g.i))return;
+ trainedGames.push(g.i);
+ for(const script of ["fit-mirror-ranker","fit-mirror-don"])
+   execFileSync(process.execPath,["scripts/"+script+".mjs",trainedGames.join(",")]);
+ perGameRanker={weights:load(join(dir,"ranker.json")),don:load(join(dir,"don-policy.json"))};
+ write("policy-"+trainedGames.length+".json",perGameRanker);
+ atomicLog("per-game.jsonl",{game:g.i,version:trainedGames.length,observations,backfilled});
+}
+for(const g of games.filter(g=>g.v.winner).sort((a,b)=>statSync(join(dir,a.file)).mtimeMs-statSync(join(dir,b.file)).mtimeMs))
+ trainAfterGame(g,true);
+function record(g,v,source,cmd,index,reason){
+ atomicLog(g.file,{revision:v.revision,source,policy:live.version,perGamePolicy:trainedGames.length,seat:v.activePlayer,command:cmd,index,reason,...(source===schedule.model?{view:v}:{} )});
  if(source===schedule.model)learn(v,index);
+ trainAfterGame(g);
 }
 function prepare(g){
  while(!g.v.winner){
@@ -72,7 +87,7 @@ function prepare(g){
   if(v.activePlayer===g.astraSeat){
    const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0);
   }else{
-   g.v=candidateStep(g.m,v,live.counts);record(g,v,"local",g.m.trace.at(-1).command);
+   g.v=candidateStep(g.m,v,live.counts,perGameRanker);record(g,v,"local",g.m.trace.at(-1).command);
   }
  }
  return false;
@@ -96,15 +111,15 @@ async function advanceBatch(input){
  if(!pending.length)return;
  const leaders=[...new Set(pending.map(g=>g.leader))];
  const context=Object.fromEntries(leaders.map(id=>[id,{plan:plans[id],list:refs[id]}]));
- const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping game number to the chosen integer index. Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
+ const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping each game number to an object with index (chosen integer) and reason (one short sentence naming the immediate tactical objective). Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
  const choices=await ask(prompt);
  for(const g of pending){
-  const v=g.v,index=choices[g.i],a=v.legalActions[index];
-  if(!Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
+  const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
+  if(typeof answer?.reason!=="string" || !answer.reason.trim() || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
   if(g.seen.has(index))throw Error("Model repeated rejected move at "+g.i+"/"+v.revision);
   try {g.v=g.m.act(v.revision,a.actionId);}
   catch(e){g.seen.add(index);atomicLog("rejections.jsonl",{game:g.i,revision:v.revision,index,error:e.message});continue;}
-  g.seen.clear();record(g,v,schedule.model,a.command,index);
+  g.seen.clear();record(g,v,schedule.model,a.command,index,answer.reason.trim().slice(0,600));
  }
 }
 for(let wave=0;wave<3;wave++){

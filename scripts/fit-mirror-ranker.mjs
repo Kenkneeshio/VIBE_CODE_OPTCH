@@ -3,7 +3,8 @@ import {join} from "node:path";
 import {decisionFeatures} from "../local-action-ranker.mjs";
 const dir=".cache/astra-mirror-30";
 const samples=[];
-for(let i=0;i<30;i++){
+const games=process.argv[2]?.split(",").map(Number) ?? Array.from({length:30},(_,i)=>i);
+for(const i of games){
  const path=join(dir,i+".jsonl");
  if(!existsSync(path))continue;
  for(const line of readFileSync(path,"utf8").trim().split("\n").filter(Boolean)){

@@ -302,6 +302,15 @@ async function api(req, res, path, url) {
     admission.release(turn);
   }
 }
+async function beginRecording(tx,owner,format,state) {
+  const id=randomBytes(16).toString("hex");
+  await tx.all("INSERT INTO recordings(id,owner,format,started,initial) VALUES(?,?,?,?,?)",id,owner,format,Date.now(),JSON.stringify(state));
+  return id;
+}
+async function recordAction(tx,id,event) {
+  await tx.all("INSERT INTO recorded_actions(recording,at_ms,event) VALUES(?,?,?)",id,Date.now(),JSON.stringify(event));
+}
+function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
   const log = match.trace.slice(-60).map(({table, turn, player, action}) => ({
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
@@ -328,6 +337,8 @@ async function catalogMatchApi(req, res, path, a) {
   if (req.method !== "POST" || !["start", "act", "bot","ready"].includes(action))
     fail(404, "Unknown catalog match action");
   let modelAction, plan=a.plan ?? "";
+  const externalModel=action==="act" && caller(req)==="api-client" && a.controller==="gpt-6.2-astra";
+  if(externalModel && (typeof a.reason!=="string" || !a.reason.trim()))fail(400,"Include the tactical reason for the Astra choice.");
   if (["bot","ready"].includes(action) && a.model) {
     const owner = (await session(req))?.owner;
     const row = owner && await db.one("SELECT revision,state FROM catalog_matches WHERE owner=?", owner);
@@ -361,7 +372,7 @@ async function catalogMatchApi(req, res, path, a) {
       fail(409, "The match changed. Reload the table.");
     if (action !== "start" && (!row || a.revision !== row.revision))
       fail(409, "The match changed. Reload the table.");
-    let m, lobby;
+    let m, lobby, recording, seat, previousReady;
     try {
       if (action === "start") {
         const mode = a.format ?? "1v1";
@@ -378,11 +389,14 @@ async function catalogMatchApi(req, res, path, a) {
         m = restoreMatch(initial);
       } else {
         const saved=JSON.parse(row.state);
+        recording=saved.recording ?? await beginRecording(tx,s.owner,saved.format ?? "1v1",saved);
         lobby=saved.lobby;
+        previousReady=lobby?.ready?.includes(a.seat);
         m=restoreMatch(saved);
+        seat=action==="ready" ? a.seat : m.observe().activePlayer;
         if(action==="ready") accept(lobby,a.seat,plan);
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
-        else if (modelAction) m.act(a.revision, modelAction);
+        else if (modelAction) m.act(a.revision, modelAction.actionId);
         else if (action === "bot") m.bot();
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
@@ -392,6 +406,14 @@ async function catalogMatchApi(req, res, path, a) {
     }
     const snap = m.snapshot();
     if(lobby) snap.lobby=lobby;
+    recording ??= await beginRecording(tx,s.owner,snap.format ?? "1v1",snap);
+    snap.recording=recording;
+    if(action!=="ready" || !previousReady) {
+      const entry=["act","bot"].includes(action) ? m.trace.at(-1) : null;
+      await recordAction(tx,recording,{controller:a.model && ["ready","bot"].includes(action) ? a.model : action==="bot" ? "local-ai" : externalModel ? "gpt-6.2-astra" : caller(req),
+        ...((a.model && ["ready","bot"].includes(action)) || externalModel ? {reasoning:"low"} : {}),source:caller(req),seat:seat ?? "host",action,
+        revision:snap.revision,entry,reason:modelAction?.reason ?? (externalModel?a.reason.trim().slice(0,600):undefined),winner:m.observe().winner});
+    }
     const encoded = JSON.stringify(snap);
     const saved = row
       ? await tx.one("UPDATE catalog_matches SET revision=?,state=? WHERE owner=? AND revision=? RETURNING revision",
@@ -409,6 +431,14 @@ async function catalogMatchApi(req, res, path, a) {
 async function handleApi(req, res, path, url, a) {
   if (path.startsWith("/api/catalog-match/")) return catalogMatchApi(req,res,path,a);
   if (req.method === "GET") {
+    if(path==="/api/recordings" || path.startsWith("/api/recordings/")){
+      const owner=(await session(req))?.owner;
+      if(!owner) fail(401,"Start a session first.");
+      if(path==="/api/recordings")return send(res,await db.all("SELECT id,format,started FROM recordings WHERE owner=? ORDER BY started DESC",owner));
+      const id=path.slice("/api/recordings/".length);
+      if(!await db.one("SELECT id FROM recordings WHERE owner=? AND id=?",owner,id))fail(404,"Unknown recording.");
+      return send(res,(await db.all("SELECT seq,at_ms,event FROM recorded_actions WHERE recording=? ORDER BY seq",id)).map(r=>({...JSON.parse(r.event),seq:r.seq,at:r.at_ms})));
+    }
     if (path === "/api/state")
       return send(res, await publicState(await session(req)));
     if (path === "/api/decks") {
@@ -503,6 +533,7 @@ async function handleApi(req, res, path, url, a) {
           owner,
           previous.owner,
         );
+        await tx.all("UPDATE recordings SET owner=? WHERE owner=?",owner,previous.owner);
         await tx.all("INSERT INTO catalog_matches(owner,revision,state) SELECT ?,revision,state FROM catalog_matches WHERE owner=? ON CONFLICT(owner) DO NOTHING",owner,previous.owner);
       }
       if (previous)
@@ -532,7 +563,7 @@ async function handleApi(req, res, path, url, a) {
     const s = await session(req, tx, true);
     if (path.startsWith("/api/decks/"))
       return { state: await changeDeck(tx, s, path, a) };
-    return changeMatch(tx, s, path, a);
+    return changeMatch(tx, s, path, a, caller(req));
   });
   if (result.token) setCookie(res, result.token);
   return send(res, result.state);
@@ -581,7 +612,7 @@ async function changeDeck(tx, s, path, a) {
   if (!updated) fail(409, "This deck changed. Reopen it before continuing.");
   return remove ? { removed: true } : { ...updated, name, ...parsed };
 }
-async function changeMatch(tx, s, path, a) {
+async function changeMatch(tx, s, path, a, source) {
   const row = await getMatch(s?.owner, tx),
     revision = row?.revision || 0;
   if (a.revision !== revision)
@@ -594,6 +625,7 @@ async function changeMatch(tx, s, path, a) {
     if (!saved.playable) fail(400, saved.issues.join(" "));
   }
   let game;
+  const events=[];
   try {
     if (path === "/api/new") {
       game = createGame(
@@ -607,12 +639,18 @@ async function changeMatch(tx, s, path, a) {
     } else {
       if (!row) fail(404, "No saved match.");
       game = JSON.parse(row.state);
-      move(game, a, gameCards);
+      game.recording ??= await beginRecording(tx,s.owner,"practice",game);
+      move(game,a,gameCards,(seat,command)=>events.push({seat:"p"+(seat+1),controller:seat===0?source:"local-ai",command}));
     }
   } catch (e) {
     fail(e instanceof Failure ? e.code : 400, e.message);
   }
   s ||= await makeSession(tx);
+  if(path==="/api/new") {
+    game.recording=await beginRecording(tx,s.owner,"practice",game);
+    events.push({seat:"host",controller:source,command:{type:"start"}});
+  }
+  for(const event of events)await recordAction(tx,game.recording,{...event,revision:revision+1});
   const state = JSON.stringify(game);
   const changed =
     revision === 0

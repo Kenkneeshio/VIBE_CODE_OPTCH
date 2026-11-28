@@ -88,6 +88,10 @@ export async function openStore({ url, dataDir, poolSize = 5 }) {
       for (const ddl of [
         `CREATE TABLE IF NOT EXISTS users(id ${identity}, email TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL)`,
         "CREATE TABLE IF NOT EXISTS sessions(key TEXT PRIMARY KEY, owner TEXT NOT NULL, expires BIGINT NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS recordings(id TEXT PRIMARY KEY,owner TEXT NOT NULL,format TEXT NOT NULL,started BIGINT NOT NULL,initial TEXT NOT NULL)",
+        "CREATE INDEX IF NOT EXISTS recordings_owner ON recordings(owner,started)",
+        `CREATE TABLE IF NOT EXISTS recorded_actions(seq ${identity},recording TEXT NOT NULL REFERENCES recordings(id),at_ms BIGINT NOT NULL,event TEXT NOT NULL)`,
+        "CREATE INDEX IF NOT EXISTS recorded_actions_match ON recorded_actions(recording,seq)",
         "CREATE INDEX IF NOT EXISTS sessions_owner ON sessions(owner)",
         "CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires)",
         "CREATE TABLE IF NOT EXISTS matches(owner TEXT PRIMARY KEY, revision INTEGER NOT NULL, state TEXT NOT NULL)",

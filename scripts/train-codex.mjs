@@ -102,16 +102,18 @@ for(let i=0;i<100;i++){
       const teacherTurn=Boolean(context);
       const multi=v.legalActions.length>1;
       if(teacherTurn){
-        const id=multi?await chooseCodexMove(model,v,context):v.legalActions[0].actionId;
+        const choice=multi?await chooseCodexMove(model,v,context):{actionId:v.legalActions[0].actionId};
+        const id=choice.actionId;
         const chosen=v.legalActions.findIndex(a=>a.actionId===id);
         const command=v.legalActions[chosen].command;
-        row={rev:v.revision,source:multi?model:"forced",command,chosen};
+        row={rev:v.revision,source:multi?model:"forced",command,chosen,reason:choice.reason};
         v=match.act(v.revision,id);
       }else{
         v=match.bot();
         row={rev:previous.revision,source:"builtin",command:match.trace.at(-1).command};
       }
-      if(team) Object.assign(row,{seat:previous.activePlayer,table:previous.activeTable});
+      row.seat=previous.activePlayer;
+      if(team) row.table=previous.activeTable;
       record(row);
     }
     if(row.source===model)learn(policyContext(previous),

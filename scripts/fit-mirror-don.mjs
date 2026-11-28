@@ -1,7 +1,8 @@
 import {readFileSync,writeFileSync,existsSync} from "node:fs";
 import {donKey} from "../local-action-ranker.mjs";
 const dir=".cache/astra-mirror-30",stats={};
-for(let i=0;i<30;i++){
+const games=process.argv[2]?.split(",").map(Number) ?? Array.from({length:30},(_,i)=>i);
+for(const i of games){
  const path=dir+"/"+i+".jsonl";if(!existsSync(path))continue;
  for(const line of readFileSync(path,"utf8").trim().split("\n").filter(Boolean)){
   const r=JSON.parse(line);if(!r.view)continue;

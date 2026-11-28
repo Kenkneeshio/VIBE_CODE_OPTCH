@@ -361,9 +361,10 @@ export function stepBots(g, cards) {
   need(g.phase !== "finished", "The match has ended.");
   action(g, g.phase === "opening" ? {type:"keep"} : botAction(g, cards), cards);
 }
-export function move(g, a, cards) {
+export function move(g, a, cards, record = () => {}) {
   need(g.players.length === 2, "This free-for-all save is retired. Start a 1v1 duel or a 2v2 team round.");
   need(g.phase !== "finished" && actor(g) === 0, "It is not your decision.");
+  record(0,a);
   if (a.type === "forfeit") {
     g.players[0].out = true;
     g.winner = 1;
@@ -375,8 +376,11 @@ export function move(g, a, cards) {
   }
   action(g, a, cards);
   // Stop exactly at the next human choice, including defensive responses.
-  while (g.phase !== "finished" && actor(g) !== 0)
-    action(g, botAction(g, cards), cards);
+  while (g.phase !== "finished" && actor(g) !== 0) {
+    const command=botAction(g,cards);
+    record(actor(g),command);
+    action(g,command,cards);
+  }
 }
 export function view(g, cards) {
   const display = (p, u) => ({

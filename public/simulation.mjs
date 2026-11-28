@@ -1,3 +1,10 @@
+import {saveEvent,readRecording} from "./browser-recordings.mjs";
+let recording, sequence;
+function journal(event){
+  const saved=saveEvent(recording,sequence++,event);
+  saved.catch(e=>{stop();el("status").textContent="Could not save recording: "+e.message;});
+  return saved;
+}
 const matchSeed = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
 import { initialize, game, tuned } from "./preload-engine.mjs";
 const el = (id) => document.getElementById(id);
@@ -46,7 +53,7 @@ function render() {
   const actions = o.legalActions.map((a) => {
     const b = document.createElement("button");
     b.textContent = a.summary;
-    b.onclick = () => control.act(o.revision, a.actionId);
+    b.onclick = () => control.act(o.revision, a.actionId,"human-browser");
     return b;
   });
   el("moves").replaceChildren(...actions);
@@ -61,7 +68,9 @@ async function step() {
   if (!match || busy || match.observe().winner) return;
   busy = true;
   try {
+    const seat=match.observe().activePlayer;
     await match.bot();
+    await journal({controller:"local-ai",seat,entry:match.trace.at(-1),winner:match.observe().winner});
     render();
     return match.observe();
   } catch (e) {
@@ -138,16 +147,22 @@ try {
         false,
         ["p1", "p2"],
       );
+      recording=matchSeed();sequence=0;
+      journal({controller:"host",type:"start",p1,p2,seed,useVariant});
       render();
       return match.observe();
     },
     observe: () => match?.observe(),
     step,
     audit(){const details=audit();return {...details,preloadEngineMissing:details.missingCatalog,missingCatalog:catalogGaps.map(row=>row.id)};},
-    act(revision, id) {
+    recording:()=>readRecording(recording),
+    act(revision, id, controller="browser-api", reason) {
       stop();
       try {
-        match.act(revision, id);
+        if(controller==="gpt-6.2-astra" && !reason?.trim())throw Error("Supply the tactical reason.");
+        const seat=match.observe().activePlayer;
+        match.act(revision,id);
+        journal({controller,seat,reason,entry:match.trace.at(-1),winner:match.observe().winner});
         render();
         return match.observe();
       } catch (e) {

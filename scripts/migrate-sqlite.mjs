@@ -7,6 +7,8 @@ const tables = {
   sessions: ["key", "owner", "expires"],
   matches: ["owner", "revision", "state"],
   catalog_matches: ["owner","revision","state"],
+  recordings:["id","owner","format","started","initial"],
+  recorded_actions:["seq","recording","at_ms","event"],
   saved_decks: ["id", "owner", "name", "list", "revision", "folder"],
   login_attempts: ["key", "hits", "expires"],
 };
@@ -32,7 +34,7 @@ export async function migrate(sourcePath, url) {
         const exists = source
           .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?")
           .get(table);
-        if (!exists && ["login_attempts", "saved_decks","catalog_matches"].includes(table))
+        if (!exists && ["login_attempts", "saved_decks","catalog_matches","recordings","recorded_actions"].includes(table))
           continue;
         const fields = table === "saved_decks" && !source.prepare("PRAGMA table_info(saved_decks)").all().some(c => c.name === "folder")
           ? columns.map(c => c === "folder" ? "'' AS folder" : c) : columns;
@@ -60,9 +62,10 @@ export async function migrate(sourcePath, url) {
           if (batch.length === 100) await insert();
         }
         if (batch.length) await insert();
-        if (columns[0] === "id") {
+        if (["users","saved_decks","recorded_actions"].includes(table)) {
+          const key=columns[0];
           const max =
-            source.prepare("SELECT MAX(id) AS id FROM " + table).get().id || 0;
+            source.prepare("SELECT MAX("+key+") AS id FROM " + table).get().id || 0;
           const hasSequence = source
             .prepare("SELECT 1 FROM sqlite_master WHERE name='sqlite_sequence'")
             .get();
@@ -76,7 +79,7 @@ export async function migrate(sourcePath, url) {
           if (!Number.isSafeInteger(next) || next > 2147483647)
             throw Error("ID exceeds PostgreSQL integer range.");
           await tx.all(
-            "ALTER TABLE " + table + " ALTER COLUMN id RESTART WITH " + next,
+            "ALTER TABLE " + table + " ALTER COLUMN "+key+" RESTART WITH " + next,
           );
         }
       }
