@@ -1,3 +1,4 @@
+import { fieldCard, enableAudio, playCue } from "./field-card.mjs";
 import { requestTable } from "./table-request.mjs";
 const el = (id) => document.getElementById(id);
 let obs,
@@ -30,6 +31,12 @@ async function request(action, body) {
   return v;
 }
 function pretty(value) { return String(value).toLowerCase().replaceAll("_"," ").replace(/^./, c=>c.toUpperCase()); }
+let soundOn=false,lastSoundRevision;
+el("sound").onclick=async()=>{
+  soundOn=!soundOn;
+  if(soundOn) { await enableAudio();playCue("call"); }
+  el("sound").setAttribute("aria-pressed",String(soundOn));el("sound").textContent=soundOn?"Sound on":"Sound off";
+};
 const model = el("ai-model");
 model.value = localStorage.getItem("table-ai-model") || "";
 model.onchange = () => {
@@ -138,6 +145,18 @@ function render() {
       " (" + obs.turnPlayer + ") · " + pretty(obs.turnPhase) +
       (obs.battleStep ? " · " + pretty(obs.battleStep) : "") +
       (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
+  const promptKind=obs.prompt?.effectDescription;
+  if(promptKind==="PREGAME_FIRST_OR_SECOND")
+    el("status").textContent=(["p1","A1","A2"].includes(obs.activePlayer)?"Heads":"Tails")+" · "+obs.self.leader.name+" ("+obs.activePlayer+") won the coin flip. Choose who goes first.";
+  if(promptKind==="PREGAME_MULLIGAN")
+    el("status").textContent=obs.self.leader.name+" ("+obs.activePlayer+") · Keep your opening hand or mulligan all five cards once.";
+  if(lastSoundRevision!==obs.revision && soundOn) {
+    const action=obs.log?.at(-1)?.action;
+    if(promptKind==="PREGAME_FIRST_OR_SECOND") playCue("coin");
+    else if(action==="DECLARE_ATTACK") playCue("attack");
+    else if(action==="PLAY_CARD" || promptKind==="PREGAME_MULLIGAN") playCue("deal");
+  }
+  lastSoundRevision=obs.revision;
   el("checkpoint").textContent = "Saved · Move " + obs.revision + (obs.winner ? " · Match complete" :
     computer ? " · " + (aiPaused ? "AI paused" : model.selectedOptions[0].text + " to act") :
     " · Choose an action for " + obs.activePlayer);
@@ -169,20 +188,11 @@ function render() {
         p.lifeCount + " Life",
       ].join(" · ");
       row.append(zones);
-      for (const c of [p.leader, ...p.board, ...(p.stage ? [p.stage] : [])]) {
-        const im = new Image(64, 90);
-        im.src = "/thumbnails/" + c.cardNumber + ".webp";
-        im.alt = c.name + (c.rested ? " (rested)" : "");
-        im.title = [c.name, c.effect, c.trigger].filter(Boolean).join("\n");
-        const figure = document.createElement("figure"),
-          caption = document.createElement("figcaption");
-        const overlay = document.createElement("b");
-        overlay.className = "card-overlay";
-        overlay.textContent = (c === p.leader ? "Leader" : "Cost " + c.cost) + (c === p.stage ? "" : " · " + c.power + " PWR");
-        caption.textContent = c.name + " · " + (c.rested ? "Rested" : "Active") + (c.don ? " · DON!! ×" + c.don : "");
-        figure.append(im, overlay, caption);
-        row.append(figure);
-      }
+      const field=document.createElement("div");
+      field.className="field-cards";
+      field.append(fieldCard(p.leader,"Leader"),...p.board.map(c=>fieldCard(c,"Character")));
+      if(p.stage) field.append(fieldCard(p.stage,"Stage"));
+      row.append(field);
       for (const [label, cards] of [
         ["Hand", computer ? undefined : p.hand],
         ["Trash", p.trash],
@@ -192,6 +202,7 @@ function render() {
         const zone = document.createElement("details"),
           heading = document.createElement("summary");
         heading.textContent = label + " (" + cards.length + ")";
+        if(label==="Hand" && obs.prompt?.effectDescription==="PREGAME_MULLIGAN") zone.open=true;
         zone.append(
           heading,
           ...cards.map((c) => {
@@ -208,7 +219,9 @@ function render() {
               stats +
               (c.effect ? " · " + c.effect : "") +
               (c.trigger ? " · " + c.trigger : "");
-            return entry;
+            const thumb=new Image(40,56);
+            thumb.src="/thumbnails/"+c.cardNumber+".webp";thumb.alt=c.name;thumb.loading="lazy";
+            entry.prepend(thumb);entry.className="zone-entry";return entry;
           }),
         );
         row.append(zone);
@@ -219,7 +232,7 @@ function render() {
   el("actions").replaceChildren(
     ...(computer ? [] : obs.legalActions).map((a) => {
       const b = document.createElement("button");
-      b.textContent = a.summary;
+      b.textContent = a.command?.choiceId==="REDRAW" ? "Mulligan · redraw five" : a.summary;
       b.onclick = () => move("act", { actionId: a.actionId });
       return b;
     }),

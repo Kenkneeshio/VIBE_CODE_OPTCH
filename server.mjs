@@ -372,7 +372,7 @@ async function catalogMatchApi(req, res, path, a) {
         const lists = (mode === "2v2" ? [a.one, a.two, a.three, a.four] : [a.one, a.two]).map(text=>catalogDeck(inspectDeck(text)));
         lobby=lobbyFor(lists);
         const seed = randomBytes(16).toString("hex");
-        m = mode === "2v2" ? createTeamMatch(...lists, seed, a.round) : createCatalogMatch(...lists, seed);
+        m = mode === "2v2" ? createTeamMatch(...lists, seed, a.round, true) : createCatalogMatch(...lists, seed,"coin");
         const initial = m.snapshot();
         initial.revision = (row?.revision ?? -1) + 1;
         m = restoreMatch(initial);

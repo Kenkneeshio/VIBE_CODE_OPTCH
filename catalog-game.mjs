@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   getEffectivePower,
@@ -164,15 +165,18 @@ export function createCatalogMatch(a, b, seed, first = "p1") {
     player2: player(b, "p2"),
     format: "standard",
     mode: "SOLITAIRE",
-    pregameMode: first === "p1" ? "SIDE_A_FIRST" : "SIDE_B_FIRST",
+    pregameMode: first === "coin" ? "PRIORITY_ROLL" : first === "p1" ? "SIDE_A_FIRST" : "SIDE_B_FIRST",
   };
   const { state, cardDb } = prepareDecksAndLeaders(
     payload,
     createDeterministicExecutionContext(seed),
   );
-  const start = services(cardDb).drainPregame(
-    startPregame(state, payload.pregameMode),
-  );
+  const pregame = startPregame(state, payload.pregameMode);
+  // Map one seeded coin bit to the engine's two-sided priority comparison.
+  const heads = (createHash("sha256").update(String(seed)).digest()[0] & 1) === 0;
+  const start = first === "coin"
+    ? advancePregame(pregame, cardDb, heads ? [2, 1] : [1, 2]).state
+    : services(cardDb).drainPregame(pregame);
   return hydrate(
     { state: start, revision: 0, trace: [], ids: [...cardDb.keys()] },
     cardDb,
@@ -276,11 +280,21 @@ export function hydrate(snapshot, preparedDb) {
     state.pendingPrompt
       ? filterPromptOptionsForPlayer(state.pendingPrompt.options)
       : undefined;
+  function statuses(c) {
+    if (!["LEADER","CHARACTER","STAGE"].includes(c.zone)) return [];
+    return [...state.activeEffects,...state.prohibitions].filter(e=>e.appliesTo?.includes(c.instanceId)).map(e=>{
+      const source = state.players.flatMap(p=>[p.leader,...p.characters,p.stage,...p.trash]).find(s=>s?.instanceId===e.sourceCardInstanceId);
+      return {source: source && cards[source.cardId]?.name, duration:e.duration?.type,
+        effects:e.modifiers?.map(m=>[m.type,m.keyword,m.value].filter(v=>typeof v==="string" || typeof v==="number").join(" ")) ?? [e.prohibitionType]};
+    });
+  }
   const card = (c) => ({
     cardNumber: c.cardId,
     name: cards[c.cardId]?.name,
     effect: cards[c.cardId]?.effect,
     trigger: cards[c.cardId]?.trigger,
+    printedCost: db.get(c.cardId).cost, printedPower: db.get(c.cardId).power,
+    statuses: statuses(c),
     cost: getEffectiveCostForRead(c, db.get(c.cardId), state, db),
     counter:
       c.zone === "HAND"

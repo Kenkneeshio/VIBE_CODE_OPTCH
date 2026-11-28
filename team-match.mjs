@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createCatalogMatch, hydrate, leaderColors } from "./catalog-game.mjs";
 
 // Table 1 pairs A1 with B1, table 2 pairs A2 with B2.
-export function createTeamMatch(a1, b1, a2, b2, seed, round = 1) {
+export function createTeamMatch(a1, b1, a2, b2, seed, round = 1, chooseOrder = false) {
   if (!Number.isSafeInteger(round) || round < 1)
     throw Error("Round must be a positive integer.");
   for (const [team, one, two] of [
@@ -23,7 +23,7 @@ export function createTeamMatch(a1, b1, a2, b2, seed, round = 1) {
       a,
       b,
       seed + "/table/" + (i + 1),
-      tosses[i] % 2 ? "p2" : "p1",
+      chooseOrder ? "coin" : tosses[i] % 2 ? "p2" : "p1",
     ),
   );
   return teamController(

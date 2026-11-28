@@ -89,9 +89,9 @@ async function call(name, p) {
         ? createTeamMatch(
             ...[p.a1, p.b1, p.a2, p.b2].map(toDeck),
             p.seed,
-            p.round,
+            p.round, true,
           )
-        : createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed);
+        : createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed, "coin");
     errors = [];
     return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
