@@ -1,0 +1,15 @@
+{
+  "imported": 8036,
+  "invalid": [],
+  "formats": {
+    "1v1": {
+      "finished": 4018,
+      "covered": 8036
+    },
+    "2v2": {
+      "finished": 2026,
+      "covered": 8036
+    }
+  },
+  "errors": []
+}

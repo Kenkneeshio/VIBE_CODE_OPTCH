@@ -18,7 +18,7 @@ export async function openDeckBox({
     [options, saved, presets] = await Promise.all([
       optionsCache || request("deck-options"),
       email ? request("decks") : [],
-      Promise.all(["/preloaded-decks.json","/archive-decks.json"].map(url=>fetch(url).then(r=>r.json()))).then(groups=>groups.flat()),
+      Promise.all(["/preloaded-decks.json","/archive-decks.json","/tournament-decks.json"].map(url=>fetch(url).then(r=>r.json()))).then(groups=>groups.flat()),
     ]);
     optionsCache = options;
   } catch (e) {
@@ -42,7 +42,7 @@ export async function openDeckBox({
     choices.set("BACK-" + label, "Print layout");
   panel.innerHTML = `<div class="pagehead"><div class="eyebrow">Deck workshop</div><h1>My decks</h1></div>
   <div class="workshop"><aside class="config"><h2>Saved decks</h2><div id="saved-list"></div>
-  <button class="outline" id="blank">New deck</button><h2>Preloaded decks</h2><div id="preloads"></div></aside>
+  <button class="outline" id="blank">New deck</button><h2>Preloaded decks</h2><input id="preset-search" type="search" aria-label="Search preloaded decks" placeholder="Leader, player or location"><div id="preloads"></div></aside>
   <section class="editor"><label>Deck name<input id="deck-name" maxlength="80" placeholder="Name your deck"></label>
   <label>Folder<input id="folder" list="folders" maxlength="80" placeholder="Unfiled"><datalist id="folders"></datalist></label>
   <details><summary>Generate a deck</summary><label>Leader<select id="gen-leader">${options.leaders.map((c) => selectOption(c.id, c.name + " · " + c.id + " · " + c.color)).join("")}</select></label>
@@ -57,6 +57,7 @@ export async function openDeckBox({
   <button id="catalog-table" class="outline">Play at catalog table</button><button id="download" class="outline">Download .txt</button><a href="https://oppp.online/print" target="_blank" rel="noreferrer">Open OPPP Print</a></div>
   <p id="deck-status" role="status"></p></section></div>`;
   const el = (id) => panel.querySelector("#" + id);
+  const presetIndex=new Map(presets.map((p,i)=>[p,i]));
   let current = null;
   const name = el("deck-name"),
     text = el("deck-text"),
@@ -64,12 +65,16 @@ export async function openDeckBox({
     find = el("find-card"),
     printing = el("printing");
   function load(deck) {
-    current = deck?.id ? deck : null;
+    current = deck?.id && !presetIndex.has(deck) ? deck : null;
     el("folder").value = deck?.folder || "";
     name.value = deck?.name || "";
     text.value = deck?.text || "";
     el("gen-leader").value = deck?.leader || firstLeader;
     status.textContent = deck?.issues ? readiness(deck) : "";
+    if(deck?.source){
+      const link=document.createElement("a");
+      link.href=deck.source;link.textContent=deck.event+" · "+deck.date;status.append(link);
+    }
   }
   function grouped(decks, item) {
     const folders = new Map();
@@ -81,8 +86,14 @@ export async function openDeckBox({
       '<details><summary>' + esc(folder || "Unfiled") + ' (' + entries.length + ')</summary>' +
       entries.map(item).join("") + '</details>').join("");
   }
-  el("preloads").innerHTML = grouped(presets, d =>
-    '<button class="outline" data-preset="' + presets.indexOf(d) + '">' + esc(d.name) + ' · ' + esc(d.leader) + '</button>');
+  function showPresets(){
+    const terms=el("preset-search").value.toLowerCase().trim().split(/\s+/);
+    const found=presets.filter(d=>terms.every(t=>(d.name+" "+d.folder+" "+d.leader).toLowerCase().includes(t)));
+    el("preloads").innerHTML = grouped(found, d =>
+    '<button class="outline" data-preset="' + presetIndex.get(d) + '">' + esc(d.name) + ' · ' + esc(d.leader) + '</button>');
+  }
+  el("preset-search").oninput=showPresets;
+  showPresets();
   el("preloads").onclick = e => {
     const preset = presets[e.target.closest("[data-preset]")?.dataset.preset];
     if (preset) load(preset);

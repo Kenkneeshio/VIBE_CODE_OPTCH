@@ -131,3 +131,11 @@ A new catalog match opens in a saved ready room. The controlling client has one 
 Choose **Watch Codex vs Codex** under **Seat control** before dealing to let Codex prepare and play all seats. The model selector applies to each seat. Each controller receives its own plan and the legal actions for its current decision. Pause AI on the match table to stop scheduling further decisions.
 
 Each card in a REST or MCP briefing includes a `classification` object with its card type, traits, colors, attributes, printed stats, keywords and the simulator's effect schema. Effects retain their categories, timings, conditions, actions, costs and target filters wherever defined by the engine. Missing printed numbers use null. The original effect and Trigger text are included alongside the classifications.
+
+### Tournament preloads
+
+The deck workshop and all catalog table seats search the tournament library by leader, player, event or location. The workshop groups lists by event and date and links to the published lists. These historical rosters retain the submitted quantities.
+
+Run `python scripts/import-tournaments.py` to rebuild from the Limitless One Piece tournament index (Python requests and Beautiful Soup). The importer caches event pages under `.cache/limitless-events`. Run `node scripts/check-tournament-decks.mjs` for deck validation and seeded 1v1 and 2v2 completion checks across the imported library.
+
+For Astra training, append `tournament 0` to the model and format arguments, e.g. `node scripts/train-codex.mjs gpt-6.2-astra 2v2 tournament 0`. Each numbered batch freezes 50 entrants, interleaves leaders, and schedules 100 games or team rounds with independent checkpoints and held-out evaluation.

@@ -527,15 +527,39 @@ el("resume").onclick = () => {
   render();
 };
 try {
-  const presets = (await Promise.all(["/preloaded-decks.json","/archive-decks.json"].map(url=>fetch(url).then(r=>r.json())))).flat();
+  const presets = (await Promise.all(["/preloaded-decks.json","/archive-decks.json","/tournament-decks.json"].map(url=>fetch(url).then(r=>r.json())))).flat();
   for (const [idx, id] of ["one", "two", "three", "four"].entries()) {
     const select = el("deck" + (idx + 1));
-    for (const p of presets)
-      select.add(new Option(p.name + " · " + p.leader, p.leader));
+    const filter=document.createElement("input");
+    filter.type="search";filter.placeholder="Find leader, player or location";
+    filter.setAttribute("aria-label","Search decks for player "+(idx+1));
+    select.before(filter);
+    const more=document.createElement("button");
+    more.type="button"; more.textContent="Show more decks";select.after(more);
+    let limit=100;
+    function fill(query) {
+      const terms=query.trim().toLowerCase().split(/\s+/);
+      select.replaceChildren();
+      more.hidden=true;
+      for(const [index,p] of presets.entries()) {
+        if(!terms.every(t=>(p.name+" "+p.folder+" "+p.leader).toLowerCase().includes(t))) continue;
+        if(select.length===limit){more.hidden=false;break;}
+        select.add(new Option(p.name+" · "+p.leader,String(index)));
+
+      }
+    }
+    fill("");
+    more.onclick=()=>{const selected=select.value;limit+=100;fill(filter.value);select.value=selected;};
+    filter.oninput=()=>{
+      limit=100;
+      fill(filter.value);
+      if(select.length) select.onchange();
+      else {el(id).value="";portrait.hidden=true;}
+    };
     select.selectedIndex = idx;
     const portrait = el("portrait" + (idx + 1));
     select.onchange = () => {
-      const deck = presets[select.selectedIndex];
+      const deck = presets[Number(select.value)];
       el(id).value = deck.text;
       portrait.src = "/thumbnails/" + deck.leader + ".webp";
       portrait.hidden = false;

@@ -14,11 +14,29 @@ process.env.GAME_CODEX_BIN = process.env.CODEX_APP_RUNTIME_CLI_PATH || process.e
 const format = process.argv[3] || "1v1";
 if (!["1v1","2v2"].includes(format)) throw Error("Choose 1v1 or 2v2");
 const team = format === "2v2";
-const dir = join(".cache","teacher-games",model,team ? "2v2" : "");
+const tournament = process.argv[4] === "tournament";
+const batch=Number(process.argv[5] || 0);
+if(!Number.isSafeInteger(batch) || batch<0) throw Error("Invalid tournament batch");
+const dir = join(".cache","teacher-games",model,team ? "2v2" : "", tournament ? "tournament-"+batch : "");
 mkdirSync(dir,{recursive:true});
 const load = path => JSON.parse(readFileSync(new URL("../"+path,import.meta.url)));
 const cards=load("data/cards.json"), prints=load("data/oppp-print-codes.json");
-const builds=[...load("public/preloaded-decks.json"),...load("public/archive-decks.json")];
+let builds=[...load("public/preloaded-decks.json"),...load("public/archive-decks.json")];
+if(tournament){
+  // Interleave leaders to avoid consecutive regions with identical matchups.
+  const groups=new Map();
+  for(const build of load("public/tournament-decks.json")){
+    if(!groups.has(build.leader))groups.set(build.leader,[]);
+    groups.get(build.leader).push(build);
+  }
+  const entrants=[];
+  for(let pos=0;[...groups.values()].some(g=>pos<g.length);pos++)
+    for(const group of groups.values())if(group[pos])entrants.push(group[pos]);
+  const snapshot=join(dir,"entrants.json");
+  if(batch*50>=entrants.length)throw Error("Batch outside tournament pool");
+  builds=existsSync(snapshot)?JSON.parse(readFileSync(snapshot)):Array.from({length:50},(_,i)=>entrants[(batch*50+i)%entrants.length]);
+  if(!existsSync(snapshot))writeFileSync(snapshot,JSON.stringify(builds));
+}
 const ids=new Set(Object.keys(cards));
 const decks=builds.map(b=>catalogDeck(readDeck(b.text,cards,prints,ids)));
 const n=decks.length;
