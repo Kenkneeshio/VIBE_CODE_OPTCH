@@ -6,7 +6,7 @@ The [generated vocabulary inventory](effect-inventory.md) lists every square-bra
 
 ## Sources and versioning
 
-Use the English rules version and effective date associated with the match. The baseline for this plan is version 1.2.1, August 28, 2026. Keep a separate version for the three- and four-seat house rules. Record catalog, reviewed effects, errata revision, format and engine version in the match. Existing games pin their revisions when the catalog refreshes. [Bandai comprehensive rules](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828) · [Official rules and updates](https://en.onepiece-cardgame.com/rules/)
+Use the English rules version and effective date associated with the match. The baseline for this plan is version 1.2.1, August 28, 2026. Record the Store 2-on-2 regulations for team rounds. Record catalog, reviewed effects, errata revision, format and engine version in the match. Existing games pin their revisions when the catalog refreshes. [Bandai comprehensive rules](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828) · [Official rules and updates](https://en.onepiece-cardgame.com/rules/)
 
 Retain source text and a reviewed override for each affected ability. OP09-058 is a regression fixture. The imported main effect gives its controller a selection of up to one opposing Character. The published correction puts the choice with the opponent and requires one eligible Character when possible. OP05-032's corrected replacement requires resting exactly one eligible other Character. Store the authoritative source URL, date, affected field and approval with each override. Set-specific corrections and question numbers belong in the same review record. [Bandai card list](https://en.onepiece-cardgame.com/cardlist/) · [Card errata](https://en.onepiece-cardgame.com/rules/errata_card/) · [Set-specific correction example](https://en.onepiece-cardgame.com/news/notice_eb05.html) · [Official FAQ](https://en.onepiece-cardgame.com/rules/faq/)
 
@@ -89,32 +89,18 @@ Keep cost components, conditions and instructions distinct. A circled number pay
 
 The detailed timing references for these cases are sections 1, 3, 4, 6–11 of the official rules. Track card-specific exceptions with the applicable published Q&A. [Comprehensive rules](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828) · [Official FAQ](https://en.onepiece-cardgame.com/rules/faq/)
 
-## Three- and four-seat house rules
+## 2v2 team round
 
-The published comprehensive rules cover two seats. Version the following policy for expanded effects before making such cards available to a three- or four-seat table. [Bandai comprehensive rules, section 1-1](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828)
-
-| Printed reference or event | Proposed binding |
-| --- | --- |
-| “Your” / “owner” | Bind to effect controller / physical owner respectively. |
-| Attack or defense | Attacker chooses one living opposing seat and a legal target there. Only that defender may block or counter. |
-| “Your opponent” in battle | Bind to the opposing combatant for the resolving combatant's effect. A third seat's optional observer effect requires an explicit reviewed multiplayer binding. |
-| “Your opponent” outside battle | Choose one living opponent for this ability at its first required reference. Preserve the binding for all dependent clauses, comparisons, return payments and delayed effects. |
-| “All of your opponent's Characters” | Apply to the bound opponent's field. A rules definition that affects all opposing seats must request the separate `allOpponents` scope. |
-| “Opponent's turn” and attack reactions | A noncontroller turn satisfies the turn condition. The starter house policy limits attack reactions to combatants. Table-wide attack listeners require an explicit reviewed opt-in. |
-| Simultaneous choices and ordering | Use active seat followed by the remaining surviving seats clockwise. Each seat chooses the order of its own eligible abilities. Freeze seat order for the timing group. |
-| Elimination | Skip the seat in turn order. Remove its board and invalidate pending handles and passive grants tied to it. Keep ownership in history. Resolve surviving legal parts of effects. Choose a replacement target only if the reviewed ability explicitly permits it. |
-| Duration, extra turns, outcomes | Bind “your opponent's next turn” to a seat and an exact boundary. Define expiry on elimination, insert a granted turn after the current one, and determine the final survivor only after simultaneous defeat processing. A tied final elimination needs a declared draw policy. |
-
-Keep separate coverage flags for duel and multiplayer. A card with an unresolved opponent binding stays available for browsing while its multiplayer rules are reviewed.
+Each table resolves a complete catalog duel with its own player indices, private zones, timing windows, action trace and result. A round owns two such tables, the priority assignment, and one revision for its current decision. Bind choices to the displayed table before applying the inner duel's validation. Score finished duels once and end the round after both finish. The same Leader color combination is prohibited among teammates. [Bandai regulations](https://en.onepiece-cardgame.com/pdf/rule_2on2.pdf?20250131)
 
 ## Implementation sequence and acceptance
 
 | Stage | Deliverable | Conditions to promote cards |
 | --- | --- | --- |
-| Practice | Curated ST01-001 and OP01-001 decks, simple Rush/Blocker cards, numeric counters, resource flow and combat. | Source/art validated, all included printed abilities accounted for, gameplay exercised at two to four seats. Consult the repository test suite for the implemented subset. |
+| Practice | Curated ST01-001 and OP01-001 decks, simple Rush/Blocker cards, numeric counters, resource flow and combat. | Source/art validated, all included printed abilities accounted for, gameplay exercised in 1v1 starter duels. Consult the repository test suite for the implemented subset. |
 | Reviewed abilities | Typed selectors, identity dictionary, ability IDs, resource operations and coverage registry. Port the two leader effects to these structures first. | Existing gameplay tests still pass. One conformance fixture per ability, including a negative case. Fixtures check zone, power and resource conservation. |
 | Windows and hidden zones | Trigger offers, Events, Stages, origin zones, resumable choices, ordered slices, delayed/automatic timings. | Test a counter Event, search/reorder, face-up Life, and resume both sides of each prompt. Assert that another viewer cannot reconstruct unselected cards. |
 | Complex interactions | Replacements, granted abilities, change-of-zone identity, simultaneous effects, duration dependencies, documented exceptions and corrected card text. | Pairwise fixtures where operations meet. Include Double Attack with Banish, Blocker with Unblockable, conditional Rush with loss of its source, negation with a granted effect, and Multi-K.O. with once-per-turn draws. |
-| Set rollout | Review card programs by set and measured family coverage. Enable cards by format and seat count. | Replays pin seed and versions. Include errata conflicts, exact versus partial names, four-seat target elimination, bot/player action parity and unsupported-program rejection. |
+| Set rollout | Review card programs by set and measured family coverage. Enable cards by format and seat count. | Replays pin seed and versions. Include errata conflicts, exact versus partial names, cross-table isolation, bot/player action parity and unsupported-program rejection. |
 
 For each new import, regenerate the inventory, diff text hashes, review unknown markers and unmarked prose, map ability clauses to existing operations, then add a narrow primitive or card-specific exception only if its semantics require one. Track each card and ability through `catalogOnly`, `draft`, `duelVerified` and `multiplayerVerified`. A refresh changes coverage only after its affected fixtures pass.

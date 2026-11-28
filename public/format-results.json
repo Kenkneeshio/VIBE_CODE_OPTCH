@@ -1,0 +1,204 @@
+{
+  "duels": {
+    "games": 342,
+    "records": {
+      "OP18-060": {
+        "wins": 13,
+        "losses": 23
+      },
+      "OP18-021": {
+        "wins": 3,
+        "losses": 33
+      },
+      "OP18-079": {
+        "wins": 9,
+        "losses": 27
+      },
+      "OP18-022": {
+        "wins": 28,
+        "losses": 8
+      },
+      "OP18-041": {
+        "wins": 22,
+        "losses": 14
+      },
+      "OP18-001": {
+        "wins": 24,
+        "losses": 12
+      },
+      "EB05-010": {
+        "wins": 18,
+        "losses": 18
+      },
+      "OP17-039": {
+        "wins": 25,
+        "losses": 11
+      },
+      "OP06-022": {
+        "wins": 19,
+        "losses": 17
+      },
+      "EB03-001": {
+        "wins": 18,
+        "losses": 18
+      },
+      "OP11-041": {
+        "wins": 30,
+        "losses": 6
+      },
+      "OP12-041": {
+        "wins": 11,
+        "losses": 25
+      },
+      "ST10-002": {
+        "wins": 19,
+        "losses": 17
+      },
+      "OP07-097": {
+        "wins": 11,
+        "losses": 25
+      },
+      "OP09-042": {
+        "wins": 21,
+        "losses": 15
+      },
+      "OP14-041": {
+        "wins": 18,
+        "losses": 18
+      },
+      "OP13-003": {
+        "wins": 24,
+        "losses": 12
+      },
+      "OP13-079": {
+        "wins": 2,
+        "losses": 34
+      },
+      "OP12-020": {
+        "wins": 27,
+        "losses": 9
+      }
+    }
+  },
+  "teams": {
+    "partnerships": 163,
+    "rounds": 326,
+    "duels": 652,
+    "records": {
+      "OP18-060": {
+        "wins": 24,
+        "losses": 48,
+        "teamWins": 27,
+        "teamLosses": 45
+      },
+      "OP18-021": {
+        "wins": 1,
+        "losses": 71,
+        "teamWins": 20,
+        "teamLosses": 52
+      },
+      "OP18-079": {
+        "wins": 38,
+        "losses": 34,
+        "teamWins": 33,
+        "teamLosses": 39
+      },
+      "OP18-022": {
+        "wins": 38,
+        "losses": 30,
+        "teamWins": 36,
+        "teamLosses": 32
+      },
+      "OP18-041": {
+        "wins": 47,
+        "losses": 17,
+        "teamWins": 36,
+        "teamLosses": 28
+      },
+      "OP18-001": {
+        "wins": 42,
+        "losses": 22,
+        "teamWins": 37,
+        "teamLosses": 27
+      },
+      "EB05-010": {
+        "wins": 45,
+        "losses": 25,
+        "teamWins": 37,
+        "teamLosses": 33
+      },
+      "OP17-039": {
+        "wins": 54,
+        "losses": 10,
+        "teamWins": 42,
+        "teamLosses": 22
+      },
+      "OP06-022": {
+        "wins": 60,
+        "losses": 14,
+        "teamWins": 48,
+        "teamLosses": 26
+      },
+      "EB03-001": {
+        "wins": 24,
+        "losses": 40,
+        "teamWins": 33,
+        "teamLosses": 31
+      },
+      "OP11-041": {
+        "wins": 51,
+        "losses": 21,
+        "teamWins": 49,
+        "teamLosses": 23
+      },
+      "OP12-041": {
+        "wins": 13,
+        "losses": 57,
+        "teamWins": 27,
+        "teamLosses": 43
+      },
+      "ST10-002": {
+        "wins": 31,
+        "losses": 41,
+        "teamWins": 35,
+        "teamLosses": 37
+      },
+      "OP07-097": {
+        "wins": 19,
+        "losses": 51,
+        "teamWins": 31,
+        "teamLosses": 39
+      },
+      "OP09-042": {
+        "wins": 28,
+        "losses": 36,
+        "teamWins": 31,
+        "teamLosses": 33
+      },
+      "OP14-041": {
+        "wins": 36,
+        "losses": 32,
+        "teamWins": 32,
+        "teamLosses": 36
+      },
+      "OP13-003": {
+        "wins": 53,
+        "losses": 11,
+        "teamWins": 41,
+        "teamLosses": 23
+      },
+      "OP13-079": {
+        "wins": 1,
+        "losses": 69,
+        "teamWins": 17,
+        "teamLosses": 53
+      },
+      "OP12-020": {
+        "wins": 47,
+        "losses": 23,
+        "teamWins": 40,
+        "teamLosses": 30
+      }
+    }
+  }
+}

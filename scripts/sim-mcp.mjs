@@ -1,4 +1,5 @@
 import { createCatalogMatch, coverage, catalogDeck } from "../catalog-game.mjs";
+import { createTeamMatch } from "../team-match.mjs";
 import { createInterface } from "node:readline";
 import { game, decks, audit } from "./sim-engine.mjs";
 import { readFileSync } from "node:fs";
@@ -9,6 +10,18 @@ const statistics = JSON.parse(
 const string = { type: "string" },
   integer = { type: "integer" };
 const definitions = [
+  [
+    "start_team",
+    "Start a Store 2v2 round with OPPP lists for A1, B1, A2 and B2",
+    {
+      a1: string,
+      b1: string,
+      a2: string,
+      b2: string,
+      round: integer,
+      seed: string,
+    },
+  ],
   [
     "start_catalog",
     "Start a full-catalog game with two OPPP lists",
@@ -55,7 +68,7 @@ async function call(name, p) {
       catalogExpansion: checked.length,
     };
   }
-  if (name === "start_catalog") {
+  if (name === "start_catalog" || name === "start_team") {
     const { readDeck } = await import("../deck-box.mjs");
     const catalog = JSON.parse(
       readFileSync(new URL("../data/cards.json", import.meta.url)),
@@ -67,7 +80,14 @@ async function call(name, p) {
       catalogDeck(
         readDeck(text, catalog, prints, new Set(Object.keys(catalog))),
       );
-    match = createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed);
+    match =
+      name === "start_team"
+        ? createTeamMatch(
+            ...[p.a1, p.b1, p.a2, p.b2].map(toDeck),
+            p.seed,
+            p.round,
+          )
+        : createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed);
     errors = [];
     return match.observe();
   }
@@ -102,12 +122,15 @@ async function call(name, p) {
   if (name === "step")
     return match.observe().phase === "finished" ? match.observe() : match.bot();
   if (name === "finish") {
-    while (match.observe().phase !== "finished" && match.trace.length < 1500)
-      await match.bot();
+    let remaining = match.observe().format === "2v2" ? 3000 : 1500;
+    let final = match.observe();
+    while (final.phase !== "finished" && remaining-- > 0)
+      final = await match.bot();
     if (!match.observe().winner) throw Error("Action limit reached");
     return {
-      winner: match.observe().winner,
-      turn: match.observe().turn,
+      winner: final.winner,
+      turn: final.turn,
+      ...(final.tables ? { score: final.score, tables: final.tables } : {}),
       actions: match.trace.length,
     };
   }

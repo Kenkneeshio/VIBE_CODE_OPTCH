@@ -65,6 +65,14 @@ export function readDeck(text, catalog, prints, practice) {
   if (main !== 50) issues.push("The main deck has " + main + " of 50 cards.");
   if (don > 10) issues.push("Use at most ten DON!! cards for practice.");
   for (const [id, n] of totals) {
+    if (leader && id !== leader.id) {
+      const card = catalog[id];
+      const colors = catalog[leader.id].color.split("/");
+      if (!card.color.split("/").every(color => colors.includes(color)))
+        issues.push(id + " is outside the Leader's colors.");
+      if (leaderFilters[leader.id] && !leaderFilters[leader.id](card))
+        issues.push(id + " does not meet this Leader's deck-building restriction.");
+    }
     if (
       n > 4 &&
       !catalog[id].effect.includes(

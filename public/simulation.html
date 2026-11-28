@@ -10,7 +10,7 @@
   <body>
     <main>
       <a href="/#table">← Practice table</a>
-      <h1>Deck simulation</h1><p><a href="/catalog-table.html">Play a full-catalog match with any OPPP deck</a></p>
+      <h1>Deck simulation</h1><p><a href="/catalog-table.html?format=1v1">1v1 catalog duel</a> · <a href="/catalog-table.html?format=2v2">2v2 team round</a></p><p><a href="/formats.html#duel">1v1 manual</a> · <a href="/formats.html#team">2v2 manual</a></p><h2>1v1 preload benchmark</h2>
       <label>Your deck<select id="one"></select></label
       ><label>Opponent<select id="two"></select></label>
       <label
@@ -23,6 +23,10 @@
       <p id="status" role="status">Loading rules…</p>
       <section id="field"></section>
       <div id="moves"></div>
+      <details id="format-records"><summary>All-deck simulation results</summary>
+        <p id="format-totals"></p>
+        <table><thead><tr><th>Leader</th><th>1v1 W–L</th><th>2v2 table W–L</th><th>Team round W–L</th></tr></thead><tbody id="format-rows"></tbody></table>
+      </details>
       <details>
         <summary>Debug log</summary>
         <pre id="log"></pre>

@@ -46,8 +46,8 @@ function power(g, p, u, cards) {
 }
 export function createGame(seats, leader, cards, decks, saved = null, opponents) {
   need(
-    Number.isInteger(seats) && seats >= 2 && seats <= 4,
-    "Choose two to four seats.",
+    seats === 2,
+    "Starter practice is 1v1. Choose the 2v2 catalog table for a team round.",
   );
   need(Object.hasOwn(decks, leader), "Choose a practice deck.");
   const ids = Object.keys(decks);
@@ -357,13 +357,16 @@ function botAction(g, cards) {
 }
 // Advance exactly one decision so the observer can pause during a battle.
 export function stepBots(g, cards) {
+  need(g.players.length === 2, "This free-for-all save is retired. Start a 1v1 duel or a 2v2 team round.");
   need(g.phase !== "finished", "The match has ended.");
   action(g, g.phase === "opening" ? {type:"keep"} : botAction(g, cards), cards);
 }
 export function move(g, a, cards) {
+  need(g.players.length === 2, "This free-for-all save is retired. Start a 1v1 duel or a 2v2 team round.");
   need(g.phase !== "finished" && actor(g) === 0, "It is not your decision.");
   if (a.type === "forfeit") {
     g.players[0].out = true;
+    g.winner = 1;
     g.phase = "finished";
     g.battle = null;
     g.forfeited = true;

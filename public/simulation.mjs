@@ -83,6 +83,21 @@ try {
     data("/api/catalog-match/coverage"),
   ]);
   const { decks, audit } = initialize(cards, presets);
+  el("format-records").ontoggle = async () => {
+    if (!el("format-records").open || el("format-rows").children.length) return;
+    try {
+      const {duels,teams} = await data("/format-results.json");
+      el("format-totals").textContent = duels.games + " duels · " + teams.rounds + " team rounds · " +
+        teams.partnerships + " legal partnerships. Records use seeded AI games.";
+      el("format-rows").replaceChildren(...presets.map(p => {
+        const row = document.createElement("tr"), solo = duels.records[p.leader], team = teams.records[p.leader];
+        for (const v of [p.name + " · " + p.leader, solo.wins + "–" + solo.losses, team.wins + "–" + team.losses, team.teamWins + "–" + team.teamLosses]) {
+          const td = document.createElement("td"); td.textContent = v; row.append(td);
+        }
+        return row;
+      }));
+    } catch(e) { el("format-totals").textContent = e.message; }
+  };
   for (const id of ["one", "two"])
     for (const p of presets)
       el(id).add(new Option(p.name + " · " + p.leader, p.leader));

@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "pg";
 import { migrate } from "../scripts/migrate-sqlite.mjs";
+import { requestTable } from "../public/table-request.mjs";
 
 async function startServer(env, running) {
   const child = spawn(
@@ -44,13 +45,14 @@ async function stop(child) {
   child.kill();
   await exited;
 }
-async function api(server, path, data, cookie = "") {
-  const response = await fetch(server.url + "/api/" + path, {
+async function api(server, path, data, cookie = "", retryAdmission = false) {
+  const send = () => fetch(server.url + "/api/" + path, {
     method: data ? "POST" : "GET",
     headers: { "Content-Type": "application/json", Cookie: cookie },
     body: data ? JSON.stringify(data) : undefined,
     signal: AbortSignal.timeout(6000),
   });
+  const response = retryAdmission ? await requestTable(send) : await send();
   return {
     status: response.status,
     retryAfter: response.headers.get("Retry-After"),
@@ -98,7 +100,7 @@ test(
       password: "migration-test-password",
     };
     const account = (await ok(legacy, "register", user)).cookie;
-    const newMatch = { seats: 4, leader: "ST01-001", revision: 0 };
+    const newMatch = { seats: 2, leader: "ST01-001", revision: 0 };
     const guest = (await ok(legacy, "new", newMatch)).cookie;
     await ok(legacy, "new", newMatch, account);
     const generated = (
@@ -133,7 +135,7 @@ test(
     assert.equal((await ok(b, "state", null, account)).body.email, user.email);
     assert.equal(
       (await ok(b, "state", null, guest)).body.game.players.length,
-      4,
+      2,
     );
     assert.equal(
       (await ok(b, "decks", null, account)).body[0].text,
@@ -212,7 +214,7 @@ test(
     const durations = [];
     async function measured(...args) {
       const start = performance.now();
-      const value = await ok(...args);
+      const value = await ok(...args, true);
       durations.push(performance.now() - start);
       return value;
     }
@@ -220,38 +222,23 @@ test(
     assert.ok(
       Number.isFinite(secondsToRun) && secondsToRun >= 0 && secondsToRun <= 60,
     );
+    const lists = await (await fetch(a.url + "/preloaded-decks.json")).json();
+    const teamStart = { format: "2v2", one: lists[0].text, two: lists[1].text,
+      three: lists[2].text, four: lists[3].text };
     const start = performance.now();
     await Promise.all(
       Array.from({ length: 64 }, async (_, i) => {
-        const first = replicas[i % 2],
-          second = replicas[(i + 1) % 2];
-        let cookie = "";
-        let revision = 0;
+        const first = replicas[i % 2], second = replicas[(i + 1) % 2];
+        let cookie = "", revision;
         do {
-          const next = await measured(
-            first,
-            "new",
-            { ...newMatch, revision },
-            cookie,
-          );
+          const next = await measured(first, "catalog-match/start", {...teamStart, revision}, cookie);
           cookie ||= next.cookie;
-          revision++;
-          await measured(
-            second,
-            "move",
-            { type: "keep", revision: revision++ },
-            cookie,
-          );
-          await measured(
-            first,
-            "move",
-            { type: "end", revision: revision++ },
-            cookie,
-          );
-          assert.equal(
-            (await measured(second, "state", null, cookie)).body.revision,
-            revision,
-          );
+          revision = next.body.revision;
+          const step = await measured(second, "catalog-match/bot", {revision}, cookie);
+          assert.equal(step.body.activeTable, 2);
+          const step2 = await measured(first, "catalog-match/bot", {revision:step.body.revision}, cookie);
+          revision = step2.body.revision;
+          assert.deepEqual((await measured(second, "catalog-match/state", null, cookie)).body, step2.body);
         } while (performance.now() - start < secondsToRun * 1000);
       }),
     );

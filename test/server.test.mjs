@@ -6,6 +6,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
 test("account creation, session isolation, stale moves, logout and saved-match recovery", async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "optch-test-"));
   const proc = spawn(
@@ -54,8 +55,42 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     assert.equal((await api("catalog-match/act",command)).code,409);
     assert.deepEqual((await api("catalog-match/state")).body,played.body);
   });
-  const g = await api("new", { leader: "ST01-001", seats: 4, revision: 0 });
-  assert.equal(g.body.game.players.length, 4);
+  for (const seats of [3, 4]) assert.equal((await api("new", {leader:"ST01-001",seats,revision:0})).code,400);
+  await t.test("team API validates four decks, rejects stale decisions, and preserves both tables", async () => {
+    const lists = await (await fetch(url + "/preloaded-decks.json")).json();
+    const [one,two,three,four] = lists.map(p=>p.text);
+    for (const input of [{format:"ffa",one,two},{format:"2v2",one,two,three},
+      {format:"1v1",one,two,three},{format:"2v2",one,two,three:one,four},
+      {format:"2v2",one,two,three,four,round:0}])
+      assert.equal((await api("catalog-match/start",input)).code,400);
+    const opened = await api("catalog-match/start",{format:"2v2",one,two,three,four,round:2});
+    assert.equal(opened.code,200);
+    assert.equal(opened.body.tables[1].points,3);
+    const action={revision:opened.body.revision,actionId:opened.body.legalActions[0].actionId};
+    const did=await api("catalog-match/act",action);
+    assert.equal(did.code,200);
+    assert.equal(did.body.activeTable,2);
+    assert.equal((await api("catalog-match/act",action)).code,409);
+    assert.deepEqual((await api("catalog-match/state")).body,did.body);
+    assert.equal((await api("catalog-match/state",null,"")).body,null);
+  });
+  await t.test("retired free-for-all saves stay intact until replaced",async()=>{
+    const other = (await api("new",{seats:2,leader:"ST01-001",revision:0},"")).body;
+    assert.ok(other.game);
+    const sql = new DatabaseSync(join(dir,"table.sqlite"));
+    try {
+      const row=sql.prepare("SELECT owner,state FROM matches LIMIT 1").get();
+      const old=JSON.parse(row.state);
+      old.players.push(structuredClone(old.players[1]));
+      sql.prepare("UPDATE matches SET state=? WHERE owner=?").run(JSON.stringify(old),row.owner);
+      assert.equal((await api("state")).body.retiredFormat,true);
+      assert.equal((await api("move",{revision:1,type:"keep"})).code,400);
+      assert.equal((await api("new",{revision:1,seats:2,leader:"ST01-001"})).body.game.players.length,2);
+    } finally {sql.close();}
+    cookie = "";
+  });
+  const g = await api("new", { leader: "ST01-001", seats: 2, revision: 0 });
+  assert.equal(g.body.game.players.length, 2);
   const guest = cookie;
   const user = {
     email: "Captain@example.test",
@@ -117,11 +152,11 @@ test("account creation, session isolation, stale moves, logout and saved-match r
         deckId: saved.id,
         deckRevision: 1,
         revision: 2,
-        seats: 4,
+        seats: 2,
       });
       assert.equal(match.code, 200);
       assert.equal(match.body.game.players[0].leader.card, saved.leaderPrint);
-      assert.equal(match.body.game.players[2].leader.card, "ST01-001");
+      assert.equal(match.body.game.players[1].leader.card, "OP01-001");
       const edited = await api("decks/save", {
         ...fields,
         id: saved.id,

@@ -15,7 +15,8 @@ import {
   validate,
   checkProhibitions,
   GameActionSchema,
-} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v4.mjs";
+  primeCatalogDefinitions,
+} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v5.mjs";
 
 const cards = JSON.parse(
   readFileSync(new URL("./data/cards.json", import.meta.url)),
@@ -86,6 +87,7 @@ for (const c of Object.values(cards)) {
   };
   definitions.set(c.id, card);
 }
+primeCatalogDefinitions(definitions);
 export function coverage(ids) {
   return ids.map((id) => {
     const d = definitions.get(id);
@@ -128,6 +130,11 @@ function services(db) {
       return r.done ? auto(r.state) : r.state;
     },
   };
+}
+export function leaderColors(id) {
+  const card = definitions.get(id);
+  if (card?.type !== "Leader") throw Error("Choose a catalog Leader.");
+  return [...card.color].sort().join("/");
 }
 export function catalogDeck(parsed) {
   const issues = parsed.issues.filter(
@@ -437,6 +444,7 @@ export function hydrate(snapshot, preparedDb) {
   });
   function observe() {
     return {
+      format: "1v1",
       revision,
       turn: state.turn.number,
       activePlayer: seat() ? "p2" : "p1",

@@ -1,27 +1,90 @@
+import { requestTable } from "./table-request.mjs";
 const el = (id) => document.getElementById(id);
 let obs,
+  aiTimer,
   running = false,
   busy = false;
 async function request(action, body) {
-  const r = await fetch(
-    "/api/catalog-match/" + action,
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {},
+  const r = await requestTable(
+    () =>
+      fetch(
+        "/api/catalog-match/" + action,
+        body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {},
+      ),
+    () => {
+      el("status").textContent = "The server is busy. Retrying this decision…";
+    },
   );
   const v = await r.json();
-  if (!r.ok) throw Error(v.error || "Request failed");
+  if (!r.ok) {
+    const error = Error(v.error || "Request failed");
+    error.status = r.status;
+    throw error;
+  }
   return v;
 }
 function render() {
+  clearTimeout(aiTimer);
+  const team = obs.format === "2v2";
+  const computer =
+    el("driver").value === "first" && obs.activePlayer !== (team ? "A1" : "p1");
+  el("driver-label").hidden = !!obs.winner;
+  el("resume").hidden = true;
+  el("scoreboard").hidden = !team;
+  if (team) {
+    const title = document.createElement("h2");
+    title.textContent =
+      "Round " +
+      obs.round +
+      " · Team A " +
+      obs.score.A +
+      " – " +
+      obs.score.B +
+      " Team B";
+    el("scoreboard").replaceChildren(
+      title,
+      ...obs.tables.map((t) => {
+        const p = document.createElement("p");
+        const result = t.finished
+          ? t.winner
+            ? "Team " + t.winner + " won"
+            : "Draw"
+          : "Turn " + t.turn;
+        p.textContent =
+          "Table " +
+          t.number +
+          (t.points === 3 ? " · Priority" : "") +
+          " · " +
+          t.points +
+          " points · A" +
+          t.number +
+          " " +
+          t.leaders[0] +
+          " vs B" +
+          t.number +
+          " " +
+          t.leaders[1] +
+          " · " +
+          result;
+        return p;
+      }),
+    );
+  }
   el("status").textContent = obs.winner
     ? "Winner · " + obs.winner
-    : "Turn " + obs.turn + " · " + obs.activePlayer + " · " + obs.phase;
-  el("setup").open = false;
+    : (team ? "Table " + obs.activeTable + " · " : "") +
+      "Turn " +
+      obs.turn +
+      " · " +
+      obs.activePlayer +
+      " · " +
+      obs.phase;
   el("board").replaceChildren(
     ...[obs.self, obs.opponent].map((p) => {
       const row = document.createElement("section"),
@@ -56,7 +119,7 @@ function render() {
         row.append(figure);
       }
       for (const [label, cards] of [
-        ["Hand", p.hand],
+        ["Hand", computer ? undefined : p.hand],
         ["Trash", p.trash],
         ["Face-up Life", p.faceUpLife],
       ]) {
@@ -89,22 +152,26 @@ function render() {
     }),
   );
   el("actions").replaceChildren(
-    ...obs.legalActions.map((a) => {
+    ...(computer ? [] : obs.legalActions).map((a) => {
       const b = document.createElement("button");
       b.textContent = a.summary;
       b.onclick = () => move("act", { actionId: a.actionId });
       return b;
     }),
   );
-  selection();
-  el("step").hidden = el("auto").hidden = el("forfeit").hidden = !!obs.winner;
-  el("debug").hidden = false;
+  if (!computer) selection();
+  else el("selection").replaceChildren();
+  el("step").hidden = el("auto").hidden = !!obs.winner;
+  el("forfeit").hidden = !!obs.winner || computer;
+  el("debug").hidden = computer;
   el("prompt").textContent = JSON.stringify(
     obs.prompt || obs.legalActions,
     null,
     2,
   );
   if (obs.winner) pause();
+  else if (computer && !running && !el("setup").open)
+    aiTimer = setTimeout(() => move("bot", {}, true), 240);
 }
 function selection() {
   const area = el("selection");
@@ -260,18 +327,38 @@ async function move(action, payload, auto = false) {
   busy = true;
   try {
     obs = await request(action, { ...payload, revision: obs?.revision });
+    if (action === "start") el("setup").open = false;
     render();
   } catch (e) {
     pause();
-    el("status").textContent = e.message;
+    if (e.status === 409) {
+      try {
+        const latest = await request("state");
+        if (latest) {
+          obs = latest;
+          render();
+        }
+        el("status").textContent +=
+          " · Refreshed after a move in another session.";
+      } catch (reloadError) {
+        el("status").textContent = reloadError.message;
+      }
+    } else el("status").textContent = e.message;
   } finally {
     busy = false;
   }
 }
 el("step").onclick = () => move("bot", {});
+el("driver").value =
+  sessionStorage.getItem("catalog-seat-control") === "first" ? "first" : "all";
+el("driver").onchange = () => {
+  sessionStorage.setItem("catalog-seat-control", el("driver").value);
+  pause();
+  render();
+};
 el("forfeit").onclick = () => {
   pause();
-  if (!busy && confirm("Forfeit for " + obs.activePlayer + "?"))
+  if (!busy && confirm("Concede this duel for " + obs.activePlayer + "?"))
     move("act", { command: { type: "CONCEDE" } });
 };
 el("send").onclick = () => {
@@ -290,11 +377,45 @@ el("auto").onclick = async () => {
     if (running) await new Promise((r) => setTimeout(r, 500));
   }
 };
-el("deal").onclick = () =>
-  move("start", { one: el("one").value, two: el("two").value });
+function configure() {
+  const team = el("format").value === "2v2";
+  for (const id of ["seat3", "seat4", "round-label"]) el(id).hidden = !team;
+  el("seat1").textContent = team ? "Team A · Player 1" : "Player 1 deck";
+  el("seat2").textContent = team ? "Team B · Player 1" : "Player 2 deck";
+}
+el("format").onchange = configure;
+el("deal").onclick = () => {
+  const format = el("format").value;
+  if (obs && !obs.winner && !confirm("Replace the current saved match?"))
+    return;
+  const team =
+    format === "2v2"
+      ? {
+          three: el("three").value,
+          four: el("four").value,
+          round: el("round").valueAsNumber,
+        }
+      : {};
+  move("start", {
+    format,
+    one: el("one").value,
+    two: el("two").value,
+    ...team,
+  });
+};
+el("resume").onclick = () => {
+  el("setup").open = false;
+  render();
+};
+el("setup").ontoggle = () => {
+  if (el("setup").open) {
+    pause();
+    clearTimeout(aiTimer);
+  } else if (obs) render();
+};
 try {
   const presets = await (await fetch("/preloaded-decks.json")).json();
-  for (const [idx, id] of ["one", "two"].entries()) {
+  for (const [idx, id] of ["one", "two", "three", "four"].entries()) {
     const select = el("deck" + (idx + 1));
     for (const p of presets)
       select.add(new Option(p.name + " · " + p.leader, p.leader));
@@ -303,13 +424,23 @@ try {
     select.onchange();
   }
   const transferred = sessionStorage.getItem("catalog-player-one");
+  const requested = new URLSearchParams(location.search).get("format");
+  obs = await request("state");
+  const mode =
+    requested === "2v2" || requested === "1v1"
+      ? requested
+      : obs?.format || "1v1";
+  el("format").value = mode;
+  el("round").value = obs?.round || 1;
+  configure();
+  el("resume").hidden = !obs;
   if (transferred) {
     el("one").value = transferred;
     el("deck1").selectedIndex = -1;
     sessionStorage.removeItem("catalog-player-one");
-  } else {
-    obs = await request("state");
-    if (obs) render();
+  } else if (obs && mode === (obs.format || "1v1")) {
+    el("setup").open = false;
+    render();
   }
   el("deal").disabled = false;
 } catch (e) {

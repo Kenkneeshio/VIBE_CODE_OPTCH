@@ -1,5 +1,7 @@
-import { createCatalogMatch, hydrate, catalogDeck, coverage } from "./catalog-game.mjs";
+import { createCatalogMatch, catalogDeck, coverage } from "./catalog-game.mjs";
+import { createTeamMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
+import { marked } from "marked";
 import { Admission } from "./admission.mjs";
 import { openStore } from "./storage.mjs";
 import { stat } from "node:fs/promises";
@@ -141,6 +143,7 @@ async function getMatch(owner, conn = db) {
 }
 async function publicState(s, conn = db) {
   const row = await getMatch(s?.owner, conn);
+  const game = row && JSON.parse(row.state);
   const email = s?.owner.startsWith("u:")
     ? (
         await conn.one(
@@ -152,10 +155,11 @@ async function publicState(s, conn = db) {
   return {
     email,
     revision: row?.revision || 0,
-    game: row ? view(JSON.parse(row.state), gameCards) : null,
+    game: game?.players.length === 2 ? view(game, gameCards) : null,
+    retiredFormat: !!game && game.players.length !== 2,
   };
 }
-async function body(req) {
+async function body(req, limit = 8192) {
   if (!req.headers["content-type"]?.startsWith("application/json"))
     fail(415, "Send JSON.");
   if (
@@ -167,7 +171,7 @@ async function body(req) {
     chunks = [];
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 8192) fail(413, "Request too large.");
+    if (size > limit) fail(413, "Request too large.");
     chunks.push(chunk);
   }
   let val;
@@ -248,6 +252,12 @@ function sendCached(req, res, { body, etag }) {
   res.end(body);
 }
 const manualCatalog = cachedJSON(cards);
+const manualPage = Buffer.from(`<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Game manuals · OP Sim Game</title>
+<link rel="stylesheet" href="/style.css"></head><body><main class="format-manual">
+<a href="/#table">← Play</a>
+${marked.parse(readFileSync(join(root,"RULES-AND-MECHANICS.md"),"utf8"))}
+</main></body></html>`);
 const catalogGaps = cachedJSON(coverage(Object.keys(cards)).filter(c=>c.errors.length));
 const deckOptions = cachedJSON({
   leaders: Object.values(cards)
@@ -274,10 +284,10 @@ async function api(req, res, path, url) {
     return sendCached(req, res, setup);
   if (req.method !== "GET" && req.method !== "POST")
     fail(405, "Unsupported method.");
-  const data = req.method === "POST" ? await body(req) : null;
+  const data = req.method === "POST" ? await body(req, path === "/api/catalog-match/start" ? 48 * 1024 : 8192) : null;
   const turn =
     req.method === "POST" &&
-    path === "/api/move" &&
+    ["/api/move", "/api/catalog-match/act", "/api/catalog-match/bot"].includes(path) &&
     /(?:^|;\s*)table=[a-f0-9]{64}(?:;|$)/.test(req.headers.cookie || "");
   if (!(await admission.acquire(turn, res))) {
     if (res.destroyed) return;
@@ -299,7 +309,7 @@ async function catalogMatchApi(req, res, path, a) {
     const row =
       owner &&
       (await db.one("SELECT state FROM catalog_matches WHERE owner=?", owner));
-    return send(res, row ? hydrate(JSON.parse(row.state)).observe() : null);
+    return send(res, row ? restoreMatch(JSON.parse(row.state)).observe() : null);
   }
   if (req.method !== "POST" || !["start", "act", "bot"].includes(action))
     fail(404, "Unknown catalog match action");
@@ -324,15 +334,19 @@ async function catalogMatchApi(req, res, path, a) {
     let m;
     try {
       if (action === "start") {
-        const [p1, p2] = [a.one, a.two].map((text) =>
-          catalogDeck(inspectDeck(text)),
-        );
-        m = createCatalogMatch(p1, p2, randomBytes(16).toString("hex"));
+        const mode = a.format ?? "1v1";
+        if (!["1v1", "2v2"].includes(mode) || (a.seats !== undefined && a.seats !== (mode === "2v2" ? 4 : 2)))
+          throw Error("Choose 1v1 or 2v2.");
+        if (mode === "1v1" && (a.three !== undefined || a.four !== undefined))
+          throw Error("A 1v1 duel takes exactly two decks.");
+        const lists = (mode === "2v2" ? [a.one, a.two, a.three, a.four] : [a.one, a.two]).map(text=>catalogDeck(inspectDeck(text)));
+        const seed = randomBytes(16).toString("hex");
+        m = mode === "2v2" ? createTeamMatch(...lists, seed, a.round) : createCatalogMatch(...lists, seed);
         const initial = m.snapshot();
         initial.revision = (row?.revision ?? -1) + 1;
-        m = hydrate(initial);
+        m = restoreMatch(initial);
       } else {
-        m = hydrate(JSON.parse(row.state));
+        m = restoreMatch(JSON.parse(row.state));
         if (action === "bot") m.bot();
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
@@ -601,6 +615,11 @@ const server = http.createServer(async (req, res) => {
     if (path.startsWith("/api/")) return await api(req, res, path, url);
     if (req.method !== "GET" && req.method !== "HEAD")
       fail(405, "Unsupported method.");
+    if (path === "/formats.html" || path === "/manual.html") {
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache");
+      return res.end(req.method === "HEAD" ? undefined : manualPage);
+    }
     if (path === "/healthz") {
       await db.one("SELECT 1");
       return send(res, { ready: true });

@@ -10,12 +10,31 @@
   <body>
     <main class="catalog-table">
       <a href="/simulation.html">← Simulation</a>
-      <h1>Catalog table</h1>
+      <h1>Match table</h1>
+      <nav class="format-links" aria-label="Game manuals">
+        <a href="/formats.html#duel">1v1 manual</a> ·
+        <a href="/formats.html#team">2v2 manual</a>
+      </nav>
       <details id="setup" open>
-        <summary>Decks</summary>
+        <summary>Match setup</summary>
+        <label
+          >Format<select id="format">
+            <option value="1v1">1v1 duel</option>
+            <option value="2v2">2v2 team round</option>
+          </select></label
+        >
+        <label id="round-label" hidden
+          >Round number<input
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            id="round"
+        /></label>
         <div class="lobby-grid">
           <label
-            >Player 1 deck<select id="deck1"></select
+            ><span id="seat1">Player 1 deck</span
+            ><select id="deck1"></select
             ><textarea
               id="one"
               rows="5"
@@ -23,16 +42,33 @@
             ></textarea>
           </label>
           <label
-            >Player 2 deck<select id="deck2"></select
+            ><span id="seat2">Player 2 deck</span
+            ><select id="deck2"></select
             ><textarea
               id="two"
               rows="5"
               aria-label="Player two OPPP list"
             ></textarea>
           </label>
+          <label id="seat3" hidden
+            >Team A · Player 2<select id="deck3"></select
+            ><textarea id="three" rows="5" aria-label="A2 OPPP list"></textarea>
+          </label>
+          <label id="seat4" hidden
+            >Team B · Player 2<select id="deck4"></select
+            ><textarea id="four" rows="5" aria-label="B2 OPPP list"></textarea>
+          </label>
         </div>
         <button id="deal" disabled>Deal match</button>
+        <button id="resume" hidden>Resume saved match</button>
       </details>
+      <label id="driver-label" hidden
+        >Seat control<select id="driver">
+          <option value="all">Control every decision</option>
+          <option value="first">Play first seat against AI</option>
+        </select></label
+      >
+      <section id="scoreboard" aria-label="Team standings" hidden></section>
       <p id="status" role="status"></p>
       <section id="board"></section>
       <div id="actions"></div>

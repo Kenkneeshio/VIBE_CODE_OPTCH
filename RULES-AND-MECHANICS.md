@@ -1,15 +1,14 @@
-# One Piece Card Game rules and mechanics
+# How to play OP Sim Game
 
-English reference for Grand Line Table, checked November 27, 2026. This is a project-authored guide to Bandai’s two-player game. The linked official publications provide the complete wording and diagrams.
+[1v1 duel](#duel) · [2v2 team round](#team) · [Official references](#sources)
 
-| Official source | When to open it |
-| --- | --- |
-| [Official Rule Manual v1.11 (PDF)](https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623) | Setting up your first game, paying costs and following an illustrated battle. |
-| [Comprehensive Rules v1.2.1 (PDF)](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828) | Resolving precise timing, replacement effects, hidden information and keyword interactions. |
-| [Interactive play guide](https://en.onepiece-cardgame.com/play-guide/) | Walking through turns and attacks. |
-| [General rules Q&A (PDF)](https://en.onepiece-cardgame.com/pdf/qa_rules.pdf?20250228) and [card-set FAQs](https://en.onepiece-cardgame.com/rules/faq/) | Checking how a particular interaction plays out. Search by printed card number. |
-| [Card list](https://en.onepiece-cardgame.com/cardlist/), [errata](https://en.onepiece-cardgame.com/rules/errata_card/) and [official updates](https://en.onepiece-cardgame.com/rules/) | Finding card text, subsequent corrections and set-specific notices. Corrected wording applies to earlier printings. |
-| [Format restrictions](https://en.onepiece-cardgame.com/news/restriction.html) | Checking eligibility in a given format on the date of play. |
+<a id="duel"></a>
+
+## 1v1 duel
+
+Win by dealing damage to the opposing Leader when they already have zero Life. An empty main deck also loses the duel unless a card changes the result. Taking the last Life card leaves the defender in the game. [Bandai comprehensive rules, section 9](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828)
+
+Pick two decks and deal. Choose **Play first seat against AI** to control Player 1, **AI step** for a single decision, or **Watch AI play** for both seats. Each prompt names the seat whose decision is due. Select a card or action, then confirm its targets when prompted. The table saves after every accepted decision. [Open a 1v1 duel](/catalog-table.html?format=1v1)
 
 ## Before the first turn
 
@@ -27,7 +26,7 @@ Your field has a Leader area, space for five Characters, one Stage slot and a co
 | Main | Play cards, use eligible abilities, attach active DON!! and declare legal attacks in the order you choose. Both players have a first-turn attack restriction. |
 | End | Resolve end-of-turn abilities and expire modifiers at their specified boundaries before passing the turn. |
 
-Rest active DON!! to pay a play cost. Attaching a DON!! to a friendly Leader or Character grants 1000 power during your turn. **Example:** a 5000-power Leader with one attached DON!! attacks for 6000. Its ordinary defending power on the next player’s turn is 5000. An effect can change either number. [Play guide](https://en.onepiece-cardgame.com/play-guide/) · [General Q&A](https://en.onepiece-cardgame.com/pdf/qa_rules.pdf?20250228)
+Rest active DON!! to pay a play cost. Attaching a DON!! to a friendly Leader or Character grants 1000 power during your turn. For example, a 5000-power Leader with one attached DON!! attacks for 6000. Its ordinary defending power on the next player’s turn is 5000. An effect can change either number. [Play guide](https://en.onepiece-cardgame.com/play-guide/) · [General Q&A](https://en.onepiece-cardgame.com/pdf/qa_rules.pdf?20250228)
 
 ## Resolving an attack
 
@@ -37,7 +36,7 @@ Rest active DON!! to pay a play cost. Attaching a DON!! to a friendly Leader or 
 4. Compare final power. Equal power favors the attacker. A defeated defending Character is K.O.’d. A successful attack against a Leader normally deals one damage.
 5. End battle and expire battle-only modifiers. Resume the main phase if the game continues.
 
-**Example:** at 6000 against 5000, a +1000 counter leaves a tie, so the attack still succeeds. A total +2000 counter raises the defender to 7000 and stops it. [Manual, printed pages 11–13](https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623#page=13) · [Play guide](https://en.onepiece-cardgame.com/play-guide/)
+For example, at 6000 against 5000, a +1000 counter leaves a tie, so the attack still succeeds. A total +2000 counter raises the defender to 7000 and stops it. [Manual, printed pages 11–13](https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623#page=13) · [Play guide](https://en.onepiece-cardgame.com/play-guide/)
 
 Damage normally moves a Life card to hand. A player who loses their last Life card can keep playing. Damage to their Leader while already at zero Life meets a defeat condition. An empty main deck is another defeat condition. Follow applicable card-specific rules and immediate defeat processing. [Comprehensive Rules §§1, 4, 7, 9](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828)
 
@@ -63,6 +62,40 @@ For the exact keyword definitions and card-specific exceptions, consult [Compreh
 - **Identify the effect family.** An activated ability needs a legal activation window. An automatic ability waits for its event. A permanent ability can continuously affect the board while its conditions hold. A replacement changes an event before it happens. An effect can also set a duration or arrange an action for later. [Comprehensive Rules §8](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828)
 - **Preserve timing and information.** When both players’ effects become eligible together, start with the turn player. Newly eligible effects can wait behind already-pending ones. Life Triggers have special damage timing. A private look at deck cards and a public reveal give different players different information. [Comprehensive Rules §§8.6 and 11](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828) · [Set rulings](https://en.onepiece-cardgame.com/rules/faq/)
 
-## Grand Line Table practice format
+<a id="team"></a>
 
-The prototype plays two curated red decks with Luffy, Zoro, Rush, Blocker and numeric counters. The searchable catalog also contains cards whose effects await implementation. Three- and four-seat matches are this project’s free-for-all house format. Players take turns in seat order, may target a surviving opponent, and only the chosen defender can block or counter. The last remaining seat wins. [Engine plan](docs/rules-engine.md) · [Card interaction inventory](docs/effect-inventory.md)
+## 2v2 team round
+
+Choose four decks. Player A1 faces B1 at Table 1, while A2 faces B2 at Table 2. Both tables use the 1v1 rules above, including normal starting Life and the first-turn attack restriction. The simulator initializes both duels together, chooses the first seat separately at each table using the match seed, and displays one decision at a time. Each table keeps its own turns, targets, hands and DON!!. A Blocker or Counter defends only its own table. [Bandai Store 2-on-2 Battle](https://en.onepiece-cardgame.com/events/2025/store_2on2/)
+
+### Choose partners
+
+Teammates must have different Leader color combinations. For example, Karoo (red/blue) can team with Franky (green/purple). Karoo and Vivi (red/blue) cannot team up, even though they are different Leaders. The usual four-copy limit applies per player, counting alternate printings together. Printed deck-building exceptions still apply. Opposing teams may use the same Leader. [Team deck regulations](https://en.onepiece-cardgame.com/pdf/rule_2on2.pdf?20250131#page=2)
+
+### Score the round
+
+| Round | Table 1 win | Table 2 win |
+| --- | --- | --- |
+| Odd, including round 1 | 3 points | 2 points |
+| Even, including round 2 | 2 points | 3 points |
+
+A loss earns zero. For example, if A1 wins Table 1 and B2 wins Table 2 in round 1, Team A wins **3–2**. Winning both tables earns **5–0**. Conceding awards that duel to the opponent. Finish both duels to settle the round. At a multi-round event, organizers accumulate those points and apply tournament tiebreakers. The simulator reports the selected round. [Bandai scoring and priority rules](https://en.onepiece-cardgame.com/pdf/rule_2on2.pdf?20250131)
+
+### Play at the team table
+
+Select **2v2 team round**, choose the round number and four decks, then **Deal match**. The scoreboard shows the priority table and each result. Choose **Play first seat against AI** to play A1 while the simulator handles B1, A2 and B2. Choose **Control every decision** to direct both tables yourself. **Watch AI play** runs the whole round. Reload to resume. [Open a 2v2 team round](/catalog-table.html?format=2v2)
+
+Bandai also published a shared-field Buddy Battle with partner defense and reduced starting Life. OP Sim Game uses the Store 2-on-2 regulations for its team mode. [Buddy Battle rules](https://en.onepiece-cardgame.com/pdf/rule_buddy_event.pdf)
+
+<a id="sources"></a>
+
+## Official references
+
+| Official source | When to open it |
+| --- | --- |
+| [Official Rule Manual v1.11 (PDF)](https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623) | Setting up your first game, paying costs and following an illustrated battle. |
+| [Comprehensive Rules v1.2.1 (PDF)](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260828) | Resolving precise timing, replacement effects, hidden information and keyword interactions. |
+| [Interactive play guide](https://en.onepiece-cardgame.com/play-guide/) | Walking through turns and attacks. |
+| [General rules Q&A (PDF)](https://en.onepiece-cardgame.com/pdf/qa_rules.pdf?20250228) and [card-set FAQs](https://en.onepiece-cardgame.com/rules/faq/) | Checking how a particular interaction plays out. Search by printed card number. |
+| [Card list](https://en.onepiece-cardgame.com/cardlist/), [errata](https://en.onepiece-cardgame.com/rules/errata_card/) and [official updates](https://en.onepiece-cardgame.com/rules/) | Finding card text, subsequent corrections and set-specific notices. Corrected wording applies to earlier printings. |
+| [Format restrictions](https://en.onepiece-cardgame.com/news/restriction.html) | Checking eligibility in a given format on the date of play. |

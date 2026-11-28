@@ -1,12 +1,12 @@
 # Grand Line Table
 
-A browser-based One Piece Card Game practice table for one human and one to three AI opponents. Choose ST01-001 Monkey.D.Luffy or OP01-001 Roronoa Zoro, play as a guest, or create an email/password account to resume your match across browser sessions.
+A browser-based One Piece Card Game simulator for 1v1 duels and 2v2 team rounds. Play with AI, control every decision, or watch the bots. Sign in by email to save decks and resume matches.
 
 ## Rules, cards and assets
 
 | File | Contents |
 | --- | --- |
-| [Rules and mechanics](RULES-AND-MECHANICS.md) | Single reference for play, effect timing, keyword interactions and the project's multiplayer house rules. Includes direct links to Bandai's full manuals and rulings. |
+| [Rules and mechanics](RULES-AND-MECHANICS.md) | Player manuals for 1v1 and 2v2, including setup, battles, effects, team scoring and Bandai references. The game serves this file at `/formats.html`. |
 | [Master card list](data/cards.json) | One JSON object keyed by card number. Includes effects, Triggers, costs, power, counter, Life, names, types, attributes, colors, rarity, block and printing/product records. An empty printed-stat field means that the card has no printed value for that stat. |
 | [Game art, UI and effects ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/deck-workshop-v0.2.0/game-ui-effects.zip) | Compass artwork, interface markup, browser interactions, styles and motion effects. |
 | [Card art ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/card-art.zip) | OPPP print-sheet fronts under `public/art/<card number>.webp` for the inspector and table. |
@@ -33,10 +33,10 @@ Open **My decks** to generate a 50-card list for a Leader, paste an existing OPP
 
 **Copy for OPPP** and **Download .txt** keep line order, quantities and exact art codes, including mixed copies such as `2xOP01-025` and `2xOP01-025AA1`. The picker offers the alternate arts listed by OPPP, DON!! designs and print backs. Numbered alternates use OPPP’s own labels. The browser loads alternate previews from OPPP. Refresh the print-label snapshot with `python scripts/sync_print_codes.py`. [OPPP Print](https://oppp.online/print)
 
-- Choose a captain, select two to four seats and start a match. Each deck has one Leader, 50 main-deck cards and ten available DON!!.
+- Choose a starter duel or open the catalog match table for 1v1 or 2v2. Each seat has a Leader, a 50-card deck and ten DON!!.
 - Keep your opening hand or redraw once. Select a card in hand to inspect it and pay its cost. Select a friendly card to attach DON!! or declare an attack. Defenders can use active Blockers and discard character counters.
 - Luffy can assign a rested DON!! once per turn. Zoro with an attached DON!! gives all friendly Characters +1000 power during his turn. The curated decks also support unconditional Rush and Blocker.
-- Three and four seats use a free-for-all house format. A captain can attack any surviving opposing seat. Only that defender responds to the attack. Eliminated seats are skipped. The last survivor wins.
+- 2v2 uses Bandai’s Store 2-on-2 team rules. The two tables play separate duels. The priority table is worth three points, the other two. Finish both to settle the round.
 - Open **Card library** to search the full catalog by name, number, color, and card kind. The current playable decks contain 21 distinct card numbers. Broader effect support follows the [rules-engine plan](docs/rules-engine.md).
 
 ## Card data and artwork
@@ -108,6 +108,6 @@ python scripts/effect_inventory.py --check
 
 Set `TEST_POSTGRES_URL` to a test database whose role can create schemas to run the two-server integration test. It creates and removes a unique test schema, migrates sample SQLite data, races moves and deck edits, stops one server, and drives 64 four-seat games through both replicas. `SCALE_TEST_SECONDS=30` repeats that traffic for 30 seconds.
 
-The suite covers deck legality within the practice pool, card conservation, hidden hands, combat, leader abilities, complete matches with two to four seats, account persistence and stale actions.
+The suite covers deck construction, combat, card timing, private zones, 1v1 duels, team-round scoring, saved games and stale actions. Run `npm run sim:formats` to regenerate the per-deck [format simulation results](public/format-results.json).
 
 Grand Line Table is an unofficial fan project. One Piece and the One Piece Card Game belong to their respective rights holders.

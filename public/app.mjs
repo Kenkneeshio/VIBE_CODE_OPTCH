@@ -14,7 +14,6 @@ const esc = (v) =>
   );
 let setup,
   state,
-  seats = 2,
   leader = "ST01-001",
   page = "",
   busy = false,
@@ -23,7 +22,8 @@ let term = "",
   kind = "",
   offset = 0,
   noticeTimer;
-const opponents = ["random","random","random"];
+const seats = 2;
+const opponents = ["random"];
 screen.addEventListener("change", e => {
   if (e.target.matches("[data-opponent]")) opponents[Number(e.target.dataset.opponent)] = e.target.value;
 });
@@ -142,7 +142,7 @@ function route() {
       },
     });
   if (page === "library") return library();
-  if (page === "guide") return guide();
+  if (page === "guide") return location.replace("/formats.html");
   if (page === "watch" && exhibition) return board();
   if (page === "match" && state.game) return board();
   lobby();
@@ -155,7 +155,7 @@ function lobby() {
   const d = setup.decks[leader],
     c = card(leader),
     resume = state.game && state.game.phase !== "finished";
-  screen.innerHTML = `<section class="hero chart"><div class="hero-copy"><div class="eyebrow gold">One Piece Card Game</div><h1>Practice table<span>.</span></h1><p>Choose your Leader and take on up to three AI opponents.</p></div>
+  screen.innerHTML = `<section class="hero chart"><div class="hero-copy"><div class="eyebrow gold">One Piece Card Game</div><h1>Practice table<span>.</span></h1><p>Play a starter duel against AI or pick four decks for a 2v2 team round.</p></div>
     <div class="fan" aria-hidden="true">${img("OP01-001")}${img("ST01-001")}${img("OP01-025")}</div></section>
     <div class="lobby-grid"><section><div class="section-title"><h2>Choose your Leader</h2></div>
     <div class="captains">${Object.values(setup.decks)
@@ -167,8 +167,10 @@ function lobby() {
       )
       .join("")}</div>
     <div class="ability"><span class="eyebrow">Leader effect</span><p>${esc(c.effect)}</p></div></section>
-    <section class="config"><div class="eyebrow">Match setup</div><h2>Table size</h2>
-    <div class="seatpicker">${[2, 3, 4].map((n) => button(n + " seats", "seats", `data-n="${n}" aria-pressed="${seats === n}"`, seats === n ? "selected" : "")).join("")}</div>
+    <section class="config"><div class="eyebrow">Match setup</div><h2>1v1 starter duel</h2>
+    <p><a href="/catalog-table.html?format=1v1">1v1 with any deck</a> · <a href="/catalog-table.html?format=2v2">Set up 2v2 teams</a></p>
+    <p><a href="/formats.html#duel">1v1 manual</a> · <a href="/formats.html#team">2v2 manual</a></p>
+    ${state.retiredFormat ? "<p>Your previous free-for-all used a retired format. Choose a new match to play.</p>" : ""}
     <div class="ai-options">${opponents.slice(0,seats-1).map((choice,i)=>`<label>AI seat ${i+2}<select data-opponent="${i}">${[["random","Random deck"],...Object.entries(setup.decks).map(([id,d])=>[id,card(id).name+" · "+d.name])].map(([id,label])=>`<option value="${esc(id)}" ${id===choice?"selected":""}>${esc(label)}</option>`).join("")}</select></label>`).join("")}</div>
     <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(chosenDeck?.name ?? d.name)}</strong></div><p><a href="#decks">Choose a saved deck</a></p>
     ${button("Watch full AI match","exhibition","","primary wide")}
@@ -228,7 +230,7 @@ function board() {
       (g.forfeited ? "You forfeited." : g.winner === 0 && page !== "watch" ? "You win!" : g.players[g.winner].name + " wins!") +
       " The match is complete.";
   viewedOpponent = Math.min(viewedOpponent, g.players.length - 1);
-  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">Practice match · ${g.players.length} seats</div><h1>${finished ? "Match complete" : page === "watch" ? "AI vs AI" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
+  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">1v1 practice</div><h1>${finished ? "Match complete" : page === "watch" ? "AI vs AI" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
     <div>${button("Match log", "log", "", "outline")} ${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button(r.name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
       .slice(1)
       .map(
@@ -401,14 +403,6 @@ async function results() {
     notice(e.message);
   }
 }
-function guide() {
-  screen.innerHTML = `<article class="guide"><div class="eyebrow">Practice rules</div><h1>How to play</h1>
-  <h2>Win conditions</h2><p>Hit an opposing leader when they have zero Life to eliminate them. A player also loses when their deck runs out. The last player standing wins.</p>
-  <h2>Turn sequence</h2><p>Keep your opening five cards or redraw once. Turns refresh your cards and add up to two DON!!, to a maximum of ten. The first seat starts with one DON!! and skips its first draw. Spend active DON!! to play characters, or attach one for +1000 power during your turn.</p>
-  <h2>Attack and defend</h2><p>From your second turn, select your leader or an active character and choose an enemy leader or rested character. New characters need Rush to attack immediately. The defender may rest a Blocker to intercept, then discard characters for counter power. A tie goes to the attacker. A hit on a leader moves one Life card into its owner's hand if available.</p>
-  <p><a href="https://en.onepiece-cardgame.com/pdf/playsheet.pdf?20250929">Official Bandai play sheet</a> · <a href="https://en.onepiece-cardgame.com/pdf/rule_manual.pdf">Rule manual</a></p><h2>Practice format</h2><p>The two curated red decks use Luffy and Zoro’s printed leader abilities, characters with no effect, Rush, and Blocker. Three- and four-seat games use a free-for-all house rule. Turns follow seat order, and only the chosen defender can block or counter. Every seat keeps its first-turn attack restriction.</p>
-  <p><a href="https://en.onepiece-cardgame.com/rules/" target="_blank" rel="noreferrer">Official rules</a> · <a href="https://en.onepiece-cardgame.com/cardlist/" target="_blank" rel="noreferrer">Bandai card list</a> · <a href="https://oppp.online/print" target="_blank" rel="noreferrer">OPPP print artwork</a></p></article>`;
-}
 function account(register = false) {
   if (state.email)
     return show(
@@ -475,10 +469,6 @@ document.addEventListener("click", async (e) => {
     case "captain":
       chosenDeck = null;
       leader = id;
-      lobby();
-      break;
-    case "seats":
-      seats = n("n");
       lobby();
       break;
     case "resume":

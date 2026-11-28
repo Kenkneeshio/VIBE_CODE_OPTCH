@@ -1060,3 +1060,11 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 .catalog-table figcaption { font-size:.75rem; }
 .catalog-table #actions { display:flex; flex-wrap:wrap; gap:.25rem; margin:.6rem 0; }
 .catalog-table pre { max-height:18rem; overflow:auto; }
+.catalog-table [hidden] { display: none; }
+.catalog-table #scoreboard { border-left: 3px solid var(--gold); padding: .15rem 1rem; margin: 1rem 0; }
+.catalog-table #scoreboard p { margin: .35rem 0; }
+.catalog-table .format-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.format-manual { max-width: 52rem; margin: auto; padding: 1.25rem; line-height: 1.6; }
+.format-manual table { width: 100%; border-collapse: collapse; }
+.format-manual th, .format-manual td { text-align: left; vertical-align: top; padding: .5rem; border-bottom: 1px solid #46545e; }
+.format-manual h2 { margin: 2rem 0 .6rem; }

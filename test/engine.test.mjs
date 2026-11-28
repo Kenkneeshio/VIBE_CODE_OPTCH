@@ -49,7 +49,7 @@ test("decks use supported printed effects and 50 matching-color cards", () => {
   }
 });
 test("opening, mulligan, hidden information, and first-turn restrictions", () => {
-  const g = game(4);
+  const g = game(2);
   assert.equal(g.players[0].life.length, 0);
   assert.equal(view(g, cards).players[1].hand, 5);
   move(g, { type: "redraw" }, cards);
@@ -151,9 +151,11 @@ test("last life and subsequent lethal hit are distinct", () => {
   incoming();
   assert.equal(g.winner, 1);
 });
-for (const n of [2, 3, 4])
-  test(n + " seats play through elimination to a single winner", () => {
-    const g = start(n);
+test("starter practice rejects retired multiplayer formats", () => {
+  for (const n of [0, 1, 3, 4, 5]) assert.throws(() => game(n), /1v1/);
+});
+test("a duel plays through to a single winner", () => {
+    const g = start(2);
     let steps = 0;
     while (g.phase !== "finished" && steps++ < 2000) {
       invariants(g);
@@ -185,8 +187,8 @@ for (const n of [2, 3, 4])
   });
 
 test("all-bot exhibitions reach a winner with every supported seat count and starting Leader", () => {
-  for(const leader of Object.keys(decks)) for(const n of [2,3,4]) for(let run=0;run<12;run++) {
-    const g=game(n,leader);
+  for(const leader of Object.keys(decks)) for(let run=0;run<12;run++) {
+    const g=game(2,leader);
     let decisions=0;
     while(g.phase!=="finished" && decisions++<4000){stepBots(g,cards);invariants(g);}
     assert.equal(g.phase,"finished");

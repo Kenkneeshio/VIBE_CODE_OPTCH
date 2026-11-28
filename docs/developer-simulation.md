@@ -1,6 +1,6 @@
 # Developer simulation controls
 
-The two-seat preload simulation runs on the Simulation page. The browser and the stdio MCP server use the same engine and policies. Each browser tab and each MCP process owns its own game. The original two-to-four-seat practice mode uses the existing server API.
+The two-seat preload simulation runs on the Simulation page. The browser and the stdio MCP server use the same engine and policies. Each browser tab and each MCP process owns its own game. The starter practice API supports 1v1. The catalog table supports both 1v1 and 2v2.
 
 ## Connect an MCP client
 
@@ -34,3 +34,10 @@ The timing regressions in `test/catalog-timing.test.mjs` check targeting, costs,
 The 619 IDs in `data/catalog-expansion.json` comprise 524 cards with authored effects and 95 with empty effect and trigger fields. Controlled board states exercised 539 Main-phase plays, 42 Counter Events and 135 damage-to-Life triggers, including their immediate decision prompts. A card with multiple timing windows contributes to more than one count. The 40 Leaders were also exercised in full games. Include the expansion checks locally with `npm run test:catalog`; CI runs them on pushes and pull requests.
 
 In the pinned upstream checkout, we ran the worker test files selected by references to these card IDs, including counter windows, replacement effects, duration and replay fidelity. 3,017 checks passed and six were skipped. Read fixture files as the Git blob bytes: Windows line-ending conversion changes the expected replay hashes. These runs supplement the in-repo tests for the adapter, persistence and specific card interactions.
+
+
+## Store 2-on-2
+
+Start a team round with MCP tool `start_team`. Supply the four OPPP lists as `a1`, `b1`, `a2`, `b2`, a seed, and a positive round number. The existing observe, act, catalog_command, step, finish and trace tools apply to the active table. The HTTP equivalent uses POST `/api/catalog-match/start` with `format="2v2"`, `round`, and lists `one`, `two`, `three`, `four` in the same order. Omitting format starts a 1v1 duel for earlier clients. The state and move endpoints preserve both duels under one account or guest session. Use the current round revision and offered action ID.
+
+`npm run sim:formats` rebuilds `public/format-results.json` with deterministic seeds. The 1v1 suite pairs every preloaded deck against every other deck with both starting positions. The team suite exercises each eligible partnership in both priority assignments against a four-distinct-Leader lineup. The recorded duel wins and team wins measure different outcomes. The team report counts each deck’s appearances and gives its individual table record as well as its team’s round record.
