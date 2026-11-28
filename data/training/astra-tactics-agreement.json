@@ -1,0 +1,93 @@
+{
+  "PLAYER_CHOICE": {
+    "positions": 329,
+    "oldExact": 215,
+    "newExact": 215,
+    "oldType": 326,
+    "newType": 326
+  },
+  "PLAY_CARD": {
+    "positions": 181,
+    "oldExact": 84,
+    "newExact": 70,
+    "oldType": 148,
+    "newType": 119
+  },
+  "ARRANGE_TOP_CARDS": {
+    "positions": 80,
+    "oldExact": 37,
+    "newExact": 37,
+    "oldType": 80,
+    "newType": 80
+  },
+  "ACTIVATE_EFFECT": {
+    "positions": 122,
+    "oldExact": 32,
+    "newExact": 32,
+    "oldType": 42,
+    "newType": 42
+  },
+  "SELECT_TARGET": {
+    "positions": 304,
+    "oldExact": 143,
+    "newExact": 143,
+    "oldType": 304,
+    "newType": 304
+  },
+  "ADVANCE_PHASE": {
+    "positions": 73,
+    "oldExact": 0,
+    "newExact": 35,
+    "oldType": 0,
+    "newType": 35
+  },
+  "PASS": {
+    "positions": 210,
+    "oldExact": 147,
+    "newExact": 153,
+    "oldType": 147,
+    "newType": 153
+  },
+  "ATTACH_DON": {
+    "positions": 166,
+    "oldExact": 12,
+    "newExact": 42,
+    "oldType": 17,
+    "newType": 60
+  },
+  "DECLARE_ATTACK": {
+    "positions": 286,
+    "oldExact": 71,
+    "newExact": 137,
+    "oldType": 102,
+    "newType": 242
+  },
+  "DECLARE_BLOCKER": {
+    "positions": 15,
+    "oldExact": 9,
+    "newExact": 9,
+    "oldType": 10,
+    "newType": 10
+  },
+  "USE_COUNTER": {
+    "positions": 46,
+    "oldExact": 16,
+    "newExact": 28,
+    "oldType": 30,
+    "newType": 41
+  },
+  "REVEAL_TRIGGER": {
+    "positions": 15,
+    "oldExact": 13,
+    "newExact": 13,
+    "oldType": 15,
+    "newType": 15
+  },
+  "USE_COUNTER_EVENT": {
+    "positions": 4,
+    "oldExact": 2,
+    "newExact": 1,
+    "oldType": 2,
+    "newType": 1
+  }
+}

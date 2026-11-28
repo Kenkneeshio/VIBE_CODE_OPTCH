@@ -1,3 +1,5 @@
+import { chooseMain } from "./local-main-policy.mjs";
+import { tacticalChoice } from "./local-tactics.mjs";
 import {rankedChoice, preferDon, conserveCounter} from "./local-action-ranker.mjs";
 import {defenseKey} from "./local-defense.mjs";
 import { createHash } from "node:crypto";
@@ -584,6 +586,15 @@ export function hydrate(snapshot, preparedDb) {
        conserveCounter(state.turn.battle,observe(),ranker.defense)){
       const pass=choices.findIndex(([cmd])=>cmd.type==="PASS");
       if(pass>0)choices.unshift(...choices.splice(pass,1));
+    }
+    if(ranker?.tactics && choices.length>1){
+      const view=observe();
+      const tactical=tacticalChoice(view,state.turn.battle,choices[0][0]);
+      const preferred=chooseMain(view,tactical?.command ?? choices[0][0],ranker.main) ?? tactical;
+      if(preferred){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(preferred.command));
+        if(index>0)choices.unshift(...choices.splice(index,1));
+      }
     }
     let reason;
     // A declined optional value changes no resources. Remember every source
