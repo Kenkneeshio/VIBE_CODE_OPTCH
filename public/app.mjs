@@ -190,7 +190,7 @@ function playmat(p, seat) {
   return `<div class="playmat">
     ${zone("life","Life",p.life)}
     ${zone("characters","Character Area",slots.join(""))}
-    <div class="mat-phases" aria-label="Turn sequence">Refresh → Draw → DON!! → Main → End</div>
+
     ${zone("leader","Leader",unitButton(p.leader,seat,seat===0))}
     ${zone("stage","Stage",'<span class="empty-slot" aria-label="Empty Stage slot"></span>')}
     ${zone("deck","Deck",p.deck)}
@@ -230,14 +230,14 @@ function board() {
       (g.forfeited ? "You forfeited." : g.winner === 0 && page !== "watch" ? "You win!" : g.players[g.winner].name + " wins!") +
       " The match is complete.";
   viewedOpponent = Math.min(viewedOpponent, g.players.length - 1);
-  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">1v1 practice</div><h1>${finished ? "Match complete" : page === "watch" ? "AI vs AI" : g.phase === "opening" ? "Opening hand" : b ? "Defend the attack" : "Your turn"}</h1></div>
-    <div>${button("Match log", "log", "", "outline")} ${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button(r.name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
+  screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">${finished ? "Match complete" : g.phase === "opening" ? "Setup" : "Turn " + g.players.reduce((n,seat)=>n+seat.turns,0) + " · " + esc(g.players[g.turn].name)}</div><h1 class="phase-now">${({opening:"Opening hand",main:"Main phase",block:"Main phase · Block step",counter:"Main phase · Counter step",finished:"Match complete"})[g.phase]}</h1></div>
+    <div>${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div><aside class="practice-history"><strong>Match log</strong><ol>${g.log.slice().reverse().map(line=>"<li>"+esc(line)+"</li>").join("")}</ol></aside>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button(r.name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
       .slice(1)
       .map(
         (
           s,
           j,
-        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${s.out ? "out" : ""}"><div class="enemy-title"><h3>${esc(s.name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
+        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${!finished && g.turn===j+1?"turn-owner":""} ${s.out ? "out" : ""}"><div class="enemy-title"><h3>${esc(s.name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
     ${playmat(s,j+1)}</section>`,
       )
       .join("")}</div>
@@ -255,7 +255,7 @@ function board() {
               ? button("Resolve battle", "resolve", "", "primary")
               : button("End turn", "end", "", "primary")
     }</div></div>
-    <section class="own"><div class="section-title"><h2>${page==="watch"?esc(p.name)+" field":"Your field"}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
+    <section class="own ${!finished && g.turn===0?"turn-owner":""}"><div class="section-title"><h2>${page==="watch"?esc(p.name)+" field":"Your field"}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
     ${playmat(p,0)}</section>
     <div class="section-title"><h2>${page==="watch"?esc(p.name)+" hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
   fitMatch();

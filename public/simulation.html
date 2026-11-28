@@ -20,17 +20,14 @@
       <p id="results"></p>
       <button id="start" disabled>Deal match</button>
       <button id="auto" disabled>Watch AI play</button>
-      <p id="status" role="status">Loading rules…</p>
+      <div class="live-strip"><p id="status" role="status">Loading rules…</p><aside><strong>Match log</strong><pre id="log">Waiting for a match.</pre></aside></div>
       <section id="field"></section>
       <div id="moves"></div>
       <details id="format-records"><summary>All-deck simulation results</summary>
         <p id="format-totals"></p>
         <table><thead><tr><th>Leader</th><th>1v1 W–L</th><th>2v2 table W–L</th><th>Team round W–L</th></tr></thead><tbody id="format-rows"></tbody></table>
       </details>
-      <details>
-        <summary>Debug log</summary>
-        <pre id="log"></pre>
-      </details>
+
     </main>
   </body>
 </html>

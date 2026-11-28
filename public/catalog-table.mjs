@@ -29,6 +29,7 @@ async function request(action, body) {
   }
   return v;
 }
+function pretty(value) { return String(value).toLowerCase().replaceAll("_"," ").replace(/^./, c=>c.toUpperCase()); }
 function render() {
   clearTimeout(aiTimer);
   const team = obs.format === "2v2";
@@ -82,13 +83,22 @@ function render() {
       "Turn " +
       obs.turn +
       " · " +
-      obs.activePlayer +
-      " · " +
-      obs.phase;
+      (obs.turnPlayer === obs.activePlayer ? obs.self : obs.opponent).leader.name +
+      " (" + obs.turnPlayer + ") · " + pretty(obs.turnPhase) +
+      (obs.battleStep ? " · " + pretty(obs.battleStep) : "") +
+      (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
+  el("match-history").hidden = false;
+  const events = (obs.log || []).slice().reverse().map(e => {
+    const li = document.createElement("li");
+    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action);
+    return li;
+  });
+  el("match-events").replaceChildren(...(events.length ? events : ["Match dealt."]));
   el("board").replaceChildren(
     ...[obs.self, obs.opponent].map((p) => {
       const row = document.createElement("section"),
         title = document.createElement("h2");
+      row.classList.toggle("turn-owner", !obs.winner && (p === obs.self) === (obs.activePlayer === obs.turnPlayer));
       title.textContent =
         p.leader.name +
         " · " +

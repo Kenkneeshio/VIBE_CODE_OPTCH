@@ -80,6 +80,7 @@ function teamController(saved, games) {
       score,
       winner,
       phase: over ? "finished" : o.phase,
+      turnPlayer: (o.turnPlayer === "p1" ? "A" : "B") + (active + 1),
       activePlayer: (o.activePlayer === "p1" ? "A" : "B") + (active + 1),
       legalActions: o.legalActions.map((a) => ({
         ...a,

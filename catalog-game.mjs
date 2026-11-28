@@ -447,6 +447,9 @@ export function hydrate(snapshot, preparedDb) {
       format: "1v1",
       revision,
       turn: state.turn.number,
+      turnPlayer: state.turn.activePlayerIndex === 0 ? "p1" : "p2",
+      turnPhase: state.pregame ? "Opening hand" : state.turn.phase,
+      battleStep: state.turn.battleSubPhase,
       activePlayer: seat() ? "p2" : "p1",
       phase:
         state.status === "FINISHED"

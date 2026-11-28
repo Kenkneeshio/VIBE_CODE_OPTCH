@@ -13,11 +13,12 @@ function render() {
   const o = match.observe();
   el("status").textContent = o.winner
     ? "Winner · " + o.winner
-    : "Turn " + o.turn + " · " + o.phase + " · " + o.activePlayer;
+    : "Turn " + o.turn + " · " + (o.turnPlayer === o.activePlayer ? o.self : o.opponent).leader.name + " (" + o.turnPlayer + ") · " + o.phase + (o.activePlayer === o.turnPlayer ? "" : " · " + o.activePlayer + " responding");
   el("field").replaceChildren(
     ...[o.self, o.opponent].map((p) => {
       const row = document.createElement("section");
       const heading = document.createElement("h2");
+      row.classList.toggle("turn-owner", !o.winner && (p === o.self) === (o.activePlayer === o.turnPlayer));
       heading.textContent = p.leader.name;
       row.append(heading);
       for (const card of [p.leader, ...(p.board || [])]) {
@@ -49,9 +50,9 @@ function render() {
   });
   el("moves").replaceChildren(...actions);
   el("log").textContent = match.trace
-    .slice(-80)
+    .slice(-80).reverse()
     .map((x) => x.revision + " " + x.player + " " + x.action)
-    .join("\n");
+    .join("\n") || "Match dealt.";
   if (o.winner) stop();
   el("auto").disabled = !!o.winner;
 }

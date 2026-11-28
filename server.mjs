@@ -300,6 +300,12 @@ async function api(req, res, path, url) {
     admission.release(turn);
   }
 }
+function loggedView(match) {
+  const log = match.trace.slice(-60).map(({table, turn, player, action}) => ({
+    table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
+  }));
+  return {...match.observe(), log};
+}
 async function catalogMatchApi(req, res, path, a) {
   const action = path.slice("/api/catalog-match/".length);
   if (req.method === "GET" && action === "coverage")
@@ -309,7 +315,7 @@ async function catalogMatchApi(req, res, path, a) {
     const row =
       owner &&
       (await db.one("SELECT state FROM catalog_matches WHERE owner=?", owner));
-    return send(res, row ? restoreMatch(JSON.parse(row.state)).observe() : null);
+    return send(res, row ? loggedView(restoreMatch(JSON.parse(row.state))) : null);
   }
   if (req.method !== "POST" || !["start", "act", "bot"].includes(action))
     fail(404, "Unknown catalog match action");
@@ -361,7 +367,7 @@ async function catalogMatchApi(req, res, path, a) {
       : await tx.one("INSERT INTO catalog_matches(owner,revision,state) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING RETURNING revision",
         s.owner, snap.revision, encoded);
     if (!saved) fail(409, "The match changed. Reload the table.");
-    return { token: s.token, view: m.observe() };
+    return { token: s.token, view: loggedView(m) };
   });
   if (result.token) setCookie(res, result.token);
   return send(res, result.view);
