@@ -1,11 +1,11 @@
-import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { askDesktop } from "./codex-app-server.mjs";
+import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { promisify } from "node:util";
+
 
 export const codexModels = ["gpt-6.2-astra", "gpt-6-astra"];
-const run = promisify(execFile);
+
 let pending = 0;
 async function ask(model, prompt, research = false) {
   if (!process.env.GAME_CODEX_BIN || !codexModels.includes(model))
@@ -15,20 +15,7 @@ async function ask(model, prompt, research = false) {
   let dir;
   try {
     dir = await mkdtemp(join(tmpdir(), "op-sim-"));
-    const output = join(dir, "decision.txt");
-    const job = run(process.env.GAME_CODEX_BIN, ["exec","--ephemeral","--ignore-user-config",
-      "--skip-git-repo-check","--sandbox","read-only","--disable","shell_tool",
-      "-c",research ? 'web_search="live"' : 'web_search="disabled"',"-m",model,"-c",'model_reasoning_effort="low"',"-o",output,"-"],
-      {cwd:dir,timeout:research ? 180000 : 90000,maxBuffer:4*1024*1024,windowsHide:true});
-    job.child.stdin.on("error", () => {});
-    job.child.stdin.end(prompt);
-    try { await job; }
-    catch (e) {
-      if (/model_not_found|not_in_accessible_catalog/.test(e.stderr || ""))
-        throw Error("Your Codex login cannot use this model. Select another opponent and retry.");
-      throw Error("Codex could not finish this decision. Retry to continue your saved match.");
-    }
-    return (await readFile(output, "utf8")).trim();
+    return await askDesktop(process.env.GAME_CODEX_BIN,model,prompt,dir,research);
   } finally {
     pending--;
     if (dir) await rm(dir,{recursive:true,force:true,maxRetries:3});

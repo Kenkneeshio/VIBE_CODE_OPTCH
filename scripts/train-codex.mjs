@@ -9,6 +9,7 @@ import { features, policyContext, candidateStep } from "./teacher-policy.mjs";
 
 const model = process.argv[2] || "gpt-6.2-astra";
 if (!codexModels.includes(model)) throw Error("Choose a supported Astra model.");
+process.env.GAME_CODEX_BIN = process.env.CODEX_APP_RUNTIME_CLI_PATH || process.env.GAME_CODEX_BIN;
 const dir = join(".cache","teacher-games",model);
 mkdirSync(dir,{recursive:true});
 const load = path => JSON.parse(readFileSync(new URL("../"+path,import.meta.url)));
