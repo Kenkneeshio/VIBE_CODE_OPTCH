@@ -221,21 +221,25 @@ function promptMoves(o) {
           ? ["top", "bottom"]
           : [o.canSendToBottom ? "bottom" : "top"];
       const picks = o.maxKeep === 0 ? [] : (o.validTargets ?? ids);
-      return destinations.flatMap((destination) =>
-        [...picks, ""].map((id) => [
-          {
-            type: "ARRANGE_TOP_CARDS",
-            keptCardInstanceId: id,
-            keptCardInstanceIds: id ? [id] : [],
-            orderedInstanceIds: ids.filter((i) => i !== id),
-            destination,
-          },
-          (id
-            ? "Keep " + o.cards.find((c) => c.instanceId === id)?.cardId
-            : "Keep none") +
-            (destinations.length > 1 ? " Â· Return to " + destination : ""),
-        ]),
-      );
+      const selections = picks.map(id => [id]);
+      // Search effects such as Iceburg can keep two distinct eligible cards.
+      if (o.maxKeep > 1) {
+        for (let a = 0; a < picks.length; a++)
+          for (let b = a + 1; b < picks.length; b++)
+            selections.push([picks[a], picks[b]]);
+      }
+      selections.push([]);
+      return destinations.flatMap(destination => selections.map(kept => [
+        {
+          type: "ARRANGE_TOP_CARDS",
+          keptCardInstanceId: kept[0] ?? "",
+          keptCardInstanceIds: kept,
+          orderedInstanceIds: ids.filter(id => !kept.includes(id)),
+          destination,
+        },
+        (kept.length ? "Keep " + kept.map(id => o.cards.find(c => c.instanceId === id)?.cardId).join(", ") : "Keep none") +
+          (destinations.length > 1 ? " · Return to " + destination : ""),
+      ]));
     }
     case "REDISTRIBUTE_DON":
       return [
@@ -324,7 +328,7 @@ export function hydrate(snapshot, preparedDb) {
               },
               "Counter with " +
                 cards[c.cardId].name +
-                " Â· " +
+                " Ã‚Â· " +
                 cards[dest.cardId].name,
             );
             if (type === "USE_COUNTER_EVENT") break;
@@ -478,6 +482,56 @@ export function hydrate(snapshot, preparedDb) {
   }
   function bot() {
     const choices = moves();
+    const me = current();
+    if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
+      const enemy = state.players[1 - seat()];
+      const field = [me.leader, ...me.characters.filter(Boolean)];
+      const activeDon = me.donCostArea.filter(d => d.state === "ACTIVE").length;
+      const stageInHand = me.hand.some(c => cards[c.cardId].kind === "STAGE");
+      const rank = ([cmd, label]) => {
+        const battle = state.turn.battle;
+        if (battle && !state.pendingPrompt) {
+          const need = battle.attackerPower - battle.defenderPower + 1;
+          if (cmd.type === 'PASS' && need <= 0) return 100;
+          if (cmd.type === 'USE_COUNTER') {
+            if (cmd.counterTargetInstanceId !== battle.targetInstanceId) return -10;
+            const c = me.hand.find(c => c.instanceId === cmd.cardInstanceId);
+            const value = getEffectiveCounterValue(c, db.get(c.cardId), state, db);
+            if (need > 0 && value >= need) return 7 - value / 10000;
+          }
+        }
+        if (cmd.type === "ARRANGE_TOP_CARDS") return 10 * cmd.keptCardInstanceIds.length;
+        if (label === "Redraw" && me.hand.length && me.hand.every(c => cards[c.cardId].cost > 3)) return 10;
+        if (cmd.type === "PASS" && state.turn.battleSubPhase && me.life.length >= 3 &&
+            state.turn.battle?.targetInstanceId === me.leader.instanceId) return 10;
+        if (cmd.type === "ACTIVATE_EFFECT") {
+          if (cmd.cardInstanceId === me.stage?.instanceId && me.stage.cardId === "OP13-099" &&
+              me.hand.some(c => cards[c.cardId].kind === "CHARACTER" && cards[c.cardId].traits.includes("Five Elders") &&
+                cards[c.cardId].cost <= me.donCostArea.length)) return 80;
+          if (cmd.cardInstanceId === me.leader.instanceId && me.leader.cardId === "OP18-021")
+            return stageInHand && !me.stage ? 80 : -4;
+          if (cmd.cardInstanceId === me.leader.instanceId && me.leader.cardId === "OP18-079")
+            return me.life.length <= 1 && me.hand.length >= 3 ? 75 : -4;
+        }
+        if (cmd.type === "DECLARE_ATTACK") {
+          const attacker = field.find(c => c.instanceId === cmd.attackerInstanceId);
+          if (cmd.targetInstanceId === enemy.leader.instanceId &&
+              card(attacker).power >= card(enemy.leader).power) return 70;
+        }
+        if (cmd.type === "PLAY_CARD") {
+          const c = me.hand.find(c => c.instanceId === cmd.cardInstanceId);
+          const data = cards[c.cardId];
+          if (data.kind === "STAGE" && me.stage) return -4;
+          if (c.cardId === "OP13-098" && enemy.stage && cards[enemy.stage.cardId].cost === 7) return 50;
+          if (["OP13-098", "OP14-096"].includes(c.cardId)) return -4;
+          return 30 + data.cost;
+        }
+        if (cmd.type === "ATTACH_DON" && activeDon && field.some(c => c.instanceId === cmd.targetInstanceId && c.state === "ACTIVE")) return 1;
+        return 0;
+      };
+      const scores = new Map(choices.map(choice => [choice, rank(choice)]));
+      choices.sort((a,b) => scores.get(b) - scores.get(a));
+    }
     let reason;
     // A declined optional value changes no resources. Remember every source
     // declined in succession so two copies cannot activate each other forever.

@@ -275,3 +275,16 @@ test("Nami wins as her last deck card is drawn; an ordinary leader loses at the 
     assert.equal(m.observe().winner, winner);
   }
 });
+test("Iceburg can keep two eligible Water Seven cards in one search", () => {
+  const snap = main({leader: "OP18-021", cards: {"OP18-061": 50}}, crew);
+  const p = snap.state.players[0];
+  p.donCostArea.push(...p.donDeck.splice(0, 2));
+  const m = hydrate(snap);
+  m.command(snap.revision, {type: "PLAY_CARD", cardInstanceId: p.hand[0].instanceId});
+  const o = m.observe();
+  const pair = o.legalActions.find(a => a.command.keptCardInstanceIds?.length === 2);
+  assert.ok(pair, JSON.stringify(o.prompt));
+  const before = o.self.handCount;
+  m.act(o.revision, pair.actionId);
+  assert.equal(m.observe().self.handCount, before + 2);
+});

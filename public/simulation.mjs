@@ -1,3 +1,4 @@
+const matchSeed = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
 import { initialize, game, tuned } from "./preload-engine.mjs";
 const el = (id) => document.getElementById(id);
 let match,
@@ -87,13 +88,14 @@ try {
   el("format-records").ontoggle = async () => {
     if (!el("format-records").open || el("format-rows").children.length) return;
     try {
-      const {duels,teams,builds} = await data("/format-results.json");
+      const [{duels,teams,builds}, comparison] = await Promise.all([data("/format-results.json"), data("/deck-comparison.json")]);
       el("format-totals").textContent = duels.games + " duels · " + teams.rounds + " team rounds · " +
         teams.partnerships + " legal partnerships. Records use seeded AI games.";
       const record = (w,l) => (100*w/(w+l)).toFixed(1) + "% (" + w + "–" + l + ")";
       el("format-rows").replaceChildren(...(builds || presets).map(p => {
         const row = document.createElement("tr"), solo = duels.records[p.key || p.leader], team = teams.records[p.key || p.leader];
-        for (const v of [p.name + " · " + p.leader, record(solo.wins,solo.losses), record(team.wins,team.losses), record(team.teamWins,team.teamLosses)]) {
+        const bench = comparison.find(b => b.leader === p.leader && b.name === p.name);
+        for (const v of [p.name + " · " + p.leader, bench.before + "%", bench.after + "%", record(solo.wins,solo.losses), record(team.wins,team.losses), record(team.teamWins,team.teamLosses)]) {
           const td = document.createElement("td"); td.textContent = v; row.append(td);
         }
         return row;
@@ -126,7 +128,7 @@ try {
   el("one").onchange = showResults;
   showResults();
   const api = {
-    start(p1, p2, seed = crypto.randomUUID(), useVariant = false) {
+    start(p1, p2, seed = matchSeed(), useVariant = false) {
       stop();
       match = game(
         useVariant ? tuned(decks[p1], results[p1]) : decks[p1],
@@ -163,7 +165,7 @@ try {
     api.start(
       el("one").value,
       el("two").value,
-      crypto.randomUUID(),
+      matchSeed(),
       el("tuned").checked,
     );
   el("auto").onclick = () => {

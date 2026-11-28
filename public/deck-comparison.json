@@ -1,0 +1,261 @@
+[
+  {
+    "name": "Saint Gunko",
+    "leader": "OP18-060",
+    "games": 100,
+    "before": 36,
+    "after": 33
+  },
+  {
+    "name": "Franky",
+    "leader": "OP18-021",
+    "games": 100,
+    "before": 14,
+    "after": 53
+  },
+  {
+    "name": "Spandam",
+    "leader": "OP18-079",
+    "games": 100,
+    "before": 43,
+    "after": 75
+  },
+  {
+    "name": "Monkey D. Luffy",
+    "leader": "OP18-022",
+    "games": 100,
+    "before": 52,
+    "after": 45
+  },
+  {
+    "name": "Ms. All Sunday",
+    "leader": "OP18-041",
+    "games": 100,
+    "before": 65,
+    "after": 62
+  },
+  {
+    "name": "Karoo",
+    "leader": "OP18-001",
+    "games": 100,
+    "before": 64,
+    "after": 59
+  },
+  {
+    "name": "Nico Robin",
+    "leader": "EB05-010",
+    "games": 100,
+    "before": 40,
+    "after": 32
+  },
+  {
+    "name": "Rocks D. Xebec",
+    "leader": "OP17-039",
+    "games": 100,
+    "before": 68,
+    "after": 64
+  },
+  {
+    "name": "Yamato",
+    "leader": "OP06-022",
+    "games": 100,
+    "before": 55,
+    "after": 50
+  },
+  {
+    "name": "Nefeltari Vivi",
+    "leader": "EB03-001",
+    "games": 100,
+    "before": 48,
+    "after": 42
+  },
+  {
+    "name": "Nami",
+    "leader": "OP11-041",
+    "games": 100,
+    "before": 75,
+    "after": 73
+  },
+  {
+    "name": "Sanji",
+    "leader": "OP12-041",
+    "games": 100,
+    "before": 24,
+    "after": 18
+  },
+  {
+    "name": "Monkey D. Luffy",
+    "leader": "ST10-002",
+    "games": 100,
+    "before": 44,
+    "after": 36
+  },
+  {
+    "name": "Vegapunk",
+    "leader": "OP07-097",
+    "games": 100,
+    "before": 21,
+    "after": 17
+  },
+  {
+    "name": "Buggy",
+    "leader": "OP09-042",
+    "games": 100,
+    "before": 51,
+    "after": 46
+  },
+  {
+    "name": "Boa Hancock",
+    "leader": "OP14-041",
+    "games": 100,
+    "before": 56,
+    "after": 51
+  },
+  {
+    "name": "Gol D. Roger",
+    "leader": "OP13-003",
+    "games": 100,
+    "before": 82,
+    "after": 80
+  },
+  {
+    "name": "Imu",
+    "leader": "OP13-079",
+    "games": 100,
+    "before": 13,
+    "after": 30
+  },
+  {
+    "name": "Roronoa Zoro",
+    "leader": "OP12-020",
+    "games": 100,
+    "before": 67,
+    "after": 60
+  },
+  {
+    "name": "Nefeltari Vivi · Alabasta Rush",
+    "leader": "EB03-001",
+    "games": 100,
+    "before": 42,
+    "after": 39
+  },
+  {
+    "name": "Yamato · Wano revival",
+    "leader": "OP16-079",
+    "games": 100,
+    "before": 56,
+    "after": 54
+  },
+  {
+    "name": "Sanji · Straw Hat events",
+    "leader": "OP12-041",
+    "games": 100,
+    "before": 28,
+    "after": 18
+  },
+  {
+    "name": "Roronoa Zoro · Slash and restand",
+    "leader": "OP12-020",
+    "games": 100,
+    "before": 61,
+    "after": 56
+  },
+  {
+    "name": "Roronoa Zoro & Sanji · Bounce and restand",
+    "leader": "ST12-001",
+    "games": 100,
+    "before": 60,
+    "after": 52
+  },
+  {
+    "name": "Sanji · Red Rush",
+    "leader": "PRB01-001",
+    "games": 100,
+    "before": 89,
+    "after": 88
+  },
+  {
+    "name": "Yamato · Double Attack and Big Mom",
+    "leader": "OP06-022",
+    "games": 100,
+    "before": 60,
+    "after": 60
+  },
+  {
+    "name": "Gol D. Roger · Roger Pirates ramp",
+    "leader": "OP13-003",
+    "games": 100,
+    "before": 84,
+    "after": 81
+  },
+  {
+    "name": "Buggy · Mihawk and Cross Guild",
+    "leader": "OP09-042",
+    "games": 100,
+    "before": 49,
+    "after": 47
+  },
+  {
+    "name": "Monkey D. Luffy · Sanji and Roger ramp",
+    "leader": "OP11-040",
+    "games": 100,
+    "before": 53,
+    "after": 46
+  },
+  {
+    "name": "Monkey D. Luffy · Extra-turn Luffy",
+    "leader": "ST10-002",
+    "games": 100,
+    "before": 49,
+    "after": 41
+  },
+  {
+    "name": "Imu · Five Elders",
+    "leader": "OP13-079",
+    "games": 100,
+    "before": 8,
+    "after": 20
+  },
+  {
+    "name": "Karoo · Alabasta Duck Rush",
+    "leader": "OP18-001",
+    "games": 100,
+    "before": 65,
+    "after": 55
+  },
+  {
+    "name": "Saint Gunko · Holy Knights revival",
+    "leader": "OP18-060",
+    "games": 100,
+    "before": 34,
+    "after": 27
+  },
+  {
+    "name": "Franky · Water Seven stages",
+    "leader": "OP18-021",
+    "games": 100,
+    "before": 15,
+    "after": 50
+  },
+  {
+    "name": "Monkey D. Luffy · Water Seven restand",
+    "leader": "OP18-022",
+    "games": 100,
+    "before": 53,
+    "after": 48
+  },
+  {
+    "name": "Ms. All Sunday · Baroque Works trades",
+    "leader": "OP18-041",
+    "games": 100,
+    "before": 75,
+    "after": 67
+  },
+  {
+    "name": "Spandam · CP9 Life control",
+    "leader": "OP18-079",
+    "games": 100,
+    "before": 51,
+    "after": 75
+  }
+]

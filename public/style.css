@@ -1114,3 +1114,4 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 .catalog-table .card-overlay {position:absolute;top:68px;left:0;background:#071019ee;color:white;padding:2px 3px;border-radius:3px;font-size:9px;}
 .match-table .unit {position:relative;}
 .unit-overlay {position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-style:normal;color:white;background:#071019ea;border-radius:3px;padding:2px;}
+.benchmark-table { max-width: 100%; overflow-x: auto; }
