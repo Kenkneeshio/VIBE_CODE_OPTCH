@@ -75,18 +75,43 @@ function pauseExhibition() {
   playing = false;
   clearTimeout(tick);
 }
+let frames = [], frame = 0;
+function prepareExhibition() {
+  pauseExhibition();
+  const game = createGame(seats, leader, setup.cards, setup.decks, null, opponents.slice(0,seats-1));
+  game.players.forEach((p,i) => p.name = aiName(card(p.leader.card).name,i+1));
+  const complete = [view(game, setup.cards)];
+  // view includes nested arrays owned by the engine. Freeze each moment by copying it.
+  complete[0] = structuredClone(complete[0]);
+  while (game.phase !== "finished" && complete.length < 2500) {
+    stepBots(game, setup.cards);
+    complete.push(structuredClone(view(game, setup.cards)));
+  }
+  if (game.phase !== "finished") {
+    notice("This simulation did not finish. Start another match.");
+    return false;
+  }
+  frames = complete;
+  frame = 0;
+  exhibition = frames[0];
+  playing = true;
+  viewedOpponent = 1;
+  tick = setTimeout(advanceExhibition, 750);
+  return true;
+}
 function advanceExhibition() {
-  if (location.hash !== "#watch" || !exhibition || exhibition.phase === "finished") return pauseExhibition();
-  stepBots(exhibition, setup.cards);
-  if (exhibition.phase === "finished") pauseExhibition();
+  if (page !== "watch" || frame >= frames.length-1) return pauseExhibition();
+  exhibition = frames[++frame];
+  if (frame === frames.length-1) pauseExhibition();
   board();
   if (playing) tick = setTimeout(advanceExhibition, 750);
 }
 function displayedGame() {
-  return page === "watch" ? view(exhibition,setup.cards) : state.game;
+  return page === "watch" ? exhibition : state.game;
 }
 function route() {
   page = location.hash.slice(1) || "table";
+  if (page === "watch" && !exhibition && !prepareExhibition()) page = "table";
   if (page !== "watch") pauseExhibition();
   if (!["watch","table", "match", "library", "guide", "decks"].includes(page))
     page = "table";
@@ -146,7 +171,7 @@ function lobby() {
     <div class="seatpicker">${[2, 3, 4].map((n) => button(n + " seats", "seats", `data-n="${n}" aria-pressed="${seats === n}"`, seats === n ? "selected" : "")).join("")}</div>
     <div class="ai-options">${opponents.slice(0,seats-1).map((choice,i)=>`<label>AI seat ${i+2}<select data-opponent="${i}">${[["random","Random deck"],...Object.entries(setup.decks).map(([id,d])=>[id,card(id).name+" · "+d.name])].map(([id,label])=>`<option value="${esc(id)}" ${id===choice?"selected":""}>${esc(label)}</option>`).join("")}</select></label>`).join("")}</div>
     <div class="summary-line"><span>Opponents</span><strong>${seats - 1} AI</strong></div><div class="summary-line"><span>Deck</span><strong>${esc(chosenDeck?.name ?? d.name)}</strong></div><p><a href="#decks">Choose a saved deck</a></p>
-    <p><a href="/manual.html">Match demos · Watch or play</a></p>${button("Watch AI vs AI","exhibition","","outline wide")}
+    ${button("Watch full AI match","exhibition","","primary wide")}
     ${button(resume ? "Resume match" : "Start match", resume ? "resume" : "new", "", "primary wide")}${resume ? button("Start a new match", "new", "", "subtle wide") : ""}</section></div>`;
 }
 function unitButton(u, i, own) {
@@ -215,9 +240,11 @@ function board() {
       )
       .join("")}</div>
     <div class="prompt" data-phase="${esc(g.phase)}" role="status"><span>${esc(prompt)}</span><div>${
-      finished
-        ? button("Back to setup", "setup", "", "primary")
-        : page === "watch" ? button(playing?"Pause":"Play","toggleAI","","primary")+button("Next action","stepAI","","outline") : g.phase === "opening"
+      page === "watch"
+        ? button("Previous","prevAI",frame===0?"disabled":"","outline") +
+          button(finished?"Replay":playing?"Pause":"Play","toggleAI","","primary") +
+          button("Next","stepAI",finished?"disabled":"","outline")
+        : finished ? button("Back to setup", "setup", "", "primary") : g.phase === "opening"
           ? button("Mulligan", "redraw", "", "outline") +
             button("Keep hand", "keep", "", "primary")
           : g.phase === "block"
@@ -423,14 +450,22 @@ document.addEventListener("click", async (e) => {
     index = n("index");
   switch (act) {
     case "exhibition":
+      if (prepareExhibition()) navigate("watch");
+      break;
+    case "prevAI":
       pauseExhibition();
-      exhibition = createGame(seats,leader,setup.cards,setup.decks,null,opponents.slice(0,seats-1));
-      exhibition.players.forEach((p,i)=>p.name=aiName(card(p.leader.card).name,i+1));
-      playing = true;
-      navigate("watch");
-      tick=setTimeout(advanceExhibition,750);
+      exhibition = frames[Math.max(0,--frame)];
+      board();
       break;
     case "toggleAI":
+      if (frame === frames.length-1) {
+        frame = 0;
+        exhibition = frames[0];
+        playing = true;
+        board();
+        tick = setTimeout(advanceExhibition,750);
+        break;
+      }
       if (playing) {pauseExhibition(); board();} else {playing=true; advanceExhibition();}
       break;
     case "stepAI":
