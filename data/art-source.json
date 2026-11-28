@@ -1,0 +1,32 @@
+{
+  "source": "https://oppp.online/print",
+  "format": "English card fronts from the OPPP printable sheet",
+  "cardIds": [
+    "OP01-001",
+    "OP01-010",
+    "OP01-012",
+    "OP01-018",
+    "OP01-023",
+    "OP01-025",
+    "OP02-003",
+    "OP02-006",
+    "OP02-007",
+    "OP02-012",
+    "OP02-020",
+    "OP03-006",
+    "OP03-007",
+    "OP03-010",
+    "OP04-007",
+    "ST01-001",
+    "ST01-003",
+    "ST01-006",
+    "ST01-008",
+    "ST01-009",
+    "ST01-010"
+  ],
+  "hero": {
+    "file": "hero.webp",
+    "card": "OP11-040AA",
+    "crop": "Upper illustration of the OPPP alternate-art card front"
+  }
+}

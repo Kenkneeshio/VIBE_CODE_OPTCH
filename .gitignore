@@ -1,0 +1,7 @@
+runtime/
+public/art/
+__pycache__/
+.cache/
+.env*
+node_modules/
+*.log

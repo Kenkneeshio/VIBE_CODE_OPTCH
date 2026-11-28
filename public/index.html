@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0e2634" />
+    <title>Grand Line Table · One Piece Card Game</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <a class="brand" href="#table"
+          ><span class="brandmark" aria-hidden="true">✥</span>Grand Line
+          <b>Table</b></a
+        >
+        <nav aria-label="Main">
+          <a href="#table">Play</a><a href="#library">Card library</a
+          ><a href="#guide">Rules</a>
+        </nav>
+        <button class="account" id="account">Sign in</button>
+      </div>
+    </header>
+    <main id="screen"><p>Opening the table…</p></main>
+    <div id="notice" role="status"></div>
+    <dialog id="dialog">
+      <div id="dialog-body"></div>
+      <button class="close" aria-label="Close dialog">×</button>
+    </dialog>
+    <footer>
+      Grand Line Table <span>Unofficial One Piece Card Game fan project</span>
+    </footer>
+  </body>
+</html>
