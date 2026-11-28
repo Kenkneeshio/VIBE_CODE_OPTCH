@@ -2,6 +2,18 @@
 
 A browser-based One Piece Card Game practice table for one human and one to three AI opponents. Choose ST01-001 Monkey.D.Luffy or OP01-001 Roronoa Zoro, play as a guest, or create an email/password account to resume your match across browser sessions on the same server.
 
+## Rules, cards and assets
+
+| File | Contents |
+| --- | --- |
+| [Rules and mechanics](RULES-AND-MECHANICS.md) | Single reference for play, effect timing, keyword interactions and the project's multiplayer house rules. Includes direct links to Bandai's full manuals and rulings. |
+| [Master card list](data/cards.json) | One JSON object keyed by card number. Includes effects, Triggers, costs, power, counter, Life, names, types, attributes, colors, rarity, block and printing/product records. An empty printed-stat field means that the card has no printed value for that stat. |
+| [Game art, UI and effects ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/game-ui-effects.zip) | Compass artwork, interface markup, browser interactions, styles and motion effects. |
+| [Card art ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/card-art.zip) | OPPP print-sheet fronts under `public/art/<card number>.webp` for the inspector and table. |
+| [Card thumbnails ZIP](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/download/assets-2026-11-27/card-thumbnails.zip) | Small previews under `public/thumbnails/<card number>.webp` for the library grid. |
+
+The image packs use one artwork per rules card number. Alternate printing IDs and product names are indexed in the JSON. To install either card pack, extract its `public/` directory into the checkout. Each ZIP has its own `manifest.json` with file hashes and inventory. Browse the [asset release](https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/releases/tag/assets-2026-11-27) for counts and download sizes.
+
 ## First launch
 
 Install Node.js 24 or later. The server uses Node's built-in SQLite support and has no npm dependencies.
@@ -26,7 +38,7 @@ Open [Grand Line Table on this computer](http://127.0.0.1:4197). The checkout in
 
 The snapshot contains 2,969 distinct English card numbers from 62 Bandai series. Alternate printings share one rules record per printed number. Each record contains its printed name, category, cost or Life, power, counter, color, types, attribute, block, effect and Trigger. The inventory preserves reference punctuation for rules review. [Bandai card list](https://en.onepiece-cardgame.com/cardlist/) · [Catalog source record](data/catalog-source.json)
 
-Playable card fronts come from the OPPP print workflow. The importer requests print sheets and extracts each image into a local WebP. Library cards outside the practice decks use OPPP thumbnails on demand. Artwork availability outside the curated decks depends on OPPP. [OPPP print](https://oppp.online/print) · [Artwork source record](data/art-source.json)
+Card fronts come from printable OPPP sheets. The library loads local thumbnails when installed and otherwise requests OPPP previews. The inspector opens the full local front when installed. [OPPP print](https://oppp.online/print) · [Practice deck artwork source record](data/art-source.json)
 
 With Python 3.10 or later:
 
@@ -43,6 +55,8 @@ python scripts/effect_inventory.py
 ```
 
 Restart the server after updating the catalog. Review catalog and inventory changes before enabling new cards. Use `--refresh-art` to replace cached printable images.
+
+To rebuild the release assets, run `python scripts/build_card_fronts.py` and then `python scripts/package_art.py`. The first command caches print fronts and checks multi-card sheets against numbered OPPP previews. The second derives thumbnails, packages the browser assets and verifies image dimensions and SHA-256 hashes. The ZIPs are written to `assets/`.
 
 ## Rules, functions and effect coverage
 

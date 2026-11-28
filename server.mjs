@@ -266,7 +266,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD")
       fail(405, "Unsupported method.");
     const file = resolve(pub, "." + (path === "/" ? "/index.html" : path));
-    const front = path.match(/^\/art\/([A-Z0-9]+-[0-9]+)\.webp$/);
+    const front = path.match(/^\/(?:art|thumbnails)\/([A-Z0-9]+-[0-9]+)\.webp$/);
     if (front && !existsSync(file) && Object.hasOwn(cards, front[1])) {
       res.writeHead(302, {
         Location:

@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
+from html import unescape
 from urllib.parse import urljoin
 
 import pymupdf
@@ -66,30 +67,42 @@ def read_set(series):
     with session() as client:
         html = get(client, BANDAI, params={"series": series}).content.decode("utf-8-sig")
     page = BeautifulSoup(html, "html.parser")
+    series_label = page.select_one(f'#series option[value="{series}"]')
+    set_name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", series_label.get_text())).strip() if series_label else ""
     records = []
     for row in page.select("dl.modalCol"):
         info = row.select(".infoCol span")
         code = info[0].get_text(strip=True).upper()
         kind = info[-1].get_text(strip=True).upper()
         printed_cost = text_of(row, ".cost")
+        printed_power = text_of(row, ".power")
+        printed_counter = text_of(row, ".counter")
+        printing = row["id"]
+        product = row.select_one(".getInfo")
+        product_name = " ".join(str(t).strip() for t in product.find_all(string=True, recursive=False)
+                                if str(t).strip()) if product else ""
         record = dict(
             id=code,
             name=text_of(row, ".cardName"),
+            rarity=info[1].get_text(strip=True),
             kind=kind,
             color=text_of(row, ".color"),
             attribute=text_of(row, ".attribute"),
             block=text_of(row, ".block"),
             cost=int(printed_cost or 0) if kind != "LEADER" else 0,
-            power=int(text_of(row, ".power") or 0),
-            counter=int(text_of(row, ".counter") or 0),
+            power=int(printed_power or 0),
+            counter=int(printed_counter or 0),
             life=int(printed_cost or 0) if kind == "LEADER" else 0,
             effect=text_of(row, ".text"),
             trigger=text_of(row, ".trigger"),
             traits=text_of(row, ".feature"),
+            printedStats={"cost": printed_cost if kind != "LEADER" else "", "life": printed_cost if kind == "LEADER" else "",
+                          "power": printed_power, "counter": printed_counter},
         )
         if not code or not record["name"]:
             raise ValueError(f"Malformed card in Bandai series {series}")
-        records.append((row["id"].upper() == code, record))
+        records.append((printing.upper() == code, record, {"id": printing, "series": series, "product": unescape(product_name or set_name),
+                                                           "rarity": record["rarity"]}))
     if not records:
         raise ValueError(f"No cards returned for Bandai series {series}")
     return records
@@ -103,13 +116,17 @@ def sync_catalog():
     if not series:
         raise ValueError("Bandai series list is empty")
     catalog = {}
+    printings = {}
     # Prefer the original base entry to a parallel-art or reprint entry.
     with ThreadPoolExecutor(max_workers=4) as pool:
         for rows in pool.map(read_set, series):
-            for base, card in rows:
+            for base, card, printing in rows:
+                printings.setdefault(card["id"], []).append(printing)
                 if card["id"] not in catalog or base and not catalog[card["id"]][0]:
                     catalog[card["id"]] = (base, card)
     cards = {code: card for code, (_, card) in sorted(catalog.items())}
+    for code, card in cards.items():
+        card["printings"] = printings[code]
     write_json(DATA / "cards.json", cards)
     write_json(DATA / "catalog-source.json", {
         "source": BANDAI, "syncedUTC": datetime.now(timezone.utc).isoformat(),

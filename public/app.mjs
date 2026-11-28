@@ -24,11 +24,7 @@ let term = "",
 const card = (id) => setup.cards[id];
 const art = (id) => "/art/" + encodeURIComponent(id) + ".webp";
 const galleryArt = (id) =>
-  card(id)
-    ? art(id)
-    : "https://oppp.online/api/card-thumb/" +
-      encodeURIComponent(id.toLowerCase()) +
-      ".png";
+  "/thumbnails/" + encodeURIComponent(id) + ".webp";
 const img = (id, alt = "", other = false) =>
   `<img loading="lazy" src="${esc(other ? galleryArt(id) : art(id))}" alt="${esc(alt)}">`;
 const button = (label, act, attrs = "", cls = "") =>
@@ -142,7 +138,7 @@ function board() {
     <div class="pieces">${[s.leader, ...s.field].map((u) => unitButton(u, j + 1, false)).join("")}</div></section>`,
       )
       .join("")}</div>
-    <div class="prompt" role="status"><span>${esc(prompt)}</span><div>${
+    <div class="prompt" data-phase="${esc(g.phase)}" role="status"><span>${esc(prompt)}</span><div>${
       finished
         ? button("Back to setup", "setup", "", "primary")
         : g.phase === "opening"
@@ -159,7 +155,7 @@ function board() {
     <div class="section-title"><h2>Your hand <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div>`;
 }
 function detail(c, actions = "") {
-  show(`<div class="detail"><div class="detail-art">${img(c.id, c.name, true)}</div><div><div class="eyebrow">${esc(c.id)} · ${esc(c.kind)}</div><h2>${esc(c.name)}</h2><p>${esc([c.color, c.traits].filter(Boolean).join(" · "))}</p>
+  show(`<div class="detail"><div class="detail-art">${img(c.id, c.name)}</div><div><div class="eyebrow">${esc(c.id)} · ${esc(c.kind)}</div><h2>${esc(c.name)}</h2><p>${esc([c.color, c.traits].filter(Boolean).join(" · "))}</p>
   <p>${[c.kind === "LEADER" ? c.life + " life" : c.cost + " cost", c.power ? c.power + " power" : "", c.counter ? c.counter + " counter" : ""].filter(Boolean).join(" · ")}</p>
   <p>${esc(c.effect || "No printed effect.")}</p>${c.trigger ? `<p>${esc(c.trigger)}</p>` : ""}<div class="actions">${actions}</div></div></div>`);
 }

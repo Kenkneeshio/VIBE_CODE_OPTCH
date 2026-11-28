@@ -1,5 +1,8 @@
 runtime/
 public/art/
+public/thumbnails/
+assets/*.zip
+assets/*.part
 __pycache__/
 .cache/
 .env*

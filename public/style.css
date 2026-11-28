@@ -76,9 +76,7 @@ header {
 .brandmark {
   display: inline-grid;
   place-items: center;
-  border: 2px solid var(--ink);
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
+  object-fit: contain;
   border-radius: 50%;
   height: 30px;
   width: 30px;
