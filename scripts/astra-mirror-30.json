@@ -1,0 +1,254 @@
+{
+  "model": "gpt-6.2-astra",
+  "reasoning": "low",
+  "decks": [
+    {
+      "folder": "OP18",
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "folder": "OP18",
+      "name": "Spandam",
+      "leader": "OP18-079",
+      "text": "1xOP18-079AA\n4xOP13-113AA\n4xOP18-105\n4xOP18-110\n4xOP17-109AA\n4xOP18-109\n4xEB04-058AA\n4xOP18-100AA\n4xOP18-103\n4xOP18-099AA\n4xOP16-119AA\n4xOP18-113AA\n4xOP18-116\n2xOP18-115"
+    },
+    {
+      "folder": "Returning",
+      "name": "Imu",
+      "leader": "OP13-079",
+      "text": "1xOP13-079AA\n4xOP13-086AA\n3xOP05-082AA\n4xOP13-083AA\n4xOP13-089AA\n4xOP13-080AA\n4xOP13-091AA\n4xOP18-088AA\n4xOP13-084AA\n4xOP13-082AA\n4xOP13-096\n4xOP13-098\n4xOP14-096AA\n1xOP11-097\n1xOP13-092\n1xOP13-099AA"
+    },
+    {
+      "folder": "OP18",
+      "name": "Saint Gunko",
+      "leader": "OP18-060",
+      "text": "1xOP18-060AA\n4xOP18-064AA\n4xOP18-083AA\n4xOP18-084AA\n4xOP18-085\n4xOP18-088AA\n4xOP18-095\n4xOP18-096AA\n4xOP18-097\n4xOP18-119AA\n3xOP18-065AA\n2xOP13-089AA\n7xOP18-093\n2xOP13-096"
+    },
+    {
+      "id": "limitless/264/decklist-11",
+      "folder": "Tournament · Regional Las Vegas, NV · 2025-06-21",
+      "name": "Edward.Newgate · Jonathan Chao · Las Vegas, NV (US)",
+      "leader": "OP02-001",
+      "player": "Jonathan Chao",
+      "location": "Las Vegas, NV (US)",
+      "event": "Regional Las Vegas, NV",
+      "date": "2025-06-21",
+      "source": "https://onepiece.limitlesstcg.com/tournaments/264/decklists",
+      "text": "1xOP02-001\n4xST01-006\n4xOP01-016\n4xOP01-013\n4xOP06-009\n4xOP10-005\n2xOP09-014\n4xOP10-011\n4xST15-005\n3xEB01-002\n2xST21-014\n3xOP02-013\n2xOP09-118\n2xOP04-016\n4xOP01-029\n4xST21-017"
+    },
+    {
+      "id": "limitless/334/decklist-9",
+      "folder": "Tournament · Regional Bonn · 2025-10-18",
+      "name": "Monkey.D.Luffy · Tairsu · Bonn (DE)",
+      "leader": "ST13-003",
+      "player": "Tairsu",
+      "location": "Bonn (DE)",
+      "event": "Regional Bonn",
+      "date": "2025-10-18",
+      "source": "https://onepiece.limitlesstcg.com/tournaments/334/decklists",
+      "text": "1xST13-003\n4xST13-013\n4xEB01-056\n4xST13-007\n4xST13-010\n4xOP11-106\n2xOP06-106\n2xST13-014\n4xOP12-100\n4xPRB02-018\n3xOP04-083\n3xST13-015\n2xST13-011\n2xOP07-109\n3xST13-019\n2xST13-018\n3xOP10-115"
+    },
+    {
+      "id": "limitless/302/decklist-15",
+      "folder": "Tournament · Regional Kissimmee, FL · 2025-09-06",
+      "name": "Sakazuki · Aznboifr3sh · Kissimmee, FL (US)",
+      "leader": "OP05-041",
+      "player": "Aznboifr3sh",
+      "location": "Kissimmee, FL (US)",
+      "event": "Regional Kissimmee, FL",
+      "date": "2025-09-06",
+      "source": "https://onepiece.limitlesstcg.com/tournaments/302/decklists",
+      "text": "1xOP05-041\n4xOP02-106\n3xOP05-088\n4xOP03-089\n4xEB01-046\n3xST06-008\n2xST06-006\n2xST19-005\n4xOP02-096\n4xOP05-091\n1xOP05-093\n2xEB01-049\n2xOP08-047\n3xOP08-084\n3xOP02-121\n4xOP07-096\n3xOP06-056\n2xOP09-097"
+    },
+    {
+      "id": "limitless/325/decklist-10",
+      "folder": "Tournament · Regional College Park, MD · 2025-11-09",
+      "name": "Donquixote Doflamingo · Kaden Stamp · College Park, MD (US)",
+      "leader": "OP01-060",
+      "player": "Kaden Stamp",
+      "location": "College Park, MD (US)",
+      "event": "Regional College Park, MD",
+      "date": "2025-11-09",
+      "source": "https://onepiece.limitlesstcg.com/tournaments/325/decklists",
+      "text": "1xOP01-060\n4xOP07-046\n4xST17-003\n3xOP01-077\n2xST03-008\n4xST17-005\n4xEB01-023\n4xST17-002\n4xST17-004\n3xST03-005\n3xOP06-047\n3xOP07-040\n3xPRB02-007\n2xST03-004\n3xOP08-047\n2xOP07-056\n2xOP07-057"
+    },
+    {
+      "id": "limitless/342/decklist-10",
+      "folder": "Tournament · Regional São Paulo · 2025-11-08",
+      "name": "Rob Lucci · Bueno · São Paulo (BR)",
+      "leader": "OP07-079",
+      "player": "Bueno",
+      "location": "São Paulo (BR)",
+      "event": "Regional São Paulo",
+      "date": "2025-11-08",
+      "source": "https://onepiece.limitlesstcg.com/tournaments/342/decklists",
+      "text": "1xOP07-079\n2xOP05-088\n4xOP05-081\n2xST08-002\n2xOP05-085\n4xEB01-046\n1xST06-008\n1xEB01-043\n4xOP02-096\n4xOP05-091\n4xOP05-093\n3xOP03-081\n3xEB01-048\n2xOP08-091\n1xOP04-083\n3xOP08-084\n3xOP02-121\n4xOP07-096\n1xOP03-095\n2xOP09-097"
+    },
+    {
+      "id": "limitless/330/decklist-12",
+      "folder": "Tournament · Regional Pasadena, CA · 2025-12-13",
+      "name": "Roronoa Zoro · JuicyJaceTCG · Pasadena, CA (US)",
+      "leader": "OP01-001",
+      "player": "JuicyJaceTCG",
+      "location": "Pasadena, CA (US)",
+      "event": "Regional Pasadena, CA",
+      "date": "2025-12-13",
+      "source": "https://onepiece.limitlesstcg.com/tournaments/330/decklists",
+      "text": "1xOP01-001\n4xOP01-016\n4xOP02-015\n2xOP08-015\n2xST21-003\n1xOP01-013\n4xOP04-010\n4xEB01-006\n4xOP08-007\n4xOP08-010\n4xEB02-003\n3xOP01-025\n3xOP08-013\n2xOP01-015\n2xEB01-003\n1xST01-012\n4xEB01-009\n2xST01-016"
+    }
+  ],
+  "games": [
+    {
+      "seed": "astra-mirror/OP18-021/1",
+      "leader": "OP18-021",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP18-021/2",
+      "leader": "OP18-021",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP18-021/3",
+      "leader": "OP18-021",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP18-079/1",
+      "leader": "OP18-079",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP18-079/2",
+      "leader": "OP18-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP18-079/3",
+      "leader": "OP18-079",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP13-079/1",
+      "leader": "OP13-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP13-079/2",
+      "leader": "OP13-079",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP13-079/3",
+      "leader": "OP13-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP18-060/1",
+      "leader": "OP18-060",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP18-060/2",
+      "leader": "OP18-060",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP18-060/3",
+      "leader": "OP18-060",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP02-001/1",
+      "leader": "OP02-001",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP02-001/2",
+      "leader": "OP02-001",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP02-001/3",
+      "leader": "OP02-001",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/ST13-003/1",
+      "leader": "ST13-003",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/ST13-003/2",
+      "leader": "ST13-003",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/ST13-003/3",
+      "leader": "ST13-003",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP05-041/1",
+      "leader": "OP05-041",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP05-041/2",
+      "leader": "OP05-041",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP05-041/3",
+      "leader": "OP05-041",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP01-060/1",
+      "leader": "OP01-060",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP01-060/2",
+      "leader": "OP01-060",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP01-060/3",
+      "leader": "OP01-060",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP07-079/1",
+      "leader": "OP07-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP07-079/2",
+      "leader": "OP07-079",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP07-079/3",
+      "leader": "OP07-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP01-001/1",
+      "leader": "OP01-001",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "astra-mirror/OP01-001/2",
+      "leader": "OP01-001",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "astra-mirror/OP01-001/3",
+      "leader": "OP01-001",
+      "astraSeat": "p2"
+    }
+  ]
+}
