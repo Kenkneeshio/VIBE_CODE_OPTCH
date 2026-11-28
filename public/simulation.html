@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Deck simulation · OP Sim Game</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/simulation.mjs"></script>
+  </head>
+  <body>
+    <main>
+      <a href="/#table">← Practice table</a>
+      <h1>Deck simulation</h1>
+      <label>Your deck<select id="one"></select></label
+      ><label>Opponent<select id="two"></select></label>
+      <label
+        ><input type="checkbox" id="tuned" /> Use tested variant for your
+        deck</label
+      >
+      <p id="results"></p>
+      <button id="start" disabled>Deal match</button>
+      <button id="auto" disabled>Watch AI play</button>
+      <p id="status" role="status">Loading rules…</p>
+      <section id="field"></section>
+      <div id="moves"></div>
+      <details>
+        <summary>Debug log</summary>
+        <pre id="log"></pre>
+      </details>
+    </main>
+  </body>
+</html>

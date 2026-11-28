@@ -1,0 +1,154 @@
+{
+  "OP18-060": {
+    "games": 36,
+    "baselineWins": 9,
+    "variantWins": 8,
+    "cut": "OP18-065",
+    "add": "OP13-089",
+    "promising": false
+  },
+  "OP18-021": {
+    "games": 36,
+    "baselineWins": 12,
+    "variantWins": 9,
+    "cut": "OP17-022",
+    "add": "OP18-070",
+    "promising": false
+  },
+  "OP18-079": {
+    "games": 36,
+    "baselineWins": 26,
+    "variantWins": 28,
+    "cut": "OP16-119",
+    "add": "EB04-058",
+    "promising": true
+  },
+  "OP18-022": {
+    "games": 36,
+    "baselineWins": 13,
+    "variantWins": 11,
+    "cut": "OP18-029",
+    "add": "OP18-024",
+    "promising": false
+  },
+  "OP18-041": {
+    "games": 36,
+    "baselineWins": 24,
+    "variantWins": 21,
+    "cut": "OP18-046",
+    "add": "OP18-047",
+    "promising": false
+  },
+  "OP18-001": {
+    "games": 36,
+    "baselineWins": 23,
+    "variantWins": 23,
+    "cut": "OP18-003",
+    "add": "OP18-002",
+    "promising": false
+  },
+  "EB05-010": {
+    "games": 36,
+    "baselineWins": 18,
+    "variantWins": 14,
+    "cut": "OP17-022",
+    "add": "OP09-106",
+    "promising": false
+  },
+  "OP17-039": {
+    "games": 36,
+    "baselineWins": 25,
+    "variantWins": 24,
+    "cut": "OP17-118",
+    "add": "OP08-051",
+    "promising": false
+  },
+  "OP06-022": {
+    "games": 36,
+    "baselineWins": 24,
+    "variantWins": 28,
+    "cut": "OP17-022",
+    "add": "ST28-003",
+    "promising": true
+  },
+  "EB03-001": {
+    "games": 36,
+    "baselineWins": 25,
+    "variantWins": 24,
+    "cut": "EB04-023",
+    "add": "OP18-006",
+    "promising": false
+  },
+  "OP11-041": {
+    "games": 36,
+    "baselineWins": 24,
+    "variantWins": 24,
+    "cut": "OP18-046",
+    "add": "OP16-056",
+    "promising": false
+  },
+  "OP12-041": {
+    "games": 36,
+    "baselineWins": 3,
+    "variantWins": 3,
+    "cut": "OP07-064",
+    "add": "OP18-045",
+    "promising": false
+  },
+  "ST10-002": {
+    "games": 36,
+    "baselineWins": 7,
+    "variantWins": 13,
+    "cut": "OP05-119",
+    "add": "ST21-003",
+    "promising": false
+  },
+  "OP07-097": {
+    "games": 36,
+    "baselineWins": 4,
+    "variantWins": 5,
+    "cut": "P-118",
+    "add": "OP13-102",
+    "promising": true
+  },
+  "OP09-042": {
+    "games": 36,
+    "baselineWins": 11,
+    "variantWins": 10,
+    "cut": "OP09-051",
+    "add": "OP18-051",
+    "promising": false
+  },
+  "OP14-041": {
+    "games": 36,
+    "baselineWins": 25,
+    "variantWins": 21,
+    "cut": "OP14-112",
+    "add": "EB05-057",
+    "promising": false
+  },
+  "OP13-003": {
+    "games": 36,
+    "baselineWins": 27,
+    "variantWins": 25,
+    "cut": "OP09-004",
+    "add": "OP13-063",
+    "promising": false
+  },
+  "OP13-079": {
+    "games": 36,
+    "baselineWins": 15,
+    "variantWins": 17,
+    "cut": "OP13-082",
+    "add": "OP05-082",
+    "promising": false
+  },
+  "OP12-020": {
+    "games": 36,
+    "baselineWins": 19,
+    "variantWins": 17,
+    "cut": "OP13-031",
+    "add": "ST32-005",
+    "promising": false
+  }
+}

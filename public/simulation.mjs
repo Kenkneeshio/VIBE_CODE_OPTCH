@@ -1,0 +1,157 @@
+import { initialize, game, tuned } from "./preload-engine.mjs";
+const el = (id) => document.getElementById(id);
+let match,
+  timer,
+  control,
+  busy = false;
+const stop = () => {
+  clearInterval(timer);
+  timer = null;
+  el("auto").textContent = "Watch AI play";
+};
+function render() {
+  const o = match.observe();
+  el("status").textContent = o.winner
+    ? "Winner · " + o.winner
+    : "Turn " + o.turn + " · " + o.phase + " · " + o.activePlayer;
+  el("field").replaceChildren(
+    ...[o.self, o.opponent].map((p) => {
+      const row = document.createElement("section");
+      const heading = document.createElement("h2");
+      heading.textContent = p.leader.name;
+      row.append(heading);
+      for (const card of [p.leader, ...(p.board || [])]) {
+        const img = new Image(62, 87);
+        img.alt = card.name;
+        img.src =
+          "/thumbnails/" + encodeURIComponent(card.cardNumber) + ".webp";
+        row.append(img);
+      }
+      const stats = document.createElement("p");
+      stats.textContent =
+        p.lifeCount +
+        " Life � " +
+        p.deckCount +
+        " Deck � " +
+        p.activeDon +
+        " active DON!! � " +
+        p.restedDon +
+        " rested DON!!";
+      row.append(stats);
+      return row;
+    }),
+  );
+  const actions = o.legalActions.map((a) => {
+    const b = document.createElement("button");
+    b.textContent = a.summary;
+    b.onclick = () => control.act(o.revision, a.actionId);
+    return b;
+  });
+  el("moves").replaceChildren(...actions);
+  el("log").textContent = match.trace
+    .slice(-80)
+    .map((x) => x.revision + " " + x.player + " " + x.action)
+    .join("\n");
+  if (o.winner) stop();
+  el("auto").disabled = !!o.winner;
+}
+async function step() {
+  if (!match || busy || match.observe().winner) return;
+  busy = true;
+  try {
+    await match.bot();
+    render();
+    return match.observe();
+  } catch (e) {
+    stop();
+    el("status").textContent = e.message;
+    throw e;
+  } finally {
+    busy = false;
+  }
+}
+const data = async (url) => {
+  const r = await fetch(url);
+  if (!r.ok) throw Error("Could not load " + url);
+  return r.json();
+};
+try {
+  const [cards, presets, results] = await Promise.all([
+    data("/api/manual-catalog"),
+    data("/preloaded-decks.json"),
+    data("/tuning.json"),
+  ]);
+  const { decks, audit } = initialize(cards, presets);
+  for (const id of ["one", "two"])
+    for (const p of presets)
+      el(id).add(new Option(p.name + " · " + p.leader, p.leader));
+  el("two").selectedIndex = 1;
+  function showResults() {
+    const row = results[el("one").value];
+    el("tuned").checked = false;
+    el("tuned").disabled = !row?.promising;
+    el("results").textContent = row
+      ? "Confirmation wins out of " +
+        row.games +
+        " · Original " +
+        row.baselineWins +
+        " · Variant " +
+        row.variantWins +
+        " (−1 " +
+        row.cut +
+        ", +1 " +
+        row.add +
+        ")"
+      : "";
+  }
+  el("one").onchange = showResults;
+  showResults();
+  const api = {
+    start(p1, p2, seed = crypto.randomUUID(), useVariant = false) {
+      stop();
+      match = game(
+        useVariant ? tuned(decks[p1], results[p1]) : decks[p1],
+        decks[p2],
+        seed,
+        "p1",
+        false,
+        ["p1", "p2"],
+      );
+      render();
+      return match.observe();
+    },
+    observe: () => match?.observe(),
+    step,
+    audit,
+    act(revision, id) {
+      stop();
+      try {
+        match.act(revision, id);
+        render();
+        return match.observe();
+      } catch (e) {
+        el("status").textContent = e.message;
+        throw e;
+      }
+    },
+    trace: () => structuredClone(match?.trace || []),
+  };
+  window.opSim = api;
+  control = api;
+  el("start").disabled = false;
+  el("status").textContent = "";
+  el("start").onclick = () =>
+    api.start(
+      el("one").value,
+      el("two").value,
+      crypto.randomUUID(),
+      el("tuned").checked,
+    );
+  el("auto").onclick = () => {
+    if (timer) return stop();
+    timer = setInterval(() => step().catch(() => {}), 450);
+    el("auto").textContent = "Pause";
+  };
+} catch (e) {
+  el("status").textContent = e.message;
+}
