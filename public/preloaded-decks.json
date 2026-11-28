@@ -1,0 +1,116 @@
+[
+  {
+    "folder": "OP18",
+    "name": "Saint Gunko",
+    "leader": "OP18-060",
+    "text": "1xOP18-060AA\n4xOP18-064AA\n4xOP18-083AA\n4xOP18-084AA\n4xOP18-085\n4xOP18-088AA\n4xOP18-095\n4xOP18-096AA\n4xOP18-097\n4xOP18-119AA\n3xOP18-065AA\n2xOP13-089AA\n7xOP18-093\n2xOP13-096"
+  },
+  {
+    "folder": "OP18",
+    "name": "Franky",
+    "leader": "OP18-021",
+    "text": "1xOP18-021AA\n4xEB02-017AA\n2xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n4xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+  },
+  {
+    "folder": "OP18",
+    "name": "Spandam",
+    "leader": "OP18-079",
+    "text": "1xOP18-079AA\n4xOP13-113AA\n4xOP18-105\n4xOP18-110\n4xOP17-109AA\n4xOP18-109\n3xEB04-058AA\n4xOP18-100AA\n4xOP18-103\n4xOP18-099AA\n4xOP16-119AA\n4xOP18-113AA\n4xOP18-116\n3xOP18-115"
+  },
+  {
+    "folder": "OP18",
+    "name": "Monkey D. Luffy",
+    "leader": "OP18-022",
+    "text": "1xOP18-022AA\n4xEB02-017AA\n4xOP18-026\n4xOP18-036\n3xOP18-024\n4xOP18-031AA\n4xOP18-027\n2xOP13-027\n4xOP18-034AA\n4xOP18-029AA\n4xOP18-118AA\n1xOP17-022AA\n2xOP16-039\n4xOP18-039\n3xOP12-037AA\n3xOP13-040AA"
+  },
+  {
+    "folder": "OP18",
+    "name": "Ms. All Sunday",
+    "leader": "OP18-041",
+    "text": "1xOP18-041AA\n4xOP09-056AA\n4xOP16-054\n4xOP18-054\n2xOP16-055AA\n2xOP18-047\n2xOP18-051AA\n2xOP18-053\n4xOP16-045\n3xOP16-056AA\n1xEB05-028AA\n4xOP18-049AA\n4xOP18-050\n4xOP18-052\n4xOP18-048AA\n4xOP18-046AA\n2xOP18-059"
+  },
+  {
+    "folder": "OP18",
+    "name": "Karoo",
+    "leader": "OP18-001",
+    "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+  },
+  {
+    "folder": "EB05",
+    "name": "Nico Robin",
+    "leader": "EB05-010",
+    "text": "1xEB05-010\n4xEB05-050\n3xOP09-106\n3xOP17-023\n2xOP13-113\n4xOP17-109\n3xEB04-018\n3xEB05-052\n3xOP18-030\n3xOP18-031\n4xEB05-055\n4xEB05-016\n3xOP14-108\n3xOP17-114\n1xOP13-031\n1xOP18-029\n1xOP18-118\n2xOP17-022\n1xOP17-112\n2xOP14-118"
+  },
+  {
+    "folder": "OP17",
+    "name": "Rocks D. Xebec",
+    "leader": "OP17-039",
+    "text": "1xOP17-039\n3xOP08-051\n2xOP17-050\n4xOP17-045\n4xOP17-052\n4xOP17-054\n4xOP17-046\n2xOP17-042\n2xOP17-044\n1xEB05-028\n4xOP17-049\n4xOP17-040\n4xOP17-048\n4xOP17-118\n4xOP17-055\n4xOP17-056"
+  },
+  {
+    "folder": "Returning",
+    "name": "Yamato",
+    "leader": "OP06-022",
+    "text": "1xOP06-022AA\n4xOP17-107AA\n4xOP17-109AA\n4xOP17-111\n4xOP12-112AA\n4xOP15-113AA\n4xOP17-102\n2xST28-003\n3xEB03-057AA\n4xEB04-058AA\n4xOP17-106\n4xOP17-114AA\n3xOP17-110\n2xOP17-022AA\n4xOP17-112AA"
+  },
+  {
+    "folder": "Returning",
+    "name": "Nefeltari Vivi",
+    "leader": "EB03-001",
+    "text": "1xEB03-001AA\n4xOP13-012AA\n4xOP18-004AA\n2xOP18-006\n4xOP15-013\n3xOP10-011AA\n3xOP18-010\n4xEB03-006\n4xEB03-024AA\n3xOP18-008\n3xOP18-013\n4xOP18-016\n3xEB04-025AA\n4xEB04-023AA\n3xEB03-011\n2xOP18-018"
+  },
+  {
+    "folder": "Returning",
+    "name": "Nami",
+    "leader": "OP11-041",
+    "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+  },
+  {
+    "folder": "Returning",
+    "name": "Sanji",
+    "leader": "OP12-041",
+    "text": "1xOP12-041AA\n4xEB05-023\n4xOP12-070AA\n3xEB05-031AA\n4xEB03-031AA\n4xOP07-064AA\n4xOP15-078AA\n1xOP13-076AA\n4xOP09-078AA\n4xOP12-079AA\n2xEB04-029\n2xEB05-039\n4xOP12-060AA\n4xEB04-041\n2xOP11-061\n2xOP06-058AA\n2xOP18-045"
+  },
+  {
+    "folder": "Returning",
+    "name": "Monkey D. Luffy",
+    "leader": "ST10-002",
+    "text": "1xST10-002\n4xOP01-016AA\n4xEB05-033\n3xST21-003AA\n4xOP05-067AA\n4xOP17-074\n2xST18-001AA\n4xEB01-061AA\n4xEB04-007AA\n4xP-107AA\n4xOP05-119AA\n4xOP15-078AA\n4xOP09-078AA\n1xOP07-076\n4xST31-005"
+  },
+  {
+    "folder": "Returning",
+    "name": "Vegapunk",
+    "leader": "OP07-097",
+    "text": "1xOP07-097\n4xEB05-050\n4xEB04-053\n4xOP07-111\n2xOP13-102\n4xOP07-100\n4xEB03-058\n4xEB02-056\n4xOP07-098\n4xOP07-101\n4xEB04-058\n3xOP07-105\n3xP-118\n4xEB05-060\n2xOP07-117"
+  },
+  {
+    "folder": "Returning",
+    "name": "Buggy",
+    "leader": "OP09-042",
+    "text": "1xOP09-042AA\n4xOP09-056AA\n1xOP17-050\n2xOP18-051AA\n4xST25-002\n4xST25-005\n4xOP16-056AA\n3xST25-004\n2xST25-001\n4xOP09-048AA\n4xST33-004\n2xP-084AA\n4xST25-003\n4xEB05-021AA\n4xOP09-051AA\n4xOP09-057AA"
+  },
+  {
+    "folder": "Returning",
+    "name": "Boa Hancock",
+    "leader": "OP14-041",
+    "text": "1xOP14-041AA\n2xEB05-057AA\n4xOP08-050\n4xOP17-109AA\n4xOP14-114\n4xOP15-113AA\n1xEB05-028AA\n4xEB04-058AA\n4xOP16-113\n4xOP14-105AA\n4xOP14-107AA\n1xOP12-119AA\n4xOP14-104AA\n2xOP16-119AA\n4xOP14-112AA\n1xOP06-115AA\n1xOP14-118AA\n1xOP07-057AA\n1xOP06-058AA"
+  },
+  {
+    "folder": "Returning",
+    "name": "Gol D. Roger",
+    "leader": "OP13-003",
+    "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+  },
+  {
+    "folder": "Returning",
+    "name": "Imu",
+    "leader": "OP13-079",
+    "text": "1xOP13-079AA\n4xOP13-086AA\n3xOP05-082AA\n4xOP13-083AA\n4xOP13-089AA\n4xOP13-080AA\n4xOP13-091AA\n3xOP18-088AA\n4xOP13-084AA\n4xOP13-082AA\n4xOP13-096\n4xOP13-098\n4xOP14-096AA\n3xOP11-097\n1xOP13-099AA"
+  },
+  {
+    "folder": "Returning",
+    "name": "Roronoa Zoro",
+    "leader": "OP12-020",
+    "text": "1xOP12-020AA\n4xOP12-028AA\n4xOP12-034AA\n1xST32-005\n4xST12-003AA\n4xOP13-037AA\n3xOP12-026AA\n3xPRB02-006AA\n3xOP15-023\n2xOP14-026AA\n4xOP12-031AA\n4xST32-002AA\n2xEB01-012AA\n3xOP13-031AA\n3xST32-003\n2xOP12-037AA\n4xOP12-039AA"
+  }
+]

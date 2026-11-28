@@ -13,11 +13,12 @@ export async function openDeckBox({
   const panel = document.createElement("section");
   screen.replaceChildren(panel);
   panel.innerHTML = "<h1>My decks</h1><p>Loading decks…</p>";
-  let options, saved;
+  let options, saved, presets;
   try {
-    [options, saved] = await Promise.all([
+    [options, saved, presets] = await Promise.all([
       optionsCache || request("deck-options"),
       email ? request("decks") : [],
+      fetch("/preloaded-decks.json").then(r => r.json()),
     ]);
     optionsCache = options;
   } catch (e) {
@@ -41,9 +42,10 @@ export async function openDeckBox({
     choices.set("BACK-" + label, "Print layout");
   panel.innerHTML = `<div class="pagehead"><div class="eyebrow">Deck workshop</div><h1>My decks</h1></div>
   <div class="workshop"><aside class="config"><h2>Saved decks</h2><div id="saved-list"></div>
-  <button class="outline" id="blank">New deck</button></aside>
+  <button class="outline" id="blank">New deck</button><h2>Preloaded decks</h2><div id="preloads"></div></aside>
   <section class="editor"><label>Deck name<input id="deck-name" maxlength="80" placeholder="Name your deck"></label>
-  <details open><summary>Generate a deck</summary><label>Leader<select id="gen-leader">${options.leaders.map((c) => selectOption(c.id, c.name + " · " + c.id + " · " + c.color)).join("")}</select></label>
+  <label>Folder<input id="folder" list="folders" maxlength="80" placeholder="Unfiled"><datalist id="folders"></datalist></label>
+  <details><summary>Generate a deck</summary><label>Leader<select id="gen-leader">${options.leaders.map((c) => selectOption(c.id, c.name + " · " + c.id + " · " + c.color)).join("")}</select></label>
   <label class="inline-check"><input type="checkbox" id="alt"> Use available alternate arts</label>
   <button id="generate" class="outline">Generate 50-card deck</button><p>The Luffy ST01-001 and Zoro OP01-001 builds work in practice. Other leaders generate color-matched print lists.</p></details>
   <details><summary>Add a card or printing</summary><label>Card name or number<input id="find-card" list="card-options" placeholder="Search by name or card number"></label>
@@ -63,22 +65,39 @@ export async function openDeckBox({
     printing = el("printing");
   function load(deck) {
     current = deck?.id ? deck : null;
+    el("folder").value = deck?.folder || "";
     name.value = deck?.name || "";
     text.value = deck?.text || "";
     el("gen-leader").value = deck?.leader || firstLeader;
     status.textContent =
       deck?.issues?.join(" ") || (deck?.playable ? "Ready for practice." : "");
   }
+  function grouped(decks, item) {
+    const folders = new Map();
+    for (const d of decks) {
+      if (!folders.has(d.folder)) folders.set(d.folder, []);
+      folders.get(d.folder).push(d);
+    }
+    return [...folders].map(([folder, entries]) =>
+      '<details><summary>' + esc(folder || "Unfiled") + ' (' + entries.length + ')</summary>' +
+      entries.map(item).join("") + '</details>').join("");
+  }
+  el("preloads").innerHTML = grouped(presets, d =>
+    '<button class="outline" data-preset="' + esc(d.leader) + '">' + esc(d.name) + ' · ' + esc(d.leader) + '</button>');
+  el("preloads").onclick = e => {
+    const preset = presets.find(d => d.leader === e.target.closest("[data-preset]")?.dataset.preset);
+    if (preset) load(preset);
+  };
   function list() {
+    el("folders").innerHTML = [...new Set([...saved,...presets].map(d => d.folder).filter(Boolean))]
+      .map(f => selectOption(f,f)).join("");
     el("saved-list").innerHTML = saved.length
-      ? saved
-          .map(
+      ? grouped(saved,
             (d) => `<div class="deck-item"><strong>${esc(d.name)}</strong>
       <small>${d.main}/50 main · ${d.playable ? "Ready for practice" : "Print / edit"}</small><div class="actions">
       <button data-edit="${d.id}" class="outline">Edit</button>${d.playable ? `<button data-use="${d.id}" class="outline">Use for match</button>` : ""}
       <button data-remove="${d.id}" class="subtle">Delete</button></div></div>`,
           )
-          .join("")
       : `<p>${email ? "Your saved decks will appear here." : "Sign in to keep decks across sessions."}</p>`;
   }
   list();
@@ -193,6 +212,7 @@ export async function openDeckBox({
   action("save", async () => {
     if (!email) {
       guestDraft = {
+        folder: el("folder").value,
         name: name.value,
         text: text.value,
         leader: el("gen-leader").value,
@@ -203,6 +223,7 @@ export async function openDeckBox({
     const deck = await request("decks/save", {
       id: current?.id,
       revision: current?.revision,
+      folder: el("folder").value,
       name: name.value,
       text: text.value,
     });

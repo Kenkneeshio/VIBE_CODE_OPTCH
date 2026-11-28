@@ -101968,5 +101968,35 @@
         "rarity": "SR"
       }
     ]
+  },
+  "P-118": {
+    "id": "P-118",
+    "name": "Lilith",
+    "rarity": "P",
+    "kind": "CHARACTER",
+    "color": "Yellow",
+    "attribute": "Wisdom",
+    "block": "4",
+    "cost": 6,
+    "power": 6000,
+    "counter": 1000,
+    "life": 0,
+    "effect": "[On Play] If your Leader has the {Egghead} type, play up to 1 {Egghead} type Character card or Character card with a [Trigger], with a cost of 5 or less from your hand.",
+    "trigger": "",
+    "traits": "Egghead/Scientist",
+    "printedStats": {
+      "cost": "6",
+      "life": "",
+      "power": "6000",
+      "counter": "1000"
+    },
+    "printings": [
+      {
+        "id": "P-118",
+        "series": "promo",
+        "product": "Prize for January 2026 Meet-up event",
+        "rarity": "P"
+      }
+    ]
   }
 }

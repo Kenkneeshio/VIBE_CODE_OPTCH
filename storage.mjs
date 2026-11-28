@@ -97,6 +97,10 @@ export async function openStore({ url, dataDir, poolSize = 5 }) {
         "CREATE INDEX IF NOT EXISTS login_attempts_expiry ON login_attempts(expires)",
       ])
         await tx.all(ddl);
+      if (store.postgres)
+        await tx.all("ALTER TABLE saved_decks ADD COLUMN IF NOT EXISTS folder TEXT NOT NULL DEFAULT ''");
+      else if (!(await tx.all("PRAGMA table_info(saved_decks)")).some(c => c.name === "folder"))
+        await tx.all("ALTER TABLE saved_decks ADD COLUMN folder TEXT NOT NULL DEFAULT ''");
     });
     return store;
   } catch (e) {

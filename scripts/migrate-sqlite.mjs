@@ -6,7 +6,7 @@ const tables = {
   users: ["id", "email", "salt", "hash"],
   sessions: ["key", "owner", "expires"],
   matches: ["owner", "revision", "state"],
-  saved_decks: ["id", "owner", "name", "list", "revision"],
+  saved_decks: ["id", "owner", "name", "list", "revision", "folder"],
   login_attempts: ["key", "hits", "expires"],
 };
 
@@ -33,8 +33,10 @@ export async function migrate(sourcePath, url) {
           .get(table);
         if (!exists && ["login_attempts", "saved_decks"].includes(table))
           continue;
+        const fields = table === "saved_decks" && !source.prepare("PRAGMA table_info(saved_decks)").all().some(c => c.name === "folder")
+          ? columns.map(c => c === "folder" ? "'' AS folder" : c) : columns;
         const rows = source
-          .prepare("SELECT " + columns.join(",") + " FROM " + table)
+          .prepare("SELECT " + fields.join(",") + " FROM " + table)
           .iterate();
         const tuple = "(" + columns.map(() => "?").join(",") + ")";
         let batch = [];

@@ -217,7 +217,7 @@ async function ownedDeck(tx, s, id) {
   const owner = member(s);
   if (!Number.isSafeInteger(id)) fail(400, "Invalid deck ID.");
   const row = await tx.one(
-    "SELECT id,name,list,revision FROM saved_decks WHERE owner=? AND id=?",
+    "SELECT id,name,list,folder,revision FROM saved_decks WHERE owner=? AND id=?",
     owner,
     id,
   );
@@ -293,7 +293,7 @@ async function handleApi(req, res, path, url, a) {
       return send(res, await publicState(await session(req)));
     if (path === "/api/decks") {
       const rows = await db.all(
-        "SELECT id,name,list,revision FROM saved_decks WHERE owner=? ORDER BY id DESC",
+        "SELECT id,name,list,folder,revision FROM saved_decks WHERE owner=? ORDER BY id DESC",
         member(await session(req)),
       );
       return send(
@@ -424,13 +424,17 @@ async function changeDeck(tx, s, path, a) {
   )
     fail(400, "Give this deck a name of 1–80 characters.");
   const name = remove ? null : a.name.trim();
+  if (a.folder !== undefined && (typeof a.folder !== "string" || a.folder.trim().length > 80))
+    fail(400, "Folder names must be 80 characters or fewer.");
+  const folder = a.folder?.trim();
   const parsed = remove ? null : inspectDeck(a.text);
   if (!remove && a.id == null) {
     const row = await tx.one(
-      "INSERT INTO saved_decks(owner,name,list,revision) VALUES(?,?,?,1) RETURNING id,revision",
+      "INSERT INTO saved_decks(owner,name,list,folder,revision) VALUES(?,?,?,?,1) RETURNING id,folder,revision",
       owner,
       name,
       parsed.text,
+      folder || "",
     );
     return { ...row, name, ...parsed };
   }
@@ -444,9 +448,10 @@ async function changeDeck(tx, s, path, a) {
         a.revision,
       )
     : await tx.one(
-        "UPDATE saved_decks SET name=?,list=?,revision=revision+1 WHERE owner=? AND id=? AND revision=? RETURNING id, revision",
+        "UPDATE saved_decks SET name=?,list=?,folder=?,revision=revision+1 WHERE owner=? AND id=? AND revision=? RETURNING id, folder, revision",
         name,
         parsed.text,
+        folder ?? row.folder,
         owner,
         a.id,
         a.revision,
