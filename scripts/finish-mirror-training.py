@@ -1,6 +1,8 @@
 """Export the fixed 30 games and evaluate one frozen policy entirely offline."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import re
+from datetime import date
 from pathlib import Path
 import subprocess
 import time
@@ -12,6 +14,15 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 def write(path, data):
     path.write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
+
+def next_version(previous, today):
+    current = re.fullmatch(r"Opai\d{8}v(\d+)\.(\d+)", previous)
+    if current:
+        major, minor = int(current[1]), int(current[2]) + 1
+    else:
+        legacy = re.fullmatch(r"\d{4}-\d{2}-\d{2}\+#(\d+)", previous)
+        major, minor = (int(legacy[1]) + 1, 0) if legacy else (1, 0)
+    return f"Opai{today:%Y%m%d}v{major}.{minor}"
 
 def main():
     while True:
@@ -40,14 +51,11 @@ def main():
         sum(row["wins"] for row in rows if row["split"] == split) > 100 for split in splits)
     write(Path("data/training/astra-mirror-holdout.json"), dict(**totals, approved=approved, rows=rows))
     if approved:
-        from datetime import date
         output = Path("data/local-action-policy.json")
         previous = read(output) or {}
-        prefix = date.today().isoformat() + "+#"
         version = previous.get("version", "")
         if {k:v for k,v in previous.items() if k != "version"} != candidate or not version:
-            number = int(version[len(prefix):]) + 1 if version.startswith(prefix) else 1
-            write(output, dict(candidate, version=prefix + str(number)))
+            write(output, dict(candidate, version=next_version(version, date.today())))
     print(totals, "approved", approved, flush=True)
 
 if __name__ == "__main__":
