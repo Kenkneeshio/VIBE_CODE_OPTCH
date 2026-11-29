@@ -163,7 +163,7 @@ These are development tasks for the deterministic player. Some extend existing b
 - [Attack budget replay audit](data/training/opai-attack-budget-audit.json)
 - [Duel and Store 2-on-2 mechanics](RULES-AND-MECHANICS.md)
 
-## Acceptance evidence for 2026-11-28+#6
+## Acceptance evidence for Opai20261128v6.0
 
 | Goals | Exercised behavior | Evidence |
 |---|---|---|
