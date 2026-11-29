@@ -20,3 +20,12 @@ test("an order that goes to the bottom cannot be sent to top through a direct co
  submit("bottom");assert.throws(()=>submit("top"));
  state.pendingPrompt.options.restDestination="TOP_OR_BOTTOM";submit("top");submit("bottom");
 });
+test("fixed search destinations override the legacy canSendToBottom hint",async()=>{
+ const {deckDestinations}=await import("../public/deck-destinations.mjs");
+ for(const [fixed,hint,expected] of [["TOP",true,"top"],["BOTTOM",false,"bottom"]]){
+  const prompt={promptType:"ARRANGE_TOP_CARDS",restDestination:fixed,canSendToBottom:hint};
+  assert.deepEqual(deckDestinations(prompt),[expected]);
+  checkPlayerCommand(setup(prompt),0,{type:"ARRANGE_TOP_CARDS",destination:expected});
+  assert.throws(()=>checkPlayerCommand(setup(prompt),0,{type:"ARRANGE_TOP_CARDS",destination:expected==="top"?"bottom":"top"}));
+ }
+});

@@ -9,5 +9,6 @@
     "OPTIONAL_EFFECT": 409,
     "REVEAL_TRIGGER": 83
   },
-  "completed": 46
+  "completed": 46,
+  "legacyCounterRedirects": 10
 }

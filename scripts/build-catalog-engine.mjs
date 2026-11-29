@@ -10,7 +10,7 @@ import {
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 const pin = "a12178c22e9a93ccd4e05727ea241f2ba457249c";
-const out = resolve(".cache/catalog-engine-" + pin + "-v5.mjs");
+const out = resolve(".cache/catalog-engine-" + pin + "-v6.mjs");
 if (!existsSync(out)) {
   const scratch = mkdtempSync(join(tmpdir(), "optcg-build-"));
   try {
@@ -43,6 +43,7 @@ if (!existsSync(out)) {
       );
       execFileSync("tar", ["-xf", tar, "-C", path]);
     }
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/counter-recipient.patch")], {cwd:scratch});
     const dir = join(scratch, "workers/game/src");
     const entry =
       [

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {catalogDeck,createCatalogMatch} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 const read=p=>JSON.parse(readFileSync(p)),cards=read("data/cards.json"),prints=read("data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
-const report={actions:0,games:0,rejections:0,promptTypes:{},completed:0};
+const report={actions:0,games:0,rejections:0,promptTypes:{},completed:0,legacyCounterRedirects:0};
 const files=[["scripts/astra-mirror-30.json","data/training/astra-mirror-30.jsonl.gz"],
  ...["random-rematch-10","opai-astra-10-v2"].map(s=>["data/training/"+s+"/schedule.json","data/training/"+s+"/decisions.jsonl.gz"])];
 for(const [manifest,file] of files){
@@ -25,7 +25,17 @@ for(const [manifest,file] of files){
      assert.equal(JSON.stringify(m.snapshot()),before);
      report.rejections++;
    }
-   try{m.command(r.revision,r.command);}catch(e){throw Error(manifest+" game "+i+" revision "+r.revision+": "+e.message);}
+   // These archives predate recipient-aware symbol Counters. Replay the actual
+   // historical power change so later recorded choices see their original board.
+   let replayCommand=r.command;
+   if(replayCommand.type==="USE_COUNTER"){
+     const historicalTarget=m.snapshot().state.turn.battle.targetInstanceId;
+     if(replayCommand.counterTargetInstanceId!==historicalTarget){
+       replayCommand={...replayCommand,counterTargetInstanceId:historicalTarget};
+       report.legacyCounterRedirects++;
+     }
+   }
+   try{m.command(r.revision,replayCommand);}catch(e){throw Error(manifest+" game "+i+" revision "+r.revision+": "+e.message);}
    report.actions++;
   }
   report.games++;report.completed+=Number(!!m.observe().winner);

@@ -1,3 +1,4 @@
+import {deckDestinations} from "./deck-destinations.mjs";
 import { fieldCard, enableAudio, playCue } from "./field-card.mjs";
 import { requestTable } from "./table-request.mjs";
 const el = (id) => document.getElementById(id);
@@ -379,7 +380,7 @@ function selection() {
             .map((r) => r.dataset.instance)
             .filter((id) => !kept.includes(id)),
           destination:
-            destination.value || (prompt.canSendToBottom ? "bottom" : "top"),
+            destination.value || deckDestinations(prompt)[0],
           promptId: obs.promptId,
         },
       });

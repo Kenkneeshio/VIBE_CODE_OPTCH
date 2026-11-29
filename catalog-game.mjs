@@ -1,3 +1,4 @@
+import {deckDestinations} from "./public/deck-destinations.mjs";
 import {checkPlayerCommand} from "./player-command-rules.mjs";
 import {planPressure} from "./opai-pressure-plan.mjs";
 import {planCounters} from "./opai-counter-plan.mjs";
@@ -29,7 +30,7 @@ import {
   checkProhibitions,
   GameActionSchema,
   primeCatalogDefinitions,
-} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v5.mjs";
+} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs";
 
 const shippedRanker = JSON.parse(readFileSync(new URL("./data/local-action-policy.json", import.meta.url), "utf8"));
 export const localAIVersion = shippedRanker?.version ?? "unversioned";
@@ -244,10 +245,7 @@ function promptMoves(o, optionsVersion) {
     }
     case "ARRANGE_TOP_CARDS": {
       const ids = o.cards.map((c) => c.instanceId);
-      const destinations =
-        o.restDestination?.toUpperCase() === "TOP_OR_BOTTOM"
-          ? ["top", "bottom"]
-          : [o.canSendToBottom ? "bottom" : "top"];
+      const destinations = deckDestinations(o);
       const picks = o.maxKeep === 0 ? [] : (o.validTargets ?? ids);
       const selections = picks.map(id => [id]);
       // Search effects such as Iceburg can keep two distinct eligible cards.

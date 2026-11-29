@@ -62,6 +62,17 @@ test("OP01-073 lets the player reorder all five cards together at either end of 
     "bottom",
     "top",
   ]);
+  const before = structuredClone(m.snapshot());
+  const order = o.legalActions[0].command;
+  for (const invalid of [
+    {orderedInstanceIds: [...ids.slice(1), ids[1]]},
+    {orderedInstanceIds: ids.slice(1)},
+    {orderedInstanceIds: [...ids.slice(1), "outside-the-reveal"]},
+    {keptCardInstanceId: ids[0], keptCardInstanceIds: [ids[0]], orderedInstanceIds: ids.slice(1)},
+  ]) {
+    assert.throws(() => m.command(o.revision, {...order, ...invalid}));
+    assert.deepEqual(m.snapshot(), before);
+  }
   for (const { command } of o.legalActions) {
     const copy = hydrate(structuredClone(m.snapshot()));
     copy.command(o.revision, { ...command, orderedInstanceIds: ids });
@@ -287,4 +298,28 @@ test("Iceburg can keep two eligible Water Seven cards in one search", () => {
   const before = o.self.handCount;
   m.act(o.revision, pair.actionId);
   assert.equal(m.observe().self.handCount, before + 2);
+});
+test("symbol Counter boosts only the selected friendly card until this battle ends", () => {
+  const s = main({leader:"ST01-001", cards:{"OP01-012":50}}, crew);
+  const [defender, attacker] = s.state.players;
+  const ally = place(defender, "OP01-012", 0);
+  s.state.turn.activePlayerIndex = 1;
+  s.state.turn.number = 4;
+  const m = hydrate(s);
+  const act = cmd => m.command(m.observe().revision, cmd);
+  act({type:"DECLARE_ATTACK", attackerInstanceId:attacker.leader.instanceId, targetInstanceId:defender.leader.instanceId});
+  act({type:"PASS"});
+  const before=m.observe();
+  const choices=before.legalActions.filter(a=>a.command.type==="USE_COUNTER");
+  assert.deepEqual(new Set(choices.map(a=>a.command.counterTargetInstanceId)),new Set([defender.leader.instanceId,ally.instanceId]));
+  for(const target of [ally.instanceId,ally.instanceId]){
+    act(m.observe().legalActions.find(a=>a.command.type==="USE_COUNTER" && a.command.counterTargetInstanceId===target).command);
+  }
+  const current=hydrate(JSON.parse(JSON.stringify(m.snapshot()))).observe();
+  assert.equal(current.self.leader.power,before.self.leader.power);
+  assert.equal(current.self.board[0].power,before.self.board[0].power+2*before.self.hand[0].counter);
+  act({type:"PASS"});
+  const after=m.observe();
+  assert.equal(after.opponent.board[0].power,before.self.board[0].power);
+  assert.equal(after.opponent.lifeCount,before.self.lifeCount-1);
 });

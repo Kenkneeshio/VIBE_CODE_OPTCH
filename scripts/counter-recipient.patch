@@ -1,0 +1,40 @@
+--- a/workers/game/src/engine/battle.ts
++++ b/workers/game/src/engine/battle.ts
+@@ -355,7 +355,12 @@
+       ...nextState,
+       turn: {
+         ...nextState.turn,
+-        battle: { ...battle, counterPowerAdded: battle.counterPowerAdded + counterValue },
++        battle: counterTargetInstanceId === battle.targetInstanceId
++          ? { ...battle, counterPowerAdded: battle.counterPowerAdded + counterValue }
++          : { ...battle, otherCounterPower: {
++              ...battle.otherCounterPower,
++              [counterTargetInstanceId]: (battle.otherCounterPower?.[counterTargetInstanceId] ?? 0) + counterValue,
++            } },
+       },
+     };
+     const newDefenderPower = targetData
+--- a/workers/game/src/engine/modifiers.ts
++++ b/workers/game/src/engine/modifiers.ts
+@@ -721,9 +721,9 @@
+  */
+ function getCounterStepPower(card: CardInstance, state: GameState): number {
+   const battle = state.turn.battle;
+-  if (!battle || battle.targetInstanceId !== card.instanceId) return 0;
++  if (!battle) return 0;
+   if (card.zone !== "CHARACTER" && card.zone !== "LEADER") return 0;
+-  return battle.counterPowerAdded;
++  return battle.targetInstanceId === card.instanceId ? battle.counterPowerAdded : battle.otherCounterPower?.[card.instanceId] ?? 0;
+ }
+
+ /**
+--- a/workers/game/src/session/persisted-game-state.ts
++++ b/workers/game/src/session/persisted-game-state.ts
+@@ -81,6 +81,7 @@
+   attackerPower: FiniteNumber,
+   defenderPower: FiniteNumber,
+   counterPowerAdded: FiniteNumber,
++  otherCounterPower: z.record(z.string(), FiniteNumber).optional(),
+   blockerActivated: z.boolean(),
+   damagesRemaining: NonNegativeInteger.optional(),
+ });
