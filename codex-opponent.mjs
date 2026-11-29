@@ -26,12 +26,12 @@ export async function chooseCodexMove(model, view, briefing) {
     const {log, legalActions, ...board} = view;
     const options = legalActions.map(a => [a.summary, a.command]);
     const prompt = "Play the active seat in the One Piece Card Game. Choose the strongest legal decision. " +
-      "Use only the supplied board and options. Return JSON with index (zero-based integer) and reason (one short sentence naming the tactical objective).\n" +
+      "Use only the supplied board and options. Return JSON with index (zero-based integer) , reason (one short justification), shortTerm (immediate objective), and longTerm (future objective).\n" +
       JSON.stringify({board, options, briefing});
   const answer = await ask(model,prompt);
-  const {index,reason}=JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g,""));
-  if(!Number.isInteger(index) || !legalActions[index] || typeof reason!=="string" || !reason.trim())throw Error("Invalid Codex choice.");
-  return {actionId:legalActions[index].actionId,reason:reason.trim().slice(0,600)};
+  const {index,reason,shortTerm,longTerm}=JSON.parse(answer.trim().replace(/^```(?:json)?\s*|\s*```$/g,""));
+  if(!Number.isInteger(index) || !legalActions[index] || ![reason,shortTerm,longTerm].every(v=>typeof v==="string" && v.trim()))throw Error("Invalid Codex choice.");
+  return {actionId:legalActions[index].actionId,reason:reason.trim().slice(0,600),shortTerm:shortTerm.trim().slice(0,600),longTerm:longTerm.trim().slice(0,600)};
 }
 export async function prepareCodex(model, context) {
   const plan = await ask(model,context.instructions + " Use live web search. Return a concise plan under 3500 characters with source URLs.\n" + JSON.stringify(context),true);

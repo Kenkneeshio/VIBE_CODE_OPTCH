@@ -1,0 +1,1994 @@
+{
+  "sources": [
+    "data/training/random-rematch-10"
+  ],
+  "goals": [
+    {
+      "id": "vivi-koza",
+      "leader": "EB03-001",
+      "partners": [
+        "OP18-006"
+      ],
+      "objective": "Play Koza as a Rush attacker when Vivi is present; retain spare +2000 Counter if a different attacker does the job.",
+      "parameters": {},
+      "relatedReasonCount": 9,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 1,
+          "revision": 2,
+          "leader": "EB03-001",
+          "reason": "Play Nami on the 5-DON!! turn to enable Koza’s Rush while keeping the second Koza as a +2000 counter."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 1,
+          "revision": 9,
+          "leader": "EB03-001",
+          "reason": "Take the first Life card to preserve both Rush Kozas and Chopper."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 1,
+          "revision": 12,
+          "leader": "EB03-001",
+          "reason": "Search with Vivi and leave 3 DON!! to play Koza for a 5000-power Rush attack."
+        }
+      ]
+    },
+    {
+      "id": "yamato-double",
+      "leader": "OP06-022",
+      "partners": [],
+      "objective": "Attack Life with Double Attack while two damage matters. Once the opposing Leader has three or fewer Life, use rested DON!! on a Character.",
+      "parameters": {
+        "maxEnemyLife": 3,
+        "requiresRestedDon": true
+      },
+      "relatedReasonCount": 10,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 2,
+          "revision": 0,
+          "leader": "OP06-022",
+          "reason": "Threaten Double Attack first with a 7000-power Yamato swing and one DON!! still available."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 2,
+          "revision": 1,
+          "leader": "OP06-022",
+          "reason": "Keep Zoro to gain life against Double Attack and Baby 5 for its 2000 counter."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 2,
+          "revision": 5,
+          "leader": "OP06-022",
+          "reason": "Power up Yamato so the opponent needs more counter to stop Double Attack."
+        }
+      ]
+    },
+    {
+      "id": "hancock-ko",
+      "leader": "OP14-041",
+      "partners": [
+        "OP14-107"
+      ],
+      "objective": "Leave one DON!! on Hancock so a qualifying Amazon Lily or Kuja K.O. can remove enemy Life. Consider the penalty before attacking into that effect.",
+      "parameters": {
+        "attachedDon": 1,
+        "minPrintedPower": 5000,
+        "eligibleTraits": [
+          "Amazon Lily",
+          "Kuja Pirates"
+        ]
+      },
+      "relatedReasonCount": 3,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 14,
+          "leader": "OP14-041",
+          "reason": "Attach one DON!! to Boa Hancock for a 6000-power attack and enable her K.O. effect if Shakuyaku falls."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 65,
+          "leader": "OP14-041",
+          "reason": "Reveal both Hancocks and Shakuyaku to give Pudding enough power to attack the enemy leader and enable your leader’s K.O. effect."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 66,
+          "leader": "OP14-041",
+          "reason": "Distribute rested DON!! to bring Pudding to 5000 power and enable Hancock’s K.O. effect."
+        }
+      ]
+    },
+    {
+      "id": "water-seven-restand",
+      "leader": "OP18-022",
+      "partners": [
+        "OP18-036",
+        "OP18-118"
+      ],
+      "objective": "Attach three DON!! before the first Leader attack to unlock its restand. End-of-turn ready effects can compensate for skipping the next Refresh.",
+      "parameters": {
+        "attachedDon": 3,
+        "window": "beforeLeaderAttack"
+      },
+      "relatedReasonCount": 5,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 4,
+          "revision": 4,
+          "leader": "OP18-022",
+          "reason": "Take the 2-cost Luffy for a 2000 counter or an end-of-turn leader restand and draw."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 4,
+          "revision": 45,
+          "leader": "OP18-022",
+          "reason": "Start attaching DON!! to the leader to unlock a second attack at three DON!!."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 4,
+          "revision": 46,
+          "leader": "OP18-022",
+          "reason": "Build toward three attached DON!! so Luffy can attack twice this turn."
+        }
+      ]
+    },
+    {
+      "id": "sanji-events",
+      "leader": "OP12-041",
+      "partners": [
+        "EB05-023"
+      ],
+      "objective": "Activate a qualifying Straw Hat Event through Sanji. Play Osome with two expendable Events to convert them to three draws.",
+      "parameters": {
+        "freeEventMaxCost": 3,
+        "eventTrait": "Straw Hat Crew",
+        "osomeEventCost": 2
+      },
+      "relatedReasonCount": 2,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 5,
+          "revision": 11,
+          "leader": "OP12-041",
+          "reason": "Use Osome to turn Pink Hornet and Mamaragan into three fresh cards while building the Event count for Sanji."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 5,
+          "revision": 37,
+          "leader": "OP12-041",
+          "reason": "End the turn to keep Osome active because its zero-power attack cannot damage Sanji."
+        }
+      ]
+    },
+    {
+      "id": "bounce-restand",
+      "leader": "ST12-001",
+      "partners": [],
+      "objective": "Attack with a qualifying Character first, then attack with the Leader carrying one DON!! so the returned Character can pay for another attack.",
+      "parameters": {
+        "attachedDon": 1,
+        "returnMinCost": 2,
+        "readyMaxPower": 7000
+      },
+      "relatedReasonCount": 4,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 6,
+          "revision": 28,
+          "leader": "ST12-001",
+          "reason": "Skip the restand because Perona is already active."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 6,
+          "revision": 64,
+          "leader": "ST12-001",
+          "reason": "Attack the opposing leader at 6000 and return Oden to hand to ready Mihawk for another attack."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 6,
+          "revision": 65,
+          "leader": "ST12-001",
+          "reason": "Return Oden to hand to ready Mihawk for another 7000-power attack."
+        }
+      ]
+    },
+    {
+      "id": "sunny-restand",
+      "leader": "OP18-021",
+      "partners": [
+        "OP18-075"
+      ],
+      "objective": "Use Thousand Sunny after an eligible Straw Hat attacks. Keep spare Stages as +3000 Counters.",
+      "parameters": {
+        "returnDon": 2,
+        "readyMaxPower": 7000,
+        "readyTrait": "Straw Hat Crew"
+      },
+      "relatedReasonCount": 9,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 7,
+          "revision": 16,
+          "leader": "OP18-021",
+          "reason": "Take the lone attack at four life to gain a card and save the stage counters."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 7,
+          "revision": 21,
+          "leader": "OP18-021",
+          "reason": "Raise Franky to 7000 so a single Stage counter can no longer stop the attack after one more DON!! attachment."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 7,
+          "revision": 22,
+          "leader": "OP18-021",
+          "reason": "Raise Franky to 8000 so a single Stage counter cannot stop the attack."
+        }
+      ]
+    },
+    {
+      "id": "cp-life",
+      "leader": "OP18-079",
+      "partners": [
+        "OP18-099",
+        "OP18-103",
+        "OP18-113"
+      ],
+      "objective": "Set up CP Life triggers with Kaku; use Lucci to trash Life. Avoid giving opposing Jabra a profitable K.O.",
+      "parameters": {},
+      "relatedReasonCount": 25,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 8,
+          "revision": 6,
+          "leader": "OP18-079",
+          "reason": "Keep Kalifa so she can draw a card and place Kaku face-up in Life for its removal trigger."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 8,
+          "revision": 17,
+          "leader": "OP18-079",
+          "reason": "Take Jabra so Kalifa can place its removal Trigger into Life."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 8,
+          "revision": 21,
+          "leader": "OP18-079",
+          "reason": "Take Spandam for its +2000 counter since Jabra is already in hand."
+        }
+      ]
+    },
+    {
+      "id": "nami-defense",
+      "leader": "OP11-041",
+      "partners": [],
+      "objective": "Attach one DON!! before passing to unlock Nami's once-per-turn defensive power boost.",
+      "parameters": {
+        "attachedDon": 1,
+        "window": "beforeEndingTurn"
+      },
+      "relatedReasonCount": 9,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 9,
+          "revision": 5,
+          "leader": "OP11-041",
+          "reason": "Attach DON!! to leader Nami to enable her defensive effect and keep Kumacy as a +2000 counter."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 9,
+          "revision": 6,
+          "leader": "OP11-041",
+          "reason": "End the turn with Nami’s defensive ability enabled and Kumacy’s +2000 counter in hand."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 9,
+          "revision": 38,
+          "leader": "OP11-041",
+          "reason": "Attach DON!! to leader Nami to strengthen her attack and enable her defensive +2000 effect next turn."
+        }
+      ]
+    },
+    {
+      "id": "egghead-engine",
+      "leader": "OP07-097",
+      "partners": [
+        "OP07-111",
+        "OP07-101"
+      ],
+      "objective": "Use the Leader with a qualifying Egghead in hand to establish a body or face-up Life. Lilith searches the next Egghead and Shaka can block.",
+      "parameters": {
+        "eligibleTrait": "Egghead",
+        "maxCost": 5
+      },
+      "relatedReasonCount": 27,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 10,
+          "revision": 1,
+          "leader": "OP07-097",
+          "reason": "Keep to play the 6000-power Lilith through Vegapunk for one DON!! and draw a card."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 10,
+          "revision": 3,
+          "leader": "OP07-097",
+          "reason": "Use Vegapunk to play the 6000-power Lilith for one DON!! and draw a card at two Life."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 10,
+          "revision": 4,
+          "leader": "OP07-097",
+          "reason": "Play the five-cost Lilith to draw at two Life and establish a 6000-power attacker."
+        }
+      ]
+    },
+    {
+      "id": "borsalino-heal",
+      "leader": null,
+      "partners": [
+        "EB04-058"
+      ],
+      "objective": "Play Borsalino at two or fewer Life to gain Life and a Blocker.",
+      "parameters": {
+        "maxOwnLife": 2
+      },
+      "relatedReasonCount": 11,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 46,
+          "leader": "OP14-041",
+          "reason": "Take one life to preserve counters and enable Borsalino’s healing effect at two life."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 53,
+          "leader": "OP14-041",
+          "reason": "Use Shakuyaku’s +2000 counter on the Boa Hancock leader to beat Borsalino’s 6000 attack and preserve both Life cards."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 94,
+          "leader": "OP14-041",
+          "reason": "Take the hit to reach two Life and enable Borsalino’s heal."
+        }
+      ]
+    },
+    {
+      "id": "pudding-trigger",
+      "leader": null,
+      "partners": [
+        "OP17-109"
+      ],
+      "objective": "Keep a low-opportunity-cost Trigger in hand to pay Pudding's draw-three cost.",
+      "parameters": {
+        "discardRole": "Trigger"
+      },
+      "relatedReasonCount": 13,
+      "examples": [
+        {
+          "series": "random-rematch-10",
+          "match": 2,
+          "revision": 58,
+          "leader": "OP06-022",
+          "reason": "Use Pudding’s trigger to search for Daifuku’s +2000 counter or a finisher against the zero-Life leader."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 2,
+          "leader": "OP14-041",
+          "reason": "Use Pudding to trash the 9-cost Hancock for three draws while preserving Shakuyaku’s +2000 counter."
+        },
+        {
+          "series": "random-rematch-10",
+          "match": 3,
+          "revision": 15,
+          "leader": "OP14-041",
+          "reason": "Play Pudding and trash Gecko Moria for its Trigger to draw three cards while preserving the 6000-power leader attack."
+        }
+      ]
+    }
+  ],
+  "cards": {
+    "EB03-001": {
+      "name": "Nefeltari Vivi",
+      "kind": "LEADER",
+      "traits": "Alabasta",
+      "printedCounter": 0,
+      "roles": [
+        "Activate: Main",
+        "When Attacking",
+        "Rush"
+      ],
+      "goals": [
+        "vivi-koza"
+      ],
+      "astraDirectChoices": 4
+    },
+    "OP13-012": {
+      "name": "Nefeltari Vivi",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "OP18-004": {
+      "name": "Karoo",
+      "kind": "CHARACTER",
+      "traits": "Animal/Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "Rush"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "OP18-006": {
+      "name": "Koza",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 2000,
+      "roles": [
+        "Rush"
+      ],
+      "goals": [
+        "vivi-koza"
+      ],
+      "astraDirectChoices": 6
+    },
+    "OP15-013": {
+      "name": "Pincers",
+      "kind": "CHARACTER",
+      "traits": "Animal/Alabasta",
+      "printedCounter": 2000,
+      "roles": [
+        "Blocker"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP10-011": {
+      "name": "Tony Tony.Chopper",
+      "kind": "CHARACTER",
+      "traits": "Punk Hazard/Straw Hat Crew",
+      "printedCounter": 2000,
+      "roles": [
+        "Blocker"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP18-010": {
+      "name": "Tony Tony.Chopper",
+      "kind": "CHARACTER",
+      "traits": "Animal/Alabasta/Straw Hat Crew",
+      "printedCounter": 2000,
+      "roles": [
+        "On K.O."
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB03-006": {
+      "name": "Nami",
+      "kind": "CHARACTER",
+      "traits": "Alabasta/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 5
+    },
+    "EB03-024": {
+      "name": "Nefeltari Vivi",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-008": {
+      "name": "Chaka",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "Rush",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-013": {
+      "name": "Pell",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "Rush",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-016": {
+      "name": "Monkey.D.Luffy",
+      "kind": "CHARACTER",
+      "traits": "Alabasta/Straw Hat Crew",
+      "printedCounter": 1000,
+      "roles": [
+        "On K.O."
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB04-025": {
+      "name": "Nefeltari Vivi",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 4
+    },
+    "EB04-023": {
+      "name": "Chaka & Pell",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 0,
+      "roles": [
+        "Double Attack",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 5
+    },
+    "EB03-011": {
+      "name": "But If We Ever See Each Other Again... Will You Call Me Your Shipmate?!!",
+      "kind": "EVENT",
+      "traits": "Alabasta",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-018": {
+      "name": "Let's Go, Karoo!!",
+      "kind": "EVENT",
+      "traits": "Alabasta",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP06-022": {
+      "name": "Yamato",
+      "kind": "LEADER",
+      "traits": "Land of Wano",
+      "printedCounter": 0,
+      "roles": [
+        "Double Attack",
+        "Activate: Main"
+      ],
+      "goals": [
+        "yamato-double"
+      ],
+      "astraDirectChoices": 9
+    },
+    "OP17-107": {
+      "name": "Charlotte Daifuku",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 2000,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP17-109": {
+      "name": "Charlotte Pudding",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [
+        "pudding-trigger"
+      ],
+      "astraDirectChoices": 5
+    },
+    "OP17-111": {
+      "name": "Charlotte Mont-d'or",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP12-112": {
+      "name": "Baby 5",
+      "kind": "CHARACTER",
+      "traits": "Donquixote Pirates",
+      "printedCounter": 2000,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP15-113": {
+      "name": "Roronoa Zoro",
+      "kind": "CHARACTER",
+      "traits": "Sky Island/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 4
+    },
+    "OP17-102": {
+      "name": "Charlotte Oven",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "ST28-003": {
+      "name": "Kin'emon",
+      "kind": "CHARACTER",
+      "traits": "Land of Wano/The Akazaya Nine",
+      "printedCounter": 2000,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB03-057": {
+      "name": "Yamato",
+      "kind": "CHARACTER",
+      "traits": "Land of Wano",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "On K.O."
+      ],
+      "goals": [],
+      "astraDirectChoices": 3
+    },
+    "EB04-058": {
+      "name": "Borsalino",
+      "kind": "CHARACTER",
+      "traits": "Egghead/Navy",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "On Play"
+      ],
+      "goals": [
+        "borsalino-heal"
+      ],
+      "astraDirectChoices": 5
+    },
+    "OP17-106": {
+      "name": "Charlotte Smoothie",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP17-114": {
+      "name": "Sweet 3 Generals",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP17-110": {
+      "name": "Charlotte Perospero",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Rush",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP17-022": {
+      "name": "Shanks",
+      "kind": "CHARACTER",
+      "traits": "The Four Emperors/Red-Haired Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "Rush",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 3
+    },
+    "OP17-112": {
+      "name": "Charlotte Linlin",
+      "kind": "CHARACTER",
+      "traits": "The Four Emperors/Big Mom Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP14-041": {
+      "name": "Boa Hancock",
+      "kind": "LEADER",
+      "traits": "The Seven Warlords of the Sea/Kuja Pirates",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [
+        "hancock-ko"
+      ],
+      "astraDirectChoices": 5
+    },
+    "EB05-057": {
+      "name": "Nojiko",
+      "kind": "CHARACTER",
+      "traits": "East Blue",
+      "printedCounter": 2000,
+      "roles": [
+        "Activate: Main",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP08-050": {
+      "name": "Namule",
+      "kind": "CHARACTER",
+      "traits": "Fish-Man/Whitebeard Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP14-114": {
+      "name": "Ran",
+      "kind": "CHARACTER",
+      "traits": "Kuja Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "Activate: Main",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB05-028": {
+      "name": "Boa Hancock",
+      "kind": "CHARACTER",
+      "traits": "Impel Down/The Seven Warlords of the Sea/Kuja Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP16-113": {
+      "name": "Boa Marigold",
+      "kind": "CHARACTER",
+      "traits": "Kuja Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP14-105": {
+      "name": "Gorgon Sisters",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Kuja Pirates",
+      "printedCounter": 2000,
+      "roles": [
+        "Activate: Main",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 5
+    },
+    "OP14-107": {
+      "name": "Shakuyaku",
+      "kind": "CHARACTER",
+      "traits": "Amazon Lily",
+      "printedCounter": 2000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [
+        "hancock-ko"
+      ],
+      "astraDirectChoices": 4
+    },
+    "OP12-119": {
+      "name": "Bartholomew Kuma",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Revolutionary Army",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "On K.O."
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP14-104": {
+      "name": "Gecko Moria",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Thriller Bark Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "OP16-119": {
+      "name": "Marshall.D.Teach",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Blackbeard Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "OP14-112": {
+      "name": "Boa Hancock",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Kuja Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP06-115": {
+      "name": "You're the One Who Should Disappear.",
+      "kind": "EVENT",
+      "traits": "Sky Island",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP14-118": {
+      "name": "You'll Frighten Me... ♡",
+      "kind": "EVENT",
+      "traits": "The Seven Warlords of the Sea/Kuja Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-057": {
+      "name": "Perfume Femur",
+      "kind": "EVENT",
+      "traits": "The Seven Warlords of the Sea/Kuja Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "Blocker",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP06-058": {
+      "name": "Gravity Blade Raging Tiger",
+      "kind": "EVENT",
+      "traits": "Navy",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-022": {
+      "name": "Monkey.D.Luffy",
+      "kind": "LEADER",
+      "traits": "Water Seven/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "When Attacking"
+      ],
+      "goals": [
+        "water-seven-restand"
+      ],
+      "astraDirectChoices": 13
+    },
+    "EB02-017": {
+      "name": "Nami",
+      "kind": "CHARACTER",
+      "traits": "East Blue/Straw Hat Crew",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 8
+    },
+    "OP18-026": {
+      "name": "Sanji",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/Straw Hat Crew",
+      "printedCounter": 2000,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP18-036": {
+      "name": "Monkey.D.Luffy",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/Straw Hat Crew",
+      "printedCounter": 2000,
+      "roles": [],
+      "goals": [
+        "water-seven-restand"
+      ],
+      "astraDirectChoices": 1
+    },
+    "OP18-024": {
+      "name": "Kokoro",
+      "kind": "CHARACTER",
+      "traits": "Merfolk/Water Seven",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP18-031": {
+      "name": "Nico Robin",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/Straw Hat Crew",
+      "printedCounter": 1000,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-027": {
+      "name": "Zoro & Sogeking",
+      "kind": "CHARACTER",
+      "traits": "Sniper Island/Water Seven/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 3
+    },
+    "OP13-027": {
+      "name": "Sanji",
+      "kind": "CHARACTER",
+      "traits": "FILM/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-034": {
+      "name": "Franky",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/The Franky Family/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-029": {
+      "name": "Tony Tony.Chopper",
+      "kind": "CHARACTER",
+      "traits": "Animal/Water Seven/Straw Hat Crew",
+      "printedCounter": 1000,
+      "roles": [
+        "Rush",
+        "When Attacking"
+      ],
+      "goals": [],
+      "astraDirectChoices": 3
+    },
+    "OP18-118": {
+      "name": "Monkey.D.Luffy",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [
+        "water-seven-restand"
+      ],
+      "astraDirectChoices": 0
+    },
+    "OP16-039": {
+      "name": "Gum-Gum Twin Jet Pistol",
+      "kind": "EVENT",
+      "traits": "Impel Down/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "Double Attack",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP18-039": {
+      "name": "Gum-Gum Giant Axe",
+      "kind": "EVENT",
+      "traits": "Water Seven/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP12-037": {
+      "name": "Demon Aura Nine Sword Style Asura Blades Drawn Dead Man's Game",
+      "kind": "EVENT",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP13-040": {
+      "name": "I Know You're Strong... So I'll Go All Out from the Very Start!!!",
+      "kind": "EVENT",
+      "traits": "Supernovas/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP12-041": {
+      "name": "Sanji",
+      "kind": "LEADER",
+      "traits": "The Vinsmoke Family/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "Activate: Main",
+        "When Attacking"
+      ],
+      "goals": [
+        "sanji-events"
+      ],
+      "astraDirectChoices": 7
+    },
+    "EB05-023": {
+      "name": "Osome",
+      "kind": "CHARACTER",
+      "traits": "Land of Wano",
+      "printedCounter": 2000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [
+        "sanji-events"
+      ],
+      "astraDirectChoices": 1
+    },
+    "OP12-070": {
+      "name": "Sanji",
+      "kind": "CHARACTER",
+      "traits": "Alabasta/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 7
+    },
+    "EB05-031": {
+      "name": "Vinsmoke Reiju",
+      "kind": "CHARACTER",
+      "traits": "The Vinsmoke Family/GERMA 66",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB03-031": {
+      "name": "Vinsmoke Reiju",
+      "kind": "CHARACTER",
+      "traits": "The Vinsmoke Family/GERMA 66",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-064": {
+      "name": "Sanji",
+      "kind": "CHARACTER",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 2000,
+      "roles": [
+        "Blocker"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP15-078": {
+      "name": "Mamaragan",
+      "kind": "EVENT",
+      "traits": "Sky Island",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP13-076": {
+      "name": "Divine Departure",
+      "kind": "EVENT",
+      "traits": "King of the Pirates/Roger Pirates",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP09-078": {
+      "name": "Gum-Gum Giant",
+      "kind": "EVENT",
+      "traits": "The Four Emperors/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP12-079": {
+      "name": "Luffy Is the Man Who Will Be King of the Pirates!!!",
+      "kind": "EVENT",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB04-029": {
+      "name": "I Heard the Sound...of a Lady's Teardrops Falling",
+      "kind": "EVENT",
+      "traits": "Punk Hazard/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "EB05-039": {
+      "name": "Pink Hornet",
+      "kind": "EVENT",
+      "traits": "The Vinsmoke Family/GERMA 66",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP12-060": {
+      "name": "Boeuf Burst",
+      "kind": "EVENT",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB04-041": {
+      "name": "Stealth Black",
+      "kind": "EVENT",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP11-061": {
+      "name": "Gum-Gum Jet Culverin",
+      "kind": "EVENT",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-045": {
+      "name": "Mr.Prince",
+      "kind": "CHARACTER",
+      "traits": "Alabasta/Straw Hat Crew",
+      "printedCounter": 2000,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "ST12-001": {
+      "name": "Roronoa Zoro & Sanji",
+      "kind": "LEADER",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "When Attacking"
+      ],
+      "goals": [
+        "bounce-restand"
+      ],
+      "astraDirectChoices": 6
+    },
+    "OP12-034": {
+      "name": "Perona",
+      "kind": "CHARACTER",
+      "traits": "Muggy Kingdom/Thriller Bark Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 8
+    },
+    "OP06-033": {
+      "name": "Vander Decken IX",
+      "kind": "CHARACTER",
+      "traits": "Fish-Man/Flying Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP16-054": {
+      "name": "Mr.1(Daz.Bonez)",
+      "kind": "CHARACTER",
+      "traits": "Impel Down/Former Baroque Works",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "ST33-003": {
+      "name": "Smoker",
+      "kind": "CHARACTER",
+      "traits": "Navy",
+      "printedCounter": 2000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "EB02-026": {
+      "name": "Nefeltari Vivi",
+      "kind": "CHARACTER",
+      "traits": "Alabasta",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP17-054": {
+      "name": "Miss Buckingham Stussy",
+      "kind": "CHARACTER",
+      "traits": "Rocks Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "ST12-003": {
+      "name": "Dracule Mihawk",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Muggy Kingdom",
+      "printedCounter": 2000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP10-045": {
+      "name": "Cavendish",
+      "kind": "CHARACTER",
+      "traits": "Dressrosa/Beautiful Pirates",
+      "printedCounter": 0,
+      "roles": [
+        "When Attacking"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP15-023": {
+      "name": "Arlong",
+      "kind": "CHARACTER",
+      "traits": "Fish-Man/East Blue/Arlong Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On K.O.",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP10-030": {
+      "name": "Smoker",
+      "kind": "CHARACTER",
+      "traits": "Punk Hazard/Navy",
+      "printedCounter": 0,
+      "roles": [
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP12-023": {
+      "name": "Kawamatsu",
+      "kind": "CHARACTER",
+      "traits": "Fish-Man/Land of Wano/The Akazaya Nine",
+      "printedCounter": 2000,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "ST32-002": {
+      "name": "Kouzuki Oden",
+      "kind": "CHARACTER",
+      "traits": "Land of Wano/Kouzuki Clan",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP13-118": {
+      "name": "Monkey.D.Luffy",
+      "kind": "CHARACTER",
+      "traits": "Fish-Man Island/Supernovas/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "Double Attack",
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "ST32-003": {
+      "name": "Dracule Mihawk",
+      "kind": "CHARACTER",
+      "traits": "Muggy Kingdom/The Seven Warlords of the Sea",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 4
+    },
+    "OP17-038": {
+      "name": "I Think He's Seen an Ugly Future...",
+      "kind": "EVENT",
+      "traits": "Red-Haired Pirates",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-021": {
+      "name": "Franky",
+      "kind": "LEADER",
+      "traits": "Water Seven/The Franky Family/Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "Activate: Main"
+      ],
+      "goals": [
+        "sunny-restand"
+      ],
+      "astraDirectChoices": 12
+    },
+    "OP18-070": {
+      "name": "Tom",
+      "kind": "CHARACTER",
+      "traits": "Fish-Man/Water Seven",
+      "printedCounter": 2000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-061": {
+      "name": "Iceburg",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/Galley-La Company",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP08-067": {
+      "name": "Charlotte Pudding",
+      "kind": "CHARACTER",
+      "traits": "Big Mom Pirates",
+      "printedCounter": 1000,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-072": {
+      "name": "The Franky Family",
+      "kind": "CHARACTER",
+      "traits": "Water Seven/The Franky Family",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 6
+    },
+    "OP18-075": {
+      "name": "Thousand Sunny",
+      "kind": "STAGE",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Activate: Main"
+      ],
+      "goals": [
+        "sunny-restand"
+      ],
+      "astraDirectChoices": 0
+    },
+    "OP18-076": {
+      "name": "Shark Submerge 3",
+      "kind": "STAGE",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP18-077": {
+      "name": "White Hobby Horse 1",
+      "kind": "STAGE",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-078": {
+      "name": "Mini-Merry",
+      "kind": "STAGE",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-079": {
+      "name": "Spandam",
+      "kind": "LEADER",
+      "traits": "CP9",
+      "printedCounter": 0,
+      "roles": [
+        "Activate: Main"
+      ],
+      "goals": [
+        "cp-life"
+      ],
+      "astraDirectChoices": 6
+    },
+    "OP13-113": {
+      "name": "Lilith",
+      "kind": "CHARACTER",
+      "traits": "Egghead/Scientist",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 3
+    },
+    "OP18-105": {
+      "name": "Spandam",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 2000,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-110": {
+      "name": "Blueno",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP18-109": {
+      "name": "Fukurou",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 2000,
+      "roles": [
+        "Blocker",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-100": {
+      "name": "Kalifa",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 2
+    },
+    "OP18-103": {
+      "name": "Jabra",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 0,
+      "roles": [
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [
+        "cp-life"
+      ],
+      "astraDirectChoices": 0
+    },
+    "OP18-099": {
+      "name": "Kaku",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [
+        "cp-life"
+      ],
+      "astraDirectChoices": 0
+    },
+    "OP18-113": {
+      "name": "Rob Lucci",
+      "kind": "CHARACTER",
+      "traits": "CP9",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [
+        "cp-life"
+      ],
+      "astraDirectChoices": 3
+    },
+    "OP18-116": {
+      "name": "Iron Body Empty Tree",
+      "kind": "EVENT",
+      "traits": "CP9",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-115": {
+      "name": "Ten Finger Pistol",
+      "kind": "EVENT",
+      "traits": "CP9",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP11-041": {
+      "name": "Nami",
+      "kind": "LEADER",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [
+        "nami-defense"
+      ],
+      "astraDirectChoices": 9
+    },
+    "OP14-102": {
+      "name": "Kumacy",
+      "kind": "CHARACTER",
+      "traits": "Thriller Bark Pirates",
+      "printedCounter": 2000,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP14-110": {
+      "name": "Dr. Hogback",
+      "kind": "CHARACTER",
+      "traits": "Thriller Bark Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP14-111": {
+      "name": "Perona",
+      "kind": "CHARACTER",
+      "traits": "Thriller Bark Pirates",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP16-056": {
+      "name": "Mr.3(Galdino)",
+      "kind": "CHARACTER",
+      "traits": "Impel Down/Former Baroque Works",
+      "printedCounter": 1000,
+      "roles": [
+        "Activate: Main"
+      ],
+      "goals": [],
+      "astraDirectChoices": 1
+    },
+    "OP06-104": {
+      "name": "Kikunojo",
+      "kind": "CHARACTER",
+      "traits": "Land of Wano/The Akazaya Nine",
+      "printedCounter": 0,
+      "roles": [
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB03-053": {
+      "name": "Nami",
+      "kind": "CHARACTER",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "On K.O."
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB03-055": {
+      "name": "Nico Robin",
+      "kind": "CHARACTER",
+      "traits": "Straw Hat Crew",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "On K.O."
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP18-046": {
+      "name": "Mr.0 & Ms. All Sunday",
+      "kind": "CHARACTER",
+      "traits": "The Seven Warlords of the Sea/Baroque Works",
+      "printedCounter": 0,
+      "roles": [
+        "On Play"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-097": {
+      "name": "Vegapunk",
+      "kind": "LEADER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 0,
+      "roles": [
+        "Activate: Main"
+      ],
+      "goals": [
+        "egghead-engine"
+      ],
+      "astraDirectChoices": 3
+    },
+    "EB05-050": {
+      "name": "Atlas",
+      "kind": "CHARACTER",
+      "traits": "Egghead/Scientist",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 5
+    },
+    "EB04-053": {
+      "name": "Sentomaru",
+      "kind": "CHARACTER",
+      "traits": "Egghead/Navy",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-111": {
+      "name": "Lilith",
+      "kind": "CHARACTER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 0,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [
+        "egghead-engine"
+      ],
+      "astraDirectChoices": 0
+    },
+    "OP13-102": {
+      "name": "Edison",
+      "kind": "CHARACTER",
+      "traits": "Egghead/Scientist",
+      "printedCounter": 2000,
+      "roles": [
+        "Activate: Main",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-100": {
+      "name": "Edison",
+      "kind": "CHARACTER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 2000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB03-058": {
+      "name": "Lilith",
+      "kind": "CHARACTER",
+      "traits": "Egghead/Scientist",
+      "printedCounter": 1000,
+      "roles": [
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 6
+    },
+    "EB02-056": {
+      "name": "Vegapunk",
+      "kind": "CHARACTER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "On Play",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-098": {
+      "name": "Atlas",
+      "kind": "CHARACTER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 1000,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-101": {
+      "name": "Shaka",
+      "kind": "CHARACTER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 1000,
+      "roles": [
+        "Blocker",
+        "Trigger"
+      ],
+      "goals": [
+        "egghead-engine"
+      ],
+      "astraDirectChoices": 7
+    },
+    "OP07-105": {
+      "name": "Pythagoras",
+      "kind": "CHARACTER",
+      "traits": "Scientist/Egghead",
+      "printedCounter": 1000,
+      "roles": [
+        "On K.O.",
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "EB05-060": {
+      "name": "Take Care of Lilith!!!",
+      "kind": "EVENT",
+      "traits": "Egghead/Scientist",
+      "printedCounter": 0,
+      "roles": [],
+      "goals": [],
+      "astraDirectChoices": 0
+    },
+    "OP07-117": {
+      "name": "Egghead",
+      "kind": "STAGE",
+      "traits": "Egghead",
+      "printedCounter": 0,
+      "roles": [
+        "Trigger"
+      ],
+      "goals": [],
+      "astraDirectChoices": 0
+    }
+  }
+}

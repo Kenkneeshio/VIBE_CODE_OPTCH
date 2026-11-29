@@ -1,0 +1,12 @@
+{
+  "version2AgainstVersion1": {
+    "wins": 343,
+    "losses": 257,
+    "stalls": 0
+  },
+  "version3AgainstVersion2": {
+    "wins": 344,
+    "losses": 256,
+    "stalls": 0
+  }
+}

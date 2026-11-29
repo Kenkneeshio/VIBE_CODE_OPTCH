@@ -314,8 +314,8 @@ async function recordAction(tx,id,event) {
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
   const view=match.observe();
-  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason}) => ({
-    controller,reason:view.winner ? reason : undefined,
+  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm}) => ({
+    controller,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
   }));
   return {...view, log};
@@ -400,7 +400,7 @@ async function catalogMatchApi(req, res, path, a) {
         if(action==="ready") accept(lobby,a.seat,plan);
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
         else if (modelAction) m.act(a.revision, modelAction.actionId);
-        else if (action === "bot") m.bot();
+        else if (action === "bot") m.bot(true,undefined,true);
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
       }
@@ -415,12 +415,14 @@ async function catalogMatchApi(req, res, path, a) {
       const entry=["act","bot"].includes(action) ? m.trace.at(-1) : null;
       const model=(["ready","bot"].includes(action) && a.model) || (externalModel && "gpt-6.2-astra");
       const controller=model || (action==="bot" || (action==="ready" && a.controller==="local-ai") ? "local-ai" : caller(req));
-      const reason=modelAction?.reason ?? (externalModel ? a.reason.trim().slice(0,600) : undefined);
+      const reason=modelAction?.reason ?? (externalModel ? a.reason.trim().slice(0,600) : entry?.reason);
+      const shortTerm=modelAction?.shortTerm ?? (externalModel && typeof a.shortTerm==="string" ? a.shortTerm.slice(0,600) : entry?.shortTerm);
+      const longTerm=modelAction?.longTerm ?? (externalModel && typeof a.longTerm==="string" ? a.longTerm.slice(0,600) : entry?.longTerm);
       if(entry){
         const trace=entry.table ? snap.tables[entry.table-1].trace : snap.trace;
-        Object.assign(trace.at(-1),{controller,reason});
+        Object.assign(trace.at(-1),{controller,reason,shortTerm,longTerm});
       }
-      await recordAction(tx,recording,{controller,reason,...(controller==="local-ai"?{version:localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
+      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(controller==="local-ai"?{version:localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
         source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
     }
     const encoded = JSON.stringify(snap);

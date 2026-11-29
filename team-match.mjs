@@ -99,8 +99,8 @@ function teamController(saved, games) {
   }
   return {
     observe,
-    bot(useLearnedDefense = true) {
-      advance(revision, (g) => g.bot(useLearnedDefense));
+    bot(useLearnedDefense = true,ranker,explain=false) {
+      advance(revision, (g) => g.bot(useLearnedDefense,ranker,explain));
       return observe();
     },
     act(expected, id) {

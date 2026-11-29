@@ -1,0 +1,125 @@
+{
+  "version": "2026-11-28+#2",
+  "model": "gpt-6.2-astra",
+  "reasoning": "low",
+  "policySha256": "86508fb3f9ffdd9d4afd3eb37281060f6e9b2647b3b934face528b0da7da7a13",
+  "decks": [
+    {
+      "folder": "Returning",
+      "name": "Nefeltari Vivi",
+      "leader": "EB03-001",
+      "text": "1xEB03-001AA\n4xOP13-012AA\n4xOP18-004AA\n2xOP18-006\n4xOP15-013\n3xOP10-011AA\n3xOP18-010\n4xEB03-006\n4xEB03-024AA\n3xOP18-008\n3xOP18-013\n4xOP18-016\n3xEB04-025AA\n4xEB04-023AA\n3xEB03-011\n2xOP18-018"
+    },
+    {
+      "folder": "English Standard archive",
+      "name": "Yamato \u00b7 Double Attack and Big Mom",
+      "leader": "OP06-022",
+      "text": "1xOP06-022\n4xOP17-107\n4xOP17-109\n4xOP17-111\n4xOP12-112\n4xOP15-113\n4xOP17-102\n2xST28-003\n3xEB03-057\n4xEB04-058\n4xOP17-106\n4xOP17-114\n3xOP17-110\n2xOP17-022\n4xOP17-112"
+    },
+    {
+      "folder": "Returning",
+      "name": "Boa Hancock",
+      "leader": "OP14-041",
+      "text": "1xOP14-041AA\n2xEB05-057AA\n4xOP08-050\n4xOP17-109AA\n4xOP14-114\n4xOP15-113AA\n1xEB05-028AA\n4xEB04-058AA\n4xOP16-113\n4xOP14-105AA\n4xOP14-107AA\n1xOP12-119AA\n4xOP14-104AA\n2xOP16-119AA\n4xOP14-112AA\n1xOP06-115AA\n1xOP14-118AA\n1xOP07-057AA\n1xOP06-058AA"
+    },
+    {
+      "folder": "English Standard archive",
+      "name": "Monkey D. Luffy \u00b7 Water Seven restand",
+      "leader": "OP18-022",
+      "text": "1xOP18-022\n4xEB02-017\n4xOP18-026\n4xOP18-036\n3xOP18-024\n4xOP18-031\n4xOP18-027\n2xOP13-027\n2xOP18-034\n4xOP18-029\n4xOP18-118\n1xOP17-022\n4xOP16-039\n4xOP18-039\n3xOP12-037\n3xOP13-040"
+    },
+    {
+      "folder": "English Standard archive",
+      "name": "Sanji \u00b7 Straw Hat events",
+      "leader": "OP12-041",
+      "text": "1xOP12-041\n4xEB05-023\n4xOP12-070\n3xEB05-031\n4xEB03-031\n4xOP07-064\n4xOP15-078\n1xOP13-076\n4xOP09-078\n4xOP12-079\n2xEB04-029\n2xEB05-039\n4xOP12-060\n4xEB04-041\n2xOP11-061\n2xOP06-058\n2xOP18-045"
+    },
+    {
+      "folder": "English Standard archive",
+      "name": "Roronoa Zoro & Sanji \u00b7 Bounce and restand",
+      "leader": "ST12-001",
+      "text": "1xST12-001\n4xOP12-034\n3xOP06-033\n4xOP16-054\n4xST33-003\n2xEB02-026\n3xOP17-054\n4xST12-003\n3xOP10-045\n4xOP15-023\n2xOP10-030\n4xOP12-023\n4xST32-002\n2xOP13-118\n4xST32-003\n1xOP17-038\n2xOP12-037"
+    },
+    {
+      "folder": "English Standard archive",
+      "name": "Franky \u00b7 Water Seven stages",
+      "leader": "OP18-021",
+      "text": "1xOP18-021\n4xEB02-017\n2xOP18-070\n4xOP18-061\n4xOP08-067\n2xOP18-031\n4xOP18-072\n4xOP18-034\n4xOP18-118\n4xOP17-022\n2xOP09-078\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "folder": "OP18",
+      "name": "Spandam",
+      "leader": "OP18-079",
+      "text": "1xOP18-079AA\n4xOP13-113AA\n4xOP18-105\n4xOP18-110\n4xOP17-109AA\n4xOP18-109\n4xEB04-058AA\n4xOP18-100AA\n4xOP18-103\n4xOP18-099AA\n4xOP16-119AA\n4xOP18-113AA\n4xOP18-116\n2xOP18-115"
+    },
+    {
+      "folder": "Returning",
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "folder": "Returning",
+      "name": "Vegapunk",
+      "leader": "OP07-097",
+      "text": "1xOP07-097\n4xEB05-050\n4xEB04-053\n4xOP07-111\n2xOP13-102\n4xOP07-100\n4xEB03-058\n4xEB02-056\n4xOP07-098\n4xOP07-101\n4xEB04-058\n3xOP07-105\n3xP-118\n4xEB05-060\n2xOP07-117"
+    }
+  ],
+  "games": [
+    {
+      "leader": "EB03-001",
+      "seed": "daa3ed4572bf4626ec39d83c",
+      "astraSeat": "p2"
+    },
+    {
+      "leader": "OP06-022",
+      "seed": "66b21f7aa85b71f9aaa476c3",
+      "astraSeat": "p1"
+    },
+    {
+      "leader": "OP14-041",
+      "seed": "a8233490402ca54201c9bd28",
+      "astraSeat": "p2"
+    },
+    {
+      "leader": "OP18-022",
+      "seed": "7032eb72506aa6d57a3e69d1",
+      "astraSeat": "p1"
+    },
+    {
+      "leader": "OP12-041",
+      "seed": "6ba532a7ca8a452889ef93ea",
+      "astraSeat": "p2"
+    },
+    {
+      "leader": "ST12-001",
+      "seed": "f63321b6d77518db06a77a8e",
+      "astraSeat": "p1"
+    },
+    {
+      "leader": "OP18-021",
+      "seed": "631c488b4b33077e72c5904e",
+      "astraSeat": "p2"
+    },
+    {
+      "leader": "OP18-079",
+      "seed": "f9539618b8ae016d8b26f067",
+      "astraSeat": "p1"
+    },
+    {
+      "leader": "OP11-041",
+      "seed": "324f44cbc92bbfaf9665b049",
+      "astraSeat": "p2"
+    },
+    {
+      "leader": "OP07-097",
+      "seed": "83a3ad00ade1aeca9e01bf3d",
+      "astraSeat": "p1"
+    }
+  ],
+  "decisionNotes": true,
+  "controllers": {
+    "local": "OPAI",
+    "gpt-6.2-astra": "Astra AI"
+  }
+}

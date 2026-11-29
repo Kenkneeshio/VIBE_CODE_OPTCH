@@ -2,6 +2,11 @@ import {readFileSync,writeFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {mainPosition,mainScores} from "../local-main-policy.mjs";
 const rows=gunzipSync(readFileSync("data/training/astra-mirror-30.jsonl.gz")).toString().trim().split("\n").map(JSON.parse);
+for(const path of process.argv.slice(3)){
+ const offset=1+Math.max(...rows.map(r=>r.game));
+ const newRows=gunzipSync(readFileSync(path)).toString().trim().split("\n").map(JSON.parse);
+ rows.push(...newRows.map(r=>({...r,game:offset+r.match-1})));
+}
 const samples=rows.filter(r=>r.view).map(r=>({game:r.game,position:mainPosition(r.view),label:r.command.type})).filter(s=>s.position?.pool.includes(s.label));
 function fit(data){
  const weights={};
@@ -22,4 +27,11 @@ for(let fold=0;fold<3;fold++){
 }
 console.log(matched,"/",samples.length,"game-held-out action type matches");
 const base=JSON.parse(readFileSync("data/local-action-policy.json"));
-writeFileSync(process.argv[2],JSON.stringify({...base,tactics:true,main:fit(samples)}));
+const effects={};
+for(const r of rows){
+ const id=r.command.choiceId,desc=r.view?.prompt?.effectDescription;
+ if(!desc || !id?.startsWith("choose-value:"))continue;
+ const key=JSON.stringify([desc,r.view.legalActions.map(a=>a.command.choiceId)]);
+ const counts=effects[key]??={};counts[id]=(counts[id]||0)+1;
+}
+writeFileSync(process.argv[2],JSON.stringify({...base,tactics:true,main:fit(samples),effects}));

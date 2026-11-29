@@ -1,4 +1,4 @@
-import { readFileSync,statSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
+import { readFileSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
 import {createHash} from "node:crypto";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -7,12 +7,15 @@ import { askDesktop } from "../codex-app-server.mjs";
 import { createCatalogMatch,catalogDeck } from "../catalog-game.mjs";
 import { readDeck } from "../deck-box.mjs";
 
-const load=p=>JSON.parse(readFileSync(p)),dir=".cache/random-rematch-10";
+const series=process.argv[2] || "random-rematch-10";
+assert.match(series,/^[a-z0-9-]+$/);
+const load=p=>JSON.parse(readFileSync(p)),dir=".cache/"+series;
 mkdirSync(dir,{recursive:true});
-const schedule=load("data/training/random-rematch-10/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
+const schedule=load("data/training/"+series+"/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
 assert.equal(schedule.games.length,10);assert.equal(new Set(schedule.games.map(g=>g.seed)).size,10);
 assert.equal(schedule.model,"gpt-6.2-astra");
-const raw=readFileSync("data/local-action-policy.json");
+const pinned="data/training/"+series+"/policy.json";
+const raw=readFileSync(existsSync(pinned)?pinned:"data/local-action-policy.json");
 assert.equal(createHash("sha256").update(raw).digest("hex"),schedule.policySha256);
 const policy=JSON.parse(raw);
 const decks=schedule.decks.map(b=>catalogDeck(readDeck(b.text,cards,prints,ids)));
@@ -44,10 +47,10 @@ const games=schedule.games.map((g,i)=>{
  }
  return {...g,m,file,i,first,v:m.observe(),seen:new Set()};
 });
-function record(g,v,source,command,index,reason){
- atomicLog(g.file,{revision:v.revision,seat:v.activePlayer,source,version:schedule.version,command,index,reason,...(source===schedule.model?{view:v}:{})});
+function record(g,v,source,command,index,reason,shortTerm,longTerm,goalId){
+ atomicLog(g.file,{revision:v.revision,seat:v.activePlayer,source,version:schedule.version,command,index,reason,shortTerm,longTerm,goalId,...(source===schedule.model?{view:v}:{})});
  if(g.v.winner){
-  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.astraSeat?"Astra":"Local",winner:g.v.winner===g.astraSeat?"Astra":"Local",turn:g.v.turn}));
+  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.astraSeat?"Astra AI":"OPAI",winner:g.v.winner===g.astraSeat?"Astra AI":"OPAI",turn:g.v.turn}));
  }
 }
 function prepare(g){
@@ -55,9 +58,9 @@ function prepare(g){
   const v=g.v;if(!g.first && !g.m.snapshot().state.pregame)g.first=v.turnPlayer;if(v.revision>=3000)throw Error("Game action limit "+g.i);
   if(v.activePlayer===g.astraSeat && v.legalActions.length>1)return true;
   if(v.activePlayer===g.astraSeat){
-   const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0);
+   const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0,"Only legal move.",a.summary,"Forced resolution; no strategic choice.");
   }else{
-   g.v=g.m.bot(true,policy);record(g,v,"local",g.m.trace.at(-1).command);
+   g.v=g.m.bot(true,policy,true);const entry=g.m.trace.at(-1);record(g,v,"local",entry.command,undefined,entry.reason,entry.shortTerm,entry.longTerm,entry.goalId);
   }
  }
  return false;
@@ -66,21 +69,21 @@ async function advanceBatch(input){
  const pending=input.filter(prepare);
  if(!pending.length)return;
  const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
- const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping each game number to an object with index (chosen integer) and reason (one short sentence naming the immediate tactical objective). Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
+ const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping each game number to an object with index (chosen integer) , reason (brief evidence), shortTerm (immediate tactical objective), and longTerm (one sentence about future turns or winning the game). Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
  const choices=await ask(prompt);
  for(const g of pending){
   const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
-  if(typeof answer?.reason!=="string" || !answer.reason.trim() || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
+  if(!["reason","shortTerm","longTerm"].every(k=>typeof answer?.[k]==="string" && answer[k].trim()) || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
   if(g.seen.has(index))throw Error("Model repeated rejected move at "+g.i+"/"+v.revision);
   try {g.v=g.m.act(v.revision,a.actionId);}
   catch(e){g.seen.add(index);atomicLog("rejections.jsonl",{game:g.i,revision:v.revision,index,error:e.message});continue;}
-  g.seen.clear();record(g,v,schedule.model,a.command,index,answer.reason.trim().slice(0,600));
+  g.seen.clear();record(g,v,schedule.model,a.command,index,answer.reason.trim().slice(0,600),answer.shortTerm.trim().slice(0,600),answer.longTerm.trim().slice(0,600));
  }
 }
 
 while(games.some(g=>!g.v.winner)){
  const outcomes=await Promise.allSettled([advanceBatch(games.slice(0,5)),advanceBatch(games.slice(5))]);
  write("status.json", games.map(g=>({match:g.i+1,deck:schedule.decks[g.i].name,revision:g.v.revision,turn:g.v.turn,
- first:g.first ? (g.first===g.astraSeat?"Astra":"Local") : null,winner:g.v.winner ? (g.v.winner===g.astraSeat?"Astra":"Local") : null})));
+ first:g.first ? (g.first===g.astraSeat?"Astra AI":"OPAI") : null,winner:g.v.winner ? (g.v.winner===g.astraSeat?"Astra AI":"OPAI") : null})));
  for(const outcome of outcomes)if(outcome.status==="rejected")throw outcome.reason;
 }

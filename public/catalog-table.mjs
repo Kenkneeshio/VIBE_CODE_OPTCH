@@ -46,7 +46,7 @@ const modelFor = seat => controller(seat).value.startsWith("gpt-") ? controller(
 const computerSeat = seat => !["human","external"].includes(controller(seat).value);
 const driver = el("driver");
 driver.value = localStorage.getItem("catalog-seat-control") || "all";
-const options = [["human","Human"],["builtin","Built-in game AI"],["external","External API"],
+const options = [["human","Human"],["builtin","OPAI"],["external","External API"],
   ...Array.from(model.options).filter(o=>o.value).map(o=>[o.value,o.text])];
 function presetSeat(index) {
   if(driver.value==="all" || (driver.value==="first" && index===0)) return "human";
@@ -66,7 +66,7 @@ controllers.forEach((select,i)=>{
 });
 fetch("/api/setup").then(r=>r.json()).then(({localAIVersion})=>{
   if(!localAIVersion)return;
-  const label="Built-in game AI "+localAIVersion;
+  const label="OPAI "+localAIVersion;
   for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=label;
   model.querySelector('option[value=""]').textContent=label;
 }).catch(()=>{});
@@ -194,7 +194,7 @@ function render() {
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
-    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+e.controller:"") + (e.reason?" — "+e.reason:"");
+    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":"OPAI","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
     return li;
   });
   el("match-events").replaceChildren(...(events.length ? events : ["Match dealt."]));

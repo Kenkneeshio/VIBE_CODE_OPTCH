@@ -1,0 +1,163 @@
+{
+  "version": "2026-11-28+#1",
+  "aggregate": {
+    "OPAI": {
+      "attacks": 52,
+      "leaderAttacks": 50,
+      "belowTargetPower": 2,
+      "zeroLifeLeaderAttacks": 0,
+      "donAttached": 31,
+      "characterCounters": 43,
+      "plays": 46,
+      "numericChoices": 14,
+      "zeroChosen": 14,
+      "earlyLifePasses": 22,
+      "earlyLifeResponses": 30
+    },
+    "Astra AI": {
+      "attacks": 83,
+      "leaderAttacks": 72,
+      "belowTargetPower": 0,
+      "zeroLifeLeaderAttacks": 19,
+      "donAttached": 61,
+      "characterCounters": 20,
+      "plays": 40,
+      "numericChoices": 13,
+      "zeroChosen": 0,
+      "earlyLifePasses": 22,
+      "earlyLifeResponses": 42
+    }
+  },
+  "ends": [
+    {
+      "deck": "Nefeltari Vivi",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 7000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 4,
+        "defendingCharacters": 3,
+        "defendingHand": 1
+      }
+    },
+    {
+      "deck": "Yamato · Double Attack and Big Mom",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 9000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 3,
+        "defendingCharacters": 4,
+        "defendingHand": 6
+      }
+    },
+    {
+      "deck": "Boa Hancock",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 10000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 5,
+        "defendingCharacters": 2,
+        "defendingHand": 4
+      }
+    },
+    {
+      "deck": "Monkey D. Luffy · Water Seven restand",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 8000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 3,
+        "defendingCharacters": 4,
+        "defendingHand": 5
+      }
+    },
+    {
+      "deck": "Sanji · Straw Hat events",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 8000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 2,
+        "defendingCharacters": 2,
+        "defendingHand": 4
+      }
+    },
+    {
+      "deck": "Roronoa Zoro & Sanji · Bounce and restand",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 7000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 3,
+        "defendingCharacters": 2,
+        "defendingHand": 5
+      }
+    },
+    {
+      "deck": "Franky · Water Seven stages",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 5000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 5,
+        "defendingCharacters": 2,
+        "defendingHand": 4
+      }
+    },
+    {
+      "deck": "Spandam",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 7000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 5,
+        "defendingCharacters": 0,
+        "defendingHand": 4
+      }
+    },
+    {
+      "deck": "Nami",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 10000,
+        "targetPower": 7000,
+        "leader": true,
+        "attackingCharacters": 5,
+        "defendingCharacters": 5,
+        "defendingHand": 0
+      }
+    },
+    {
+      "deck": "Vegapunk",
+      "winner": "Astra AI",
+      "lastAttack": {
+        "attacker": "Astra AI",
+        "power": 11000,
+        "targetPower": 5000,
+        "leader": true,
+        "attackingCharacters": 4,
+        "defendingCharacters": 3,
+        "defendingHand": 4
+      }
+    }
+  ]
+}

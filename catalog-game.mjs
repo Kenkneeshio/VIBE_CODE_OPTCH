@@ -1,3 +1,6 @@
+import {attackBudget} from "./opai-attack-budget.mjs";
+import {cardGoalMove} from "./opai-card-goals.mjs";
+import {strategicMove} from "./opai-strategy.mjs";
 import { chooseMain } from "./local-main-policy.mjs";
 import { tacticalChoice } from "./local-tactics.mjs";
 import {rankedChoice, preferDon, conserveCounter} from "./local-action-ranker.mjs";
@@ -510,7 +513,7 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command);
     return observe();
   }
-  function bot(useLearnedDefense = true, ranker = shippedRanker) {
+  function bot(useLearnedDefense = true, ranker = shippedRanker, explain = false) {
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -597,6 +600,24 @@ export function hydrate(snapshot, preparedDb) {
         if(index>0)choices.unshift(...choices.splice(index,1));
       }
     }
+    if(ranker?.effects && state.pendingPrompt && choices[0]?.[0].choiceId?.startsWith("choose-value:")){
+      const key=JSON.stringify([publicPrompt().effectDescription,choices.map(([cmd])=>cmd.choiceId)]);
+      const counts=ranker.effects[key] || {};
+      const best=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+      if(best[0]?.[1]>=2 && best[0][1]>(best[1]?.[1] || 0)){
+        const index=choices.findIndex(([cmd])=>cmd.choiceId===best[0][0]);
+        if(index>0)choices.unshift(...choices.splice(index,1));
+      }
+    }
+    let strategy;
+    if(ranker?.strategy && choices.length>1){
+      const view=observe();
+      strategy=(ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0])) || strategicMove(view,choices[0][0]);
+      if(strategy){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(strategy.action.command));
+        if(index>0)choices.unshift(...choices.splice(index,1));
+      }
+    }
     let reason;
     // A declined optional value changes no resources. Remember every source
     // declined in succession so two copies cannot activate each other forever.
@@ -616,6 +637,13 @@ export function hydrate(snapshot, preparedDb) {
       try {
         if (cmd.type === "ACTIVATE_EFFECT" && skipped.has(cmd.cardInstanceId + "/" + cmd.effectId)) continue;
         act(revision, cmd);
+        if(explain){
+          const entry=trace.at(-1);
+          if(strategy?.goalId && JSON.stringify(strategy.action.command)===JSON.stringify(cmd))entry.goalId=strategy.goalId;
+          entry.reason=choices.length===1?"Only legal move.":strategy && JSON.stringify(strategy.action.command)===JSON.stringify(cmd)?strategy.goal:"Highest-priority valid move under the current OPAI policy.";
+          entry.shortTerm=choices.find(([c])=>c===cmd)[1];
+          entry.longTerm=strategy && JSON.stringify(strategy.action.command)===JSON.stringify(cmd)?strategy.goal:"No separate long-term plan was evaluated for this move.";
+        }
         return observe();
       } catch (e) {
         reason = e.message;

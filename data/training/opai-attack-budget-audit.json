@@ -1,0 +1,107 @@
+{
+  "replayedActions": 6469,
+  "positionsCompared": 421,
+  "changedMoves": 7,
+  "examples": [
+    {
+      "series": "scripts/astra-mirror-30.json",
+      "match": 2,
+      "revision": 178,
+      "activeDon": 2,
+      "before": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000001g"
+      },
+      "after": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000001g",
+        "targetInstanceId": "card_00000001"
+      },
+      "goal": "reserve-attack-budget"
+    },
+    {
+      "series": "scripts/astra-mirror-30.json",
+      "match": 2,
+      "revision": 182,
+      "activeDon": 2,
+      "before": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000001g"
+      },
+      "after": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000001g",
+        "targetInstanceId": "card_00000001"
+      },
+      "goal": "reserve-attack-budget"
+    },
+    {
+      "series": "scripts/astra-mirror-30.json",
+      "match": 18,
+      "revision": 113,
+      "activeDon": 3,
+      "before": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000007h"
+      },
+      "after": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000007h",
+        "targetInstanceId": "card_00000001"
+      },
+      "goal": "reserve-attack-budget"
+    },
+    {
+      "series": "data/training/random-rematch-10/schedule.json",
+      "match": 10,
+      "revision": 79,
+      "activeDon": 5,
+      "before": {
+        "type": "ACTIVATE_EFFECT",
+        "cardInstanceId": "card_0000001g",
+        "effectId": "OP07-097_effect_1"
+      },
+      "after": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000004h",
+        "targetInstanceId": "card_00000001"
+      },
+      "goal": "reserve-attack-budget"
+    },
+    {
+      "series": "data/training/random-rematch-10/schedule.json",
+      "match": 10,
+      "revision": 84,
+      "activeDon": 5,
+      "before": {
+        "type": "ACTIVATE_EFFECT",
+        "cardInstanceId": "card_0000001g",
+        "effectId": "OP07-097_effect_1"
+      },
+      "after": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000006n",
+        "targetInstanceId": "card_00000001"
+      },
+      "goal": "reserve-attack-budget"
+    },
+    {
+      "series": "data/training/opai-astra-10-v2/schedule.json",
+      "match": 1,
+      "revision": 102,
+      "activeDon": 4,
+      "before": {
+        "type": "ADVANCE_PHASE"
+      },
+      "after": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000042"
+      },
+      "goal": "fund-live-attack"
+    }
+  ]
+}

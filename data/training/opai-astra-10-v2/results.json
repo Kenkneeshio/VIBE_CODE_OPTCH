@@ -1,0 +1,107 @@
+{
+  "version": "2026-11-28+#2",
+  "model": "gpt-6.2-astra",
+  "reasoning": "low",
+  "games": [
+    {
+      "match": 1,
+      "deck": "Nefeltari Vivi",
+      "first": "OPAI",
+      "winner": "Astra AI",
+      "winnerLife": 1,
+      "turn": 5,
+      "actions": 134,
+      "astraChoices": 51
+    },
+    {
+      "match": 2,
+      "deck": "Yamato · Double Attack and Big Mom",
+      "first": "Astra AI",
+      "winner": null,
+      "winnerLife": null,
+      "turn": 5,
+      "actions": 131,
+      "astraChoices": 57
+    },
+    {
+      "match": 3,
+      "deck": "Boa Hancock",
+      "first": "OPAI",
+      "winner": "Astra AI",
+      "winnerLife": 3,
+      "turn": 5,
+      "actions": 104,
+      "astraChoices": 50
+    },
+    {
+      "match": 4,
+      "deck": "Monkey D. Luffy · Water Seven restand",
+      "first": "OPAI",
+      "winner": "Astra AI",
+      "winnerLife": 0,
+      "turn": 5,
+      "actions": 93,
+      "astraChoices": 37
+    },
+    {
+      "match": 5,
+      "deck": "Sanji · Straw Hat events",
+      "first": "OPAI",
+      "winner": "Astra AI",
+      "winnerLife": 0,
+      "turn": 5,
+      "actions": 113,
+      "astraChoices": 45
+    },
+    {
+      "match": 6,
+      "deck": "Roronoa Zoro & Sanji · Bounce and restand",
+      "first": "OPAI",
+      "winner": "Astra AI",
+      "winnerLife": 3,
+      "turn": 4,
+      "actions": 91,
+      "astraChoices": 45
+    },
+    {
+      "match": 7,
+      "deck": "Franky · Water Seven stages",
+      "first": "OPAI",
+      "winner": "Astra AI",
+      "winnerLife": 3,
+      "turn": 4,
+      "actions": 117,
+      "astraChoices": 53
+    },
+    {
+      "match": 8,
+      "deck": "Spandam",
+      "first": "OPAI",
+      "winner": null,
+      "winnerLife": null,
+      "turn": 6,
+      "actions": 124,
+      "astraChoices": 57
+    },
+    {
+      "match": 9,
+      "deck": "Nami",
+      "first": "OPAI",
+      "winner": null,
+      "winnerLife": null,
+      "turn": 5,
+      "actions": 121,
+      "astraChoices": 57
+    },
+    {
+      "match": 10,
+      "deck": "Vegapunk",
+      "first": "OPAI",
+      "winner": null,
+      "winnerLife": null,
+      "turn": 4,
+      "actions": 115,
+      "astraChoices": 57
+    }
+  ]
+}

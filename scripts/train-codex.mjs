@@ -106,7 +106,7 @@ for(let i=0;i<100;i++){
         const id=choice.actionId;
         const chosen=v.legalActions.findIndex(a=>a.actionId===id);
         const command=v.legalActions[chosen].command;
-        row={rev:v.revision,source:multi?model:"forced",command,chosen,reason:choice.reason};
+        row={rev:v.revision,source:multi?model:"forced",command,chosen,reason:choice.reason,shortTerm:choice.shortTerm,longTerm:choice.longTerm};
         v=match.act(v.revision,id);
       }else{
         v=match.bot();
