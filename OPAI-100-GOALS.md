@@ -194,3 +194,7 @@ The live battle planner compares up to three ordinary Leader attacks against tak
 The [archive audit](data/training/opai-archive-battle-audit.json) measures 1,831 Astra choices and 463 resolved battles from 30 historical games. The [local validation report](data/training/opai-v6.2-validation.json) identifies the actual candidate deck, opponent, seat, first player, winner and seed for each of 740 games. These reports supply evidence for goals 81, 87, 89 and 97. Timing is local CPU decision time on archived positions.
 
 New snapshots pin the OPAI policy version, and archived parameter files restore that version's weights and feature flags. The rules engine and card definitions remain shared across versions.
+
+## Opai20261128v6.3 verification
+
+The coin winner now uses both submitted deck lists to compare first and second player resource curves. The pressure planner bounds possible opposing symbol Counters by publicly remaining copies and hand size. Saved new games retain the submitted lists. The [paired validation](data/training/opai-v6.3-validation.json) covers both seats across 37 lists. [Acceptance tests](test/opai-roadmap.test.mjs) cover goals 57 and 61 with identical-situation comparisons for spent Counters, Event affordability and opposite opening curves.

@@ -221,3 +221,20 @@ test("a restored local match uses its pinned policy version and reproduces the m
   assert.equal(other.snapshot().policyVersion,snapshot.policyVersion);
   assert.throws(()=>savedPolicy("../untrusted",current));
 });
+test("the coin winner chooses opposite seats for odd and even cost curves through the normal bot",()=>{
+  for(const [id,expected] of [["OP01-073","FIRST"],["OP01-012","SECOND"]]){
+    const d={leader:"OP01-060",cards:{[id]:50}},m=createCatalogMatch(d,d,"curve-coin","coin");
+    const before=structuredClone(m.snapshot());m.bot(true,undefined,true);
+    assert.equal(m.trace[0].command.choiceId,expected);
+    const restored=hydrate(JSON.parse(JSON.stringify(before)));
+    restored.bot(true,undefined,true);assert.deepEqual(restored.trace[0],m.trace[0]);
+  }
+});
+test("public Counter estimates account for spent cards and legal Event DON!! costs",async()=>{
+  const {possibleCounterCards}=await import("../opai-open-list.mjs");
+  const catalog={A:{kind:"CHARACTER",counter:2000},B:{kind:"EVENT",cost:2,effect:"[Counter]"}};
+  const list={cards:{A:2,B:2}},v={board:[],trash:[],faceUpLife:[],handCount:4,activeDon:2};
+  assert.deepEqual(possibleCounterCards(list,v,catalog),{possibleSymbols:2,possiblePremium:2,possibleEvents:2});
+  v.trash=[{cardNumber:"A"},{cardNumber:"A"}];v.activeDon=1;v.hand=[{cardNumber:"A"}];
+  assert.deepEqual(possibleCounterCards(list,v,catalog),{possibleSymbols:0,possiblePremium:0,possibleEvents:0});
+});

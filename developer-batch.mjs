@@ -1,0 +1,65 @@
+import {lobbyFor,briefing} from "./match-lobby.mjs";
+import {prepareCodex,chooseCodexMove} from "./codex-opponent.mjs";
+import {readFileSync,readdirSync} from "node:fs";
+import {catalogDeck,createCatalogMatch,localAIVersion} from "./catalog-game.mjs";
+import {createTeamMatch} from "./team-match.mjs";
+import {readDeck} from "./deck-box.mjs";
+import {savedPolicy} from "./opai-policy-archive.mjs";
+const load=p=>JSON.parse(readFileSync(new URL(p,import.meta.url)));
+const cards=load("./data/cards.json"),prints=load("./data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
+const current=load("./data/local-action-policy.json");
+export const engineVersions=[...new Set([localAIVersion,...readdirSync(new URL("./data/policies/",import.meta.url))
+  .map(f=>f.replace(/\.json\.gz$/,"")).filter(v=>/^Opai\d{8}v\d+\.\d+$/.test(v))])];
+export const modelId="gpt-6.2-astra";
+export function batchConfig(input,allowModel=Boolean(process.env.GAME_CODEX_BIN)){
+  if(!input || !["1v1","2v2"].includes(input.format))throw Error("Choose 1v1 or 2v2.");
+  if(!Number.isInteger(input.rounds)||input.rounds<1||input.rounds>100)throw Error("Choose 1 to 100 rounds.");
+  if(typeof input.seed!=="string" || !input.seed.trim() || input.seed.length>100)throw Error("Supply a seed of 1 to 100 characters.");
+  if(!["coin","alternate","p1","p2"].includes(input.first) || (input.format==="2v2" && input.first!=="coin"))throw Error("Invalid first-player setting.");
+  if(!Array.isArray(input.seats)||input.seats.length!==(input.format==="1v1"?2:4))throw Error("Choose a deck and engine for each seat.");
+  const seats=input.seats.map((s,i)=>{
+    if(!s || !(engineVersions.includes(s.version) || (allowModel && s.version===modelId)))throw Error("Unknown engine at seat "+(i+1));
+    const deck=catalogDeck(readDeck(s.text,cards,prints,ids));
+    return {name:String(s.name||deck.leader).slice(0,200),text:s.text,version:s.version,deck};
+  });
+  if(input.format==="2v2")createTeamMatch(...seats.map(s=>s.deck),"validate-batch",1,true);
+  return {format:input.format,seed:input.seed.trim(),rounds:input.rounds,first:input.first,seats};
+}
+export async function runRound(config,round,record,{prepare=prepareCodex,choose=chooseCodexMove,stopped=()=>false}={}){
+  const {format,seats}=config,team=format==="2v2",seed=config.seed+"/"+round;
+  const rankers=seats.map(s=>s.version===modelId?null:savedPolicy(s.version,current));
+  const labels=team?["A1","B1","A2","B2"]:["p1","p2"];
+  const first=config.first==="alternate"?(round%2?"p1":"p2"):config.first;
+  const match=team?createTeamMatch(...seats.map(s=>s.deck),seed,round,true):
+    createCatalogMatch(seats[0].deck,seats[1].deck,seed,first);
+  const lobby=lobbyFor(seats.map(s=>s.deck));
+  for(const [i,s] of seats.entries()){
+    if(stopped())throw Error("Batch stopped.");
+    if(s.version===modelId)lobby.plans[labels[i]]=await prepare(modelId,briefing(lobby,labels[i]));
+  }
+  const started={},last=new Map();
+  let view=match.observe(),moves=0;
+  while(!view.winner){
+    if(moves>=(team?6000:3000))throw Error("Decision limit reached at round "+round+", revision "+view.revision);
+    const table=view.activeTable??1,actor=view.activePlayer,index=labels.indexOf(actor);
+    if(index<0)throw Error("Unknown active seat "+actor);
+    if(!started[table] && view.phase==="MAIN")started[table]=view.turnPlayer;
+    if(moves%16===0)await new Promise(resolve=>setImmediate(resolve));
+    if(stopped())throw Error("Batch stopped.");
+    let decision,next;
+    if(seats[index].version===modelId){
+      decision=await choose(modelId,view,briefing(lobby,actor));
+      match.act(view.revision,decision.actionId);next=match.observe();
+    }else next=match.bot(true,rankers[index],true);
+    const state=team?match.snapshot().tables[table-1]:match.snapshot();
+    const entry=state.trace.at(-1);
+    const action=view.legalActions.find(a=>JSON.stringify(a.command)===JSON.stringify(entry.command));
+    const board=state.state.players.map(p=>({life:p.life.length,hand:p.hand.length,characters:p.characters.filter(Boolean).length,deck:p.deck.length}));
+    record({round,seed,table,revision:view.revision,turn:view.turn,phase:view.phase,actor,version:seats[index].version,
+      deck:seats[index].name,options:view.legalActions.length,summary:action?.summary??entry.action,
+      command:entry.command,reason:decision?.reason??entry.reason,shortTerm:decision?.shortTerm??entry.shortTerm,longTerm:decision?.longTerm??entry.longTerm,goal:entry.goalId,board});
+    last.set(table,{table,first:started[table],turns:state.state.turn.number,board,winner:state.state.winner==null?null:labels[(table-1)*2+state.state.winner]});
+    view=next;moves++;
+  }
+  return {round,seed,winner:view.winner,moves,tables:[...last.values()].sort((a,b)=>a.table-b.table),score:view.score};
+}

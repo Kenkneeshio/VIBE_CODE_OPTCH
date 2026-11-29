@@ -1,3 +1,4 @@
+import {developerRuns,engineVersions} from "./developer-runs.mjs";
 import { lobbyFor, briefing, waiting, accept, lobbyView } from "./match-lobby.mjs";
 import { codexModels, chooseCodexMove, prepareCodex } from "./codex-opponent.mjs";
 import { createCatalogMatch, catalogDeck, coverage, localAIVersion } from "./catalog-game.mjs";
@@ -6,7 +7,7 @@ import http from "node:http";
 import { marked } from "marked";
 import { Admission } from "./admission.mjs";
 import { openStore } from "./storage.mjs";
-import { stat } from "node:fs/promises";
+import { stat,open } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import { isIP } from "node:net";
 import { createReadStream, readFileSync, existsSync } from "node:fs";
@@ -19,6 +20,7 @@ import { baseCode, readDeck, generateDeck } from "./deck-box.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.GAME_DATA_DIR || join(root, "runtime");
+const batches=developerRuns(dataDir);
 
 if (!existsSync(join(root, "data/cards.json"))) {
   console.error("First import the card catalog. See README.md, First launch.");
@@ -279,7 +281,56 @@ const searchIndex = Object.values(cards).map((card) => ({
   card,
   text: (card.id + " " + card.name + " " + card.color).toLowerCase(),
 }));
+async function batchAstraAllowed(req){
+  if(!process.env.GAME_CODEX_BIN)return false;
+  const addr=req.socket.remoteAddress;
+  if(["127.0.0.1","::1","::ffff:127.0.0.1"].includes(addr) && !req.headers["x-forwarded-for"])return true;
+  if(!process.env.GAME_DEVELOPER_OWNER_EMAIL)return false;
+  const user=await session(req);
+  if(!user?.owner.startsWith("u:"))return false;
+  const row=await db.one("SELECT email FROM users WHERE id=?",Number(user.owner.slice(2)));
+  return row?.email?.toLowerCase()===process.env.GAME_DEVELOPER_OWNER_EMAIL.toLowerCase();
+}
 async function api(req, res, path, url) {
+  if(path==="/api/developer/options" && req.method==="GET")return send(res,{versions:engineVersions,astraAvailable:await batchAstraAllowed(req),roundLimit:100});
+  if(path==="/api/developer/runs" && req.method==="POST"){
+    const input=await body(req,49152);
+    if(Array.isArray(input.seats) && input.seats.some(s=>s?.version==="gpt-6.2-astra") && !(await batchAstraAllowed(req)))
+      fail(403,"Astra batches require the local desktop or the configured developer account.");
+    const owner=await session(req)??await db.transaction(tx=>makeSession(tx));
+    if(owner.token)setCookie(res,owner.token);
+    let run;
+    try{run=batches.start(owner.owner,input);}catch(e){fail(e.status??422,e.message);}
+    res.statusCode=202;return send(res,run);
+  }
+  const stopBatch=path.match(/^\/api\/developer\/runs\/([a-f0-9-]+)\/stop$/);
+  if(stopBatch && req.method==="POST"){
+    await body(req);const owner=await session(req);
+    if(!owner || !batches.stop(owner.owner,stopBatch[1]))fail(404,"No active batch with that ID.");
+    return send(res,{stopping:true});
+  }
+  const batchPath=path.match(/^\/api\/developer\/runs\/([a-f0-9-]+)(\/(?:actions|recent))?$/);
+  if(batchPath && req.method==="GET"){
+    const owner=await session(req),saved=owner && batches.get(owner.owner,batchPath[1]);
+    if(!saved)fail(404,"Simulation batch not found.");
+    if(!batchPath[2])return send(res,saved.run);
+    if(batchPath[2]==="/recent"){
+      if(!existsSync(saved.log))return send(res,[]);
+      const file=await open(saved.log,"r");
+      try{
+        const size=(await file.stat()).size,start=Math.max(0,size-65536),buf=Buffer.alloc(size-start);
+        const {bytesRead}=await file.read(buf,0,buf.length,start);
+        const lines=buf.subarray(0,bytesRead).toString().split("\n");
+        if(start)lines.shift();
+        lines.pop();
+        return send(res,lines.slice(-12).map(line=>JSON.parse(line)));
+      }finally{await file.close();}
+    }
+    if(!existsSync(saved.log))fail(404,"The worker has not written an action log yet.");
+    res.setHeader("Content-Type","application/x-ndjson");
+    res.setHeader("Content-Disposition",'attachment; filename="opai-'+batchPath[1]+'.ndjson"');
+    return pipeline(createReadStream(saved.log),res);
+  }
   if(req.method==="GET" && path==="/api/manual-catalog") return sendCached(req,res,manualCatalog);
   if (req.method === "GET" && path === "/api/deck-options")
     return sendCached(req, res, deckOptions);

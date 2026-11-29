@@ -3,7 +3,7 @@
  * A Life card taken in the second scenario can also be used as a Counter.
  * These are estimated lines; printed reactions can change the actual battle.
  */
-export function compareBattleReplies(view,planned){
+export function compareBattleReplies(view,planned,possible){
   if(view.prompt || view.battleStep || planned.type!=="DECLARE_ATTACK" ||
      planned.targetInstanceId!==view.opponent.leader.instanceId)return;
   const enemy=view.opponent;
@@ -40,7 +40,7 @@ export function compareBattleReplies(view,planned){
         best=Math.max(best,afterAttack(i,left&~(1<<i),blocks,life,hand));
       memo.set(key,best);return best;
     }
-    return attackers.map((_,i)=>afterAttack(i,allAttackers&~(1<<i),allBlockers,enemy.lifeCount,premium?enemy.handCount:0));
+    return attackers.map((_,i)=>afterAttack(i,allAttackers&~(1<<i),allBlockers,enemy.lifeCount,premium?(possible?.possibleSymbols??enemy.handCount):0));
   }
   const low=scenario(false),high=scenario(true);
   const scores=low.map((value,i)=>value+high[i]);
