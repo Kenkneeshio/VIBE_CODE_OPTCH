@@ -1,5 +1,6 @@
 """Export the fixed 30 games and evaluate one frozen policy entirely offline."""
 from concurrent.futures import ThreadPoolExecutor
+import gzip
 import json
 import re
 from datetime import date
@@ -55,7 +56,18 @@ def main():
         previous = read(output) or {}
         version = previous.get("version", "")
         if {k:v for k,v in previous.items() if k != "version"} != candidate or not version:
-            write(output, dict(candidate, version=next_version(version, date.today())))
+            promoted = dict(candidate, version=next_version(version, date.today()))
+            for policy in (previous, promoted):
+                if not re.fullmatch(r"Opai\d{8}v\d+\.\d+", policy.get("version", "")):
+                    continue
+                archive = Path("data/policies") / (policy["version"] + ".json.gz")
+                archive.parent.mkdir(exist_ok=True)
+                if archive.exists():
+                    if json.loads(gzip.decompress(archive.read_bytes())) != policy:
+                        raise ValueError("Archived policy differs for " + policy["version"])
+                else:
+                    archive.write_bytes(gzip.compress(json.dumps(policy).encode(), mtime=0))
+            write(output, promoted)
     print(totals, "approved", approved, flush=True)
 
 if __name__ == "__main__":

@@ -422,7 +422,7 @@ async function catalogMatchApi(req, res, path, a) {
         const trace=entry.table ? snap.tables[entry.table-1].trace : snap.trace;
         Object.assign(trace.at(-1),{controller,reason,shortTerm,longTerm});
       }
-      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(controller==="local-ai"?{version:localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
+      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(controller==="local-ai"?{version:(entry?.table?snap.tables[entry.table-1]:snap).policyVersion??localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
         source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
     }
     const encoded = JSON.stringify(snap);

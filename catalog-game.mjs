@@ -1,6 +1,8 @@
+import {savedPolicy} from "./opai-policy-archive.mjs";
+import {compareBattleReplies} from "./opai-battle-replies.mjs";
 import {chooseResourceTarget} from "./opai-resource-choice.mjs";
 import {terminalDraws} from "./opai-terminal.mjs";
-import {battleCounterBoost,surviveLeaderAttack} from "./opai-survival.mjs";
+import {battleCounterBoost,surviveLeaderAttack,reserveDefense} from "./opai-survival.mjs";
 import {planNextDraw} from "./opai-next-draw.mjs";
 import {deckDestinations} from "./public/deck-destinations.mjs";
 import {checkPlayerCommand} from "./player-command-rules.mjs";
@@ -299,6 +301,7 @@ function promptMoves(o, optionsVersion) {
 export function hydrate(snapshot, preparedDb) {
   let { state, revision, trace, ids } = snapshot;
   const optionsVersion=snapshot.optionsVersion ?? 1;
+  const matchPolicy=savedPolicy(snapshot.policyVersion,shippedRanker);
   const db =
     preparedDb ?? new Map(ids.map((id) => [id, { ...definitions.get(id) }]));
   if (!preparedDb) for (const [id, d] of db) d.keywords = snapshot.keywords[id];
@@ -337,6 +340,7 @@ export function hydrate(snapshot, preparedDb) {
         : undefined,
     instanceId: c.instanceId,
     rested: c.state === "RESTED",
+    ...(c.zone==="CHARACTER" && c.turnPlayed===state.turn.number?{enteredThisTurn:true}:{}),
     power: getEffectivePower(c, db.get(c.cardId), state, db),
     don: c.attachedDon?.length ?? 0,
     attachedDon: c.attachedDon?.map((d) => d.instanceId) ?? [],
@@ -559,7 +563,7 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command);
     return observe();
   }
-  function bot(useLearnedDefense = true, ranker = shippedRanker, explain = false) {
+  function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false) {
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -658,10 +662,17 @@ export function hydrate(snapshot, preparedDb) {
     let strategy;
     if(ranker?.strategy && choices.length>1){
       const view=observe();
-      strategy=(ranker.survival && surviveLeaderAttack(view,state.turn.battle,id=>db.get(id)?.effectSchema)) || (ranker.openingPlan && planOpening(view,cards)) || (ranker.attackBeforeReplacement && attackBeforeReplacement(view,choices[0][0])) || (ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.waterSeven && waterSevenLine(view,state.turn.oncePerTurnUsed?.when_attacking_set_active?.includes(me.leader.instanceId))) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0],ranker.waterSeven)) || strategicMove(view,choices[0][0]);
+      strategy=(ranker.survival && surviveLeaderAttack(view,state.turn.battle,id=>db.get(id)?.effectSchema)) || (ranker.reserveDefense && reserveDefense(view,state.turn.battle,choices[0][0])) || (ranker.openingPlan && planOpening(view,cards)) || (ranker.attackBeforeReplacement && attackBeforeReplacement(view,choices[0][0])) || (ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.waterSeven && waterSevenLine(view,state.turn.oncePerTurnUsed?.when_attacking_set_active?.includes(me.leader.instanceId))) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0],ranker.waterSeven)) || strategicMove(view,choices[0][0]);
       if(strategy){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(strategy.action.command));
         if(index>0)choices.unshift(...choices.splice(index,1));
+      }
+    }
+    if(ranker?.battleReplies && choices[0]?.[0].type==="DECLARE_ATTACK"){
+      const line=compareBattleReplies(observe(),choices[0][0]);
+      if(line){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(line.action.command));
+        if(index>=0){choices.unshift(...choices.splice(index,1));strategy=line;}
       }
     }
     if(ranker?.promptWeights && state.pendingPrompt && choices.length>1){
@@ -752,6 +763,6 @@ export function hydrate(snapshot, preparedDb) {
     trace,
     act: offered,
     command: act,
-    snapshot: () => ({ state, revision, trace, ids, keywords, optionsVersion }),
+    snapshot: () => ({ state, revision, trace, ids, keywords, optionsVersion, policyVersion:matchPolicy.version }),
   };
 }

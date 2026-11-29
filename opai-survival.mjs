@@ -53,3 +53,26 @@ export function surviveLeaderAttack(view,battle,schemaFor){
   if(best)return result(best.moves[0],"Defend the Leader with "+best.power+" Counter power across "+
     best.moves.length+" card(s), spending "+best.don+" active DON!!.");
 }
+/** Re-evaluate remaining attackers after every battle decision. Spend ordinary
+ * Counters only when they can change the result or have an independent effect.
+ */
+export function reserveDefense(view,battle,planned){
+  if(!battle || view.prompt || view.self.leader.instanceId!==battle.targetInstanceId ||
+    view.self.lifeCount===0 || battle.defenderPower>battle.attackerPower)return;
+  const pass=view.legalActions.find(a=>a.command.type==="PASS");
+  if(!pass)return;
+  const preserve=(goalId,goal)=>({action:pass,goalId,goal});
+  if(view.battleStep==="COUNTER_STEP" && planned.type==="USE_COUNTER"){
+    if(view.legalActions.some(a=>a.command.type==="USE_COUNTER_EVENT"))return;
+    const eligible=new Set(view.legalActions.filter(a=>a.command.type==="USE_COUNTER" &&
+      a.command.counterTargetInstanceId===battle.targetInstanceId).map(a=>a.command.cardInstanceId));
+    const power=view.self.hand.filter(c=>eligible.has(c.instanceId)).reduce((sum,c)=>sum+(c.counter||0),0);
+    if(power+battle.defenderPower<=battle.attackerPower)return preserve("avoid-unsavable-counter","Even all eligible symbol Counters leave the attack at or above the Leader's power.");
+  }
+  if(view.battleStep!=="BLOCK_STEP" || planned.type!=="DECLARE_BLOCKER")return;
+  if(view.legalActions.filter(a=>a.command.type==="DECLARE_BLOCKER").length!==1)return;
+  const opp=[view.opponent.leader,...view.opponent.board],attacker=opp.find(c=>c.instanceId===battle.attackerInstanceId);
+  if(!attacker || /Double Attack|Banish/i.test(attacker.effect||""))return;
+  const later=opp.some(c=>c.instanceId!==attacker.instanceId && !c.rested && !c.enteredThisTurn && c.power>=battle.attackerPower+2000);
+  if(later && view.self.lifeCount>=1)return preserve("reserve-blocker","Take this survivable Life hit and keep the last blocker for a larger ready attacker.");
+}

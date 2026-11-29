@@ -54,3 +54,16 @@ test("discard and friendly bounce preserve a 2k Counter and a ready attacker",as
   assert.equal(chooseResourceTarget(v,choices[0].command).action,choices[1]);
   assert.equal(chooseResourceTarget(v,{selectedInstanceIds:[]}),undefined);
 });
+test("reserve the only blocker for the larger ready attack and avoid unsavable symbol-Counter spending",async()=>{
+  const {reserveDefense}=await import("../opai-survival.mjs");
+  const block={command:{type:"DECLARE_BLOCKER",blockerInstanceId:"blocker"}},pass={command:{type:"PASS"}};
+  const v={battleStep:"BLOCK_STEP",self:{leader:{instanceId:"me"},lifeCount:1,hand:[{instanceId:"counter",counter:1000}]},
+    opponent:{leader:{instanceId:"attacker",power:5000,rested:true},board:[{instanceId:"next",power:8000,rested:false}]},legalActions:[block,pass]};
+  const b={targetInstanceId:"me",attackerInstanceId:"attacker",attackerPower:5000,defenderPower:5000};
+  assert.equal(reserveDefense(v,b,block.command).action,pass);
+  v.opponent.board[0].rested=true;assert.equal(reserveDefense(v,b,block.command),undefined);
+  v.battleStep="COUNTER_STEP";b.attackerPower=6000;
+  const payment={command:{type:"USE_COUNTER",cardInstanceId:"counter",counterTargetInstanceId:"me"}};
+  v.legalActions=[payment,pass];assert.equal(reserveDefense(v,b,payment.command).action,pass);
+  v.self.hand[0].counter=2000;assert.equal(reserveDefense(v,b,payment.command),undefined);
+});

@@ -186,3 +186,11 @@ The [local comparison](data/training/opai-v6-validation.json) used both seats pe
 - Goals 51–53 have engine-level checks for alternate art, On Play timing, and Koza's conditional Rush and power.
 - Goals 65, 66 and 71 have paired tactical examples for hand payments, friendly bounce, and Water Seven restand investment. The Water Seven planner checks the once-per-turn flag, projected attack power, the skipped Refresh, and available end-turn support.
 - The [paired comparison against v6.0](data/training/opai-v6.1-validation.json) uses all 37 lists, both seats and split final61. The tests for the new behaviors are in [survival](test/opai-survival.test.mjs), [card goals](test/opai-card-goals.test.mjs), [planning](test/opai-planning.test.mjs) and [roadmap](test/opai-roadmap.test.mjs).
+
+## Opai20261128v6.2 verification
+
+The live battle planner compares up to three ordinary Leader attacks against take-Life, Blocker and plausible symbol Counter replies from the visible board. Each decision is recomputed when the board changes. It can save the last Blocker for a larger ready attacker and preserve symbol Counters when their combined power cannot save a survivable hit. [Planner tests](test/opai-planning.test.mjs) and [defense tests](test/opai-survival.test.mjs) cover goals 25, 28, 36, 44, 45 and 47 within those bounds.
+
+The [archive audit](data/training/opai-archive-battle-audit.json) measures 1,831 Astra choices and 463 resolved battles from 30 historical games. The [local validation report](data/training/opai-v6.2-validation.json) identifies the actual candidate deck, opponent, seat, first player, winner and seed for each of 740 games. These reports supply evidence for goals 81, 87, 89 and 97. Timing is local CPU decision time on archived positions.
+
+New snapshots pin the OPAI policy version, and archived parameter files restore that version's weights and feature flags. The rules engine and card definitions remain shared across versions.

@@ -210,3 +210,14 @@ test("a visible On Play ability cannot be submitted as Activate Main",async()=>{
   assert.throws(()=>branch.command(s.revision,cmd));
   assert.deepEqual(branch.snapshot(),s);
 });
+test("a restored local match uses its pinned policy version and reproduces the move and reason",async()=>{
+  const {savedPolicy}=await import("../opai-policy-archive.mjs");
+  const {snapshot}=recordedPosition(),current=JSON.parse(readFileSync(new URL("../data/local-action-policy.json",import.meta.url)));
+  snapshot.policyVersion="Opai20261128v6.0";
+  assert.equal(savedPolicy(snapshot.policyVersion,current).survival,undefined);
+  const branch=hydrate(structuredClone(snapshot)),other=hydrate(JSON.parse(JSON.stringify(branch.snapshot())));
+  branch.bot(true,undefined,true);other.bot(true,undefined,true);
+  assert.deepEqual(branch.trace.at(-1),other.trace.at(-1));
+  assert.equal(other.snapshot().policyVersion,snapshot.policyVersion);
+  assert.throws(()=>savedPolicy("../untrusted",current));
+});

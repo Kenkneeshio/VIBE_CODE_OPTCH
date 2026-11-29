@@ -50,3 +50,18 @@ test("slot-restricted effects generate distinct eligible assignments and respect
   const overlap={...prompt,countMin:1,validTargets:["shared"],dualTargets:{slots:prompt.dualTargets.slots.map(s=>({...s,validIds:["shared"]}))}};
   assert.deepEqual([...slotSelections(overlap)],[["shared"]]);
 });
+test("visible blocker changes the selected attack sequence and hidden hand IDs cannot influence it",async()=>{
+  const {compareBattleReplies}=await import("../opai-battle-replies.mjs");
+  const units=[{instanceId:"strong",power:7000},{instanceId:"weak",power:5000}];
+  const view={self:{leader:units[0],board:units.slice(1)},opponent:{leader:{instanceId:"enemy",power:5000},
+    handCount:0,lifeCount:1,board:[]},legalActions:units.map(c=>({command:{type:"DECLARE_ATTACK",attackerInstanceId:c.instanceId,targetInstanceId:"enemy"}}))};
+  const proposed=view.legalActions[0].command;
+  const initial=compareBattleReplies(view,proposed);
+  assert.equal(initial.action.command.attackerInstanceId,"weak");assert.ok(initial.nodes<100);
+  view.opponent.hand=[{cardNumber:"private"}];
+  assert.deepEqual(compareBattleReplies(view,proposed),initial);
+  view.opponent.board=[{power:6000,effect:"[Blocker]",rested:false}];
+  assert.equal(compareBattleReplies(view,proposed),undefined);
+  view.opponent.board[0].rested=true;
+  assert.deepEqual(compareBattleReplies(view,proposed),initial);
+});

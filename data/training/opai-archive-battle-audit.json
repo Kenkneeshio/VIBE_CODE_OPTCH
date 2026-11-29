@@ -1,0 +1,197 @@
+{
+  "policy": "Opai20261128v6.2",
+  "archive": "astra-mirror-30",
+  "games": 30,
+  "astraChoices": 1831,
+  "equivalent": 1000,
+  "disagreements": {
+    "PLAYER_CHOICE / PLAYER_CHOICE": 71,
+    "PLAY_CARD / PLAY_CARD": 112,
+    "ADVANCE_PHASE / ACTIVATE_EFFECT": 27,
+    "PASS / USE_COUNTER": 39,
+    "ACTIVATE_EFFECT / DECLARE_ATTACK": 55,
+    "SELECT_TARGET / SELECT_TARGET": 61,
+    "ATTACH_DON / DECLARE_ATTACK": 111,
+    "PLAYER_CHOICE / PASS": 3,
+    "PLAY_CARD / DECLARE_ATTACK": 59,
+    "DECLARE_BLOCKER / PASS": 5,
+    "DECLARE_ATTACK / DECLARE_ATTACK": 102,
+    "ADVANCE_PHASE / PLAY_CARD": 11,
+    "ACTIVATE_EFFECT / PLAY_CARD": 14,
+    "ACTIVATE_EFFECT / ATTACH_DON": 9,
+    "USE_COUNTER / USE_COUNTER": 13,
+    "ATTACH_DON / PLAY_CARD": 7,
+    "ACTIVATE_EFFECT / ACTIVATE_EFFECT": 10,
+    "PLAY_CARD / ATTACH_DON": 6,
+    "DECLARE_ATTACK / ACTIVATE_EFFECT": 22,
+    "DECLARE_ATTACK / ATTACH_DON": 19,
+    "ARRANGE_TOP_CARDS / ARRANGE_TOP_CARDS": 24,
+    "REVEAL_TRIGGER / REVEAL_TRIGGER": 2,
+    "PLAY_CARD / ACTIVATE_EFFECT": 2,
+    "ATTACH_DON / ACTIVATE_EFFECT": 5,
+    "USE_COUNTER_EVENT / PASS": 1,
+    "ATTACH_DON / ATTACH_DON": 5,
+    "PASS / DECLARE_BLOCKER": 14,
+    "ADVANCE_PHASE / ATTACH_DON": 1,
+    "USE_COUNTER / PASS": 5,
+    "ACTIVATE_EFFECT / ADVANCE_PHASE": 1,
+    "PLAY_CARD / ADVANCE_PHASE": 1,
+    "DECLARE_ATTACK / PLAY_CARD": 5,
+    "DECLARE_BLOCKER / DECLARE_BLOCKER": 1,
+    "PASS / PLAYER_CHOICE": 4,
+    "ADVANCE_PHASE / DECLARE_ATTACK": 1,
+    "DECLARE_ATTACK / ADVANCE_PHASE": 1,
+    "USE_COUNTER_EVENT / USE_COUNTER": 2
+  },
+  "byAttackingController": {
+    "local": {
+      "attacks": 177,
+      "blocked": 15,
+      "targetLostLifeOrRemoved": 67,
+      "unblockedAttacksStoppedWithCounters": 46,
+      "defendingSymbolPowerOnThoseStops": 55000,
+      "defendingEventCardsOnThoseStops": 2,
+      "paidCounterButTargetStillLost": 2,
+      "examples": [
+        {
+          "game": 2,
+          "revision": 42,
+          "attacker": "local",
+          "defender": 1,
+          "target": "card_0000001g",
+          "leader": true,
+          "startingLife": 3,
+          "counters": [
+            {
+              "card": "OP08-067",
+              "symbol": 1000,
+              "revision": 44
+            }
+          ],
+          "blocked": false,
+          "retained": true
+        },
+        {
+          "game": 3,
+          "revision": 14,
+          "attacker": "local",
+          "defender": 0,
+          "target": "card_00000001",
+          "leader": true,
+          "startingLife": 4,
+          "counters": [
+            {
+              "card": "OP18-072",
+              "symbol": 1000,
+              "revision": 16
+            }
+          ],
+          "blocked": false,
+          "retained": true
+        },
+        {
+          "game": 4,
+          "revision": 79,
+          "attacker": "local",
+          "defender": 1,
+          "target": "card_0000001g",
+          "leader": true,
+          "startingLife": 3,
+          "counters": [
+            {
+              "card": "OP18-110",
+              "symbol": 1000,
+              "revision": 81
+            }
+          ],
+          "blocked": false,
+          "retained": true
+        }
+      ]
+    },
+    "gpt-6.2-astra": {
+      "attacks": 286,
+      "blocked": 17,
+      "targetLostLifeOrRemoved": 173,
+      "unblockedAttacksStoppedWithCounters": 93,
+      "defendingSymbolPowerOnThoseStops": 183000,
+      "defendingEventCardsOnThoseStops": 1,
+      "paidCounterButTargetStillLost": 65,
+      "examples": [
+        {
+          "game": 1,
+          "revision": 56,
+          "attacker": "gpt-6.2-astra",
+          "defender": 1,
+          "target": "card_0000001g",
+          "leader": true,
+          "startingLife": 2,
+          "counters": [
+            {
+              "card": "OP18-076",
+              "symbol": 3000,
+              "revision": 58
+            }
+          ],
+          "blocked": false,
+          "retained": true
+        },
+        {
+          "game": 1,
+          "revision": 83,
+          "attacker": "gpt-6.2-astra",
+          "defender": 1,
+          "target": "card_0000001g",
+          "leader": true,
+          "startingLife": 2,
+          "counters": [
+            {
+              "card": "OP18-077",
+              "symbol": 3000,
+              "revision": 85
+            }
+          ],
+          "blocked": false,
+          "retained": true
+        },
+        {
+          "game": 1,
+          "revision": 87,
+          "attacker": "gpt-6.2-astra",
+          "defender": 1,
+          "target": "card_0000001g",
+          "leader": true,
+          "startingLife": 2,
+          "counters": [
+            {
+              "card": "OP18-077",
+              "symbol": 3000,
+              "revision": 89
+            }
+          ],
+          "blocked": false,
+          "retained": true
+        }
+      ]
+    }
+  },
+  "latency": {
+    "hardware": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "node": "v24.12.0",
+    "samples": 1831,
+    "p50ms": 1.6211000000002969,
+    "p95ms": 3.542299999999841,
+    "worst": {
+      "game": 1,
+      "revision": 0,
+      "branching": 2,
+      "ms": 14.95429999999999
+    },
+    "widest": {
+      "game": 5,
+      "revision": 70,
+      "branching": 95,
+      "ms": 2.3858999999999924
+    }
+  }
+}
