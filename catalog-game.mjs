@@ -1,12 +1,15 @@
+import {chooseResourceTarget} from "./opai-resource-choice.mjs";
+import {terminalDraws} from "./opai-terminal.mjs";
+import {battleCounterBoost,surviveLeaderAttack} from "./opai-survival.mjs";
 import {planNextDraw} from "./opai-next-draw.mjs";
 import {deckDestinations} from "./public/deck-destinations.mjs";
 import {checkPlayerCommand} from "./player-command-rules.mjs";
 import {attackBeforeReplacement,planPressure} from "./opai-pressure-plan.mjs";
 import {planCounters} from "./opai-counter-plan.mjs";
 import {promptPreference} from "./opai-prompt-policy.mjs";
-import {expandTargets,subsets} from "./opai-prompt-options.mjs";
+import {expandTargets,subsets,slotSelections} from "./opai-prompt-options.mjs";
 import {attackBudget} from "./opai-attack-budget.mjs";
-import {cardGoalMove,planOpening} from "./opai-card-goals.mjs";
+import {cardGoalMove,planOpening,leaderPartners,waterSevenLine} from "./opai-card-goals.mjs";
 import {strategicMove} from "./opai-strategy.mjs";
 import { chooseMain } from "./local-main-policy.mjs";
 import { tacticalChoice } from "./local-tactics.mjs";
@@ -175,7 +178,7 @@ export function catalogDeck(parsed) {
   }
   return { leader: parsed.leader, cards };
 }
-export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 2) {
+export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 3) {
   const payload = {
     gameId: seed,
     player1: player(a, "p1"),
@@ -234,7 +237,15 @@ function promptMoves(o, optionsVersion) {
             o.dualTargets.slots.flatMap((s) => s.validIds.slice(0, s.countMin)),
           ),
         ]);
-      return (optionsVersion>=2 ? expandTargets(o,lists,256,true) : lists).map((selectedInstanceIds) => [
+      let groups;
+      if(optionsVersion>=3 && o.dualTargets){
+        groups=[];
+        for(const group of slotSelections(o)){
+          groups.push(group);
+          if(groups.length>=256)break;
+        }
+      }else groups=optionsVersion>=2 ? expandTargets(o,lists,256,true) : lists;
+      return groups.map((selectedInstanceIds) => [
         { type: "SELECT_TARGET", selectedInstanceIds },
         "Choose " +
           (selectedInstanceIds
@@ -469,12 +480,14 @@ export function hydrate(snapshot, preparedDb) {
     const i = seat(),
       before = state.turn.number;
     checkPlayerCommand(state,i,cmd);
+    const counterEvent=cmd.type==="USE_COUNTER_EVENT" && current().hand.find(c=>c.instanceId===cmd.cardInstanceId)?.cardId;
     state=resolveCommand(cmd,i);
     trace.push({
       revision: revision++,
       turn: before,
       player: i ? "p2" : "p1",
       action: cmd.type,
+      ...(counterEvent?{counterEvent}:{}),
       command: structuredClone(cmd),
     });
   }
@@ -645,7 +658,7 @@ export function hydrate(snapshot, preparedDb) {
     let strategy;
     if(ranker?.strategy && choices.length>1){
       const view=observe();
-      strategy=(ranker.openingPlan && planOpening(view,cards)) || (ranker.attackBeforeReplacement && attackBeforeReplacement(view,choices[0][0])) || (ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0])) || strategicMove(view,choices[0][0]);
+      strategy=(ranker.survival && surviveLeaderAttack(view,state.turn.battle,id=>db.get(id)?.effectSchema)) || (ranker.openingPlan && planOpening(view,cards)) || (ranker.attackBeforeReplacement && attackBeforeReplacement(view,choices[0][0])) || (ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.waterSeven && waterSevenLine(view,state.turn.oncePerTurnUsed?.when_attacking_set_active?.includes(me.leader.instanceId))) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0],ranker.waterSeven)) || strategicMove(view,choices[0][0]);
       if(strategy){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(strategy.action.command));
         if(index>0)choices.unshift(...choices.splice(index,1));
@@ -661,11 +674,39 @@ export function hydrate(snapshot, preparedDb) {
         }
       }
     }
+    if(ranker?.resources && state.pendingPrompt?.options.promptType==="SELECT_TARGET" && choices.length>1){
+      const candidate=chooseResourceTarget(observe(),choices[0][0],leaderPartners(me.leader.cardId));
+      if(candidate){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(candidate.action.command));
+        if(index>=0){choices.unshift(...choices.splice(index,1));strategy=candidate;}
+      }
+    }
     if(ranker?.nextDraw && choices[0]?.[0].type==="ARRANGE_TOP_CARDS"){
       const ordered=planNextDraw(observe(),choices[0][0],cards);
       if(ordered){
         choices.unshift([ordered,"Order the next draws"]);
         strategy={action:{command:ordered},goalId:"plan-next-draw",goal:"Put a playable card with defensive value or a new hand role near the top."};
+      }
+    }
+    if(ranker?.survival && state.pendingPrompt?.options.promptType==="SELECT_TARGET" &&
+       state.turn.battle?.targetInstanceId===me.leader.instanceId && me.life.length===0){
+      const previous=trace.at(-1);
+      if(previous?.counterEvent && battleCounterBoost(db.get(previous.counterEvent)?.effectSchema)){
+        const index=choices.findIndex(([cmd])=>cmd.selectedInstanceIds?.length===1 && cmd.selectedInstanceIds[0]===me.leader.instanceId);
+        if(index>=0){
+          choices.unshift(...choices.splice(index,1));
+          strategy={action:{command:choices[0][0]},goalId:"survive-leader-attack",goal:"Apply the Counter Event to the threatened Leader."};
+        }
+      }
+    }
+    if(ranker?.terminalDraw && !state.pendingPrompt && !state.turn.battleSubPhase && me.deck.length<=5 && choices.length>1){
+      const terminal=terminalDraws(observe(),choices,id=>db.get(id)?.effectSchema,cmd=>{
+        const next=resolveCommand(cmd,seat());
+        return next.winner==null?undefined:next.winner===0?"p1":"p2";
+      });
+      if(terminal){
+        choices.splice(0,choices.length,...terminal.choices);
+        strategy={action:{command:choices[0][0]},goalId:terminal.goalId,goal:terminal.goal};
       }
     }
     let reason;

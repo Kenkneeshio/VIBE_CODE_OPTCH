@@ -36,3 +36,15 @@ test("Zoro & Sanji sequences a Character attack only with a separate eligible bo
  v.legalActions=[leader,attack];v.self.board=[attacker,cost];assert.equal(cardGoalMove(v,leader.command).action,attack);
  cost.cost=1;assert.equal(cardGoalMove(v,leader.command),undefined);
 });
+test("Water Seven compares two attacks against the skipped refresh and an end-turn ready",async()=>{
+  const {waterSevenLine}=await import("../opai-card-goals.mjs");
+  const v=position("OP18-022"),attach=action("ATTACH_DON",{targetInstanceId:"own"}),swing=action("DECLARE_ATTACK",{attackerInstanceId:"own",targetInstanceId:"foe"});
+  v.legalActions=[swing,attach];v.opponent.leader.power=6000;
+  assert.equal(waterSevenLine(v,false).action,attach);
+  v.opponent.leader.power=7000;assert.equal(waterSevenLine(v,false),undefined);
+  v.opponent.leader.power=5000;v.opponent.lifeCount=4;v.self.lifeCount=1;
+  assert.equal(waterSevenLine(v,false),undefined);
+  v.self.board.push({cardNumber:"OP18-036"});
+  assert.equal(waterSevenLine(v,false).action,attach);
+  assert.equal(waterSevenLine(v,true),undefined);
+});

@@ -39,3 +39,14 @@ test("an unrevealed card cannot influence prompt ranking by hidden identity",()=
  legalActions:[action({type:"SELECT_TARGET",selectedInstanceIds:[]}),action({type:"SELECT_TARGET",selectedInstanceIds:["blind"]})]};
  assert.equal(promptPreference(v,{SECRET:{power:9000}},{"SELECT_TARGET|card=SECRET":500}),undefined);
 });
+test("slot-restricted effects generate distinct eligible assignments and respect optional minima",async()=>{
+  const {slotSelections}=await import("../opai-prompt-options.mjs");
+  const prompt={countMin:2,countMax:2,validTargets:["onlyB","shared","onlyA"],dualTargets:{slots:[
+    {countMin:1,countMax:1,validIds:["shared","onlyA"]},{countMin:1,countMax:1,validIds:["onlyB","shared"]}]}};
+  const pairs=[...slotSelections(prompt)];
+  assert.deepEqual(pairs,[["shared","onlyB"],["onlyA","onlyB"],["onlyA","shared"]]);
+  const optional={...prompt,countMin:0,dualTargets:{slots:prompt.dualTargets.slots.map(s=>({...s,countMin:0}))}};
+  assert.ok([...slotSelections(optional)].some(g=>g.length===0));
+  const overlap={...prompt,countMin:1,validTargets:["shared"],dualTargets:{slots:prompt.dualTargets.slots.map(s=>({...s,validIds:["shared"]}))}};
+  assert.deepEqual([...slotSelections(overlap)],[["shared"]]);
+});

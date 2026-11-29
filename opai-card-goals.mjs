@@ -6,7 +6,7 @@ const info=c=>metadata.cards[c.cardNumber];
 const has=(c,goal)=>info(c)?.goals.includes(goal);
 const trait=(c,t)=>info(c)?.traits?.includes(t);
 const role=(c,r)=>info(c)?.roles.includes(r);
-export function cardGoalMove(view,planned){
+export function cardGoalMove(view,planned,plannedWaterSeven=false){
   if(view.prompt || view.battleStep)return;
   const {self,opponent,legalActions}=view,leader=self.leader;
   if(!["PLAY_CARD","ADVANCE_PHASE","DECLARE_ATTACK","ATTACH_DON","ACTIVATE_EFFECT"].includes(planned.type))return;
@@ -31,7 +31,7 @@ export function cardGoalMove(view,planned){
   const goal=info(leader)?.goals[0];
   const params=goals.get(goal)?.parameters || {};
   const leaderAttack=swing(leader,opponent.leader);
-  if(goal==="water-seven-restand" && leaderAttack && leader.don<params.attachedDon && self.activeDon>=params.attachedDon-leader.don)
+  if(!plannedWaterSeven && goal==="water-seven-restand" && leaderAttack && leader.don<params.attachedDon && self.activeDon>=params.attachedDon-leader.don)
     return choice(goal,attach(leader));
   if(goal==="bounce-restand" && leaderAttack){
     const eligible=self.board.filter(c=>c.power<=params.readyMaxPower && c.power>=opponent.leader.power &&
@@ -64,3 +64,19 @@ export function cardGoalMove(view,planned){
 }
 
 export const planOpening=(view,catalog)=>openingDecision(view,catalog,metadata.goals);
+
+export const leaderPartners=id=>metadata.goals.filter(g=>g.leader===id).flatMap(g=>g.partners);
+export function waterSevenLine(view,used){
+  const {self,opponent,legalActions}=view,leader=self.leader;
+  if(leader.cardNumber!=="OP18-022" || used || view.prompt || view.battleStep)return;
+  const target=opponent.leader;
+  const swing=legalActions.find(a=>a.command.type==="DECLARE_ATTACK" && a.command.attackerInstanceId===leader.instanceId &&
+    a.command.targetInstanceId===target.instanceId);
+  const attach=legalActions.find(a=>a.command.type==="ATTACH_DON" && a.command.targetInstanceId===leader.instanceId);
+  const cost=Math.max(0,3-leader.don),power=leader.power+1000*cost;
+  if(!swing || cost>self.activeDon || power<target.power || (cost && !attach))return;
+  const recovery=self.board.some(c=>["OP18-036","OP18-118"].includes(c.cardNumber) && !c.statuses?.some(s=>s.effects?.includes("NEGATE_EFFECTS")));
+  if(!recovery && opponent.lifeCount>2 && self.lifeCount<=1)return;
+  return {action:cost?attach:swing,goalId:"water-seven-restand",goal:
+    "Fund two "+power+" Leader attacks. "+(recovery?"An end-of-turn ready effect is on the board.":"The Leader skips its next Refresh if it uses the restand.")};
+}

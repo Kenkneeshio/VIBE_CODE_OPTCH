@@ -67,7 +67,7 @@ controllers.forEach((select,i)=>{
 });
 fetch("/api/setup").then(r=>r.json()).then(({localAIVersion})=>{
   if(!localAIVersion)return;
-  const label="OPAI "+localAIVersion;
+  const label=localAIVersion;
   for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=label;
   model.querySelector('option[value=""]').textContent=label;
 }).catch(()=>{});

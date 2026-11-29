@@ -173,3 +173,40 @@ test("goals 21 and 27: a bounded recorded-turn search finds the same legal ranke
   const small=searchRecordedTurn(s,{budget:1,depth:3});
   assert.equal(small.nodes,1);assert.equal(small.lines.length,1);
 });
+test("versioned releases have a canonical OPAI label and alternate arts produce the same deterministic line",async()=>{
+  const {localAIVersion,catalogDeck}=await import("../catalog-game.mjs"),{readDeck}=await import("../deck-box.mjs");
+  assert.match(localAIVersion,/^Opai\d{8}v\d+\.\d+$/);
+  const load=p=>JSON.parse(readFileSync(new URL("../"+p,import.meta.url)));
+  const entry=load("public/preloaded-decks.json")[0],cards=load("data/cards.json"),prints=load("data/oppp-print-codes.json");
+  const parse=text=>readDeck(text,cards,prints,new Set(Object.keys(cards)));
+  const alt=parse(entry.text),base=parse(entry.text.replace(/AA\d*/g,""));
+  assert.notEqual(alt.leaderPrint,base.leaderPrint);
+  const duel=text=>{const d=catalogDeck(text),m=createCatalogMatch(d,d,"same-art-line");
+    for(let i=0;i<15;i++)m.bot(true,undefined,true);return m.trace;};
+  assert.deepEqual(duel(alt),duel(base));
+});
+test("Koza's Rush and +1000 depend on Vivi when the game tests attack legality",()=>{
+  for(const [leader,rush] of [["EB03-001",true],["ST01-001",false]]){
+    const d={leader,cards:{"OP18-006":50}},m=createCatalogMatch(d,d,"koza-rush");
+    m.bot();m.bot();
+    const s=m.snapshot(),p=s.state.players[0];s.state.turn.number=5;
+    p.donCostArea.push(...p.donDeck.splice(0,5));
+    const b=hydrate(s),v=b.observe(),play=v.legalActions.find(a=>a.command.type==="PLAY_CARD");
+    b.command(v.revision,play.command);
+    const after=b.observe(),koza=after.self.board[0];
+    assert.equal(koza.power,koza.printedPower+(rush?1000:0));
+    assert.equal(after.legalActions.some(a=>a.command.type==="DECLARE_ATTACK" && a.command.attackerInstanceId===koza.instanceId),rush);
+  }
+});
+test("a visible On Play ability cannot be submitted as Activate Main",async()=>{
+  const {cardClassification}=await import("../catalog-game.mjs");
+  const id="OP07-111",deck={leader:"OP07-097",cards:{[id]:50}},m=createCatalogMatch(deck,deck,"printed-timing");
+  m.bot();m.bot();
+  const s=m.snapshot(),p=s.state.players[0],source=p.deck.shift();
+  p.characters[0]={...source,zone:"CHARACTER",turnPlayed:0};
+  const branch=hydrate(s),effect=cardClassification(id).effectSchema.effects.find(e=>e.trigger.keyword==="ON_PLAY");
+  const cmd={type:"ACTIVATE_EFFECT",cardInstanceId:source.instanceId,effectId:effect.id};
+  assert.ok(!branch.observe().legalActions.some(a=>a.command.effectId===effect.id));
+  assert.throws(()=>branch.command(s.revision,cmd));
+  assert.deepEqual(branch.snapshot(),s);
+});

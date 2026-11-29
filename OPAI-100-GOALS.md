@@ -178,3 +178,11 @@ These are development tasks for the deterministic player. Some extend existing b
 These checks cover specific fixtures. Multi-decision search through the opponent's replies remains open. The latency sample covers one recorded decision. The recorded Franky position still produces the historical choice.
 
 The [local comparison](data/training/opai-v6-validation.json) used both seats per seed. To reproduce it, extract the baseline policy from commit 9d460ca. Set OP_SIM_BASELINE_POLICY to that file, OP_SIM_EVAL_POLICY to data/local-action-policy.json and OP_SIM_EVAL_DECKS to all37. Run `node scripts/check-mirror-ranker.mjs 0 1 roadmap6-final`.
+
+## Opai20261128v6.1 verification
+
+- Goals 12 and 13 have assignment tests for overlapping, mandatory and optional target slots. New games generate slot-eligible groups before applying the suggestion cap. Saved games retain their candidate-order version.
+- Goals 24, 43, 50 and 69 now have live decision fixtures for immediate deck-out, Nami's alternate win and a zero-Life mixed Counter defense. The Event evaluator covers unconditional battle power boosts. Complex Events, costs and damage-effect wins require additional cases.
+- Goals 51–53 have engine-level checks for alternate art, On Play timing, and Koza's conditional Rush and power.
+- Goals 65, 66 and 71 have paired tactical examples for hand payments, friendly bounce, and Water Seven restand investment. The Water Seven planner checks the once-per-turn flag, projected attack power, the skipped Refresh, and available end-turn support.
+- The [paired comparison against v6.0](data/training/opai-v6.1-validation.json) uses all 37 lists, both seats and split final61. The tests for the new behaviors are in [survival](test/opai-survival.test.mjs), [card goals](test/opai-card-goals.test.mjs), [planning](test/opai-planning.test.mjs) and [roadmap](test/opai-roadmap.test.mjs).
