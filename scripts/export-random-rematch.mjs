@@ -12,7 +12,7 @@ const cards=read("data/cards.json"),prints=read("data/oppp-print-codes.json"),id
 const summary=[],decisions=[];
 for(const [i,setup] of schedule.games.entries()){
   const list=schedule.decks[i],deck=catalogDeck(readDeck(list.text,cards,prints,ids));
-  const match=createCatalogMatch(deck,deck,setup.seed,"coin");
+  const match=createCatalogMatch(deck,deck,setup.seed,"coin",schedule.optionsVersion ?? 1);
   const side=seat=>seat===setup.astraSeat?"Astra AI":"OPAI";
   let first,astraChoices=0;
   for(const line of readFileSync(cache+"/"+i+".jsonl","utf8").trim().split("\n")){

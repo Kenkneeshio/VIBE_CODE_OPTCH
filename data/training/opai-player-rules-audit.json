@@ -1,0 +1,13 @@
+{
+  "actions": 6469,
+  "games": 50,
+  "rejections": 1533,
+  "promptTypes": {
+    "PLAYER_CHOICE": 558,
+    "SELECT_TARGET": 828,
+    "ARRANGE_TOP_CARDS": 262,
+    "OPTIONAL_EFFECT": 409,
+    "REVEAL_TRIGGER": 83
+  },
+  "completed": 46
+}

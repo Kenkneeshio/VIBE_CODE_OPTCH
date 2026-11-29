@@ -46,8 +46,8 @@ function teamController(saved, games) {
   const { round, history } = saved;
   const points = (i) => (i === (round % 2 ? 0 : 1) ? 3 : 2);
   const finished = (i) => games[i].snapshot().state.status === "FINISHED";
-  function observe() {
-    const o = games[active].observe();
+  function observe(withPlayerControls=false) {
+    const o = games[active].observe(withPlayerControls);
     const score = { A: 0, B: 0 };
     const tables = games.map((g, i) => {
       const s = g.snapshot().state;

@@ -313,7 +313,7 @@ async function recordAction(tx,id,event) {
 }
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
-  const view=match.observe();
+  const view=match.observe(true);
   const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm}) => ({
     controller,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player

@@ -38,7 +38,7 @@ async function ask(prompt,research=false){
 const lock=join(dir,"running.lock");
 const fd=openSync(lock,"wx");closeSync(fd);process.on("exit",()=>{try{unlinkSync(lock)}catch{}});
 const games=schedule.games.map((g,i)=>{
- const deck=decks[i],m=createCatalogMatch(deck,deck,g.seed,"coin"),file=i+".jsonl";
+ const deck=decks[i],m=createCatalogMatch(deck,deck,g.seed,"coin",schedule.optionsVersion ?? 1),file=i+".jsonl";
  let first;
  for(const r of rows(file)){
   const v=m.observe();if(!first && !m.snapshot().state.pregame)first=v.turnPlayer;assert.equal(r.revision,v.revision);

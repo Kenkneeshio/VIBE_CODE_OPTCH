@@ -294,6 +294,30 @@ function selection() {
   const area = el("selection");
   area.replaceChildren();
   const prompt = obs.prompt;
+  if(!prompt){
+    if(obs.playSlots?.some(p=>p.slots.length>1)){
+      const label=document.createElement("label"),slot=document.createElement("select");
+      const card=document.createElement("select"),submit=document.createElement("button");
+      label.textContent="Play a Character into an empty slot ";
+      card.setAttribute("aria-label","Character to play");slot.setAttribute("aria-label","Character Area slot");
+      for(const p of obs.playSlots)card.add(new Option(p.name,p.cardInstanceId));
+      const refresh=()=>slot.replaceChildren(...obs.playSlots.find(p=>p.cardInstanceId===card.value).slots.map(i=>new Option("Slot "+(i+1),String(i))));
+      card.onchange=refresh;refresh();
+      submit.textContent="Play in selected slot";
+      submit.onclick=()=>move("act",{command:{type:"PLAY_CARD",cardInstanceId:card.value,position:Number(slot.value)}});
+      label.append(card,slot,submit);area.append(label);
+    }
+    const attach=obs.legalActions.filter(a=>a.command.type==="ATTACH_DON");
+    if(attach.length && obs.self.activeDon>1){
+      const recipient=document.createElement("select"),amount=document.createElement("select"),submit=document.createElement("button");
+      recipient.setAttribute("aria-label","DON!! recipient");amount.setAttribute("aria-label","DON!! quantity");
+      for(const a of attach)recipient.add(new Option(a.summary,a.command.targetInstanceId));
+      for(let n=1;n<=obs.self.activeDon;n++)amount.add(new Option(String(n),String(n)));
+      submit.textContent="Attach selected DON!!";
+      submit.onclick=()=>move("act",{command:{type:"ATTACH_DON",targetInstanceId:recipient.value,count:Number(amount.value)}});
+      area.append(recipient,amount,submit);
+    }
+  }
   if (prompt?.promptType === "ARRANGE_TOP_CARDS") {
     const list = document.createElement("ol");
     const text = document.createElement("p");
@@ -304,7 +328,7 @@ function selection() {
         check = document.createElement("input"),
         label = document.createElement("label");
       check.type = "checkbox";
-      check.disabled = !(
+      check.disabled = prompt.maxKeep===0 || !(
         prompt.validTargets ?? prompt.cards.map((c) => c.instanceId)
       ).includes(card.instanceId);
       label.append(check, "Keep " + card.cardId);
@@ -384,6 +408,8 @@ function selection() {
     }
     const submit = document.createElement("button");
     submit.textContent = "Confirm DON!! transfers";
+    for(const s of sources)s.select.onchange=()=>{submit.disabled=sources.filter(item=>item.select.value).length>prompt.maxTransfers;};
+    area.append("Move up to "+prompt.maxTransfers+" DON!!");
     submit.onclick = () =>
       move("act", {
         command: {
@@ -407,7 +433,22 @@ function selection() {
     prompt.instruction ||
     "Select " + prompt.countMin + "–" + prompt.countMax + " targets";
   area.append(title);
+  const details=[];
+  if(prompt.aggregateConstraint){
+    const {property,operator,value}=prompt.aggregateConstraint;
+    details.push("Combined "+property+" "+operator+" "+value);
+  }
+  if(prompt.uniquenessConstraint)details.push("Different "+prompt.uniquenessConstraint.field+" values");
+  if(prompt.namedDistribution)details.push("Choose distinct names from "+prompt.namedDistribution.names.join(", "));
+  for(const [i,slot] of (prompt.dualTargets?.slots || []).entries()){
+    const labels=slot.validIds.map(id=>prompt.cards?.find(c=>c.instanceId===id)?.cardId || id);
+    details.push("Group "+(i+1)+" · "+slot.countMin+"–"+slot.countMax+" from "+labels.join(", "));
+  }
+  if(details.length){const rules=document.createElement("p");rules.textContent=details.join(" · ");area.append(rules);}
   const selected = new Set();
+  const submit = document.createElement("button");
+  const update=()=>{submit.disabled=selected.size<prompt.countMin || selected.size>prompt.countMax;};
+  update();
   for (const id of prompt.validTargets) {
     const label = document.createElement("label"),
       input = document.createElement("input");
@@ -415,6 +456,7 @@ function selection() {
     input.onchange = () => {
       if (input.checked) selected.add(id);
       else selected.delete(id);
+      update();
     };
     label.append(
       input,
@@ -422,7 +464,6 @@ function selection() {
     );
     area.append(label);
   }
-  const submit = document.createElement("button");
   submit.textContent = "Confirm targets";
   submit.onclick = () =>
     move("act", {

@@ -52,7 +52,7 @@ else{
  write("plans.json",plans);
 }
 const games=schedule.games.map((g,i)=>{
- const deck=decks.get(g.leader),m=createCatalogMatch(deck,deck,g.seed,"coin"),file=i+".jsonl";
+ const deck=decks.get(g.leader),m=createCatalogMatch(deck,deck,g.seed,"coin",schedule.optionsVersion ?? 1),file=i+".jsonl";
  for(const r of rows(file)){
   const v=m.observe();assert.equal(r.revision,v.revision);
   if(r.source===schedule.model){assert.deepEqual(JSON.parse(JSON.stringify(v.legalActions[r.index].command)),r.command);learn(v,r.index);}

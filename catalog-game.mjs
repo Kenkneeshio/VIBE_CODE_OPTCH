@@ -1,3 +1,8 @@
+import {checkPlayerCommand} from "./player-command-rules.mjs";
+import {planPressure} from "./opai-pressure-plan.mjs";
+import {planCounters} from "./opai-counter-plan.mjs";
+import {promptPreference} from "./opai-prompt-policy.mjs";
+import {expandTargets} from "./opai-prompt-options.mjs";
 import {attackBudget} from "./opai-attack-budget.mjs";
 import {cardGoalMove} from "./opai-card-goals.mjs";
 import {strategicMove} from "./opai-strategy.mjs";
@@ -168,7 +173,7 @@ export function catalogDeck(parsed) {
   }
   return { leader: parsed.leader, cards };
 }
-export function createCatalogMatch(a, b, seed, first = "p1") {
+export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 2) {
   const payload = {
     gameId: seed,
     player1: player(a, "p1"),
@@ -188,11 +193,11 @@ export function createCatalogMatch(a, b, seed, first = "p1") {
     ? advancePregame(pregame, cardDb, heads ? [2, 1] : [1, 2]).state
     : services(cardDb).drainPregame(pregame);
   return hydrate(
-    { state: start, revision: 0, trace: [], ids: [...cardDb.keys()] },
+    { state: start, revision: 0, trace: [], optionsVersion, ids: [...cardDb.keys()] },
     cardDb,
   );
 }
-function promptMoves(o) {
+function promptMoves(o, optionsVersion) {
   switch (o.promptType) {
     case "PLAYER_CHOICE":
       return o.choices
@@ -227,7 +232,7 @@ function promptMoves(o) {
             o.dualTargets.slots.flatMap((s) => s.validIds.slice(0, s.countMin)),
           ),
         ]);
-      return lists.map((selectedInstanceIds) => [
+      return (optionsVersion>=2 ? expandTargets(o,lists,256,true) : lists).map((selectedInstanceIds) => [
         { type: "SELECT_TARGET", selectedInstanceIds },
         "Choose " +
           (selectedInstanceIds
@@ -274,6 +279,7 @@ function promptMoves(o) {
 }
 export function hydrate(snapshot, preparedDb) {
   let { state, revision, trace, ids } = snapshot;
+  const optionsVersion=snapshot.optionsVersion ?? 1;
   const db =
     preparedDb ?? new Map(ids.map((id) => [id, { ...definitions.get(id) }]));
   if (!preparedDb) for (const [id, d] of db) d.keywords = snapshot.keywords[id];
@@ -319,11 +325,18 @@ export function hydrate(snapshot, preparedDb) {
   function moves() {
     if (state.status === "FINISHED") return [];
     const prompt = state.pendingPrompt;
-    if (prompt)
-      return promptMoves(publicPrompt()).map(([cmd, label]) => [
-        { ...cmd, promptId: prompt.promptId },
-        label,
-      ]);
+    if (prompt) {
+      const options=publicPrompt();
+      const proposed=promptMoves(options,optionsVersion).map(([cmd,label])=>[{...cmd,promptId:prompt.promptId},label]);
+      if(optionsVersion<2 || options.promptType!=="SELECT_TARGET" || !(options.aggregateConstraint || options.uniquenessConstraint ||
+          options.namedDistribution || options.dualTargets))return proposed;
+      // Complex restrictions are defined by the resolving card. Ask that same engine
+      // about preview candidates; the player's free selection uses it again on submit.
+      return proposed.filter(([cmd])=>{
+        try{resolveCommand(cmd,seat());return true;}
+        catch(error){if(error instanceof RejectedMove)return false;throw error;}
+      });
+    }
     const me = current(),
       enemy = state.players[1 - seat()],
       field = [me.leader, ...me.characters.filter(Boolean)];
@@ -422,6 +435,15 @@ export function hydrate(snapshot, preparedDb) {
     add({ type: "ADVANCE_PHASE" }, "End turn");
     return commands;
   }
+  class RejectedMove extends Error {}
+  function resolveCommand(cmd,i) {
+    const result=coord.executeAction(state,[],i,cmd,db);
+    if(result.kind==="reject")throw new RejectedMove(result.reason);
+    if(result.kind!=="resume")return result.state;
+    const reply=resumePromptLifecycle(result.state,cmd,db,services(db));
+    if(reply.responseRejected)throw new RejectedMove("Invalid prompt response");
+    return coord.surfaceRevealTrigger(reply.state,db);
+  }
   function act(rev, cmd) {
     if (rev !== revision) throw Error("Stale revision");
     if (state.status === "FINISHED") throw Error("Match is complete");
@@ -438,13 +460,8 @@ export function hydrate(snapshot, preparedDb) {
       throw Error("Unsupported simulation action");
     const i = seat(),
       before = state.turn.number;
-    const result = coord.executeAction(state, [], i, cmd, db);
-    if (result.kind === "reject") throw Error(result.reason);
-    if (result.kind === "resume") {
-      const r = resumePromptLifecycle(result.state, cmd, db, services(db));
-      if (r.responseRejected) throw Error("Invalid prompt response");
-      state = coord.surfaceRevealTrigger(r.state, db);
-    } else state = result.state;
+    checkPlayerCommand(state,i,cmd);
+    state=resolveCommand(cmd,i);
     trace.push({
       revision: revision++,
       turn: before,
@@ -479,8 +496,16 @@ export function hydrate(snapshot, preparedDb) {
     activeDon: p.donCostArea.filter((d) => d.state === "ACTIVE").length,
     restedDon: p.donCostArea.filter((d) => d.state === "RESTED").length,
   });
-  function observe() {
+  function observe(withPlayerControls=false) {
+    const available=moves();
+    const playSlots=withPlayerControls?available.flatMap(([cmd])=>{
+      if(cmd.type!=="PLAY_CARD" || cmd.position!==undefined)return [];
+      const c=current().hand.find(c=>c.instanceId===cmd.cardInstanceId);
+      if(db.get(c.cardId).type!=="Character")return [];
+      return [{cardInstanceId:c.instanceId,name:cards[c.cardId].name,slots:current().characters.flatMap((slot,i)=>slot?[]:[i])}];
+    }):[];
     return {
+      ...(withPlayerControls?{playSlots}:{}),
       format: "1v1",
       revision,
       turn: state.turn.number,
@@ -499,7 +524,7 @@ export function hydrate(snapshot, preparedDb) {
       opponent: view(state.players[1 - seat()]),
       prompt: publicPrompt(),
       promptId: state.pendingPrompt?.promptId,
-      legalActions: moves().map(([command, summary], i) => ({
+      legalActions: available.map(([command, summary], i) => ({
         actionId: revision + ":" + i,
         command,
         summary,
@@ -612,10 +637,20 @@ export function hydrate(snapshot, preparedDb) {
     let strategy;
     if(ranker?.strategy && choices.length>1){
       const view=observe();
-      strategy=(ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0])) || strategicMove(view,choices[0][0]);
+      strategy=(ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0])) || strategicMove(view,choices[0][0]);
       if(strategy){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(strategy.action.command));
         if(index>0)choices.unshift(...choices.splice(index,1));
+      }
+    }
+    if(ranker?.promptWeights && state.pendingPrompt && choices.length>1){
+      const preferred=promptPreference(observe(),cards,ranker.promptWeights);
+      if(preferred){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(preferred.command));
+        if(index>0){
+          choices.unshift(...choices.splice(index,1));
+          strategy={action:preferred,goalId:"rank-prompt-options",goal:"Prefer this target or search result using visible card roles, available copies, and the effect being resolved."};
+        }
       }
     }
     let reason;
@@ -661,6 +696,6 @@ export function hydrate(snapshot, preparedDb) {
     trace,
     act: offered,
     command: act,
-    snapshot: () => ({ state, revision, trace, ids, keywords }),
+    snapshot: () => ({ state, revision, trace, ids, keywords, optionsVersion }),
   };
 }

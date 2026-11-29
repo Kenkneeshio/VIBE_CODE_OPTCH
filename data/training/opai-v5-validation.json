@@ -1,0 +1,270 @@
+{
+  "candidate": "2026-11-28+#5",
+  "opponent": "OPAI #4",
+  "split": "v5-final37",
+  "games": 740,
+  "wins": 412,
+  "losses": 328,
+  "stalls": 0,
+  "results": [
+    {
+      "leader": "OP18-060",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Saint Gunko"
+    },
+    {
+      "leader": "OP18-001",
+      "wins": 12,
+      "losses": 8,
+      "stalls": 0,
+      "deck": "Karoo"
+    },
+    {
+      "leader": "OP11-041",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Nami"
+    },
+    {
+      "leader": "OP14-041",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Boa Hancock"
+    },
+    {
+      "leader": "OP16-079",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Yamato · Wano revival"
+    },
+    {
+      "leader": "OP06-022",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Yamato · Double Attack and Big Mom"
+    },
+    {
+      "leader": "OP13-079",
+      "wins": 9,
+      "losses": 11,
+      "stalls": 0,
+      "deck": "Imu · Five Elders"
+    },
+    {
+      "leader": "OP18-041",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Ms. All Sunday · Baroque Works trades"
+    },
+    {
+      "leader": "OP18-021",
+      "wins": 12,
+      "losses": 8,
+      "stalls": 0,
+      "deck": "Franky"
+    },
+    {
+      "leader": "EB05-010",
+      "wins": 9,
+      "losses": 11,
+      "stalls": 0,
+      "deck": "Nico Robin"
+    },
+    {
+      "leader": "OP12-041",
+      "wins": 12,
+      "losses": 8,
+      "stalls": 0,
+      "deck": "Sanji"
+    },
+    {
+      "leader": "OP13-003",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Gol D. Roger"
+    },
+    {
+      "leader": "OP12-041",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Sanji · Straw Hat events"
+    },
+    {
+      "leader": "OP13-003",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Gol D. Roger · Roger Pirates ramp"
+    },
+    {
+      "leader": "OP18-001",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Karoo · Alabasta Duck Rush"
+    },
+    {
+      "leader": "OP18-079",
+      "wins": 18,
+      "losses": 2,
+      "stalls": 0,
+      "deck": "Spandam · CP9 Life control"
+    },
+    {
+      "leader": "OP18-079",
+      "wins": 17,
+      "losses": 3,
+      "stalls": 0,
+      "deck": "Spandam"
+    },
+    {
+      "leader": "OP17-039",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Rocks D. Xebec"
+    },
+    {
+      "leader": "ST10-002",
+      "wins": 13,
+      "losses": 7,
+      "stalls": 0,
+      "deck": "Monkey D. Luffy"
+    },
+    {
+      "leader": "OP13-079",
+      "wins": 7,
+      "losses": 13,
+      "stalls": 0,
+      "deck": "Imu"
+    },
+    {
+      "leader": "OP12-020",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Roronoa Zoro · Slash and restand"
+    },
+    {
+      "leader": "OP09-042",
+      "wins": 13,
+      "losses": 7,
+      "stalls": 0,
+      "deck": "Buggy · Mihawk and Cross Guild"
+    },
+    {
+      "leader": "OP18-060",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Saint Gunko · Holy Knights revival"
+    },
+    {
+      "leader": "OP18-022",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Monkey D. Luffy"
+    },
+    {
+      "leader": "OP06-022",
+      "wins": 12,
+      "losses": 8,
+      "stalls": 0,
+      "deck": "Yamato"
+    },
+    {
+      "leader": "OP07-097",
+      "wins": 13,
+      "losses": 7,
+      "stalls": 0,
+      "deck": "Vegapunk"
+    },
+    {
+      "leader": "OP12-020",
+      "wins": 13,
+      "losses": 7,
+      "stalls": 0,
+      "deck": "Roronoa Zoro"
+    },
+    {
+      "leader": "ST12-001",
+      "wins": 9,
+      "losses": 11,
+      "stalls": 0,
+      "deck": "Roronoa Zoro & Sanji · Bounce and restand"
+    },
+    {
+      "leader": "OP11-040",
+      "wins": 12,
+      "losses": 8,
+      "stalls": 0,
+      "deck": "Monkey D. Luffy · Sanji and Roger ramp"
+    },
+    {
+      "leader": "OP18-021",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Franky · Water Seven stages"
+    },
+    {
+      "leader": "OP18-041",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Ms. All Sunday"
+    },
+    {
+      "leader": "EB03-001",
+      "wins": 12,
+      "losses": 8,
+      "stalls": 0,
+      "deck": "Nefeltari Vivi"
+    },
+    {
+      "leader": "OP09-042",
+      "wins": 13,
+      "losses": 7,
+      "stalls": 0,
+      "deck": "Buggy"
+    },
+    {
+      "leader": "EB03-001",
+      "wins": 11,
+      "losses": 9,
+      "stalls": 0,
+      "deck": "Nefeltari Vivi · Alabasta Rush"
+    },
+    {
+      "leader": "PRB01-001",
+      "wins": 9,
+      "losses": 11,
+      "stalls": 0,
+      "deck": "Sanji · Red Rush"
+    },
+    {
+      "leader": "ST10-002",
+      "wins": 10,
+      "losses": 10,
+      "stalls": 0,
+      "deck": "Monkey D. Luffy · Extra-turn Luffy"
+    },
+    {
+      "leader": "OP18-022",
+      "wins": 9,
+      "losses": 11,
+      "stalls": 0,
+      "deck": "Monkey D. Luffy · Water Seven restand"
+    }
+  ]
+}

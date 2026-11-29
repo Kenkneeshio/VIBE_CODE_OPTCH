@@ -11,7 +11,7 @@ const defenseTable={};
 const decisions=[],games=[];const clean=x=>JSON.parse(JSON.stringify(x));
 for(const [game,setup] of manifest.games.entries()){
  const file=dir+"/"+game+".jsonl";if(!existsSync(file))continue;
- const deck=deckFor(setup.leader),m=createCatalogMatch(deck,deck,setup.seed,"coin");
+ const deck=deckFor(setup.leader),m=createCatalogMatch(deck,deck,setup.seed,"coin",manifest.optionsVersion ?? 1);
  let lastAttack, firstSeat;
  for(const line of readFileSync(file,"utf8").trim().split("\n").filter(Boolean)){
   const r=JSON.parse(line),view=m.observe();assert.equal(view.revision,r.revision);assert.equal(view.activePlayer,r.seat);
