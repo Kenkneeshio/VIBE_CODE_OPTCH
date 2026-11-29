@@ -64,6 +64,12 @@ controllers.forEach((select,i)=>{
   select.value=driver.value==="custom" ? localStorage.getItem("table-controller-"+i) || "human" : presetSeat(i);
   select.onchange=()=>{driver.value="custom";changed();};
 });
+fetch("/api/setup").then(r=>r.json()).then(({localAIVersion})=>{
+  if(!localAIVersion)return;
+  const label="Built-in game AI "+localAIVersion;
+  for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=label;
+  model.querySelector('option[value=""]').textContent=label;
+}).catch(()=>{});
 driver.onchange=()=>{
   if(driver.value==="codex" && !model.value) model.value="gpt-6-astra";
   localStorage.setItem("table-ai-model",model.value);

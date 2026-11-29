@@ -1,0 +1,86 @@
+import { readFileSync,statSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
+import {createHash} from "node:crypto";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import assert from "node:assert/strict";
+import { askDesktop } from "../codex-app-server.mjs";
+import { createCatalogMatch,catalogDeck } from "../catalog-game.mjs";
+import { readDeck } from "../deck-box.mjs";
+
+const load=p=>JSON.parse(readFileSync(p)),dir=".cache/random-rematch-10";
+mkdirSync(dir,{recursive:true});
+const schedule=load("data/training/random-rematch-10/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
+assert.equal(schedule.games.length,10);assert.equal(new Set(schedule.games.map(g=>g.seed)).size,10);
+assert.equal(schedule.model,"gpt-6.2-astra");
+const raw=readFileSync("data/local-action-policy.json");
+assert.equal(createHash("sha256").update(raw).digest("hex"),schedule.policySha256);
+const policy=JSON.parse(raw);
+const decks=schedule.decks.map(b=>catalogDeck(readDeck(b.text,cards,prints,ids)));
+const refs=decks.map(d=>Object.fromEntries([d.leader,...Object.keys(d.cards)].map(k=>{const c=cards[k];return [k,[d.cards[k]||1,c.name,c.cost,c.power,c.counter,c.traits,c.effect,c.trigger]]})));
+const write=(name,data)=>{const p=join(dir,name);writeFileSync(p+".tmp",JSON.stringify(data));renameSync(p+".tmp",p)};
+const atomicLog=(file,obj)=>appendFileSync(join(dir,file),JSON.stringify(obj)+"\n");
+const rows=file=>existsSync(join(dir,file))?readFileSync(join(dir,file),"utf8").trim().split("\n").filter(Boolean).map(x=>JSON.parse(x)):[];
+function compact(v){
+ const card=c=>[c.instanceId,c.cardNumber,c.cost,c.power,c.rested,c.don,c.statuses];
+ const player=p=>({leader:card(p.leader),board:p.board.map(card),stage:p.stage&&card(p.stage),hand:p.hand?.map(card),handCount:p.handCount,life:p.lifeCount,deck:p.deckCount,don:[p.activeDon,p.restedDon],trash:p.trash.map(c=>c.cardNumber),faceUpLife:p.faceUpLife});
+ return {turn:v.turn,phase:v.phase,self:player(v.self),opponent:player(v.opponent),prompt:v.prompt,
+ options:v.legalActions.map(a=>[a.summary,a.command])};
+}
+const dbin=process.env.CODEX_APP_RUNTIME_CLI_PATH || process.env.GAME_CODEX_BIN;
+if(!dbin)throw Error("Desktop Codex executable required.");
+async function ask(prompt,research=false){
+ const text=await askDesktop(dbin,schedule.model,prompt,tmpdir(),research);
+ return JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,""));
+}
+const lock=join(dir,"running.lock");
+const fd=openSync(lock,"wx");closeSync(fd);process.on("exit",()=>{try{unlinkSync(lock)}catch{}});
+const games=schedule.games.map((g,i)=>{
+ const deck=decks[i],m=createCatalogMatch(deck,deck,g.seed,"coin"),file=i+".jsonl";
+ let first;
+ for(const r of rows(file)){
+  const v=m.observe();if(!first && !m.snapshot().state.pregame)first=v.turnPlayer;assert.equal(r.revision,v.revision);
+  if(r.source===schedule.model){assert.deepEqual(JSON.parse(JSON.stringify(v.legalActions[r.index].command)),r.command);}
+  m.command(r.revision,r.command);
+ }
+ return {...g,m,file,i,first,v:m.observe(),seen:new Set()};
+});
+function record(g,v,source,command,index,reason){
+ atomicLog(g.file,{revision:v.revision,seat:v.activePlayer,source,version:schedule.version,command,index,reason,...(source===schedule.model?{view:v}:{})});
+ if(g.v.winner){
+  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.astraSeat?"Astra":"Local",winner:g.v.winner===g.astraSeat?"Astra":"Local",turn:g.v.turn}));
+ }
+}
+function prepare(g){
+ while(!g.v.winner){
+  const v=g.v;if(!g.first && !g.m.snapshot().state.pregame)g.first=v.turnPlayer;if(v.revision>=3000)throw Error("Game action limit "+g.i);
+  if(v.activePlayer===g.astraSeat && v.legalActions.length>1)return true;
+  if(v.activePlayer===g.astraSeat){
+   const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0);
+  }else{
+   g.v=g.m.bot(true,policy);record(g,v,"local",g.m.trace.at(-1).command);
+  }
+ }
+ return false;
+}
+async function advanceBatch(input){
+ const pending=input.filter(prepare);
+ if(!pending.length)return;
+ const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
+ const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping each game number to an object with index (chosen integer) and reason (one short sentence naming the immediate tactical objective). Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
+ const choices=await ask(prompt);
+ for(const g of pending){
+  const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
+  if(typeof answer?.reason!=="string" || !answer.reason.trim() || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
+  if(g.seen.has(index))throw Error("Model repeated rejected move at "+g.i+"/"+v.revision);
+  try {g.v=g.m.act(v.revision,a.actionId);}
+  catch(e){g.seen.add(index);atomicLog("rejections.jsonl",{game:g.i,revision:v.revision,index,error:e.message});continue;}
+  g.seen.clear();record(g,v,schedule.model,a.command,index,answer.reason.trim().slice(0,600));
+ }
+}
+
+while(games.some(g=>!g.v.winner)){
+ const outcomes=await Promise.allSettled([advanceBatch(games.slice(0,5)),advanceBatch(games.slice(5))]);
+ write("status.json", games.map(g=>({match:g.i+1,deck:schedule.decks[g.i].name,revision:g.v.revision,turn:g.v.turn,
+ first:g.first ? (g.first===g.astraSeat?"Astra":"Local") : null,winner:g.v.winner ? (g.v.winner===g.astraSeat?"Astra":"Local") : null})));
+ for(const outcome of outcomes)if(outcome.status==="rejected")throw outcome.reason;
+}

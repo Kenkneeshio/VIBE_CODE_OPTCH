@@ -1,0 +1,107 @@
+{
+  "version": "2026-11-28+#1",
+  "model": "gpt-6.2-astra",
+  "reasoning": "low",
+  "games": [
+    {
+      "match": 1,
+      "deck": "Nefeltari Vivi",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 1,
+      "turn": 5,
+      "actions": 129,
+      "astraChoices": 52
+    },
+    {
+      "match": 2,
+      "deck": "Yamato · Double Attack and Big Mom",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerLife": 0,
+      "turn": 4,
+      "actions": 76,
+      "astraChoices": 26
+    },
+    {
+      "match": 3,
+      "deck": "Boa Hancock",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 3,
+      "turn": 5,
+      "actions": 137,
+      "astraChoices": 66
+    },
+    {
+      "match": 4,
+      "deck": "Monkey D. Luffy · Water Seven restand",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerLife": 4,
+      "turn": 5,
+      "actions": 105,
+      "astraChoices": 43
+    },
+    {
+      "match": 5,
+      "deck": "Sanji · Straw Hat events",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 2,
+      "turn": 4,
+      "actions": 85,
+      "astraChoices": 33
+    },
+    {
+      "match": 6,
+      "deck": "Roronoa Zoro & Sanji · Bounce and restand",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 1,
+      "turn": 5,
+      "actions": 124,
+      "astraChoices": 54
+    },
+    {
+      "match": 7,
+      "deck": "Franky · Water Seven stages",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 2,
+      "turn": 6,
+      "actions": 133,
+      "astraChoices": 63
+    },
+    {
+      "match": 8,
+      "deck": "Spandam",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 3,
+      "turn": 5,
+      "actions": 120,
+      "astraChoices": 74
+    },
+    {
+      "match": 9,
+      "deck": "Nami",
+      "first": "Local",
+      "winner": "Astra",
+      "winnerLife": 3,
+      "turn": 5,
+      "actions": 161,
+      "astraChoices": 57
+    },
+    {
+      "match": 10,
+      "deck": "Vegapunk",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerLife": 3,
+      "turn": 4,
+      "actions": 92,
+      "astraChoices": 42
+    }
+  ]
+}

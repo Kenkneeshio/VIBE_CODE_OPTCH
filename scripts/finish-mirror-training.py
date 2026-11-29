@@ -40,7 +40,14 @@ def main():
         sum(row["wins"] for row in rows if row["split"] == split) > 100 for split in splits)
     write(Path("data/training/astra-mirror-holdout.json"), dict(**totals, approved=approved, rows=rows))
     if approved:
-        write(Path("data/local-action-policy.json"), candidate)
+        from datetime import date
+        output = Path("data/local-action-policy.json")
+        previous = read(output) or {}
+        prefix = date.today().isoformat() + "+#"
+        version = previous.get("version", "")
+        if {k:v for k,v in previous.items() if k != "version"} != candidate or not version:
+            number = int(version[len(prefix):]) + 1 if version.startswith(prefix) else 1
+            write(output, dict(candidate, version=prefix + str(number)))
     print(totals, "approved", approved, flush=True)
 
 if __name__ == "__main__":

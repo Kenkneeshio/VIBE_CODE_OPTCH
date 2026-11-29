@@ -24,6 +24,7 @@ import {
 } from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v5.mjs";
 
 const shippedRanker = JSON.parse(readFileSync(new URL("./data/local-action-policy.json", import.meta.url), "utf8"));
+export const localAIVersion = shippedRanker?.version ?? "unversioned";
 const cards = JSON.parse(
   readFileSync(new URL("./data/cards.json", import.meta.url)),
 );

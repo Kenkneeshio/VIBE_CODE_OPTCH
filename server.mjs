@@ -1,6 +1,6 @@
 import { lobbyFor, briefing, waiting, accept, lobbyView } from "./match-lobby.mjs";
 import { codexModels, chooseCodexMove, prepareCodex } from "./codex-opponent.mjs";
-import { createCatalogMatch, catalogDeck, coverage } from "./catalog-game.mjs";
+import { createCatalogMatch, catalogDeck, coverage, localAIVersion } from "./catalog-game.mjs";
 import { createTeamMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
 import { marked } from "marked";
@@ -269,6 +269,7 @@ const deckOptions = cachedJSON({
   printCodes: prints,
 });
 const setup = cachedJSON({
+  localAIVersion,
   decks,
   practiceArt,
   cards: Object.fromEntries(practiceIds.map((id) => [id, cards[id]])),
@@ -419,7 +420,7 @@ async function catalogMatchApi(req, res, path, a) {
         const trace=entry.table ? snap.tables[entry.table-1].trace : snap.trace;
         Object.assign(trace.at(-1),{controller,reason});
       }
-      await recordAction(tx,recording,{controller,reason,...(model?{reasoning:"low"}:{}),
+      await recordAction(tx,recording,{controller,reason,...(controller==="local-ai"?{version:localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
         source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
     }
     const encoded = JSON.stringify(snap);
