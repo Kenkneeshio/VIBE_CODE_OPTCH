@@ -1,0 +1,1079 @@
+[
+  {
+    "name": "Saint Gunko",
+    "leader": "OP18-060",
+    "specialist": [],
+    "generic": [],
+    "unprofiled": [
+      "OP18-060",
+      "OP18-064",
+      "OP18-083",
+      "OP18-084",
+      "OP18-085",
+      "OP18-088",
+      "OP18-095",
+      "OP18-096",
+      "OP18-097",
+      "OP18-119",
+      "OP18-065",
+      "OP13-089",
+      "OP18-093",
+      "OP13-096"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Franky",
+    "leader": "OP18-021",
+    "specialist": [
+      "OP18-021",
+      "OP18-075"
+    ],
+    "generic": [
+      "EB02-017",
+      "OP18-070",
+      "OP18-061",
+      "OP08-067",
+      "OP18-031",
+      "OP18-072",
+      "OP18-034",
+      "OP18-118",
+      "OP17-022",
+      "OP09-078",
+      "OP18-076",
+      "OP18-077",
+      "OP18-078"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "sunny-restand",
+        "partners": [
+          "OP18-075"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Spandam",
+    "leader": "OP18-079",
+    "specialist": [
+      "OP18-079",
+      "OP18-103",
+      "OP18-099",
+      "OP18-113"
+    ],
+    "generic": [
+      "OP13-113",
+      "OP18-105",
+      "OP18-110",
+      "OP17-109",
+      "OP18-109",
+      "EB04-058",
+      "OP18-100",
+      "OP16-119",
+      "OP18-116",
+      "OP18-115"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "cp-life",
+        "partners": [
+          "OP18-099",
+          "OP18-103",
+          "OP18-113"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Monkey D. Luffy",
+    "leader": "OP18-022",
+    "specialist": [
+      "OP18-022",
+      "OP18-036",
+      "OP18-118"
+    ],
+    "generic": [
+      "EB02-017",
+      "OP18-026",
+      "OP18-024",
+      "OP18-031",
+      "OP18-027",
+      "OP13-027",
+      "OP18-034",
+      "OP18-029",
+      "OP17-022",
+      "OP16-039",
+      "OP18-039",
+      "OP12-037",
+      "OP13-040"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "water-seven-restand",
+        "partners": [
+          "OP18-036",
+          "OP18-118"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Ms. All Sunday",
+    "leader": "OP18-041",
+    "specialist": [],
+    "generic": [
+      "OP16-054",
+      "OP16-056",
+      "EB05-028",
+      "OP18-046"
+    ],
+    "unprofiled": [
+      "OP18-041",
+      "OP09-056",
+      "OP18-054",
+      "OP16-055",
+      "OP18-047",
+      "OP18-051",
+      "OP18-053",
+      "OP16-045",
+      "OP18-049",
+      "OP18-050",
+      "OP18-052",
+      "OP18-048",
+      "OP18-059"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Karoo",
+    "leader": "OP18-001",
+    "specialist": [],
+    "generic": [
+      "OP13-012",
+      "OP18-004",
+      "OP18-010",
+      "EB03-024",
+      "OP18-008",
+      "OP18-013"
+    ],
+    "unprofiled": [
+      "OP18-001",
+      "OP18-002",
+      "OP18-011",
+      "OP18-003",
+      "OP18-043",
+      "EB02-001",
+      "OP18-009",
+      "OP15-052",
+      "EB02-022"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Nico Robin",
+    "leader": "EB05-010",
+    "specialist": [],
+    "generic": [
+      "EB05-050",
+      "OP13-113",
+      "OP17-109",
+      "OP18-031",
+      "OP17-114",
+      "OP18-029",
+      "OP18-118",
+      "OP17-022",
+      "OP17-112",
+      "OP14-118"
+    ],
+    "unprofiled": [
+      "EB05-010",
+      "OP09-106",
+      "OP17-023",
+      "EB04-018",
+      "EB05-052",
+      "OP18-030",
+      "EB05-055",
+      "EB05-016",
+      "OP14-108",
+      "OP13-031"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Rocks D. Xebec",
+    "leader": "OP17-039",
+    "specialist": [],
+    "generic": [
+      "OP17-054",
+      "EB05-028"
+    ],
+    "unprofiled": [
+      "OP17-039",
+      "OP08-051",
+      "OP17-050",
+      "OP17-045",
+      "OP17-052",
+      "OP17-046",
+      "OP17-042",
+      "OP17-044",
+      "OP17-049",
+      "OP17-040",
+      "OP17-048",
+      "OP17-118",
+      "OP17-055",
+      "OP17-056"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Yamato",
+    "leader": "OP06-022",
+    "specialist": [
+      "OP06-022"
+    ],
+    "generic": [
+      "OP17-107",
+      "OP17-109",
+      "OP17-111",
+      "OP12-112",
+      "OP15-113",
+      "OP17-102",
+      "ST28-003",
+      "EB03-057",
+      "EB04-058",
+      "OP17-106",
+      "OP17-114",
+      "OP17-110",
+      "OP17-022",
+      "OP17-112"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "yamato-double",
+        "partners": [],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Nefeltari Vivi",
+    "leader": "EB03-001",
+    "specialist": [
+      "EB03-001",
+      "OP18-006"
+    ],
+    "generic": [
+      "OP13-012",
+      "OP18-004",
+      "OP15-013",
+      "OP10-011",
+      "OP18-010",
+      "EB03-006",
+      "EB03-024",
+      "OP18-008",
+      "OP18-013",
+      "OP18-016",
+      "EB04-025",
+      "EB04-023",
+      "EB03-011",
+      "OP18-018"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "vivi-koza",
+        "partners": [
+          "OP18-006"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Nami",
+    "leader": "OP11-041",
+    "specialist": [
+      "OP11-041"
+    ],
+    "generic": [
+      "OP14-102",
+      "EB05-057",
+      "OP17-109",
+      "OP12-112",
+      "OP14-110",
+      "OP14-111",
+      "OP16-056",
+      "OP06-104",
+      "OP15-113",
+      "EB03-053",
+      "EB04-058",
+      "EB03-055",
+      "OP14-104",
+      "OP16-119",
+      "OP18-046"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "nami-defense",
+        "partners": [],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Sanji",
+    "leader": "OP12-041",
+    "specialist": [
+      "OP12-041",
+      "EB05-023"
+    ],
+    "generic": [
+      "OP12-070",
+      "EB05-031",
+      "EB03-031",
+      "OP07-064",
+      "OP15-078",
+      "OP13-076",
+      "OP09-078",
+      "OP12-079",
+      "EB04-029",
+      "EB05-039",
+      "OP12-060",
+      "EB04-041",
+      "OP11-061",
+      "OP06-058",
+      "OP18-045"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "sanji-events",
+        "partners": [
+          "EB05-023"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Monkey D. Luffy",
+    "leader": "ST10-002",
+    "specialist": [],
+    "generic": [
+      "OP15-078",
+      "OP09-078"
+    ],
+    "unprofiled": [
+      "ST10-002",
+      "OP01-016",
+      "EB05-033",
+      "ST21-003",
+      "OP05-067",
+      "OP17-074",
+      "ST18-001",
+      "EB01-061",
+      "EB04-007",
+      "P-107",
+      "OP05-119",
+      "OP07-076",
+      "ST31-005"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Vegapunk",
+    "leader": "OP07-097",
+    "specialist": [
+      "OP07-097",
+      "OP07-111",
+      "OP07-101"
+    ],
+    "generic": [
+      "EB05-050",
+      "EB04-053",
+      "OP13-102",
+      "OP07-100",
+      "EB03-058",
+      "EB02-056",
+      "OP07-098",
+      "EB04-058",
+      "OP07-105",
+      "EB05-060",
+      "OP07-117"
+    ],
+    "unprofiled": [
+      "P-118"
+    ],
+    "goals": [
+      {
+        "goal": "egghead-engine",
+        "partners": [
+          "OP07-111",
+          "OP07-101"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Buggy",
+    "leader": "OP09-042",
+    "specialist": [],
+    "generic": [
+      "OP16-056"
+    ],
+    "unprofiled": [
+      "OP09-042",
+      "OP09-056",
+      "OP17-050",
+      "OP18-051",
+      "ST25-002",
+      "ST25-005",
+      "ST25-004",
+      "ST25-001",
+      "OP09-048",
+      "ST33-004",
+      "P-084",
+      "ST25-003",
+      "EB05-021",
+      "OP09-051",
+      "OP09-057"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Boa Hancock",
+    "leader": "OP14-041",
+    "specialist": [
+      "OP14-041",
+      "OP14-107"
+    ],
+    "generic": [
+      "EB05-057",
+      "OP08-050",
+      "OP17-109",
+      "OP14-114",
+      "OP15-113",
+      "EB05-028",
+      "EB04-058",
+      "OP16-113",
+      "OP14-105",
+      "OP12-119",
+      "OP14-104",
+      "OP16-119",
+      "OP14-112",
+      "OP06-115",
+      "OP14-118",
+      "OP07-057",
+      "OP06-058"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "hancock-ko",
+        "partners": [
+          "OP14-107"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Gol D. Roger",
+    "leader": "OP13-003",
+    "specialist": [],
+    "generic": [
+      "OP13-076"
+    ],
+    "unprofiled": [
+      "OP13-003",
+      "OP13-065",
+      "OP13-072",
+      "OP13-068",
+      "OP13-071",
+      "OP17-074",
+      "OP13-063",
+      "OP13-067",
+      "ST23-001",
+      "EB04-007",
+      "OP16-003",
+      "P-107",
+      "OP09-004",
+      "OP13-075"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Imu",
+    "leader": "OP13-079",
+    "specialist": [],
+    "generic": [],
+    "unprofiled": [
+      "OP13-079",
+      "OP13-086",
+      "OP05-082",
+      "OP13-083",
+      "OP13-089",
+      "OP13-080",
+      "OP13-091",
+      "OP18-088",
+      "OP13-084",
+      "OP13-082",
+      "OP13-096",
+      "OP13-098",
+      "OP14-096",
+      "OP11-097",
+      "OP13-092",
+      "OP13-099"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Roronoa Zoro",
+    "leader": "OP12-020",
+    "specialist": [],
+    "generic": [
+      "OP12-034",
+      "ST12-003",
+      "OP15-023",
+      "ST32-002",
+      "ST32-003",
+      "OP12-037"
+    ],
+    "unprofiled": [
+      "OP12-020",
+      "OP12-028",
+      "ST32-005",
+      "OP13-037",
+      "OP12-026",
+      "PRB02-006",
+      "OP14-026",
+      "OP12-031",
+      "EB01-012",
+      "OP13-031",
+      "OP12-039"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Nefeltari Vivi · Alabasta Rush",
+    "leader": "EB03-001",
+    "specialist": [
+      "EB03-001",
+      "OP18-006"
+    ],
+    "generic": [
+      "OP13-012",
+      "OP18-004",
+      "OP15-013",
+      "OP10-011",
+      "OP18-010",
+      "EB03-006",
+      "EB03-024",
+      "OP18-008",
+      "OP18-013",
+      "OP18-016",
+      "EB04-025",
+      "EB04-023",
+      "EB03-011",
+      "OP18-018"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "vivi-koza",
+        "partners": [
+          "OP18-006"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Yamato · Wano revival",
+    "leader": "OP16-079",
+    "specialist": [],
+    "generic": [],
+    "unprofiled": [
+      "OP16-079",
+      "OP16-091",
+      "OP16-092",
+      "OP16-081",
+      "OP16-087",
+      "OP16-088",
+      "OP16-082",
+      "EB05-046",
+      "EB05-042",
+      "OP16-084",
+      "OP16-098",
+      "OP16-096",
+      "OP16-097",
+      "OP16-085",
+      "OP16-099"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Sanji · Straw Hat events",
+    "leader": "OP12-041",
+    "specialist": [
+      "OP12-041",
+      "EB05-023"
+    ],
+    "generic": [
+      "OP12-070",
+      "EB05-031",
+      "EB03-031",
+      "OP07-064",
+      "OP15-078",
+      "OP13-076",
+      "OP09-078",
+      "OP12-079",
+      "EB04-029",
+      "EB05-039",
+      "OP12-060",
+      "EB04-041",
+      "OP11-061",
+      "OP06-058",
+      "OP18-045"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "sanji-events",
+        "partners": [
+          "EB05-023"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Roronoa Zoro · Slash and restand",
+    "leader": "OP12-020",
+    "specialist": [],
+    "generic": [
+      "OP12-034",
+      "ST12-003",
+      "OP15-023",
+      "ST32-002",
+      "ST32-003",
+      "OP12-037"
+    ],
+    "unprofiled": [
+      "OP12-020",
+      "OP12-028",
+      "ST32-005",
+      "OP13-037",
+      "OP12-026",
+      "PRB02-006",
+      "OP14-026",
+      "OP12-031",
+      "EB01-012",
+      "OP13-031",
+      "OP12-039"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Roronoa Zoro & Sanji · Bounce and restand",
+    "leader": "ST12-001",
+    "specialist": [
+      "ST12-001"
+    ],
+    "generic": [
+      "OP12-034",
+      "OP06-033",
+      "OP16-054",
+      "ST33-003",
+      "EB02-026",
+      "OP17-054",
+      "ST12-003",
+      "OP10-045",
+      "OP15-023",
+      "OP10-030",
+      "OP12-023",
+      "ST32-002",
+      "OP13-118",
+      "ST32-003",
+      "OP17-038",
+      "OP12-037"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "bounce-restand",
+        "partners": [],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Sanji · Red Rush",
+    "leader": "PRB01-001",
+    "specialist": [],
+    "generic": [
+      "OP10-011"
+    ],
+    "unprofiled": [
+      "PRB01-001",
+      "OP10-005",
+      "OP17-004",
+      "EB01-003",
+      "OP11-012",
+      "OP15-009",
+      "OP17-009",
+      "PRB02-001",
+      "OP10-013",
+      "ST23-001",
+      "EB04-004",
+      "EB04-007",
+      "OP17-005",
+      "OP14-018"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Yamato · Double Attack and Big Mom",
+    "leader": "OP06-022",
+    "specialist": [
+      "OP06-022"
+    ],
+    "generic": [
+      "OP17-107",
+      "OP17-109",
+      "OP17-111",
+      "OP12-112",
+      "OP15-113",
+      "OP17-102",
+      "ST28-003",
+      "EB03-057",
+      "EB04-058",
+      "OP17-106",
+      "OP17-114",
+      "OP17-110",
+      "OP17-022",
+      "OP17-112"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "yamato-double",
+        "partners": [],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Gol D. Roger · Roger Pirates ramp",
+    "leader": "OP13-003",
+    "specialist": [],
+    "generic": [
+      "OP13-076"
+    ],
+    "unprofiled": [
+      "OP13-003",
+      "OP13-065",
+      "OP13-072",
+      "OP13-068",
+      "OP13-071",
+      "OP17-074",
+      "OP13-063",
+      "OP13-067",
+      "ST23-001",
+      "EB04-007",
+      "OP16-003",
+      "P-107",
+      "OP09-004",
+      "OP13-075"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Buggy · Mihawk and Cross Guild",
+    "leader": "OP09-042",
+    "specialist": [],
+    "generic": [
+      "OP16-056"
+    ],
+    "unprofiled": [
+      "OP09-042",
+      "OP09-056",
+      "OP17-050",
+      "OP18-051",
+      "ST25-002",
+      "ST25-005",
+      "ST25-004",
+      "ST25-001",
+      "OP09-048",
+      "ST33-004",
+      "P-084",
+      "ST25-003",
+      "EB05-021",
+      "OP09-051",
+      "OP09-057"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Monkey D. Luffy · Sanji and Roger ramp",
+    "leader": "OP11-040",
+    "specialist": [],
+    "generic": [
+      "OP16-056",
+      "EB05-028",
+      "OP07-064",
+      "OP18-046",
+      "OP09-078"
+    ],
+    "unprofiled": [
+      "OP11-040",
+      "OP13-043",
+      "ST18-001",
+      "OP17-074",
+      "EB01-061",
+      "OP11-054",
+      "P-107",
+      "OP06-119",
+      "OP17-065",
+      "OP11-080",
+      "OP08-076"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Monkey D. Luffy · Extra-turn Luffy",
+    "leader": "ST10-002",
+    "specialist": [],
+    "generic": [
+      "OP15-078",
+      "OP09-078"
+    ],
+    "unprofiled": [
+      "ST10-002",
+      "OP01-016",
+      "EB05-033",
+      "ST21-003",
+      "OP05-067",
+      "OP17-074",
+      "ST18-001",
+      "EB01-061",
+      "EB04-007",
+      "P-107",
+      "OP05-119",
+      "OP07-076",
+      "ST31-005"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Imu · Five Elders",
+    "leader": "OP13-079",
+    "specialist": [],
+    "generic": [],
+    "unprofiled": [
+      "OP13-079",
+      "OP13-086",
+      "OP05-082",
+      "OP13-083",
+      "OP13-089",
+      "OP13-080",
+      "OP13-091",
+      "OP18-088",
+      "OP13-084",
+      "OP13-082",
+      "OP13-096",
+      "OP13-098",
+      "OP14-096",
+      "OP11-097",
+      "OP13-099"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Karoo · Alabasta Duck Rush",
+    "leader": "OP18-001",
+    "specialist": [],
+    "generic": [
+      "OP13-012",
+      "OP18-004",
+      "OP18-010",
+      "EB03-024",
+      "OP18-008",
+      "OP18-013"
+    ],
+    "unprofiled": [
+      "OP18-001",
+      "OP18-002",
+      "OP18-011",
+      "OP18-003",
+      "OP18-043",
+      "EB02-001",
+      "OP18-009",
+      "OP15-052",
+      "EB02-022"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Saint Gunko · Holy Knights revival",
+    "leader": "OP18-060",
+    "specialist": [],
+    "generic": [],
+    "unprofiled": [
+      "OP18-060",
+      "OP18-064",
+      "OP18-083",
+      "OP18-084",
+      "OP18-085",
+      "OP18-088",
+      "OP18-095",
+      "OP18-096",
+      "OP18-097",
+      "OP18-119",
+      "OP18-065",
+      "OP13-089",
+      "OP18-093",
+      "OP13-096"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Franky · Water Seven stages",
+    "leader": "OP18-021",
+    "specialist": [
+      "OP18-021",
+      "OP18-075"
+    ],
+    "generic": [
+      "EB02-017",
+      "OP18-070",
+      "OP18-061",
+      "OP08-067",
+      "OP18-031",
+      "OP18-072",
+      "OP18-034",
+      "OP18-118",
+      "OP17-022",
+      "OP09-078",
+      "OP18-076",
+      "OP18-077",
+      "OP18-078"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "sunny-restand",
+        "partners": [
+          "OP18-075"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Monkey D. Luffy · Water Seven restand",
+    "leader": "OP18-022",
+    "specialist": [
+      "OP18-022",
+      "OP18-036",
+      "OP18-118"
+    ],
+    "generic": [
+      "EB02-017",
+      "OP18-026",
+      "OP18-024",
+      "OP18-031",
+      "OP18-027",
+      "OP13-027",
+      "OP18-034",
+      "OP18-029",
+      "OP17-022",
+      "OP16-039",
+      "OP18-039",
+      "OP12-037",
+      "OP13-040"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "water-seven-restand",
+        "partners": [
+          "OP18-036",
+          "OP18-118"
+        ],
+        "missing": []
+      }
+    ]
+  },
+  {
+    "name": "Ms. All Sunday · Baroque Works trades",
+    "leader": "OP18-041",
+    "specialist": [],
+    "generic": [
+      "OP16-054",
+      "OP16-056",
+      "EB05-028",
+      "OP18-046"
+    ],
+    "unprofiled": [
+      "OP18-041",
+      "OP09-056",
+      "OP18-054",
+      "OP16-055",
+      "OP18-047",
+      "OP18-051",
+      "OP18-053",
+      "OP16-045",
+      "OP18-049",
+      "OP18-050",
+      "OP18-052",
+      "OP18-048",
+      "OP18-059"
+    ],
+    "goals": []
+  },
+  {
+    "name": "Spandam · CP9 Life control",
+    "leader": "OP18-079",
+    "specialist": [
+      "OP18-079",
+      "OP18-103",
+      "OP18-099",
+      "OP18-113"
+    ],
+    "generic": [
+      "OP13-113",
+      "OP18-105",
+      "OP18-110",
+      "OP17-109",
+      "OP18-109",
+      "EB04-058",
+      "OP18-100",
+      "OP16-119",
+      "OP18-116",
+      "OP18-115"
+    ],
+    "unprofiled": [],
+    "goals": [
+      {
+        "goal": "cp-life",
+        "partners": [
+          "OP18-099",
+          "OP18-103",
+          "OP18-113"
+        ],
+        "missing": []
+      }
+    ]
+  }
+]

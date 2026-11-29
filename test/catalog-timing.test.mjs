@@ -293,7 +293,8 @@ test("Iceburg can keep two eligible Water Seven cards in one search", () => {
   const m = hydrate(snap);
   m.command(snap.revision, {type: "PLAY_CARD", cardInstanceId: p.hand[0].instanceId});
   const o = m.observe();
-  const pair = o.legalActions.find(a => a.command.keptCardInstanceIds?.length === 2);
+  const late = o.prompt.validTargets.slice(-2);
+  const pair = o.legalActions.find(a => JSON.stringify(a.command.keptCardInstanceIds) === JSON.stringify(late));
   assert.ok(pair, JSON.stringify(o.prompt));
   const before = o.self.handCount;
   m.act(o.revision, pair.actionId);

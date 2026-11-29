@@ -1,11 +1,12 @@
+import {planNextDraw} from "./opai-next-draw.mjs";
 import {deckDestinations} from "./public/deck-destinations.mjs";
 import {checkPlayerCommand} from "./player-command-rules.mjs";
-import {planPressure} from "./opai-pressure-plan.mjs";
+import {attackBeforeReplacement,planPressure} from "./opai-pressure-plan.mjs";
 import {planCounters} from "./opai-counter-plan.mjs";
 import {promptPreference} from "./opai-prompt-policy.mjs";
-import {expandTargets} from "./opai-prompt-options.mjs";
+import {expandTargets,subsets} from "./opai-prompt-options.mjs";
 import {attackBudget} from "./opai-attack-budget.mjs";
-import {cardGoalMove} from "./opai-card-goals.mjs";
+import {cardGoalMove,planOpening} from "./opai-card-goals.mjs";
 import {strategicMove} from "./opai-strategy.mjs";
 import { chooseMain } from "./local-main-policy.mjs";
 import { tacticalChoice } from "./local-tactics.mjs";
@@ -255,6 +256,15 @@ function promptMoves(o, optionsVersion) {
             selections.push([picks[a], picks[b]]);
       }
       selections.push([]);
+      if(optionsVersion>=2){
+        for(let count=3; count<=Math.min(o.maxKeep??1,picks.length);count++){
+          for(const group of subsets(picks,count)){
+            if(selections.length>=256)break;
+            selections.push(group);
+          }
+          if(selections.length>=256)break;
+        }
+      }
       return destinations.flatMap(destination => selections.map(kept => [
         {
           type: "ARRANGE_TOP_CARDS",
@@ -635,7 +645,7 @@ export function hydrate(snapshot, preparedDb) {
     let strategy;
     if(ranker?.strategy && choices.length>1){
       const view=observe();
-      strategy=(ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0])) || strategicMove(view,choices[0][0]);
+      strategy=(ranker.openingPlan && planOpening(view,cards)) || (ranker.attackBeforeReplacement && attackBeforeReplacement(view,choices[0][0])) || (ranker.counterPlan && planCounters(view,state.turn.battle,choices[0][0])) || (ranker.pressurePlan && planPressure(view,choices[0][0])) || (ranker.attackBudget && attackBudget(view,choices[0][0])) || (ranker.cardGoals && cardGoalMove(view,choices[0][0])) || strategicMove(view,choices[0][0]);
       if(strategy){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(strategy.action.command));
         if(index>0)choices.unshift(...choices.splice(index,1));
@@ -649,6 +659,13 @@ export function hydrate(snapshot, preparedDb) {
           choices.unshift(...choices.splice(index,1));
           strategy={action:preferred,goalId:"rank-prompt-options",goal:"Prefer this target or search result using visible card roles, available copies, and the effect being resolved."};
         }
+      }
+    }
+    if(ranker?.nextDraw && choices[0]?.[0].type==="ARRANGE_TOP_CARDS"){
+      const ordered=planNextDraw(observe(),choices[0][0],cards);
+      if(ordered){
+        choices.unshift([ordered,"Order the next draws"]);
+        strategy={action:{command:ordered},goalId:"plan-next-draw",goal:"Put a playable card with defensive value or a new hand role near the top."};
       }
     }
     let reason;

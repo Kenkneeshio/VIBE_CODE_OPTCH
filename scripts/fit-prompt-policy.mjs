@@ -1,13 +1,14 @@
+import {matchupFold,supervisedChoice} from "./opai-training-split.mjs";
 import {readFileSync,writeFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {promptFeatures} from "../opai-prompt-policy.mjs";
 const load=p=>JSON.parse(readFileSync(p)),cards=load("data/cards.json"),samples=[];
 const files=["astra-mirror-30.jsonl.gz","random-rematch-10/decisions.jsonl.gz","opai-astra-10-v2/decisions.jsonl.gz"];
-for(const [fileIndex,file] of files.entries()){
+for(const file of files){
  const rows=gunzipSync(readFileSync("data/training/"+file)).toString().trim().split("\n").map(JSON.parse);
  for(const r of rows){
-  if(!r.view || !promptFeatures(r.view,r.command,cards))continue;
-  samples.push({fold:((r.game??r.match-1)+fileIndex)%5,options:r.view.legalActions.map(a=>promptFeatures(r.view,a.command,cards)),index:r.index});
+  if(!supervisedChoice(r) || !promptFeatures(r.view,r.command,cards))continue;
+  samples.push({fold:matchupFold(r.view.self.leader.cardNumber,r.view.opponent.leader.cardNumber),options:r.view.legalActions.map(a=>promptFeatures(r.view,a.command,cards)),index:r.index});
  }
 }
 function fit(data){
@@ -30,5 +31,5 @@ for(let fold=0;fold<5;fold++){
  }
 }
 const base=load("data/local-action-policy.json");
-writeFileSync(process.argv[2],JSON.stringify({...base,promptWeights:fit(samples),version:"2026-11-28+#5"}));
+writeFileSync(process.argv[2],JSON.stringify({...base,promptWeights:fit(samples),version:process.argv[3]??base.version}));
 console.log({positions:samples.length,first,correct});

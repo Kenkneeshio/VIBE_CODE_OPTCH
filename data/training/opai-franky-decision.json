@@ -1,0 +1,122 @@
+{
+  "policy": "2026-11-28+#6",
+  "fixture": {
+    "archive": "astra-mirror-30",
+    "game": 1,
+    "seed": "astra-mirror/OP18-021/1",
+    "revision": 114,
+    "recorded": {
+      "type": "ACTIVATE_EFFECT",
+      "cardInstanceId": "card_0000004b",
+      "effectId": "activate_set_straw_hat_active"
+    },
+    "current": {
+      "revision": 114,
+      "turn": 5,
+      "player": "p2",
+      "action": "ACTIVATE_EFFECT",
+      "command": {
+        "type": "ACTIVATE_EFFECT",
+        "cardInstanceId": "card_0000004b",
+        "effectId": "activate_set_straw_hat_active"
+      },
+      "reason": "Highest-priority valid move under the current OPAI policy.",
+      "shortTerm": "Activate Thousand Sunny",
+      "longTerm": "No separate long-term plan was evaluated for this move."
+    }
+  },
+  "search": {
+    "nodes": 3,
+    "lines": [
+      {
+        "path": [
+          {
+            "type": "ACTIVATE_EFFECT",
+            "cardInstanceId": "card_0000001g",
+            "effectId": "activate_play_stage"
+          }
+        ],
+        "win": false,
+        "attackMargin": null,
+        "activeDon": 0,
+        "phase": "SELECT_TARGET"
+      },
+      {
+        "path": [
+          {
+            "type": "ACTIVATE_EFFECT",
+            "cardInstanceId": "card_0000004b",
+            "effectId": "activate_set_straw_hat_active"
+          }
+        ],
+        "win": false,
+        "attackMargin": null,
+        "activeDon": 0,
+        "phase": "OPTIONAL_EFFECT"
+      },
+      {
+        "path": [
+          {
+            "type": "ADVANCE_PHASE"
+          }
+        ],
+        "win": false,
+        "attackMargin": null,
+        "activeDon": 0,
+        "phase": "MAIN"
+      }
+    ]
+  },
+  "branches": [
+    {
+      "command": {
+        "type": "ACTIVATE_EFFECT",
+        "cardInstanceId": "card_0000001g",
+        "effectId": "activate_play_stage"
+      },
+      "nextSeat": "p2",
+      "phase": "SELECT_TARGET",
+      "activeDon": 0,
+      "leaderAttacksAvailableNow": [],
+      "liveAttacksNow": 0
+    },
+    {
+      "command": {
+        "type": "ACTIVATE_EFFECT",
+        "cardInstanceId": "card_0000004b",
+        "effectId": "activate_set_straw_hat_active"
+      },
+      "nextSeat": "p2",
+      "phase": "OPTIONAL_EFFECT",
+      "activeDon": 0,
+      "leaderAttacksAvailableNow": [],
+      "liveAttacksNow": 0
+    },
+    {
+      "command": {
+        "type": "ADVANCE_PHASE"
+      },
+      "nextSeat": "p1",
+      "phase": "MAIN",
+      "activeDon": 0,
+      "leaderAttacksAvailableNow": [],
+      "liveAttacksNow": 0
+    }
+  ],
+  "latency": {
+    "scope": "One recorded Franky main-phase decision, 100 warmed local samples",
+    "hardware": "AMD Ryzen 7 7800X3D 8-Core Processor           ",
+    "runtime": "v24.12.0",
+    "branching": 3,
+    "p50ms": 1.666400000000067,
+    "p95ms": 2.6468999999999596,
+    "maxMs": 3.2554999999999836
+  },
+  "sha256": {
+    "data/local-action-policy.json": "666882eb8d84a97d41921883e7af5c4ac8fefd45607fd6f56132155db5905c24",
+    "data/cards.json": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+    "data/opai-card-strategy.json": "9f09714dcef0cfb013dc1dd9b6d841ee3d45ddb1be9cec80449aa71bc6bb3ae7",
+    "data/training/astra-mirror-30.jsonl.gz": "a41e9621ee7bd0f2ebf6ef78569f470e834d9983dcc7ee1d8df3206f839489e4",
+    "scripts/astra-mirror-30.json": "a0352f5d32b35dfd50e66767f5da3a394cbaf0d6b758c1b06fcc452209801f5e"
+  }
+}

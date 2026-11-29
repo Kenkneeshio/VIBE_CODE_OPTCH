@@ -42,6 +42,17 @@ export function planPressure(view,planned){
   // can use the opponent's revealed response.
   live.sort((a,b)=>a.spend-b.spend || a.gap-b.gap);
   const first=live[0], action=first.spend?first.attach:first.attack;
-  return {action,goalId:"compare-attack-lines",goal:"Project "+live.length+" live Leader attacks using "+line.used+
+  const attacks=live.map(c=>({attacker:c.card.instanceId,power:c.card.power+1000*c.spend,
+    counterNeeded:1000*(Math.floor((c.gap+1000*c.spend)/1000)+1)}));
+  return {action,attacks,goalId:"compare-attack-lines",goal:"Project "+live.length+" live Leader attacks ("+
+    attacks.map(a=>a.power+" power, +"+a.counterNeeded+" Counter needed").join("; ")+") using "+line.used+
     " of "+budget+" active DON!!. Reassess after the opponent responds."};
+}
+export function attackBeforeReplacement(view,planned){
+  if(planned.type!=="PLAY_CARD" || !Number.isInteger(planned.position) || view.self.board.length!==5)return;
+  const leaving=view.self.board[planned.position];
+  const attack=view.legalActions.find(a=>a.command.type==="DECLARE_ATTACK" &&
+    a.command.attackerInstanceId===leaving.instanceId && a.command.targetInstanceId===view.opponent.leader.instanceId);
+  if(!attack || leaving.power<view.opponent.leader.power)return;
+  return {action:attack,goalId:"attack-before-replacement",goal:"Use the outgoing Character's live Leader attack before spending its slot."};
 }

@@ -162,3 +162,19 @@ These are development tasks for the deterministic player. Some extend existing b
 - [Current conditional card goals](opai-card-goals.mjs) and [card profiles](data/opai-card-strategy.json)
 - [Attack budget replay audit](data/training/opai-attack-budget-audit.json)
 - [Duel and Store 2-on-2 mechanics](RULES-AND-MECHANICS.md)
+
+## Acceptance evidence for 2026-11-28+#6
+
+| Goals | Exercised behavior | Evidence |
+|---|---|---|
+| 1, 2 | Restore Franky's revision 114, execute all three choices independently, reverse their order and verify the original snapshot byte-for-byte. | [Recorded decision](data/training/opai-franky-decision.json), [tests](test/opai-roadmap.test.mjs) |
+| 4, 5 | Separate unlisted, pruned, low-ranked and illegal moves on a placement fixture. Reverse the hidden opposing hand in the Franky fixture and compare the decision trace. | [Branch evaluator](scripts/compare-opai-branches.mjs), [tests](test/opai-roadmap.test.mjs) |
+| 7, 10 | Exclude forced actions from fitting and hold out leader matchups together across all revisions, archives and seats. | [Fitting splits](scripts/opai-training-split.mjs), [tests](test/opai-roadmap.test.mjs) |
+| 8, 41 | Resolve a 7,000 attack against 5,000 using either equivalent Counter copy. +2,000 takes damage and +3,000 prevents damage. | [Battle tests](test/opai-roadmap.test.mjs) |
+| 11, 14, 15 | Generate all six ordinary target pairs, keep the last two eligible Iceburg hits and verify that two legal deck orders produce different draws. | [Pairs](test/opai-planning.test.mjs), [Iceburg](test/catalog-timing.test.mjs), [draws](test/opai-roadmap.test.mjs) |
+| 31, 32, 34 | Fund a second attacker, compute each Counter threshold and attack before replacing a ready Character. | [Tactical tests](test/opai-roadmap.test.mjs) |
+| 60, 62 | Account for every card in the 37 lists and choose opposite mulligans on equal-cost hands. | [Coverage](data/training/opai-deck-strategy-coverage.json), [tests](test/opai-roadmap.test.mjs) |
+
+These checks cover specific fixtures. Multi-decision search through the opponent's replies remains open. The latency sample covers one recorded decision. The recorded Franky position still produces the historical choice.
+
+The [local comparison](data/training/opai-v6-validation.json) used both seats per seed. To reproduce it, extract the baseline policy from commit 9d460ca. Set OP_SIM_BASELINE_POLICY to that file, OP_SIM_EVAL_POLICY to data/local-action-policy.json and OP_SIM_EVAL_DECKS to all37. Run `node scripts/check-mirror-ranker.mjs 0 1 roadmap6-final`.

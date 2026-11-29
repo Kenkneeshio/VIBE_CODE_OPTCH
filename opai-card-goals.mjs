@@ -1,3 +1,4 @@
+import {openingDecision} from "./opai-opening.mjs";
 import {readFileSync} from "node:fs";
 const metadata=JSON.parse(readFileSync(new URL("./data/opai-card-strategy.json",import.meta.url)));
 const goals=new Map(metadata.goals.map(g=>[g.id,g]));
@@ -61,3 +62,5 @@ export function cardGoalMove(view,planned){
     if(goal==="sanji-events" && c.cardNumber==="EB05-023" && self.hand.filter(x=>info(x)?.kind==="EVENT").length>=2)return choice(goal,move);
   }
 }
+
+export const planOpening=(view,catalog)=>openingDecision(view,catalog,metadata.goals);
