@@ -38,3 +38,5 @@ Only after offline fixtures pass, compare a frozen candidate against the previou
 - [Late-game DON!! replay audit](data/training/opai-attack-budget-audit.json)
 - [Current card goals](data/opai-card-strategy.json)
 - [Implemented duel and team rules](RULES-AND-MECHANICS.md)
+
+[100 implementation goals with offline acceptance checks](OPAI-100-GOALS.md)
