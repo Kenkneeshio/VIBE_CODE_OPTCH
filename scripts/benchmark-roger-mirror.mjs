@@ -3,12 +3,13 @@ import {gunzipSync} from "node:zlib";
 import {catalogDeck,createCatalogMatch} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 const [split,count,offset="0",stride="1"]=process.argv.slice(2),n=Number(count),start=Number(offset),step=Number(stride);
-if(!["development","final","confirmation","turn-plan","turn-plan-confirmation"].includes(split)||!Number.isInteger(n)||n<1||n>500 || !Number.isInteger(start) || !Number.isInteger(step) || start<0 || start>=step)throw Error("Supply development/final and 1–300 seed pairs.");
+if(!["development","final","confirmation","turn-plan","turn-plan-confirmation","resource-plan"].includes(split)||!Number.isInteger(n)||n<1||n>500 || !Number.isInteger(start) || !Number.isInteger(step) || start<0 || start>=step)throw Error("Supply development/final and 1–300 seed pairs.");
 const read=p=>JSON.parse(readFileSync(p)),cards=read("data/cards.json"),prints=read("data/oppp-print-codes.json");
 const ids=new Set(Object.keys(cards)),parse=d=>catalogDeck(readDeck(d.text,cards,prints,ids));
 const deck=parse(read("public/preloaded-decks.json").find(d=>d.leader==="OP13-003"));
 const policy=v=>JSON.parse(gunzipSync(readFileSync("data/policies/Opai20261129v6."+v+".json.gz")));
-const [base,candidate]=split.startsWith("turn-plan")?[policy(5),read("data/local-action-policy.json")]:[4,5].map(policy),games=[];
+const datedPolicy=minor=>JSON.parse(gunzipSync(readFileSync("data/policies/Opai20261130v6."+minor+".json.gz")));
+const [base,candidate]=split==="resource-plan"?[6,7].map(datedPolicy):split.startsWith("turn-plan")?[policy(5),datedPolicy(6)]:[4,5].map(policy),games=[];
 for(let i=start;!process.env.ROGER_MERGE && i<n;i+=step)for(const seat of ["p1","p2"]){
   const seed="roger64-65/"+split+"/"+i,m=createCatalogMatch(deck,deck,seed,"p1");
   let v=m.observe(),moves=0;

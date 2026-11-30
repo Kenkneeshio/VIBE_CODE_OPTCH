@@ -106,3 +106,48 @@ export function rogerMirrorMove(v,planned,battle,enemyHand,planTurns=false){
     .sort((a,b)=>b.score-a.score || a.card.cost-b.card.cost);
   if(options[0]?.score>=3)return result(options[0].action,"roger-ramp","Develop a mirror ramp Character toward ten DON!! while pricing the defensive DON!! reserve.");
 }
+export function rogerResourceMove(v,planned,battle){
+  const {self,opponent,legalActions}=v;
+  const pick=(action,goalId,goal)=>action && {action,goalId,goal};
+  const find=type=>legalActions.find(a=>a.command.type===type);
+  if(v.prompt){
+    const effect=v.prompt.effectDescription??"";
+    if(self.donDeckCount>0 && /add up to 1 DON!! card/i.test(effect) && /from your DON!! deck/i.test(effect))
+      return pick(legalActions.find(a=>a.command.choiceId==="choose-value:1"),"roger-accept-ramp","Resolve the offered rested DON!! gain.");
+    return;
+  }
+  if(battle){
+    if(v.battleStep==="BLOCK_STEP" && battle.attackerPower<battle.defenderPower)
+      return pick(find("PASS"),"roger-keep-blocker","The attack already misses. Keep the Blocker active.");
+    const gap=battle.attackerPower-battle.defenderPower;
+    if(v.battleStep==="COUNTER_STEP" && battle.targetInstanceId===self.leader.instanceId && gap>=0 && gap<3000 &&
+       self.lifeCount<=3 && !self.hand.some(c=>c.counter>gap)){
+      const event=legalActions.find(a=>a.command.type==="USE_COUNTER_EVENT" && a.command.counterTargetInstanceId===self.leader.instanceId &&
+        self.hand.some(c=>c.instanceId===a.command.cardInstanceId && c.cardNumber==="OP13-075"));
+      return pick(event,"roger-counter-efficiency","Spend one Counter Event to defend without combining multiple cards.");
+    }
+    return;
+  }
+  const play=id=>legalActions.find(a=>a.command.type==="PLAY_CARD" && a.command.position===undefined &&
+    self.hand.some(c=>c.instanceId===a.command.cardInstanceId && c.cardNumber===id));
+  const scrap=play("OP13-075");
+  const attached=[self.leader,...self.board].some(c=>c.don>0);
+  if(scrap && planned.cardInstanceId===scrap.command.cardInstanceId && planned.type==="PLAY_CARD" &&
+     (!attached || self.activeDon<2 || !self.donDeckCount)){
+    // Only end if all other available plays or attacks lack immediate value.
+    const productive=legalActions.some(a=>a.command.type==="PLAY_CARD" && a.command.cardInstanceId!==planned.cardInstanceId && self.activeDon>1 ||
+      a.command.type==="DECLARE_ATTACK" && [self.leader,...self.board].some(c=>c.instanceId===a.command.attackerInstanceId && c.power>=opponent.leader.power));
+    if(!productive)return pick(find("ADVANCE_PHASE"),"roger-hold-scrap","Keep Scrap and an active DON!! for the Counter step.");
+  }
+  if(scrap && attached && self.activeDon===2 && self.donDeckCount>2 && !self.board.length)
+    return pick(scrap,"roger-scrap-ramp","Use both available DON!! to accelerate development before attacking.");
+  if(attached && self.donDeckCount>2 && self.board.length<5 && play("OP13-063") && planned.type==="PLAY_CARD" &&
+     self.hand.some(c=>c.instanceId===planned.cardInstanceId && c.cardNumber==="OP13-068"))
+    return pick(play("OP13-063"),"roger-ramp-blocker","Choose the ramp Character that also provides a Blocker.");
+  if(planned.type==="DECLARE_ATTACK" && opponent.lifeCount>=2 && self.board.some(c=>c.cardNumber==="OP16-003") &&
+     self.leader.power>=opponent.leader.power){
+    const attack=legalActions.find(a=>a.command.type==="DECLARE_ATTACK" && a.command.attackerInstanceId===self.leader.instanceId &&
+      a.command.targetInstanceId===opponent.leader.instanceId);
+    return pick(attack,"roger-pressure-first","Threaten two Life with Roger before committing another attacker.");
+  }
+}
