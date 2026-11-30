@@ -451,7 +451,7 @@ async function catalogMatchApi(req, res, path, a) {
         if(action==="ready") accept(lobby,a.seat,plan);
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
         else if (modelAction) m.act(a.revision, modelAction.actionId);
-        else if (action === "bot") m.bot(true,undefined,true);
+        else if (action === "bot") m.bot(true,undefined,true,a.openHand!==false,a.deckOrder!==false,a.knownLife!==false);
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
       }

@@ -20,7 +20,7 @@ export function batchConfig(input,allowModel=Boolean(process.env.GAME_CODEX_BIN)
   const seats=input.seats.map((s,i)=>{
     if(!s || !(engineVersions.includes(s.version) || (allowModel && s.version===modelId)))throw Error("Unknown engine at seat "+(i+1));
     const deck=catalogDeck(readDeck(s.text,cards,prints,ids));
-    return {name:String(s.name||deck.leader).slice(0,200),text:s.text,version:s.version,deck};
+    return {name:String(s.name||deck.leader).slice(0,200),text:s.text,version:s.version,openHand:s.version!==modelId && s.openHand!==false,deckOrder:s.version!==modelId && s.deckOrder!==false,knownLife:s.version!==modelId && s.knownLife!==false,deck};
   });
   if(input.format==="2v2")createTeamMatch(...seats.map(s=>s.deck),"validate-batch",1,true);
   return {format:input.format,seed:input.seed.trim(),rounds:input.rounds,first:input.first,seats};
@@ -50,13 +50,13 @@ export async function runRound(config,round,record,{prepare=prepareCodex,choose=
     if(seats[index].version===modelId){
       decision=await choose(modelId,view,briefing(lobby,actor));
       match.act(view.revision,decision.actionId);next=match.observe();
-    }else next=match.bot(true,rankers[index],true);
+    }else next=match.bot(true,rankers[index],true,seats[index].openHand,seats[index].deckOrder,seats[index].knownLife);
     const state=team?match.snapshot().tables[table-1]:match.snapshot();
     const entry=state.trace.at(-1);
     const action=view.legalActions.find(a=>JSON.stringify(a.command)===JSON.stringify(entry.command));
     const board=state.state.players.map(p=>({life:p.life.length,hand:p.hand.length,characters:p.characters.filter(Boolean).length,deck:p.deck.length}));
     record({round,seed,table,revision:view.revision,turn:view.turn,phase:view.phase,actor,version:seats[index].version,
-      deck:seats[index].name,options:view.legalActions.length,summary:action?.summary??entry.action,
+      deck:seats[index].name,openHand:seats[index].openHand,deckOrder:seats[index].deckOrder,knownLife:seats[index].knownLife,options:view.legalActions.length,summary:action?.summary??entry.action,
       command:entry.command,reason:decision?.reason??entry.reason,shortTerm:decision?.shortTerm??entry.shortTerm,longTerm:decision?.longTerm??entry.longTerm,goal:entry.goalId,board});
     last.set(table,{table,first:started[table],turns:state.state.turn.number,board,winner:state.state.winner==null?null:labels[(table-1)*2+state.state.winner]});
     view=next;moves++;

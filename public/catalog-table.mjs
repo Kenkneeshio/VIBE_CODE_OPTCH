@@ -47,7 +47,7 @@ const modelFor = seat => controller(seat).value.startsWith("gpt-") ? controller(
 const computerSeat = seat => !["human","external"].includes(controller(seat).value);
 const driver = el("driver");
 driver.value = localStorage.getItem("catalog-seat-control") || "all";
-const options = [["human","Human"],["builtin","OPAI"],["external","External API"],
+const options = [["human","Human"],["builtin","OPAI · hands, decks and Life"],["fair-local","OPAI · standard visibility"],["life-only","OPAI · both Life piles"],["open-hand","OPAI · opposing hand"],["deck-order","OPAI · both deck orders"],["external","External API"],
   ...Array.from(model.options).filter(o=>o.value).map(o=>[o.value,o.text])];
 function presetSeat(index) {
   if(driver.value==="all" || (driver.value==="first" && index===0)) return "human";
@@ -67,7 +67,7 @@ controllers.forEach((select,i)=>{
 });
 fetch("/api/setup").then(r=>r.json()).then(({localAIVersion})=>{
   if(!localAIVersion)return;
-  const label=localAIVersion;
+  const label=localAIVersion+" · hands, decks and Life";
   for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=label;
   model.querySelector('option[value=""]').textContent=label;
 }).catch(()=>{});
@@ -485,6 +485,10 @@ async function move(action, payload, auto = false) {
   if (!auto) pause();
   busy = true;
   try {
+    if(action==="bot"){
+      const mode=controller(obs.activePlayer).value;
+      payload={...payload,openHand:["open-hand","builtin"].includes(mode),deckOrder:["deck-order","builtin"].includes(mode),knownLife:["life-only","builtin"].includes(mode)};
+    }
     if (action === "bot" && modelFor(obs.activePlayer)) {
       payload = {...payload, model:modelFor(obs.activePlayer)};
       el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + controller(obs.activePlayer).selectedOptions[0].text;

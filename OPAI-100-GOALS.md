@@ -198,3 +198,11 @@ New snapshots pin the OPAI policy version, and archived parameter files restore 
 ## Opai20261128v6.3 verification
 
 The coin winner now uses both submitted deck lists to compare first and second player resource curves. The pressure planner bounds possible opposing symbol Counters by publicly remaining copies and hand size. Saved new games retain the submitted lists. The [paired validation](data/training/opai-v6.3-validation.json) covers both seats across 37 lists. [Acceptance tests](test/opai-roadmap.test.mjs) cover goals 57 and 61 with identical-situation comparisons for spent Counters, Event affordability and opposite opening curves.
+
+## General OPAI information and Counter goals
+
+Opai20261129v6.4 uses both hand contents, current main-deck orders and Life piles by default. The normal game coordinator remains the final arbiter of every action. Developer batches can disable each information source independently. Astra continues to receive only its acting-seat observation plus the submitted lists. In team games local OPAI reads the two players at its own table.
+
+The general planner looks up reachable combo partners, printed named enablers, Blockers and On K.O. punishments in both lists. It considers taking a survivable Life hit, denying a useful opposing Trigger, searching a known top-deck window and splitting pressure over two Leader attacks. Search and damage forecasts cover explicit card patterns. A complex Counter Event outside the supported subset cancels the exact-hand attack forecast.
+
+Bandai's Counter and Damage steps establish the equality threshold and require payment for each Event. The choice to count individual defensive cards across multiple attacks is informed by senzubeaned's Whitebeard tournament guide. [Bandai comprehensive rules](https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf) · [Player strategy guide](https://onepiecetopdecks.com/en-eb1-senzubeaned-how-to-win-with-eb01-whitebeard/)

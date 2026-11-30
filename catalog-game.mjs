@@ -1,3 +1,5 @@
+import {deckOrderMove} from "./opai-deck-order.mjs";
+import {openHandMove,profileFor,lifeCounterplay} from "./opai-open-hand.mjs";
 import {turnOrder,possibleCounterCards} from "./opai-open-list.mjs";
 import {savedPolicy} from "./opai-policy-archive.mjs";
 import {compareBattleReplies} from "./opai-battle-replies.mjs";
@@ -303,6 +305,7 @@ export function hydrate(snapshot, preparedDb) {
   let { state, revision, trace, ids } = snapshot;
   const optionsVersion=snapshot.optionsVersion ?? 1;
   const openLists=snapshot.openLists;
+  let strategyProfiles;
   const matchPolicy=savedPolicy(snapshot.policyVersion,shippedRanker);
   const db =
     preparedDb ?? new Map(ids.map((id) => [id, { ...definitions.get(id) }]));
@@ -565,7 +568,7 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command);
     return observe();
   }
-  function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false) {
+  function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true) {
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -724,6 +727,37 @@ export function hydrate(snapshot, preparedDb) {
         strategy={action:{command:choices[0][0]},goalId:terminal.goalId,goal:terminal.goal};
       }
     }
+    if((openHand || (ranker?.cardGoals && state.pendingPrompt?.options.promptType==="ARRANGE_TOP_CARDS")) && choices.length>1){
+      const v=observe();
+      if(v.prompt?.promptType==="ARRANGE_TOP_CARDS" || (!v.prompt && !v.battleStep && (v.opponent.lifeCount<=2 || choices[0][0].type==="DECLARE_ATTACK"))){
+        strategyProfiles??=[0,1].map(n=>profileFor(openLists?.[n],cards));
+        const i=seat(),profiles=[strategyProfiles[i],strategyProfiles[1-i]];
+        const opposingHand=v.prompt?[]:state.players[1-i].hand.map(card);
+        const suggestion=openHandMove(v,choices[0][0],opposingHand,profiles,id=>db.get(id)?.effectSchema);
+        if(suggestion){
+          const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(suggestion.action.command));
+          if(index>=0){choices.unshift(...choices.splice(index,1));strategy=suggestion;}
+        }
+      }
+    }
+    if(deckOrder && choices.length>1 && !state.pendingPrompt && !state.turn.battleSubPhase && strategy?.goalId!=="verified-draw-win"){
+      strategyProfiles??=[0,1].map(n=>profileFor(openLists?.[n],cards));
+      const i=seat(),suggestion=deckOrderMove(observe(),choices[0][0],me.deck,state.players[1-i].deck,
+        [strategyProfiles[i],strategyProfiles[1-i]],cards,id=>db.get(id)?.effectSchema);
+      if(suggestion){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(suggestion.action.command));
+        if(index>=0){choices.unshift(...choices.splice(index,1));strategy=suggestion;}
+      }
+    }
+    if(knownLife && choices.length>1 && !state.pendingPrompt && ["DECLARE_ATTACK","DECLARE_BLOCKER","USE_COUNTER","USE_COUNTER_EVENT"].includes(choices[0][0].type)){
+      strategyProfiles??=[0,1].map(n=>profileFor(openLists?.[n],cards));
+      const i=seat(),line=lifeCounterplay(observe(),choices[0][0],state.turn.battle,me.life,state.players[1-i].life,
+        [strategyProfiles[i],strategyProfiles[1-i]],cards);
+      if(line){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(line.action.command));
+        if(index>=0){choices.unshift(...choices.splice(index,1));strategy=line;}
+      }
+    }
     let reason;
     // A declined optional value changes no resources. Remember every source
     // declined in succession so two copies cannot activate each other forever.
@@ -743,6 +777,9 @@ export function hydrate(snapshot, preparedDb) {
       try {
         if (cmd.type === "ACTIVATE_EFFECT" && skipped.has(cmd.cardInstanceId + "/" + cmd.effectId)) continue;
         act(revision, cmd);
+        if(openHand)trace.at(-1).openHand=true;
+        if(deckOrder)trace.at(-1).deckOrder=true;
+        if(knownLife)trace.at(-1).knownLife=true;
         if(explain){
           const entry=trace.at(-1);
           if(strategy?.goalId && JSON.stringify(strategy.action.command)===JSON.stringify(cmd))entry.goalId=strategy.goalId;

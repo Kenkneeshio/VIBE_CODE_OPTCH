@@ -17,7 +17,8 @@ for(let i=offset;i<decks.length;i+=stride){
   let first;
   let v=m.observe();for(let k=0;!v.winner && k<3000;k++){
    if(!first && v.phase==="MAIN")first=v.turnPlayer;
-   v=m.bot(true,v.activePlayer===seat ? model : baseline);
+   const candidate=v.activePlayer===seat;
+   v=m.bot(true,candidate ? model : baseline,false,candidate && process.env.OP_SIM_OPEN_HAND==="1",candidate && process.env.OP_SIM_DECK_ORDER==="1",candidate && process.env.OP_SIM_KNOWN_LIFE==="1");
   }
   if(process.env.OP_SIM_DETAIL){
     (r.games??=[]).push({candidateDeck:seat==="p1"?i:other,opposingDeck:seat==="p1"?other:i,

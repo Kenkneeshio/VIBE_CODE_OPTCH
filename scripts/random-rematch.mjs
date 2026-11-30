@@ -12,7 +12,14 @@ assert.match(series,/^[a-z0-9-]+$/);
 const load=p=>JSON.parse(readFileSync(p)),dir=".cache/"+series;
 mkdirSync(dir,{recursive:true});
 const schedule=load("data/training/"+series+"/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
-assert.equal(schedule.games.length,10);assert.equal(new Set(schedule.games.map(g=>g.seed)).size,10);
+assert.equal(schedule.games.length,10);if(schedule.paired){
+  assert.equal(new Set(schedule.games.map(g=>g.seed)).size,5);
+  for(let i=0;i<5;i++){
+    const a=schedule.games[i],b=schedule.games[i+5];
+    assert.equal(a.seed,b.seed);assert.notEqual(a.astraSeat,b.astraSeat);
+    assert.equal(schedule.decks[i].text,schedule.decks[i+5].text);
+  }
+}else assert.equal(new Set(schedule.games.map(g=>g.seed)).size,10);
 assert.equal(schedule.model,"gpt-6.2-astra");
 const pinned="data/training/"+series+"/policy.json";
 const raw=readFileSync(existsSync(pinned)?pinned:"data/local-action-policy.json");
@@ -38,7 +45,7 @@ async function ask(prompt,research=false){
 const lock=join(dir,"running.lock");
 const fd=openSync(lock,"wx");closeSync(fd);process.on("exit",()=>{try{unlinkSync(lock)}catch{}});
 const games=schedule.games.map((g,i)=>{
- const deck=decks[i],m=createCatalogMatch(deck,deck,g.seed,"coin",schedule.optionsVersion ?? 1),file=i+".jsonl";
+ const deck=decks[i],m=createCatalogMatch(deck,deck,g.seed,schedule.first??"coin",schedule.optionsVersion ?? 1),file=i+".jsonl";
  let first;
  for(const r of rows(file)){
   const v=m.observe();if(!first && !m.snapshot().state.pregame)first=v.turnPlayer;assert.equal(r.revision,v.revision);

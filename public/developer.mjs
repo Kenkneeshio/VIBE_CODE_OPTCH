@@ -15,7 +15,10 @@ function seat(index){
   const query=field("Find deck",document.createElement("input")),deck=field("Deck",document.createElement("select"));
   const ver=field("OPAI engine",document.createElement("select"));
   for(const v of versions)ver.add(new Option(v==="gpt-6.2-astra"?"Astra AI · 6.2 low (uses Codex)":v,v));
-  ver.onchange=labelStart;
+  const reveal=field("OPAI sees opposing hand",document.createElement("input"));reveal.type="checkbox";reveal.checked=true;
+  const order=field("OPAI sees both draw piles in order",document.createElement("input"));order.type="checkbox";order.checked=true;
+  const life=field("OPAI sees both Life piles",document.createElement("input"));life.type="checkbox";life.checked=true;
+  ver.onchange=()=>{const local=ver.value!=="gpt-6.2-astra";life.disabled=order.disabled=reveal.disabled=!local;life.checked=order.checked=reveal.checked=local;labelStart();};
   const refresh=()=>{
     deck.replaceChildren();
     for(const [i,d] of decks.entries()){
@@ -24,7 +27,7 @@ function seat(index){
     }
   };
   query.oninput=refresh;refresh();deck.selectedIndex=Math.min(index,deck.length-1);
-  box.config=()=>{const d=decks[deck.value];if(!d)throw Error("Choose a deck for "+title.textContent);return {name:d.name,text:d.text,version:ver.value};};
+  box.config=()=>{const d=decks[deck.value];if(!d)throw Error("Choose a deck for "+title.textContent);return {name:d.name,text:d.text,version:ver.value,openHand:!reveal.disabled && reveal.checked,deckOrder:!order.disabled && order.checked,knownLife:!life.disabled && life.checked};};
   return box;
 }
 function labelStart(){
@@ -39,7 +42,7 @@ function render(run){
   activeId=run.id;
   const n=run.results.length;
   el("stop").disabled=run.status!=="running";
-  el("configuration").textContent=run.config.format+" · seed "+run.config.seed+" · "+run.config.seats.map((s,i)=>(run.config.format==="1v1"?["p1","p2"]:["A1","B1","A2","B2"])[i]+" "+s.name+" ("+s.version+")").join(" / ");
+  el("configuration").textContent=run.config.format+" · seed "+run.config.seed+" · "+run.config.seats.map((s,i)=>(run.config.format==="1v1"?["p1","p2"]:["A1","B1","A2","B2"])[i]+" "+s.name+" ("+s.version+(s.openHand?", open hand":"")+(s.deckOrder?", deck order":"")+(s.knownLife?", Life":"")+")").join(" / ");
   el("summary").href="/api/developer/runs/"+run.id;el("summary").hidden=false;
   el("status").textContent=run.status+" · "+n+" / "+run.config.rounds+" rounds"+(run.error?" · "+run.error:"");
   el("totals").textContent=n?Object.entries(run.wins).map(([p,w])=>p+" "+w+(p==="Draw"?" draws":" wins")+" ("+Math.round(100*w/n)+"%)").join(" · ")+" · "+run.moves+" actions":"Waiting for the first result.";

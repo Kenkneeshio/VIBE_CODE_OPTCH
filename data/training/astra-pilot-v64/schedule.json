@@ -1,0 +1,125 @@
+{
+  "decks": [
+    {
+      "folder": "OP18",
+      "name": "Saint Gunko",
+      "leader": "OP18-060",
+      "text": "1xOP18-060AA\n4xOP18-064AA\n4xOP18-083AA\n4xOP18-084AA\n4xOP18-085\n4xOP18-088AA\n4xOP18-095\n4xOP18-096AA\n4xOP18-097\n4xOP18-119AA\n3xOP18-065AA\n2xOP13-089AA\n7xOP18-093\n2xOP13-096"
+    },
+    {
+      "folder": "OP18",
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "folder": "OP18",
+      "name": "Spandam",
+      "leader": "OP18-079",
+      "text": "1xOP18-079AA\n4xOP13-113AA\n4xOP18-105\n4xOP18-110\n4xOP17-109AA\n4xOP18-109\n4xEB04-058AA\n4xOP18-100AA\n4xOP18-103\n4xOP18-099AA\n4xOP16-119AA\n4xOP18-113AA\n4xOP18-116\n2xOP18-115"
+    },
+    {
+      "folder": "Returning",
+      "name": "Nefeltari Vivi",
+      "leader": "EB03-001",
+      "text": "1xEB03-001AA\n4xOP13-012AA\n4xOP18-004AA\n2xOP18-006\n4xOP15-013\n3xOP10-011AA\n3xOP18-010\n4xEB03-006\n4xEB03-024AA\n3xOP18-008\n3xOP18-013\n4xOP18-016\n3xEB04-025AA\n4xEB04-023AA\n3xEB03-011\n2xOP18-018"
+    },
+    {
+      "folder": "Returning",
+      "name": "Imu",
+      "leader": "OP13-079",
+      "text": "1xOP13-079AA\n4xOP13-086AA\n3xOP05-082AA\n4xOP13-083AA\n4xOP13-089AA\n4xOP13-080AA\n4xOP13-091AA\n4xOP18-088AA\n4xOP13-084AA\n4xOP13-082AA\n4xOP13-096\n4xOP13-098\n4xOP14-096AA\n1xOP11-097\n1xOP13-092\n1xOP13-099AA"
+    },
+    {
+      "folder": "OP18",
+      "name": "Saint Gunko",
+      "leader": "OP18-060",
+      "text": "1xOP18-060AA\n4xOP18-064AA\n4xOP18-083AA\n4xOP18-084AA\n4xOP18-085\n4xOP18-088AA\n4xOP18-095\n4xOP18-096AA\n4xOP18-097\n4xOP18-119AA\n3xOP18-065AA\n2xOP13-089AA\n7xOP18-093\n2xOP13-096"
+    },
+    {
+      "folder": "OP18",
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "folder": "OP18",
+      "name": "Spandam",
+      "leader": "OP18-079",
+      "text": "1xOP18-079AA\n4xOP13-113AA\n4xOP18-105\n4xOP18-110\n4xOP17-109AA\n4xOP18-109\n4xEB04-058AA\n4xOP18-100AA\n4xOP18-103\n4xOP18-099AA\n4xOP16-119AA\n4xOP18-113AA\n4xOP18-116\n2xOP18-115"
+    },
+    {
+      "folder": "Returning",
+      "name": "Nefeltari Vivi",
+      "leader": "EB03-001",
+      "text": "1xEB03-001AA\n4xOP13-012AA\n4xOP18-004AA\n2xOP18-006\n4xOP15-013\n3xOP10-011AA\n3xOP18-010\n4xEB03-006\n4xEB03-024AA\n3xOP18-008\n3xOP18-013\n4xOP18-016\n3xEB04-025AA\n4xEB04-023AA\n3xEB03-011\n2xOP18-018"
+    },
+    {
+      "folder": "Returning",
+      "name": "Imu",
+      "leader": "OP13-079",
+      "text": "1xOP13-079AA\n4xOP13-086AA\n3xOP05-082AA\n4xOP13-083AA\n4xOP13-089AA\n4xOP13-080AA\n4xOP13-091AA\n4xOP18-088AA\n4xOP13-084AA\n4xOP13-082AA\n4xOP13-096\n4xOP13-098\n4xOP14-096AA\n1xOP11-097\n1xOP13-092\n1xOP13-099AA"
+    }
+  ],
+  "games": [
+    {
+      "seed": "paired-astra-v64/1",
+      "leader": "OP18-060",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "paired-astra-v64/2",
+      "leader": "OP18-021",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "paired-astra-v64/3",
+      "leader": "OP18-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "paired-astra-v64/4",
+      "leader": "EB03-001",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "paired-astra-v64/5",
+      "leader": "OP13-079",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "paired-astra-v64/1",
+      "leader": "OP18-060",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "paired-astra-v64/2",
+      "leader": "OP18-021",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "paired-astra-v64/3",
+      "leader": "OP18-079",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "paired-astra-v64/4",
+      "leader": "EB03-001",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "paired-astra-v64/5",
+      "leader": "OP13-079",
+      "astraSeat": "p2"
+    }
+  ],
+  "first": "p1",
+  "paired": true,
+  "optionsVersion": 3,
+  "model": "gpt-6.2-astra",
+  "version": "Opai20261129v6.4",
+  "policySha256": "9614a30fa4598358c9b527ee70488e713e7246941f73756f0c37d095d7c7fcb3",
+  "primary": "OPAI game win rate, paired by shared seed and list",
+  "noninferiorityMargin": 0.05,
+  "limit": 10
+}
