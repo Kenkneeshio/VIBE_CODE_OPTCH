@@ -1,6 +1,8 @@
+import {searchBudget} from "./opai-search.mjs";
+import {observedPosition} from "./astra-observer.mjs";
 import {developerRuns,engineVersions} from "./developer-runs.mjs";
 import { lobbyFor, briefing, waiting, accept, lobbyView } from "./match-lobby.mjs";
-import { codexModels, chooseCodexMove, prepareCodex } from "./codex-opponent.mjs";
+import { codexModels, chooseCodexMove, prepareCodex, observeCodexMove } from "./codex-opponent.mjs";
 import { createCatalogMatch, catalogDeck, coverage, localAIVersion } from "./catalog-game.mjs";
 import { createTeamMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
@@ -281,8 +283,8 @@ const searchIndex = Object.values(cards).map((card) => ({
   card,
   text: (card.id + " " + card.name + " " + card.color).toLowerCase(),
 }));
-async function batchAstraAllowed(req){
-  if(!process.env.GAME_CODEX_BIN)return false;
+async function batchAstraAllowed(req,observer=false){
+  if(!(process.env.GAME_CODEX_BIN || (observer && process.env.GAME_OBSERVER_CODEX_BIN)))return false;
   const addr=req.socket.remoteAddress;
   if(["127.0.0.1","::1","::ffff:127.0.0.1"].includes(addr) && !req.headers["x-forwarded-for"])return true;
   if(!process.env.GAME_DEVELOPER_OWNER_EMAIL)return false;
@@ -292,11 +294,12 @@ async function batchAstraAllowed(req){
   return row?.email?.toLowerCase()===process.env.GAME_DEVELOPER_OWNER_EMAIL.toLowerCase();
 }
 async function api(req, res, path, url) {
-  if(path==="/api/developer/options" && req.method==="GET")return send(res,{versions:engineVersions,astraAvailable:await batchAstraAllowed(req),roundLimit:100});
+  if(path==="/api/developer/options" && req.method==="GET")return send(res,{versions:engineVersions,astraAvailable:await batchAstraAllowed(req),observerAvailable:await batchAstraAllowed(req,true),roundLimit:100});
   if(path==="/api/developer/runs" && req.method==="POST"){
     const input=await body(req,49152);
     if(Array.isArray(input.seats) && input.seats.some(s=>s?.version==="gpt-6.2-astra") && !(await batchAstraAllowed(req)))
       fail(403,"Astra batches require the local desktop or the configured developer account.");
+    if(input.seats?.some?.(s=>s?.observer) && !(await batchAstraAllowed(req,true)))fail(403,"Astra observation requires the desktop or the configured developer account.");
     const owner=await session(req)??await db.transaction(tx=>makeSession(tx));
     if(owner.token)setCookie(res,owner.token);
     let run;
@@ -365,8 +368,8 @@ async function recordAction(tx,id,event) {
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
   const view=match.observe(true);
-  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm}) => ({
-    controller,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
+  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm,observerNote}) => ({
+    controller,observerNote,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
   }));
   return {...view, log};
@@ -390,7 +393,10 @@ async function catalogMatchApi(req, res, path, a) {
   }
   if (req.method !== "POST" || !["start", "act", "bot","ready"].includes(action))
     fail(404, "Unknown catalog match action");
-  let modelAction, plan=a.plan ?? "";
+  if(a.searchDifficulty!==undefined){
+    try{searchBudget(a.searchDifficulty);}catch(e){fail(400,e.message);}
+  }
+  let modelAction,observerNote,observedCommand, plan=a.plan ?? "";
   const externalModel=action==="act" && caller(req)==="api-client" && a.controller==="gpt-6.2-astra";
   if(externalModel && (typeof a.reason!=="string" || !a.reason.trim()))fail(400,"Include the tactical reason for the Astra choice.");
   if (["bot","ready"].includes(action) && a.model) {
@@ -408,6 +414,23 @@ async function catalogMatchApi(req, res, path, a) {
       } else modelAction = await chooseCodexMove(a.model, view,saved.lobby ? briefing(saved.lobby,view.activePlayer) : undefined);
     }
     catch (e) { fail(422, e.message); }
+  }
+  if(a.observer){
+    if(!(await batchAstraAllowed(req,true)))fail(403,"Astra observation requires the desktop or configured developer account.");
+    if(action!=="bot" || a.model || a.observer!=="gpt-6.2-astra")fail(400,"Select OPAI as the controller for Astra coaching.");
+    const owner=(await session(req))?.owner;
+    const row=owner && await db.one("SELECT revision,state FROM catalog_matches WHERE owner=?",owner);
+    if(!row || row.revision!==a.revision)fail(409,"Reload the saved match.");
+    const saved=JSON.parse(row.state);
+    if(waiting(saved.lobby))fail(409,"Waiting for players to be ready.");
+    const preview=restoreMatch(saved),view=preview.observe();
+    if(view.winner)fail(409,"Match complete.");
+    if(view.legalActions.length>1){
+      preview.bot(true,undefined,true,a.openHand!==false,a.deckOrder!==false,a.knownLife!==false,a.searchDifficulty);
+      observedCommand=preview.trace.at(-1).command;
+      const position=observedPosition(view,observedCommand,preview.trace.at(-1).shortTerm);
+      try{observerNote=await observeCodexMove(position);}catch(e){fail(422,e.message);}
+    }
   }
   const result = await db.transaction(async (tx) => {
     let s = await session(req, tx, true);
@@ -451,7 +474,7 @@ async function catalogMatchApi(req, res, path, a) {
         if(action==="ready") accept(lobby,a.seat,plan);
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
         else if (modelAction) m.act(a.revision, modelAction.actionId);
-        else if (action === "bot") m.bot(true,undefined,true,a.openHand!==false,a.deckOrder!==false,a.knownLife!==false);
+        else if (action === "bot") m.bot(true,undefined,true,a.openHand!==false,a.deckOrder!==false,a.knownLife!==false,a.searchDifficulty);
         else if (a.command) m.command(a.revision, a.command);
         else m.act(a.revision, a.actionId);
       }
@@ -471,9 +494,10 @@ async function catalogMatchApi(req, res, path, a) {
       const longTerm=modelAction?.longTerm ?? (externalModel && typeof a.longTerm==="string" ? a.longTerm.slice(0,600) : entry?.longTerm);
       if(entry){
         const trace=entry.table ? snap.tables[entry.table-1].trace : snap.trace;
-        Object.assign(trace.at(-1),{controller,reason,shortTerm,longTerm});
+        if(observerNote && JSON.stringify(entry.command)!==JSON.stringify(observedCommand))fail(409,"OPAI choice changed. Reload the position.");
+        Object.assign(trace.at(-1),{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{})});
       }
-      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(controller==="local-ai"?{version:(entry?.table?snap.tables[entry.table-1]:snap).policyVersion??localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
+      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{}),...(controller==="local-ai"?{version:(entry?.table?snap.tables[entry.table-1]:snap).policyVersion??localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
         source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
     }
     const encoded = JSON.stringify(snap);

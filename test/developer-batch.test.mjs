@@ -41,3 +41,15 @@ test("Astra uses the model adapter with the deck briefing and records each selec
   assert.ok(result.winner);assert.equal(prepared,1);assert.ok(decisions>0);
   assert.equal(log.filter(e=>e.version===name && e.reason==="fixture reason").length,decisions);
 });
+test("developer observer notes preserve the complete local command sequence",async()=>{
+  const plain=[],watched=[];
+  const cfg=batchConfig({...input,seats:[{...input.seats[0],observer:"gpt-6.2-astra"},input.seats[1]]});
+  await runRound(batchConfig(input),1,e=>plain.push(e));
+  await runRound(cfg,1,e=>watched.push(e),{observe:async({view,played})=>{
+    assert.ok(view.legalActions[played]);
+    return {revision:view.revision,played,recommended:(played+1)%view.legalActions.length,note:"Compare the alternative."};
+  }});
+  assert.deepEqual(plain.map(e=>e.command),watched.map(e=>e.command));
+  assert.ok(watched.some(e=>e.observerNote));
+  for(const e of watched)assert.equal(Boolean(e.observerNote),e.actor==="p1" && e.options>1);
+});

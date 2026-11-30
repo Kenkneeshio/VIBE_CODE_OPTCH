@@ -1,3 +1,4 @@
+import {reviewDecisions,observerModel} from "./astra-observer.mjs";
 import { askDesktop } from "./codex-app-server.mjs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,15 +8,15 @@ import { tmpdir } from "node:os";
 export const codexModels = ["gpt-6.2-astra", "gpt-6-astra"];
 
 let pending = 0;
-async function ask(model, prompt, research = false) {
-  if (!process.env.GAME_CODEX_BIN || !codexModels.includes(model))
+async function ask(model, prompt, research = false, bin=process.env.GAME_CODEX_BIN) {
+  if (!bin || !codexModels.includes(model))
     throw Error("Codex opponents are unavailable on this server.");
   if (pending >= 2) throw Error("Both Codex seats are thinking. Retry this move.");
   pending++;
   let dir;
   try {
     dir = await mkdtemp(join(tmpdir(), "op-sim-"));
-    return await askDesktop(process.env.GAME_CODEX_BIN,model,prompt,dir,research);
+    return await askDesktop(bin,model,prompt,dir,research);
   } finally {
     pending--;
     if (dir) await rm(dir,{recursive:true,force:true,maxRetries:3});
@@ -37,4 +38,9 @@ export async function prepareCodex(model, context) {
   const plan = await ask(model,context.instructions + " Use live web search. Return a concise plan under 3500 characters with source URLs.\n" + JSON.stringify(context),true);
   if (!plan || !/https?:\/\//i.test(plan)) throw Error("Preparation returned no sources. Retry research.");
   return plan.slice(0,6000);
+}
+
+export async function observeCodexMove(position){
+  const [note]=await reviewDecisions([position],prompt=>ask(observerModel,prompt,false,process.env.GAME_OBSERVER_CODEX_BIN || process.env.GAME_CODEX_BIN));
+  return note;
 }

@@ -1,3 +1,5 @@
+import {positionValue,searchChoices,searchBudget} from "./opai-search.mjs";
+import {learningPosition} from "./opai-roger-learning.mjs";
 import {rogerMirrorMove,rogerResourceMove,rogerTempoMove} from "./opai-roger-mirror.mjs";
 import {deckOrderMove} from "./opai-deck-order.mjs";
 import {openHandMove,profileFor,lifeCounterplay} from "./opai-open-hand.mjs";
@@ -586,7 +588,8 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command);
     return observe();
   }
-  function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true) {
+  function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true, difficulty) {
+    const budget=searchBudget(difficulty ?? (ranker?.legalMoveSearch?5:0));
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -790,7 +793,7 @@ export function hydrate(snapshot, preparedDb) {
     }
     // Compare actual legal continuations at a critical decision. Only full-information
     // seats can search the authoritative state; rollout policies cannot recurse.
-    if(ranker?.rogerTurnPlan && openHand && deckOrder && knownLife && me.life.length<=1 &&
+    if(ranker?.rogerTurnPlan && difficulty===undefined && !ranker.legalMoveSearch && openHand && deckOrder && knownLife && me.life.length<=1 &&
        me.leader.cardId==="OP13-003" && state.players[1-seat()].leader.cardId==="OP13-003" &&
        !state.pendingPrompt && choices[0][0].type==="DECLARE_ATTACK"){
       const first=choices[0][0],actor=seat(),startPlayer=state.turn.activePlayerIndex;
@@ -821,6 +824,18 @@ export function hydrate(snapshot, preparedDb) {
         }
       }
     }
+    if(ranker?.rogerLessons && choices.length>1 && !state.pendingPrompt &&
+       !["verified-draw-win","roger-count-finish"].includes(strategy?.goalId)){
+      const position=learningPosition(observe(),state.turn.battle);
+      const lesson=position && ranker.rogerLessons[position.key];
+      if(lesson && position.actionKey(choices[0][0])===lesson.insteadOf){
+        const index=choices.findIndex(([cmd])=>position.actionKey(cmd)===lesson.use);
+        if(index>=0){
+          choices.unshift(...choices.splice(index,1));
+          strategy={action:{command:choices[0][0]},goalId:"roger-replay-lesson",goal:"Choose "+choices[0][1]+" based on the tested alternative from Roger training game "+lesson.round+", move "+lesson.revision+"."};
+        }
+      }
+    }
     let reason;
     // A declined optional value changes no resources. Remember every source
     // declined in succession so two copies cannot activate each other forever.
@@ -829,6 +844,29 @@ export function hydrate(snapshot, preparedDb) {
     if (last?.turn === state.turn.number &&
         last.command.effectId === 'activate_set_don_active_then_prohibit') {
       skipped.add(last.command.cardInstanceId + '/' + last.command.effectId);
+    }
+    let searchStats;
+    if(budget.level>0 && openHand && deckOrder && knownLife && choices.length>1){
+      const actor=seat(),rolloutPolicy={...ranker,legalMoveSearch:false,rogerTurnPlan:false};
+      const pool=[...choices,...moves()].filter(([cmd])=>cmd.type!=="ACTIVATE_EFFECT" ||
+        !skipped.has(cmd.cardInstanceId+"/"+cmd.effectId));
+      const expand=cmd=>{
+        const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,ids,keywords,optionsVersion,openLists},db);
+        try{branch.command(revision,cmd);return branch;}catch{return undefined;}
+      };
+      const evaluate=b=>positionValue(b.snapshot().state,actor,db);
+      searchStats=searchChoices(pool,expand,evaluate,branch=>{
+        let v=branch.observe();
+        for(let step=0;step<budget.depth && !v.winner;step++)v=branch.bot(true,rolloutPolicy);
+        return evaluate(branch);
+      },budget.width);
+      if(searchStats){
+        const [cmd,label]=searchStats.option;
+        const i=choices.findIndex(([c])=>JSON.stringify(c)===JSON.stringify(cmd));
+        if(i<0)choices.unshift(searchStats.option);else choices.unshift(...choices.splice(i,1));
+        strategy={action:{command:cmd},goalId:"legal-move-search",goal:"Evaluate "+searchStats.expanded+
+          " legal moves; project "+searchStats.continued+" candidate lines. Select "+label+"."};
+      }
     }
     for (const [cmd] of choices)
       try {
@@ -839,6 +877,8 @@ export function hydrate(snapshot, preparedDb) {
         if(knownLife)trace.at(-1).knownLife=true;
         if(explain){
           const entry=trace.at(-1);
+          if(difficulty!==undefined || ranker?.legalMoveSearch)entry.searchDifficulty=budget.level;
+          if(searchStats)entry.search={level:budget.level,depth:budget.depth,expanded:searchStats.expanded,continued:searchStats.continued,score:searchStats.score,baseline:searchStats.baseline};
           if(strategy?.goalId && JSON.stringify(strategy.action.command)===JSON.stringify(cmd))entry.goalId=strategy.goalId;
           entry.reason=choices.length===1?"Only legal move.":strategy && JSON.stringify(strategy.action.command)===JSON.stringify(cmd)?strategy.goal:"Highest-priority valid move under the current OPAI policy.";
           entry.shortTerm=choices.find(([c])=>c===cmd)[1];

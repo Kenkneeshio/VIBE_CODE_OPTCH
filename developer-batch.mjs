@@ -1,5 +1,7 @@
+import {searchBudget} from "./opai-search.mjs";
+import {observedPosition} from "./astra-observer.mjs";
 import {lobbyFor,briefing} from "./match-lobby.mjs";
-import {prepareCodex,chooseCodexMove} from "./codex-opponent.mjs";
+import {prepareCodex,chooseCodexMove,observeCodexMove} from "./codex-opponent.mjs";
 import {readFileSync,readdirSync} from "node:fs";
 import {catalogDeck,createCatalogMatch,localAIVersion} from "./catalog-game.mjs";
 import {createTeamMatch} from "./team-match.mjs";
@@ -19,13 +21,15 @@ export function batchConfig(input,allowModel=Boolean(process.env.GAME_CODEX_BIN)
   if(!Array.isArray(input.seats)||input.seats.length!==(input.format==="1v1"?2:4))throw Error("Choose a deck and engine for each seat.");
   const seats=input.seats.map((s,i)=>{
     if(!s || !(engineVersions.includes(s.version) || (allowModel && s.version===modelId)))throw Error("Unknown engine at seat "+(i+1));
+    if(s.observer && (s.version===modelId || s.observer!==modelId))throw Error("Choose a local OPAI engine for observation.");
+    if(s.searchDifficulty!==undefined)searchBudget(s.searchDifficulty);
     const deck=catalogDeck(readDeck(s.text,cards,prints,ids));
-    return {name:String(s.name||deck.leader).slice(0,200),text:s.text,version:s.version,openHand:s.version!==modelId && s.openHand!==false,deckOrder:s.version!==modelId && s.deckOrder!==false,knownLife:s.version!==modelId && s.knownLife!==false,deck};
+    return {name:String(s.name||deck.leader).slice(0,200),text:s.text,version:s.version,...(s.searchDifficulty===undefined?{}:{searchDifficulty:s.searchDifficulty}),...(s.observer?{observer:modelId}:{}),openHand:s.version!==modelId && s.openHand!==false,deckOrder:s.version!==modelId && s.deckOrder!==false,knownLife:s.version!==modelId && s.knownLife!==false,deck};
   });
   if(input.format==="2v2")createTeamMatch(...seats.map(s=>s.deck),"validate-batch",1,true);
   return {format:input.format,seed:input.seed.trim(),rounds:input.rounds,first:input.first,seats};
 }
-export async function runRound(config,round,record,{prepare=prepareCodex,choose=chooseCodexMove,stopped=()=>false}={}){
+export async function runRound(config,round,record,{prepare=prepareCodex,choose=chooseCodexMove,observe=observeCodexMove,stopped=()=>false}={}){
   const {format,seats}=config,team=format==="2v2",seed=config.seed+"/"+round;
   const rankers=seats.map(s=>s.version===modelId?null:savedPolicy(s.version,current));
   const labels=team?["A1","B1","A2","B2"]:["p1","p2"];
@@ -50,14 +54,15 @@ export async function runRound(config,round,record,{prepare=prepareCodex,choose=
     if(seats[index].version===modelId){
       decision=await choose(modelId,view,briefing(lobby,actor));
       match.act(view.revision,decision.actionId);next=match.observe();
-    }else next=match.bot(true,rankers[index],true,seats[index].openHand,seats[index].deckOrder,seats[index].knownLife);
+    }else next=match.bot(true,rankers[index],true,seats[index].openHand,seats[index].deckOrder,seats[index].knownLife,seats[index].searchDifficulty);
     const state=team?match.snapshot().tables[table-1]:match.snapshot();
     const entry=state.trace.at(-1);
     const action=view.legalActions.find(a=>JSON.stringify(a.command)===JSON.stringify(entry.command));
+    const observerNote=seats[index].observer && view.legalActions.length>1 ? await observe(observedPosition(view,entry.command,entry.shortTerm)) : undefined;
     const board=state.state.players.map(p=>({life:p.life.length,hand:p.hand.length,characters:p.characters.filter(Boolean).length,deck:p.deck.length}));
     record({round,seed,table,revision:view.revision,turn:view.turn,phase:view.phase,actor,version:seats[index].version,
       deck:seats[index].name,openHand:seats[index].openHand,deckOrder:seats[index].deckOrder,knownLife:seats[index].knownLife,options:view.legalActions.length,summary:action?.summary??entry.action,
-      command:entry.command,reason:decision?.reason??entry.reason,shortTerm:decision?.shortTerm??entry.shortTerm,longTerm:decision?.longTerm??entry.longTerm,goal:entry.goalId,board});
+      ...(observerNote?{observerNote}:{}),searchDifficulty:entry.searchDifficulty,search:entry.search,command:entry.command,reason:decision?.reason??entry.reason,shortTerm:decision?.shortTerm??entry.shortTerm,longTerm:decision?.longTerm??entry.longTerm,goal:entry.goalId,board});
     last.set(table,{table,first:started[table],turns:state.state.turn.number,board,winner:state.state.winner==null?null:labels[(table-1)*2+state.state.winner]});
     view=next;moves++;
   }

@@ -47,13 +47,22 @@ const modelFor = seat => controller(seat).value.startsWith("gpt-") ? controller(
 const computerSeat = seat => !["human","external"].includes(controller(seat).value);
 const driver = el("driver");
 driver.value = localStorage.getItem("catalog-seat-control") || "all";
-const options = [["human","Human"],["builtin","OPAI · hands, decks and Life"],["fair-local","OPAI · standard visibility"],["life-only","OPAI · both Life piles"],["open-hand","OPAI · opposing hand"],["deck-order","OPAI · both deck orders"],["external","External API"],
+const options = [["human","Human"],["builtin","OPAI · hands, decks and Life"],["coached","OPAI + Astra observer (uses Codex)"],["fair-local","OPAI · standard visibility"],["life-only","OPAI · both Life piles"],["open-hand","OPAI · opposing hand"],["deck-order","OPAI · both deck orders"],["external","External API"],
   ...Array.from(model.options).filter(o=>o.value).map(o=>[o.value,o.text])];
 function presetSeat(index) {
   if(driver.value==="all" || (driver.value==="first" && index===0)) return "human";
   return model.value || (driver.value==="codex" ? "gpt-6-astra" : "builtin");
 }
+const searchLevels=controllers.map((_,i)=>{
+  const select=el("search-level"+(i+1));
+  for(let n=0;n<=10;n++)select.add(new Option(n===0?"0 - Off":String(n),String(n)));
+  select.value=localStorage.getItem("opai-search-level-"+i)??"5";
+  select.onchange=()=>localStorage.setItem("opai-search-level-"+i,select.value);
+  return select;
+});
+function updateLevels(){controllers.forEach((c,i)=>{searchLevels[i].disabled=!["builtin","coached"].includes(c.value);});}
 function changed() {
+  updateLevels();
   localStorage.setItem("catalog-seat-control",driver.value);
   controllers.forEach((select,i)=>localStorage.setItem("table-controller-"+i,select.value));
   aiPaused=false;
@@ -65,6 +74,7 @@ controllers.forEach((select,i)=>{
   select.value=driver.value==="custom" ? localStorage.getItem("table-controller-"+i) || "human" : presetSeat(i);
   select.onchange=()=>{driver.value="custom";changed();};
 });
+updateLevels();
 fetch("/api/setup").then(r=>r.json()).then(({localAIVersion})=>{
   if(!localAIVersion)return;
   const label=localAIVersion+" · hands, decks and Life";
@@ -197,6 +207,7 @@ function render() {
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
     li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":"OPAI","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
+    if(e.observerNote)li.append(document.createTextNode(" | Astra note: "+e.observerNote.suggestion+" - "+e.observerNote.note));
     return li;
   });
   el("match-events").replaceChildren(...(events.length ? events : ["Match dealt."]));
@@ -488,7 +499,7 @@ async function move(action, payload, auto = false) {
   try {
     if(action==="bot"){
       const mode=controller(obs.activePlayer).value;
-      payload={...payload,openHand:["open-hand","builtin"].includes(mode),deckOrder:["deck-order","builtin"].includes(mode),knownLife:["life-only","builtin"].includes(mode)};
+      payload={...payload,...(["builtin","coached"].includes(mode)?{searchDifficulty:Number(searchLevels[seatNumber[obs.activePlayer]-1].value)}:{}),openHand:["open-hand","builtin","coached"].includes(mode),deckOrder:["deck-order","builtin","coached"].includes(mode),knownLife:["life-only","builtin","coached"].includes(mode),...(mode==="coached"?{observer:"gpt-6.2-astra"}:{})};
     }
     if (action === "bot" && modelFor(obs.activePlayer)) {
       payload = {...payload, model:modelFor(obs.activePlayer)};

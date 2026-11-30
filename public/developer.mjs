@@ -4,7 +4,7 @@ const json=async(url,options)=>{
   if(!res.ok)throw Object.assign(Error(data.error||res.statusText),{status:res.status});
   return data;
 };
-let decks=[],versions=[],pollTimer,activeId;
+let observerAvailable=false,decks=[],versions=[],pollTimer,activeId;
 const stored=id=>localStorage.getItem(id);
 el("seed").value="opai-"+Date.now().toString(36);
 function seat(index){
@@ -15,10 +15,17 @@ function seat(index){
   const query=field("Find deck",document.createElement("input")),deck=field("Deck",document.createElement("select"));
   const ver=field("OPAI engine",document.createElement("select"));
   for(const v of versions)ver.add(new Option(v==="gpt-6.2-astra"?"Astra AI · 6.2 low (uses Codex)":v,v));
+  const level=field("Search difficulty",document.createElement("select"));
+  for(let n=0;n<=10;n++)level.add(new Option(n===0?"0 - Off":String(n),String(n)));
+  level.setAttribute("aria-label","Search difficulty");level.value="5";
+  const syncLevel=()=>{level.disabled=ver.value==="gpt-6.2-astra" || !reveal.checked || !order.checked || !life.checked;};
   const reveal=field("OPAI sees opposing hand",document.createElement("input"));reveal.type="checkbox";reveal.checked=true;
   const order=field("OPAI sees both draw piles in order",document.createElement("input"));order.type="checkbox";order.checked=true;
   const life=field("OPAI sees both Life piles",document.createElement("input"));life.type="checkbox";life.checked=true;
-  ver.onchange=()=>{const local=ver.value!=="gpt-6.2-astra";life.disabled=order.disabled=reveal.disabled=!local;life.checked=order.checked=reveal.checked=local;labelStart();};
+  const coach=field("Astra observer notes (uses Codex)",document.createElement("input"));
+  coach.type="checkbox";coach.disabled=!observerAvailable;coach.onchange=labelStart;
+  for(const checkbox of [reveal,order,life])checkbox.onchange=syncLevel;
+  ver.onchange=()=>{const local=ver.value!=="gpt-6.2-astra";coach.disabled=!local || !observerAvailable;if(!local)coach.checked=false;life.disabled=order.disabled=reveal.disabled=!local;life.checked=order.checked=reveal.checked=local;syncLevel();labelStart();};
   const refresh=()=>{
     deck.replaceChildren();
     for(const [i,d] of decks.entries()){
@@ -27,12 +34,13 @@ function seat(index){
     }
   };
   query.oninput=refresh;refresh();deck.selectedIndex=Math.min(index,deck.length-1);
-  box.config=()=>{const d=decks[deck.value];if(!d)throw Error("Choose a deck for "+title.textContent);return {name:d.name,text:d.text,version:ver.value,openHand:!reveal.disabled && reveal.checked,deckOrder:!order.disabled && order.checked,knownLife:!life.disabled && life.checked};};
+  box.config=()=>{const d=decks[deck.value];if(!d)throw Error("Choose a deck for "+title.textContent);return {name:d.name,text:d.text,version:ver.value,...(!level.disabled?{searchDifficulty:Number(level.value)}:{}),...(coach.checked?{observer:"gpt-6.2-astra"}:{}),openHand:!reveal.disabled && reveal.checked,deckOrder:!order.disabled && order.checked,knownLife:!life.disabled && life.checked};};
   return box;
 }
 function labelStart(){
-  const paid=[...el("seats").children].some(box=>[...box.querySelectorAll("select")].at(-1).value==="gpt-6.2-astra");
-  el("start").textContent=paid?"Run batch using Astra AI":"Run local simulations";
+  const paid=[...el("seats").children].some(box=>box.querySelectorAll("select")[1].value==="gpt-6.2-astra");
+  const coached=[...el("seats").children].some(box=>box.querySelectorAll("input[type=checkbox]")[3]?.checked);
+  el("start").textContent=paid || coached?"Run batch using Astra AI":"Run local simulations";
 }
 function seats(){
   const team=el("format").value==="2v2";el("first").disabled=team;if(team)el("first").value="coin";
@@ -97,7 +105,7 @@ try{
   showHistory();
   const [opts,pre,archive,tournament,saved]=await Promise.all([json("/api/developer/options"),json("/preloaded-decks.json"),
     json("/archive-decks.json"),json("/tournament-decks.json"),json("/api/decks").catch(()=>[])]);
-  decks=[...pre,...archive,...saved,...tournament];versions=opts.astraAvailable?[...opts.versions,"gpt-6.2-astra"]:opts.versions;seats();el("format").onchange=seats;
+  decks=[...pre,...archive,...saved,...tournament];observerAvailable=opts.observerAvailable;versions=opts.astraAvailable?[...opts.versions,"gpt-6.2-astra"]:opts.versions;seats();el("format").onchange=seats;
   el("rogerPreset").disabled=false;el("rogerPreset").onclick=setupRogerMirror;
   if(new URLSearchParams(location.search).get("preset")==="roger-mirror")setupRogerMirror();
   const last=stored("opai-developer-last");
