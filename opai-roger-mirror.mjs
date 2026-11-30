@@ -1,0 +1,77 @@
+
+// The exact mirror list contains one Divine Departure. Compare discarding
+// each other card with keeping it. Other Counter Events share the DON!! pool.
+export function rogerDefense(hand,don){
+  if(hand.filter(c=>c.cardNumber==="OP13-076").length>1 || hand.some(c=>c.cost<=don &&
+    /\[Counter\]/i.test(c.effect??"") && !["OP13-075","OP13-076"].includes(c.cardNumber)))return undefined;
+  function ordinary(cards,budget){
+    const symbols=cards.reduce((sum,c)=>sum+(c.counter??0),0);
+    const costs=cards.filter(c=>c.cardNumber==="OP13-075").map(c=>c.cost).sort((a,b)=>a-b);
+    let power=symbols;
+    for(const cost of costs){if(cost>budget)break;budget-=cost;power+=3000;}
+    return power;
+  }
+  let max=ordinary(hand,don);
+  const divine=hand.find(c=>c.cardNumber==="OP13-076");
+  if(!divine || divine.cost>don)return max;
+  for(const sacrifice of hand)if(sacrifice!==divine)
+    max=Math.max(max,3000+ordinary(hand.filter(c=>c!==divine && c!==sacrifice),don-divine.cost));
+  return max;
+}
+
+export function rogerMirrorMove(v,planned,battle,enemyHand){
+  if(v.self.leader.cardNumber!=="OP13-003" || v.opponent.leader.cardNumber!=="OP13-003" || v.prompt)return;
+  const {self,opponent,legalActions}=v;
+  const result=(action,goalId,goal)=>action && {action,goalId,goal};
+  if(battle && v.battleStep==="COUNTER_STEP" && self.lifeCount===0 && battle.targetInstanceId===self.leader.instanceId){
+    const gap=battle.attackerPower-battle.defenderPower;
+    const defense=rogerDefense(self.hand,self.activeDon);
+    if(gap<0 || defense===undefined || defense<=gap)return;
+    // Save the two-card Divine Departure if an ordinary Event covers the swing.
+    if(gap<3000){
+      const events=legalActions.filter(a=>a.command.type==="USE_COUNTER_EVENT");
+      const event=id=>events.find(a=>self.hand.some(c=>c.cardNumber===id && c.instanceId===a.command.cardInstanceId));
+      if(planned.type==="PASS" || (planned.type==="USE_COUNTER" && (self.hand.find(c=>c.instanceId===planned.cardInstanceId)?.counter??0)<=gap))
+        return result(event("OP13-075")??event("OP13-076"),"roger-save-leader","Pay the available Counter Event to stop lethal damage.");
+    }
+    return;
+  }
+  if(battle)return;
+  if(enemyHand && opponent.lifeCount===0 && !opponent.board.some(c=>!c.rested && /\[Blocker\]/i.test(c.effect??""))){
+    const defense=rogerDefense(enemyHand,opponent.activeDon);
+    const swings=legalActions.filter(a=>a.command.type==="DECLARE_ATTACK" && a.command.targetInstanceId===opponent.leader.instanceId);
+    const options=swings.map(a=>{
+      const card=[self.leader,...self.board].find(c=>c.instanceId===a.command.attackerInstanceId);
+      const spend=Math.max(0,Math.ceil((opponent.leader.power+defense-card.power)/1000));
+      const action=spend?legalActions.find(x=>x.command.type==="ATTACH_DON" && x.command.targetInstanceId===card.instanceId):a;
+      return {action,spend};
+    }).filter(o=>o.action && o.spend<=self.activeDon).sort((a,b)=>a.spend-b.spend);
+    if(defense!==undefined && options.length)return result(options[0].action,"roger-count-finish","Reach the exact mirror hand's Counter ceiling, including Event payments and discard costs.");
+  }
+  if(self.activeDon>=7 && opponent.lifeCount>0 && !["DECLARE_BLOCKER","USE_COUNTER"].includes(planned.type)){
+    const attacks=legalActions.filter(a=>a.command.type==="DECLARE_ATTACK" && a.command.attackerInstanceId===self.leader.instanceId &&
+      a.command.targetInstanceId===opponent.leader.instanceId);
+    if(attacks.length){
+      const buffs=legalActions.filter(a=>a.command.type==="PLAY_CARD" && a.command.position===undefined)
+        .map(action=>({action,card:self.hand.find(c=>c.instanceId===action.command.cardInstanceId)}))
+        .filter(({card})=>card.cardNumber==="EB04-007" || (card.cardNumber==="P-107" && (!self.donDeckCount || !opponent.donDeckCount)) ||
+          (card.cardNumber==="OP16-003" && opponent.lifeCount>=2))
+        .sort((a,b)=>{
+          const score=c=>(c.cardNumber==="OP16-003" && opponent.lifeCount>=2 && self.lifeCount>=2?4:0)+
+            (c.cardNumber==="P-107"?2:0)+(c.cardNumber==="EB04-007"?1:0);
+          return score(b.card)-score(a.card);
+        });
+      if(buffs.length)return result(buffs[0].action,"roger-buff-before-swing","Develop the power boost before attacking with Roger. Price the next turn's Leader defense separately from Double Attack.");
+    }
+  }
+  if(planned.type!=="ADVANCE_PHASE" || self.donDeckCount===0)return;
+  const attached=[self.leader,...self.board].some(c=>c.don>0);
+  const roles={"OP13-072":attached?3:0,"OP13-068":3,"OP13-067":5,"OP17-074":5,"OP13-063":attached?4:0};
+  const hand=new Map(self.hand.map(c=>[c.instanceId,c]));
+  const guard=self.hand.some(c=>c.cardNumber==="OP13-075") && self.lifeCount<=2;
+  const options=legalActions.filter(a=>a.command.type==="PLAY_CARD" && a.command.position===undefined)
+    .map(action=>({action,card:hand.get(action.command.cardInstanceId)})).filter(o=>roles[o.card.cardNumber])
+    .map(o=>({...o,score:roles[o.card.cardNumber]+(self.donDeckCount<=2?2:0)-(guard && o.card.cost===self.activeDon?4:0)}))
+    .sort((a,b)=>b.score-a.score || a.card.cost-b.card.cost);
+  if(options[0]?.score>=3)return result(options[0].action,"roger-ramp","Develop a mirror ramp Character toward ten DON!! while pricing the defensive DON!! reserve.");
+}

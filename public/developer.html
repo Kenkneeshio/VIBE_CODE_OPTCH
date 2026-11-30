@@ -3,7 +3,7 @@
 <title>Developer simulations · OP Sim Game</title><link rel="stylesheet" href="/style.css"><script type="module" src="/developer.mjs"></script></head>
 <body><main><nav><a href="/catalog-table.html">Match table</a> · <a href="/simulation.html">Deck simulation</a></nav>
 <h1>Developer simulations</h1><p><a id="runningHost" hidden>Open the running developer server</a></p><p>Run local OPAI opponents using the catalog rules engine. Local OPAI uses zero model tokens. A seat set to Astra AI uses the server’s signed-in Codex controller for research and decisions.</p>
-<form id="batch"><label>Format <select id="format"><option>1v1</option><option>2v2</option></select></label>
+<button id="rogerPreset" type="button" disabled>Set up Roger mirror</button><form id="batch"><label>Format <select id="format"><option>1v1</option><option>2v2</option></select></label>
 <label>Rounds <input id="rounds" type="number" min="1" max="100" value="3" required></label>
 <label>Seed <input id="seed" maxlength="100" required></label>
 <label>First player <select id="first"><option value="coin">Coin flip and winner’s choice</option><option value="alternate">Alternate each round</option><option value="p1">Player 1</option><option value="p2">Player 2</option></select></label>

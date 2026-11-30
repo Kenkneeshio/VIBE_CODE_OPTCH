@@ -1,3 +1,4 @@
+import {rogerMirrorMove} from "./opai-roger-mirror.mjs";
 import {deckOrderMove} from "./opai-deck-order.mjs";
 import {openHandMove,profileFor,lifeCounterplay} from "./opai-open-hand.mjs";
 import {turnOrder,possibleCounterCards} from "./opai-open-list.mjs";
@@ -756,6 +757,15 @@ export function hydrate(snapshot, preparedDb) {
       if(line){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(line.action.command));
         if(index>=0){choices.unshift(...choices.splice(index,1));strategy=line;}
+      }
+    }
+    if(ranker?.rogerMirror && me.leader.cardId==="OP13-003" && state.players[1-seat()].leader.cardId==="OP13-003" && !state.pendingPrompt && choices.length>1 &&
+       !["verified-draw-win","split-counter-pressure"].includes(strategy?.goalId)){
+      const opponent=state.players[1-seat()];
+      const suggestion=rogerMirrorMove(observe(),choices[0][0],state.turn.battle,openHand && opponent.life.length===0?opponent.hand.map(card):undefined);
+      if(suggestion){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(suggestion.action.command));
+        if(index>=0){choices.unshift(...choices.splice(index,1));strategy=suggestion;}
       }
     }
     let reason;

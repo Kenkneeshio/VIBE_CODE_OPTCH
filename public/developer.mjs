@@ -38,6 +38,17 @@ function seats(){
   const team=el("format").value==="2v2";el("first").disabled=team;if(team)el("first").value="coin";
   el("seats").replaceChildren(...Array.from({length:team?4:2},(_,i)=>seat(i)));labelStart();
 }
+function setupRogerMirror(){
+  el("format").value="1v1";seats();el("first").value="alternate";
+  el("rounds").value="10";
+  for(const [i,box] of [...el("seats").children].entries()){
+    const [deck,version]=box.querySelectorAll("select");
+    const query=box.querySelector("input");
+    query.value="Gol D. Roger";query.oninput();
+    const index=decks.findIndex(d=>d.leader==="OP13-003" && d.name==="Gol D. Roger");
+    deck.value=String(index);version.value=i===0?"Opai20261129v6.5":"Opai20261129v6.4";version.onchange();
+  }
+}
 function render(run){
   activeId=run.id;
   const n=run.results.length;
@@ -87,6 +98,8 @@ try{
   const [opts,pre,archive,tournament,saved]=await Promise.all([json("/api/developer/options"),json("/preloaded-decks.json"),
     json("/archive-decks.json"),json("/tournament-decks.json"),json("/api/decks").catch(()=>[])]);
   decks=[...pre,...archive,...saved,...tournament];versions=opts.astraAvailable?[...opts.versions,"gpt-6.2-astra"]:opts.versions;seats();el("format").onchange=seats;
+  el("rogerPreset").disabled=false;el("rogerPreset").onclick=setupRogerMirror;
+  if(new URLSearchParams(location.search).get("preset")==="roger-mirror")setupRogerMirror();
   const last=stored("opai-developer-last");
   if(last)await poll(last);else{el("start").disabled=false;el("status").textContent="Ready.";}
  }catch(e){
