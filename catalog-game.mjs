@@ -1,4 +1,4 @@
-import {rogerMirrorMove,rogerResourceMove} from "./opai-roger-mirror.mjs";
+import {rogerMirrorMove,rogerResourceMove,rogerTempoMove} from "./opai-roger-mirror.mjs";
 import {deckOrderMove} from "./opai-deck-order.mjs";
 import {openHandMove,profileFor,lifeCounterplay} from "./opai-open-hand.mjs";
 import {turnOrder,possibleCounterCards} from "./opai-open-list.mjs";
@@ -781,7 +781,8 @@ export function hydrate(snapshot, preparedDb) {
       const opponent=state.players[1-seat()];
       const v=observe();
       const legacy=rogerMirrorMove(v,choices[0][0],state.turn.battle,openHand && opponent.life.length===0?opponent.hand.map(card):undefined,ranker.rogerTurnPlan);
-      const suggestion=(ranker.rogerResourcePlan && rogerResourceMove(v,legacy?.action.command ?? choices[0][0],state.turn.battle)) || legacy;
+      const resource=(ranker.rogerResourcePlan && rogerResourceMove(v,legacy?.action.command ?? choices[0][0],state.turn.battle)) || legacy;
+      const suggestion=(ranker.rogerTempo && rogerTempoMove(v,resource?.action.command ?? choices[0][0],state.turn.battle)) || resource;
       if(suggestion){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(suggestion.action.command));
         if(index>=0){choices.unshift(...choices.splice(index,1));strategy=suggestion;}

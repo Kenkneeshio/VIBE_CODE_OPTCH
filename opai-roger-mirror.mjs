@@ -151,3 +151,65 @@ export function rogerResourceMove(v,planned,battle){
     return pick(attack,"roger-pressure-first","Threaten two Life with Roger before committing another attacker.");
   }
 }
+export function rogerTempoMove(v,planned,battle){
+  const {self,opponent,legalActions}=v;
+  const field=[self.leader,...self.board],enemy=[opponent.leader,...opponent.board];
+  const choose=(action,goal)=>action && {action,goalId:"roger-tempo",goal};
+  const first=type=>legalActions.find(a=>a.command.type===type);
+  const copies=id=>self.hand.filter(c=>c.cardNumber===id).length;
+  if(v.prompt){
+    if(v.prompt.effectDescription==="PREGAME_MULLIGAN" && copies("OP13-075") && copies("OP13-063") && copies("OP16-003"))
+      return choose(legalActions.find(a=>a.command.choiceId==="KEEP"),"Keep the Scrap to Oden ramp curve with Newgate as payoff.");
+    return;
+  }
+  if(battle){
+    const leader=battle.targetInstanceId===self.leader.instanceId,gap=battle.attackerPower-battle.defenderPower;
+    if(v.battleStep==="BLOCK_STEP" && leader && gap>=0 && gap<=1000){
+      if(self.lifeCount>=4)return choose(first("PASS"),"Keep the Blocker for a larger attack while Life is healthy.");
+      if(self.lifeCount===3 && opponent.activeDon<=1)
+        return choose(first("DECLARE_BLOCKER"),"Trade the Blocker to preserve Life and hand.");
+    }
+    if(v.battleStep!=="COUNTER_STEP" || gap<0 || self.lifeCount<2)return;
+    const target=field.find(c=>c.instanceId===battle.targetInstanceId);
+    if(!leader && !["EB04-007","OP16-003"].includes(target?.cardNumber))return;
+    if(leader && (self.hand.length<4 || self.lifeCount>=5 || (self.lifeCount>=4 && !opponent.board.length)))return;
+    const counters=legalActions.filter(a=>a.command.type==="USE_COUNTER" && a.command.counterTargetInstanceId===battle.targetInstanceId)
+      .map(action=>({action,card:self.hand.find(c=>c.instanceId===action.command.cardInstanceId)})).filter(o=>o.card?.counter>0);
+    function value(c){return c.counter*10 - copies(c.cardNumber)*10 + (c.cardNumber==="OP13-063"?5:0);}
+    const sufficient=counters.filter(o=>o.card.counter>gap).sort((a,b)=>value(a.card)-value(b.card));
+    if(sufficient.length)return choose(sufficient[0].action,"Win the battle with one counter, spending duplicates before useful singletons.");
+    if(!leader && self.hand.length===2 && self.hand.every(c=>c.counter>0) && self.hand.reduce((s,c)=>s+c.counter,0)>gap)
+      return choose(counters[0]?.action,"Use the two-card defense to preserve a high-power attacker.");
+    return;
+  }
+  const attacks=legalActions.filter(a=>a.command.type==="DECLARE_ATTACK");
+  const canHit=a=>field.find(c=>c.instanceId===a.command.attackerInstanceId)?.power>=enemy.find(c=>c.instanceId===a.command.targetInstanceId)?.power;
+  const hits=attacks.filter(canHit);
+  const mainCard=self.hand.find(c=>c.instanceId===planned.cardInstanceId);
+  const deadEvent=planned.type==="PLAY_CARD" && mainCard?.cardNumber==="OP13-076" && self.activeDon<5;
+  const rush=legalActions.filter(a=>a.command.effectId==="activate_rush_character");
+  const rushTarget=opponent.board.some(c=>c.rested && c.power<=9000) && opponent.board.some(c=>c.power>=8000);
+  if(rushTarget && planned.type==="PLAY_CARD" && mainCard?.cardNumber==="P-107" && !self.leader.rested &&
+     self.board.some(c=>c.cardNumber==="OP16-003") && self.board.length<5){
+    const zoro=legalActions.find(a=>a.command.type==="PLAY_CARD" && a.command.position===undefined &&
+      self.hand.some(c=>c.instanceId===a.command.cardInstanceId && c.cardNumber==="EB04-007"));
+    if(zoro)return choose(zoro,"Boost the Leader and pressure a rested Character with Zoro this turn.");
+  }
+  const fresh=self.board.find(c=>c.cardNumber==="EB04-007" && c.enteredThisTurn && !c.rested);
+  const freshSwing=fresh && hits.find(a=>a.command.attackerInstanceId===fresh.instanceId && a.command.targetInstanceId!==opponent.leader.instanceId);
+  if(freshSwing)return choose(freshSwing,"Use Rush against a rested Character before it can refresh.");
+  const unlock=fresh && rush.find(a=>a.command.cardInstanceId===fresh.instanceId);
+  if(unlock && rushTarget)return choose(unlock,"Grant Rush to the newly played Zoro with a reachable rested target.");
+  const ineffectiveRush=planned.effectId==="activate_rush_character" && (!fresh || !rushTarget || !unlock);
+  if(deadEvent || ineffectiveRush || (planned.type==="DECLARE_ATTACK" && !hits.length && !self.activeDon)){
+    const swing=hits.find(a=>a.command.targetInstanceId===opponent.leader.instanceId) ?? hits[0];
+    if(swing)return choose(swing,"Use an attack that reaches its target instead of spending a dead effect.");
+    if(!legalActions.some(a=>a.command.type==="PLAY_CARD" && self.hand.some(c=>c.instanceId===a.command.cardInstanceId && c.cardNumber!=="OP13-076" && c.cardNumber!=="OP13-075")))
+      return choose(first("ADVANCE_PHASE"),"Retain the hand when no productive play or attack remains.");
+  }
+  if(planned.type==="DECLARE_ATTACK" && planned.attackerInstanceId!==self.leader.instanceId && opponent.lifeCount>=3){
+    const take=hits.find(a=>a.command.attackerInstanceId===planned.attackerInstanceId &&
+      opponent.board.some(c=>c.instanceId===a.command.targetInstanceId && c.cardNumber==="OP13-068" && c.rested));
+    return choose(take,"Threaten the rested ramp attacker while the opposing Leader is healthy.");
+  }
+}
