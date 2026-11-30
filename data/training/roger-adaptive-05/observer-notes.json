@@ -1,0 +1,632 @@
+[
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 1,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Keep hand",
+    "note": "Keep. The 1-cost Shanks searches on turn one, and either Yamato or Douglas Bullet can ramp into Scopper Gaban on turn three."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 3,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Shanks",
+    "note": "Play the 1-cost Shanks while Roger cannot attack. Searching now leaves 1 DON!! active for a counter event."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 4,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Keep OP13-075",
+    "note": "Take OP13-075. The remaining active DON!! can pay for its +3000 leader counter, and Roger can use it to ramp on a later turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 5,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "End turn",
+    "note": "End with 1 DON!! active. Roger has no DON!! attached for the event’s ramp effect, so save it to counter the opposing Roger’s attack if needed."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 8,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 7,
+    "suggestion": "Pass",
+    "note": "Take the hit at five life to gain a card and keep the +3000 counter for a later attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 9,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Pass now. Roger already defends at 8000 against 6000, so another counter would waste a card."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 14,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 2,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Swing with Roger for 6000 first. The opponent needs 2000 counter to defend, and you keep all three active DON!! for a ramp character."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 15,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Take the rested DON!! to reach five total. Next turn Roger attaches one of the two new DON!!, leaving six active to play Scopper Gaban."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 16,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Attack with Roger while the opposing leader is at 5000 power. Your 6000 swing demands 2000 counter to save a life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 19,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "End turn",
+    "note": "End the turn with Shanks active. His 2000 swing would miss the 5000 leader and leave Shanks open to attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 26,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Pass",
+    "note": "Pass at five life and save Yamato for a larger attack. The opposing Bullet entered this turn and cannot follow up."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 27,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Take the life card. A single +1000 counter only ties the attack, so defending would cost both Bullet and Gaban."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 29,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Play Scopper Gaban",
+    "note": "Play Gaban to set up a 7000-power attacker for next turn, filter your hand, and reach 8 DON!! while Yamato stays ready to block."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 30,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Choose OP09-004",
+    "note": "Trash one of the two 10-cost Shanks copies to keep a Rush finisher and preserve every card with counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 31,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Take the rested DON!! to reach 8 now, so the next DON!! phase brings you to 10 and removes Roger’s −2000 power penalty."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 32,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Swing 6000 into the 5000-power Roger while the opponent has no blocker, forcing 2000 counter or a life loss."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 35,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "End turn",
+    "note": "End the turn with Yamato ready to block. Neither its 1k attack nor Shanks’s 2k attack can hit the 5k leader."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 39,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Pass",
+    "note": "Let Bullet through at four life and keep Yamato ready for the opposing leader’s 10k swing."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 40,
+    "seat": "p2",
+    "played": 16,
+    "recommended": 16,
+    "suggestion": "Pass",
+    "note": "Take the life card. Beating 7k from 5k costs at least two cards from hand, even with Nekomamushi’s +2k counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 42,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 0,
+    "suggestion": "Block with Yamato",
+    "note": "Block Roger’s 10k swing with Yamato and stay at three life. Yamato has already provided its DON!!, and this is the opponent’s last available attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 43,
+    "seat": "p2",
+    "played": 20,
+    "recommended": 20,
+    "suggestion": "Pass",
+    "note": "Take the hit and go to two life. Beating 10,000 from 5,000 would cost all five counter cards in hand."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 45,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Play Edward.Newgate",
+    "note": "Play Newgate before Roger swings. His +2,000 power and Double Attack let Roger threaten two life through the opposing leader’s 9,000 power."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 46,
+    "seat": "p2",
+    "played": 8,
+    "recommended": 8,
+    "suggestion": "Attach DON!! to Gol.D.Roger",
+    "note": "Attach the last DON!! to Roger. At 11,000, his Double Attack takes 3,000 counter to stop, beyond a single +2,000 card."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 47,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Swing Roger at the leader to threaten two of their three life, then use Gaban’s 7,000 attack on the rested 6,000 Bullet."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 52,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 5,
+    "suggestion": "Scopper Gaban attacks Douglas Bullet",
+    "note": "Attack the rested 6k Bullet with 7k Gaban to remove a next-turn attacker or force at least 2k counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 54,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Block with Yamato",
+    "note": "Block the 10k Roger with Yamato to stay at two life and save the 4k counter your leader would need."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 55,
+    "seat": "p2",
+    "played": 30,
+    "recommended": 30,
+    "suggestion": "Pass",
+    "note": "Let Yamato be K.O.’d. Saving it requires 10k counter, and your hand provides only 8k."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 61,
+    "seat": "p2",
+    "played": 4,
+    "recommended": 4,
+    "suggestion": "Counter with Yamato Ã‚Â· Gol.D.Roger",
+    "note": "Use one Yamato’s 1k counter to put Roger at 8k against 7k, keeping the second Yamato and both 2k counters."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 62,
+    "seat": "p2",
+    "played": 20,
+    "recommended": 20,
+    "suggestion": "Pass",
+    "note": "Pass at 8k against 7k and save a counter for Douglas Bullet, which can still attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 65,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Douglas Bullet Ã‚Â· Gol.D.Roger",
+    "note": "Douglas Bullet’s +1k breaks the 7k tie and protects your second life while keeping both blockers and both +2k counters in hand."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 66,
+    "seat": "p2",
+    "played": 16,
+    "recommended": 16,
+    "suggestion": "Pass",
+    "note": "Pass now that Roger leads Bullet 8k to 7k. Another counter would expire when this battle ends."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 69,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 3,
+    "suggestion": "Play Shanks",
+    "note": "Play Rush Shanks to add a 12k attack and drop the rested Roger to 9k, letting Newgate threaten it while your Double Attack leader pressures life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 70,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Roger’s 11k Double Attack threatens two life and draws out Uta if the opponent blocks, leaving both DON!! for follow-up attacks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 73,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 5,
+    "suggestion": "Scopper Gaban attacks Douglas Bullet",
+    "note": "Gaban’s 7k attack makes the opponent spend 2k counter to save Bullet, leaving Newgate and both DON!! available for the rested 10k Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 77,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 11,
+    "suggestion": "Attach DON!! to Edward.Newgate",
+    "note": "Give Newgate both DON!! and attack the rested Roger at 12k, forcing 3k counter to preserve their strongest attacker."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 80,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 8,
+    "suggestion": "End turn",
+    "note": "End the turn and keep Buggy’s 2k counter for defense. Your DON!! deck is empty, and even both active DON!! only bring Shanks to 4k."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 81,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "End turn",
+    "note": "End the turn with Shanks active. His 2000 power cannot force a counter from either the 7000-power leader or the 10000-power character."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 85,
+    "seat": "p2",
+    "played": 24,
+    "recommended": 24,
+    "suggestion": "Pass",
+    "note": "Let Newgate go. Saving Double Attack costs three cards for this battle, and the active 10000-power Roger can attack Newgate again."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 88,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Nekomamushi Ã‚Â· Scopper Gaban",
+    "note": "Nekomamushi alone raises Gaban from 6000 to 8000, beating the 7000-power attack while keeping both blockers in hand."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 89,
+    "seat": "p2",
+    "played": 15,
+    "recommended": 15,
+    "suggestion": "Pass",
+    "note": "Pass at 8000 against 7000. Gaban survives this battle, and any extra counter would expire before the next attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 92,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 15,
+    "suggestion": "Pass",
+    "note": "Let Gaban go. Saving him costs two +1000 counters, and the opponent still has a 10000-power Roger ready to attack him again."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 93,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 5,
+    "suggestion": "Counter with Douglas Bullet Ã‚Â· Scopper Gaban",
+    "note": "Use Bullet to take Gaban from 7000 to 8000. That forces another attack to KO him and keeps Yamato as a blocker for next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 94,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 5,
+    "suggestion": "Pass",
+    "note": "Pass at 8000 against 7000. Gaban survives this battle, and any extra counter power expires before Roger can attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 97,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 5,
+    "suggestion": "Pass",
+    "note": "Keep Bullet. Gaban needs +5000 to survive Roger's 10000-power attack, and Bullet supplies only +1000."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 99,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 0,
+    "suggestion": "Play Shanks",
+    "note": "Play Rush Shanks to attack their rested Shanks at 11k into 11k, while your existing 9k Roger can now threaten their weakened 9k Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 100,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 3,
+    "suggestion": "Gol.D.Roger attacks Scopper Gaban",
+    "note": "Swing your 9k leader into rested 7k Gaban to demand 3k counter or remove an attacker, keeping both DON!! for your older Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 103,
+    "seat": "p2",
+    "played": 14,
+    "recommended": 14,
+    "suggestion": "Attach DON!! to Gol.D.Roger",
+    "note": "Give the older Roger one DON!! to reach the opposing 10k Roger, then use the second to make that attack harder to defend."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 104,
+    "seat": "p2",
+    "played": 4,
+    "recommended": 14,
+    "suggestion": "Attach DON!! to Gol.D.Roger",
+    "note": "Attach the last DON!! before attacking their rested Roger at 11k, so a single 1k counter can no longer save it."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 107,
+    "seat": "p2",
+    "played": 9,
+    "recommended": 13,
+    "suggestion": "End turn",
+    "note": "End the turn with one DON!! active. Attaching it to Shanks only gets him to 2k against a 7k leader."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 108,
+    "seat": "p2",
+    "played": 8,
+    "recommended": 8,
+    "suggestion": "End turn",
+    "note": "Keep Shanks and Buggy active. Neither can hit a 7k target, and attacking would expose them to counterattacks next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 114,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 5,
+    "suggestion": "Counter with Nekomamushi Ã‚Â· Gol.D.Roger",
+    "note": "Counter with Nekomamushi, then Bullet, to reach 12k and stop Double Attack. Your two life can absorb the Shanks and Roger swings that follow."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 117,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 5,
+    "suggestion": "Counter with Nekomamushi Ã‚Â· Gol.D.Roger",
+    "note": "At zero life, use both Nekomamushi to reach 13k against Shanks. Bullet and the 1k-counter Shanks can then stop Roger’s 10k swing."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 118,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 10,
+    "suggestion": "Counter with Nekomamushi Ã‚Â· Gol.D.Roger",
+    "note": "Nekomamushi’s +2000 takes your Leader from 11000 to 13000, stopping the 12000 Shanks attack with one card."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 119,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 10,
+    "suggestion": "Pass",
+    "note": "Pass at 13000 against 12000 and keep both +1000 counters for the opponent’s active 10000-power Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 122,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Douglas Bullet Ã‚Â· Gol.D.Roger",
+    "note": "Use Douglas Bullet on your Leader first, then use the 1-cost Shanks to reach the 11000 needed to survive Roger’s attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 123,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Shanks Ã‚Â· Gol.D.Roger",
+    "note": "The attacker wins the 10000 tie, so use Shanks’s +1000 on your Leader to prevent lethal damage at zero Life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 126,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Open with the 7k Leader swing to draw a counter or take the last life while keeping all 10 DON!! available."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 130,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 5,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Swing at the Leader with a 9k Roger. Defending costs 3k counter, and you still have the second Roger and the option to play Rush Shanks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 137,
+    "seat": "p2",
+    "played": 14,
+    "recommended": 5,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Attack with the second 9k Roger before spending DON!!, then use Rush Shanks for an 11k follow-up against their 7k Leader."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 138,
+    "seat": "p2",
+    "played": 4,
+    "recommended": 4,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Swing at the Leader for 10k now, then give Buggy all nine remaining DON!! for another 10k swing. Each takes 4k counter to stop."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 141,
+    "seat": "p2",
+    "played": 11,
+    "recommended": 11,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Stack all nine active DON!! on Buggy for a 10k attack at the zero-life Roger, who has no blocker."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 142,
+    "seat": "p2",
+    "played": 11,
+    "recommended": 11,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Keep adding DON!! to Buggy. Splitting the eight remaining DON!! with Shanks cannot produce two attacks that reach Roger’s 7k."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 143,
+    "seat": "p2",
+    "played": 11,
+    "recommended": 11,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Commit to Buggy’s attack this turn. Playing Oden stops only one return attack and leaves Buggy at most 5k."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 144,
+    "seat": "p2",
+    "played": 11,
+    "recommended": 11,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Give Buggy all six remaining DON!! before attacking Roger. At 10k, Buggy forces 4k counter from a three-card hand with no active DON!!."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 145,
+    "seat": "p2",
+    "played": 11,
+    "recommended": 11,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Commit the five remaining DON!! to Buggy for a 10k attack on the zero-life leader. Oden can block only one of the five attacks available next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 146,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 10,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "This DON!! brings Buggy to 7k, enough to hit Roger. Shanks would reach only 5k even with all four remaining DON!!."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 147,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 10,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "At 7k, Buggy loses to a single 1k counter. Attach again to raise the required counter to 2k."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 148,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 10,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Attach both remaining DON!! before attacking Roger. At 10k, Buggy forces the opponent to find 4k counter in three cards or lose."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 149,
+    "seat": "p2",
+    "played": 10,
+    "recommended": 10,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Attach the last DON!! to Buggy to raise him from 9000 to 10000 and push Roger’s counter requirement from 3000 to 4000."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 150,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Buggy attacks Gol.D.Roger",
+    "note": "Attack the Roger Leader with Buggy. At zero Life with no blocker, the opponent must find 4000 counter in their three-card hand or lose."
+  }
+]

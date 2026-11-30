@@ -1,0 +1,398 @@
+[
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 1,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Keep hand",
+    "note": "Keep the 1-cost Shanks to search for early ramp. Oden supplies a blocker and can add another DON!! toward Roger’s 10-DON!! threshold."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 5,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Shanks",
+    "note": "Play Shanks for 1 DON!! and search before committing the second DON!!, since a counter event could make it worth leaving active."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 6,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Keep OP13-075",
+    "note": "Take OP13-075 for its +3000 leader counter now or its ramp next turn, when Roger has an attached DON!!."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 7,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 3,
+    "suggestion": "End turn",
+    "note": "End with 1 DON!! active to keep the +3000 counter available. Attaching it adds no defensive power, and playing the event now cannot ramp."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 11,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Take the hit at five life to add a card to hand and keep Oden for its blocker and DON!! ramp."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 12,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 4,
+    "suggestion": "Pass",
+    "note": "The attacker wins the 6000 tie, but taking one life preserves both 2000 counters for later attacks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 13,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 2,
+    "suggestion": "Pass",
+    "note": "Pass at 8000 against 6000 and save the last Nekomamushi for another battle."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 18,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Swing for 6000 into the 5000 leader to demand 2000 counter or a life, then use the event to ramp toward Zoro and Shanks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 21,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Guess We'll Have Another Scrap. You Can Only Risk Death While You're Still Alive!!",
+    "note": "Play the ramp event to reach Roger’s 10-DON!! power boost a turn earlier. A 5000-power Shanks attack would use all three active DON!!."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 22,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Activate effect",
+    "note": "Activate the effect. Roger already has an attached DON!!, and even spending both remaining DON!! on Shanks would leave him at 4000 against a 5000-power leader."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 23,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Take the full 1 DON!! to reach five on the field. It enters rested and refreshes next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 24,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "End turn",
+    "note": "End the turn with Shanks active. The last DON!! only raises him to 3000, so attacking Roger would expose Shanks without forcing a counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 27,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 2,
+    "suggestion": "Pass",
+    "note": "Take the 6000 hit at five life to gain a card and keep Uta as your only +2000 counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 32,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 3,
+    "suggestion": "Attach DON!! to Gol.D.Roger",
+    "note": "Attach one DON!! to Roger before attacking so the opposing leader needs +3000 counter to survive the 7000 swing if Oden stays active."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 36,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Buggy",
+    "note": "Play Buggy to ramp, then give Shanks the four remaining active DON!! for a 6000 attack that threatens Oden if he blocks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 37,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Take the rested DON!! to reach eight on the field now and ten next DON!! Phase, restoring Roger’s 7000 base power."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 38,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Attach DON!! to Shanks",
+    "note": "Start attaching DON!! to Shanks. He is your only remaining attacker, and four DON!! puts him at 6000 to challenge Oden if it blocks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 39,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Attach DON!! to Shanks",
+    "note": "Give Shanks the second DON!! to reach 4000. Both cards in hand cost more than your three active DON!!, so you can commit all three to this attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 40,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Attach DON!! to Shanks",
+    "note": "The third DON!! brings Shanks to 5000, enough to hit Roger, with one DON!! still available to challenge the blocker."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 41,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Attach DON!! to Shanks",
+    "note": "Attach the last DON!! and attack Roger at 6000. Roger needs 2000 counter to avoid damage, or Oden needs 1000 counter to survive blocking."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 42,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 0,
+    "suggestion": "Shanks attacks Gol.D.Roger",
+    "note": "Swing with 6000-power Shanks while Roger is at 5000. Saving the life costs 2000 counter, or Oden can block and risk a KO."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 53,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Pass",
+    "note": "Take the 5000 hit at four life to add a card to hand and save Uta’s +2000 counter for Oden’s 6000 attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 56,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Uta Ã‚Â· Gol.D.Roger",
+    "note": "Uta takes Roger from 5000 to 7000 and preserves your third life. Shanks alone would tie Oden at 6000, so the attack would still hit."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 57,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Pass",
+    "note": "Pass with Roger already ahead 7000 to 6000 and keep the 1-cost Shanks for its search next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 59,
+    "seat": "p2",
+    "played": 5,
+    "recommended": 0,
+    "suggestion": "Play Roronoa Zoro",
+    "note": "Play Zoro first so Roger attacks the rested 6000-power Oden for 10000, forcing 5000 counter to save whichever Oden takes the hit."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 62,
+    "seat": "p2",
+    "played": 7,
+    "recommended": 0,
+    "suggestion": "Play Roronoa Zoro",
+    "note": "Play Zoro to give Roger 9000 power on defense and leave 2 DON!! for the Shanks search and the +3000 counter event."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 63,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Roronoa Zoro",
+    "note": "Play Zoro and reserve the last DON!! for the counter event. Oden is only 6000, so Zoro cannot gain Rush: Character this turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 64,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Shanks attacks Shanks",
+    "note": "Attack the rested Shanks at 2000 each. Its attached DON!! give no power on defense, so the opponent must counter, block, or lose it."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 67,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Buggy attacks Shanks",
+    "note": "Buggy matches rested Shanks at 2000 power, forcing a counter or a KO while leaving your last DON!! active."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 70,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 6,
+    "suggestion": "End turn",
+    "note": "Pass with 1 DON!! active so Scrap can lift Roger from 9000 to 12000 against an 11000-power Double Attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 71,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "Keep P-107",
+    "note": "Take P-107 to play next turn: at 10 DON!! it gives you a 10000-power attacker for later and boosts your Leader by 2000 through the opponent’s turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 81,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 5,
+    "suggestion": "Pass",
+    "note": "Let Buggy fall and keep Oden as a blocker for the next Double Attack; Buggy has already delivered its ramp."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 84,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Play Gol.D.Roger",
+    "note": "At one life, play the 8-cost Roger to keep your leader at 9000 through the opponent’s turn and leave DON!! open for the +3000 counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 85,
+    "seat": "p2",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Attack the opposing Roger with your 9000 leader first. Defending the 7000 leader from hand costs at least 3000 counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 88,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 13,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Attach one DON!! to Zoro before attacking the leader. At 10000, Zoro demands 4000 counter if Oden lets the attack through, and one DON!! stays open for defense."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 91,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 9,
+    "suggestion": "Attach DON!! to Shanks",
+    "note": "Give Shanks one DON!! before attacking the rested Buggy. The 3000 swing demands 2000 counter to save Buggy without blocking, and your event stays playable."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 94,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Buggy attacks Buggy",
+    "note": "Attack the rested Buggy at 2000 into 2000. Your opponent must spend a counter or lose Buggy, and you keep both DON!! active."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 97,
+    "seat": "p2",
+    "played": 1,
+    "recommended": 10,
+    "suggestion": "End turn",
+    "note": "End turn. Rush cannot ready Zoro, and even with both DON!! attached, Shanks would reach only 4000 against Oden’s 6000."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 98,
+    "seat": "p2",
+    "played": 3,
+    "recommended": 9,
+    "suggestion": "End turn",
+    "note": "End turn with DON!! open for the +3000 counter. Attaching DON!! to your rested Roger gives no defensive power on the opponent’s turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 99,
+    "seat": "p2",
+    "played": 9,
+    "recommended": 9,
+    "suggestion": "End turn",
+    "note": "Pass with the last DON!! active so your event can raise Roger from 9000 to 12000 against Newgate’s 10000 attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 102,
+    "seat": "p2",
+    "played": 0,
+    "recommended": 1,
+    "suggestion": "Counter with Scopper Gaban Ã‚Â· Gol.D.Roger",
+    "note": "Gaban’s +1000 wins the 9000 tie and leaves the +3000 event and one active DON!! to defend against Newgate’s 10000 attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 103,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Pass and keep Gaban. Roger already has 12000 power against the 9000 attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 106,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Take the last Life and keep Gaban. His +1000 only ties Newgate at 10000, and the attacker wins ties."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 119,
+    "seat": "p2",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Pass. At zero Life, Roger needs +8000 to survive Oden’s 16000 attack, and Gaban supplies only +1000."
+  }
+]

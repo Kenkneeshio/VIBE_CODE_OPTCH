@@ -41,3 +41,13 @@ test("difficulty 0 through 10 increases search depth and never decreases breadth
   for(let n=1;n<11;n++){assert.ok(budgets[n].depth>budgets[n-1].depth);assert.ok(budgets[n].width>=budgets[n-1].width);}
   for(const bad of [-1,11,1.5,"5",null])assert.throws(()=>searchBudget(bad));
 });
+test("combined search retains the legacy strategy's verified Nami deck-out win at every enabled budget",()=>{
+  const d={leader:"OP03-040",cards:{"OP03-056":50}},m=createCatalogMatch(d,d,"deck-out-proof");
+  m.bot();m.bot();const s=m.snapshot(),player=s.state.players[0];
+  player.deck.splice(2);player.donCostArea.push(...player.donDeck.splice(0,3));
+  const policy={...JSON.parse(readFileSync("data/local-action-policy.json")),legalMoveSearch:true,strategySearch:true};
+  for(const level of [1,5,10]){
+    const b=hydrate(structuredClone(s));b.bot(true,policy,true,true,true,true,level);
+    assert.equal(b.observe().winner,"p1");assert.equal(b.trace.at(-1).goalId,"verified-draw-win");
+  }
+});

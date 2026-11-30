@@ -1,0 +1,497 @@
+[
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 0,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 0,
+    "suggestion": "Keep hand",
+    "note": "Keep for turn-one Shanks and turn-two Scrap, which ramps you into a turn-three Oden with Roger’s attached DON!! satisfying both conditions."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 2,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "End turn",
+    "note": "Pass with the DON!! active. Roger cannot attack on his first turn, and attaching it gives no power during the opponent’s turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 6,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Buggy",
+    "note": "Play one Buggy to ramp, keep the other for +2000 counter, and swing at the opposing leader for 6000 with Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 7,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Take the rested DON!! to reach four total now and five spendable next turn after Roger’s attachment, exactly enough for Oden."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 8,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Attack with Roger for 6000. The opposing 5000 leader must take a life or find at least 2000 counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 14,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 8,
+    "suggestion": "Pass",
+    "note": "At five life, take the hit to gain a card and keep Yamato available to ramp and block."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 15,
+    "seat": "p1",
+    "played": 2,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "The 6000 tie still hits, but taking one life keeps Bullet and Buggy available to play together for two extra DON!! next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 16,
+    "seat": "p1",
+    "played": 4,
+    "recommended": 4,
+    "suggestion": "Pass",
+    "note": "Pass at 7000 defense against 6000 attack and save Buggy’s 2000 counter for a later battle."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 20,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 0,
+    "suggestion": "Play Kouzuki Oden",
+    "note": "Oden adds the same rested DON!! as Buggy, gives you a 6000-power blocker, and keeps Buggy’s +2000 counter in hand."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 21,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Take the rested DON!! to reach seven on the field, giving you eight active DON!! to play Roger after your next DON!! Phase."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 22,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Gol.D.Roger attacks Gol.D.Roger",
+    "note": "Attack with Roger at 6000 first. Whether Yamato blocks or the attack reaches the leader, all three active DON!! are still available for the older Buggy."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 25,
+    "seat": "p1",
+    "played": 4,
+    "recommended": 2,
+    "suggestion": "Attach DON!! to Buggy",
+    "note": "Give all three active DON!! to the older Buggy over successive choices, then attack at 5000 to force a block, a counter, or another life loss."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 28,
+    "seat": "p1",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Take the 6000 hit at five life to gain a hand card and save Uta’s +2000 counter for a later attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 33,
+    "seat": "p1",
+    "played": 3,
+    "recommended": 3,
+    "suggestion": "Play Scopper Gaban",
+    "note": "Play Gaban before attacking to improve your hand, add a 7000-power attacker for next turn, and reach 10 DON!! for an 8000-power leader swing."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 34,
+    "seat": "p1",
+    "played": 3,
+    "recommended": 0,
+    "suggestion": "Choose OP13-063",
+    "note": "Trash Oden because Gaban supplies the last DON!! and Uta can block for 2 DON!! once P-107 is in play. Keeping the event gives you a +3000 counter this turn cycle."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 35,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 1,
+    "suggestion": "1",
+    "note": "Add the final rested DON!! to lift Roger’s −2000 penalty immediately. He can attack for 8000 now and defend at 7000 next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 36,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 4,
+    "suggestion": "Attach DON!! to Gol.D.Roger",
+    "note": "Attach 1 DON!! before attacking so the 5k Roger needs 5k counter to stop your 9k swing if Yamato does not block, and you still have 1 DON!! for Shanks."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 39,
+    "seat": "p1",
+    "played": 3,
+    "recommended": 0,
+    "suggestion": "Play Shanks",
+    "note": "Play Shanks now to search while you still have 1 DON!! to spend on a hit. Roger has already attacked, and attached DON!! gives no power on the opponent’s turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 40,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Play Shanks",
+    "note": "Spend the last DON!! on Shanks’s search. Attaching it to either Buggy only gets that attacker to 3k against a 5k leader."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 41,
+    "seat": "p1",
+    "played": 1,
+    "recommended": 0,
+    "suggestion": "Keep OP13-067",
+    "note": "Take Scopper Gaban for a follow-up 7k attacker that draws two and trashes one. P-107 Roger and Uta already give you a full 10-DON!! play next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 42,
+    "seat": "p1",
+    "played": 2,
+    "recommended": 2,
+    "suggestion": "End turn",
+    "note": "End the turn with both Buggys active. At 2000 power, neither can force a counter from the 5000-power Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 46,
+    "seat": "p1",
+    "played": 20,
+    "recommended": 20,
+    "suggestion": "Pass",
+    "note": "Take the 10000-power Double Attack at four life. You gain two cards, keep Uta for the 8-cost Roger play next turn, and can still counter Gaban cheaply."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 49,
+    "seat": "p1",
+    "played": 15,
+    "recommended": 15,
+    "suggestion": "Counter with Douglas Bullet Ã‚Â· Gol.D.Roger",
+    "note": "Use Bullet’s +1000 to beat Gaban’s 7000 and stay at two life. Your DON!! deck is empty, so Bullet’s ramp has no value now."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 50,
+    "seat": "p1",
+    "played": 15,
+    "recommended": 15,
+    "suggestion": "Pass",
+    "note": "Pass. Bullet already raised Roger to 8000 against Gaban’s 7000, so another counter would waste a card."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 52,
+    "seat": "p1",
+    "played": 5,
+    "recommended": 5,
+    "suggestion": "Play Roronoa Zoro",
+    "note": "Zoro raises Roger to 9k through the opponent’s turn and gives you an immediate attack on the rested Gaban once you activate his effect."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 53,
+    "seat": "p1",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Activate Roronoa Zoro",
+    "note": "Newgate’s 10k power enables Zoro’s Rush: Character for zero DON!!, leaving all three DON!! available."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 54,
+    "seat": "p1",
+    "played": 16,
+    "recommended": 22,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Attach one DON!! to Zoro before attacking Gaban. At 10k, Zoro demands 4k counter and discounts Uta to the two DON!! you have left."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 59,
+    "seat": "p1",
+    "played": 12,
+    "recommended": 21,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Even rested, Zoro reaches 10k with one DON!! attached. Spend the remaining two to play Uta over a Buggy and block Roger’s Double Attack at two life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 63,
+    "seat": "p1",
+    "played": 7,
+    "recommended": 19,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Give Zoro 1 DON!! to reach 10000 power, unlocking Uta as a 2-cost Blocker while Roger can still attack the rested Gaban for 9000."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 66,
+    "seat": "p1",
+    "played": 5,
+    "recommended": 14,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Attach 1 DON!! to Zoro, then play Uta over Buggy with the remaining 2 DON!! to block Roger’s Double Attack and keep Divine Departure in hand."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 67,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 13,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Boost Zoro to 10000 and play Uta over Buggy, preserving Nekomamushi’s +2000 counter for Newgate’s attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 68,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Choose OP13-065",
+    "note": "K.O. Shanks, the only eligible target, to deny the opponent a body they could power up with DON!! next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 69,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 2,
+    "suggestion": "End turn",
+    "note": "End turn with Buggy and Shanks active. Both have 2000 power and no available DON!!, so Roger can take either attack without spending a counter or losing life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 72,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 1,
+    "suggestion": "End turn",
+    "note": "Keep Shanks active. A 2000-power swing into 7000-power Roger only gives the opponent another rested Character to attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 81,
+    "seat": "p1",
+    "played": 12,
+    "recommended": 12,
+    "suggestion": "Pass",
+    "note": "Take the Double Attack. You need +5000 to stop it and hold only +3000, so save both counters for Newgate’s follow-up."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 85,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 12,
+    "suggestion": "Counter with Douglas Bullet Ã‚Â· Gol.D.Roger",
+    "note": "Counter on Roger with Douglas Bullet, then Uta. Their combined +3000 puts Roger at 12000 against Newgate’s 11000 and preserves Oden as a blocker for next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 86,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Uta Ã‚Â· Gol.D.Roger",
+    "note": "Use Uta’s +2000 to reach 12000 and survive Newgate’s 11000 attack at zero life. Bullet alone would leave a lethal tie."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 87,
+    "seat": "p1",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Pass at 12000 against 11000 and save Bullet’s +1000 counter for the next battle."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 91,
+    "seat": "p1",
+    "played": 0,
+    "recommended": 0,
+    "suggestion": "Counter with Douglas Bullet Ã‚Â· Roronoa Zoro",
+    "note": "Use Bullet to break the 9000 tie and keep Zoro for next turn. All opposing attackers are now rested."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 94,
+    "seat": "p1",
+    "played": 44,
+    "recommended": 1,
+    "suggestion": "Play Gol.D.Roger into slot 2",
+    "note": "Replace Buggy with Roger to raise your leader to 9000. Roger’s 10000 power discounts Uta to 2 DON!!, so you can also field a blocker at zero life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 95,
+    "seat": "p1",
+    "played": 39,
+    "recommended": 39,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "One DON!! raises Zoro to 11,000, forcing 2,000 counter to save Newgate while leaving eight DON!! for Roger."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 96,
+    "seat": "p1",
+    "played": 34,
+    "recommended": 1,
+    "suggestion": "Play Gol.D.Roger into slot 2",
+    "note": "Play Roger over Buggy to raise your leader to 9,000 through the opponent’s turn and keep Uta’s 2,000 counter in hand."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 97,
+    "seat": "p1",
+    "played": 24,
+    "recommended": 24,
+    "suggestion": "Attach DON!! to Gol.D.Roger",
+    "note": "One DON!! lets your leader challenge the rested 9,000-power Zoro while your own Zoro can attack Newgate and Uta still costs only two."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 98,
+    "seat": "p1",
+    "played": 6,
+    "recommended": 7,
+    "suggestion": "Gol.D.Roger attacks Roronoa Zoro",
+    "note": "Attack the rested Zoro with your 9,000-power leader to force a counter or remove a lethal attacker without giving the opponent a life card."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 102,
+    "seat": "p1",
+    "played": 5,
+    "recommended": 25,
+    "suggestion": "Attach DON!! to Shanks",
+    "note": "Give Zoro a third DON!! for a 12k attack into 10k Newgate, forcing 3k counter to save him. Zoro can already attack."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 103,
+    "seat": "p1",
+    "played": 23,
+    "recommended": 23,
+    "suggestion": "Attach DON!! to Scopper Gaban",
+    "note": "Start building Gaban toward an attack on the rested 9k Zoro while reserving 2 DON!! to play Uta as your blocker at zero life."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 104,
+    "seat": "p1",
+    "played": 23,
+    "recommended": 23,
+    "suggestion": "Attach DON!! to Scopper Gaban",
+    "note": "This attachment brings Gaban to 9k, enough to KO the opposing Zoro if the opponent spends no counter."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 105,
+    "seat": "p1",
+    "played": 11,
+    "recommended": 23,
+    "suggestion": "Attach DON!! to Scopper Gaban",
+    "note": "Raise Gaban to 10k so the opposing Zoro needs 2k counter, leaving 1 DON!! to strengthen your Zoro against Newgate and 2 for Uta."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 108,
+    "seat": "p1",
+    "played": 22,
+    "recommended": 22,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Raise Zoro to 12k so a single 2k counter can no longer save the rested 10k Newgate."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 109,
+    "seat": "p1",
+    "played": 22,
+    "recommended": 22,
+    "suggestion": "Attach DON!! to Roronoa Zoro",
+    "note": "Raise Zoro to 13k to demand 4k counter for Newgate, leaving exactly 2 DON!! to play Uta."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 110,
+    "seat": "p1",
+    "played": 14,
+    "recommended": 16,
+    "suggestion": "Roronoa Zoro attacks Edward.Newgate",
+    "note": "Swing at Newgate while it is rested. A K.O. removes a 10k attacker and takes away Roger’s +2k bonus for next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 113,
+    "seat": "p1",
+    "played": 15,
+    "recommended": 1,
+    "suggestion": "Play Uta into slot 2",
+    "note": "Spend the last 2 DON!! to replace Buggy with Uta. At zero life, her Blocker can absorb a lethal swing that her 2k counter cannot stop."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 114,
+    "seat": "p1",
+    "played": 10,
+    "recommended": 15,
+    "suggestion": "End turn",
+    "note": "End turn. The last DON!! only brings Nekomamushi to 5000, below the weakest target at 9000."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 115,
+    "seat": "p1",
+    "played": 9,
+    "recommended": 9,
+    "suggestion": "End turn",
+    "note": "Keep Nekomamushi, Buggy, and Shanks active. None can force a counter, and attacking would expose them to attacks next turn."
+  },
+  {
+    "observer": "gpt-6.2-astra",
+    "revision": 119,
+    "seat": "p1",
+    "played": 6,
+    "recommended": 6,
+    "suggestion": "Pass",
+    "note": "Pass. At zero life, Roger needs +5000 to survive Newgate’s 11000 attack, and Uta is your only counter at +2000."
+  }
+]

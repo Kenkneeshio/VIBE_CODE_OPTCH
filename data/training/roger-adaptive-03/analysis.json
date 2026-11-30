@@ -1,0 +1,369 @@
+{
+  "round": 3,
+  "version": "Opai20261130v6.10",
+  "nextVersion": "Opai20261130v6.11",
+  "first": "Astra AI",
+  "winner": "Astra AI",
+  "turn": 6,
+  "actions": 100,
+  "compared": 47,
+  "matched": 24,
+  "added": [
+    {
+      "turn": 4,
+      "revision": 37,
+      "previous": "Kouzuki Oden attacks Gol.D.Roger",
+      "selected": "Gol.D.Roger attacks Gol.D.Roger",
+      "why": "Roger attacks the opposing 5000-power leader for 8000. An unblocked hit costs one life unless the opponent spends at least 4000 counter power.",
+      "before": -13,
+      "after": -11
+    },
+    {
+      "turn": 4,
+      "revision": 44,
+      "previous": "Play Buggy",
+      "selected": "End turn",
+      "why": "Shanks and Buggy each reach only 4000 with both available DON!! against the 5000 leader. Playing Buggy at 10 total DON!! gains no DON!! and spends a +2000 counter.",
+      "before": -13,
+      "after": -11
+    },
+    {
+      "turn": 5,
+      "revision": 63,
+      "previous": "Attach DON!! to Kouzuki Oden",
+      "selected": "Play Uta into slot 1",
+      "why": "Newgate reduces Uta’s cost to 2 DON!!. Slot 1 replaces the 2000-power Shanks, whose search has already resolved.",
+      "before": -12,
+      "after": -10
+    },
+    {
+      "turn": 6,
+      "revision": 81,
+      "previous": "Gol.D.Roger attacks Gol.D.Roger",
+      "selected": "Play Nekomamushi",
+      "why": "With 10 DON!! on the field, Nekomamushi can K.O. Yamato (card_00000088), the opponent’s only blocker.",
+      "before": -10,
+      "after": 11
+    }
+  ],
+  "observations": [
+    {
+      "revision": 8,
+      "turn": 2,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000004p"
+      },
+      "astra": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      }
+    },
+    {
+      "revision": 20,
+      "turn": 3,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000004h"
+      },
+      "astra": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      }
+    },
+    {
+      "revision": 32,
+      "turn": 3,
+      "before": -10,
+      "after": -11,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000003z",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "astra": {
+        "type": "PASS"
+      }
+    },
+    {
+      "revision": 34,
+      "turn": 4,
+      "before": -11,
+      "after": -13,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_00000061"
+      },
+      "astra": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_00000042"
+      }
+    },
+    {
+      "revision": 37,
+      "turn": 4,
+      "before": -13,
+      "after": -11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000005i",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      }
+    },
+    {
+      "revision": 40,
+      "turn": 4,
+      "before": -11,
+      "after": -13,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000005i"
+      },
+      "astra": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000005i",
+        "targetInstanceId": "card_0000001g"
+      }
+    },
+    {
+      "revision": 44,
+      "turn": 4,
+      "before": -13,
+      "after": -11,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_00000065"
+      },
+      "astra": {
+        "type": "ADVANCE_PHASE"
+      }
+    },
+    {
+      "revision": 48,
+      "turn": 4,
+      "before": -11,
+      "after": -12,
+      "previous": {
+        "type": "PASS"
+      },
+      "astra": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000003z",
+        "counterTargetInstanceId": "card_00000001"
+      }
+    },
+    {
+      "revision": 49,
+      "turn": 4,
+      "before": -12,
+      "after": -11,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000005b",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "astra": {
+        "type": "PASS"
+      }
+    },
+    {
+      "revision": 56,
+      "turn": 5,
+      "before": -11,
+      "after": -12,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000005o"
+      },
+      "astra": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      }
+    },
+    {
+      "revision": 59,
+      "turn": 5,
+      "before": -12,
+      "after": -12,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000005i"
+      },
+      "astra": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000063",
+        "targetInstanceId": "card_0000005o"
+      }
+    },
+    {
+      "revision": 63,
+      "turn": 5,
+      "before": -12,
+      "after": -10,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000005i"
+      },
+      "astra": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000005b",
+        "position": 0
+      }
+    },
+    {
+      "revision": 81,
+      "turn": 6,
+      "before": -10,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000005y"
+      }
+    },
+    {
+      "revision": 83,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000001"
+      }
+    },
+    {
+      "revision": 84,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000001"
+      }
+    },
+    {
+      "revision": 92,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000075",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000075"
+      }
+    },
+    {
+      "revision": 93,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000075",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000075"
+      }
+    },
+    {
+      "revision": 94,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000075",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000075"
+      }
+    },
+    {
+      "revision": 95,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000075",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000075"
+      }
+    },
+    {
+      "revision": 96,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000075",
+        "targetInstanceId": "card_0000001g"
+      },
+      "astra": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000075"
+      }
+    }
+  ],
+  "final": {
+    "Astra": {
+      "life": 1,
+      "hand": 6,
+      "board": 4
+    },
+    "OPAI": {
+      "life": 0,
+      "hand": 5,
+      "board": 3
+    }
+  }
+}

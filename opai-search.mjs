@@ -21,7 +21,7 @@ export function searchBudget(level){
   if(!Number.isInteger(level) || level<0 || level>10)throw Error("Search difficulty must be an integer from 0 to 10.");
   return {level,width:Math.ceil(level/2),depth:2*level};
 }
-export function searchChoices(options,expand,evaluate,continueLine,width=3){
+export function searchChoices(options,expand,evaluate,continueLine,width=3,margin=1.5){
   const seen=new Set(),branches=[];
   for(const option of options){
     const key=JSON.stringify(option[0]);if(seen.has(key))continue;seen.add(key);
@@ -34,6 +34,6 @@ export function searchChoices(options,expand,evaluate,continueLine,width=3){
   const shortlist=[...new Set([baseline,...ordered.slice(0,width)])];
   for(const b of shortlist)b.score=continueLine(b.branch);
   const best=shortlist.reduce((a,b)=>b.score>a.score?b:a);
-  const selected=best.score>=10000 || best.score>baseline.score+1.5?best:baseline;
+  const selected=best.score>=10000 || best.score>baseline.score+margin?best:baseline;
   return {option:selected.option,expanded:branches.length,continued:shortlist.length,score:selected.score,baseline:baseline.score};
 }

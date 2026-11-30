@@ -6,6 +6,7 @@
 <button id="rogerPreset" type="button" disabled>Set up Roger mirror</button><form id="batch"><label>Format <select id="format"><option>1v1</option><option>2v2</option></select></label>
 <label>Rounds <input id="rounds" type="number" min="1" max="100" value="3" required></label>
 <label>Seed <input id="seed" maxlength="100" required></label>
+<label><input type="checkbox" id="identical-order"> Identical starting deck order (1v1 mirrors)</label>
 <label>First player <select id="first"><option value="coin">Coin flip and winner’s choice</option><option value="alternate">Alternate each round</option><option value="p1">Player 1</option><option value="p2">Player 2</option></select></label>
 <div id="seats"></div><button id="start" disabled>Run simulations</button></form>
 <button id="stop" type="button" disabled>Stop batch</button><label>Run history <select id="history"></select></label><p id="status" role="status">Loading decks and engines…</p><section aria-label="Batch results">

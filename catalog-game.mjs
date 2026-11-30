@@ -186,7 +186,7 @@ export function catalogDeck(parsed) {
   }
   return { leader: parsed.leader, cards };
 }
-export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 3) {
+export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 3, identicalOrder=false) {
   const payload = {
     gameId: seed,
     player1: player(a, "p1"),
@@ -199,6 +199,18 @@ export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 3)
     payload,
     createDeterministicExecutionContext(seed),
   );
+  if(identicalOrder){
+    if(a.leader!==b.leader)throw Error("Matched order requires identical Leaders.");
+    const [left,right]=state.players;
+    const copies=new Map();
+    for(const card of right.deck){const list=copies.get(card.cardId)??[];list.push(card);copies.set(card.cardId,list);}
+    if(left.deck.length!==right.deck.length)throw Error("Matched order requires identical deck lists.");
+    right.deck=left.deck.map(card=>{
+      const equivalent=copies.get(card.cardId)?.pop();
+      if(!equivalent)throw Error("Matched order requires identical deck lists.");
+      return equivalent;
+    });
+  }
   const pregame = startPregame(state, payload.pregameMode);
   // Map one seeded coin bit to the engine's two-sided priority comparison.
   const heads = (createHash("sha256").update(String(seed)).digest()[0] & 1) === 0;
@@ -206,7 +218,7 @@ export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 3)
     ? advancePregame(pregame, cardDb, heads ? [2, 1] : [1, 2]).state
     : services(cardDb).drainPregame(pregame);
   return hydrate(
-    { state: start, revision: 0, trace: [], optionsVersion, openLists:structuredClone([a,b]), ids: [...cardDb.keys()] },
+    { state: start, revision: 0, trace: [], ...(identicalOrder?{mirrorOrderSeed:String(seed)}:{}), optionsVersion, openLists:structuredClone([a,b]), ids: [...cardDb.keys()] },
     cardDb,
   );
 }
@@ -322,6 +334,7 @@ export function hydrate(snapshot, preparedDb) {
     }else{memory.declined=[];memory.pending=null;}
   }
   if(!snapshot.opaiMemory)for(const entry of trace)remember(entry);
+  const mirrorOrderSeed=snapshot.mirrorOrderSeed;
   const optionsVersion=snapshot.optionsVersion ?? 1;
   const openLists=snapshot.openLists;
   let strategyProfiles;
@@ -484,12 +497,26 @@ export function hydrate(snapshot, preparedDb) {
   }
   class RejectedMove extends Error {}
   function resolveCommand(cmd,i) {
-    const result=coord.executeAction(state,[],i,cmd,db);
+    // Common random numbers for independent mulligans. Normal match RNG resumes
+    // after the redraw. IDs and event counters produced by the engine are retained.
+    const mirrorRedraw=mirrorOrderSeed!==undefined && cmd.choiceId==="REDRAW" &&
+      state.pendingPrompt?.options.effectDescription==="PREGAME_MULLIGAN";
+    const old=state.executionContext;
+    const input=mirrorRedraw?{...state,executionContext:{...old,version:1,
+      rngState:createDeterministicExecutionContext(mirrorOrderSeed+"/redraw",{version:1}).rngState}}:state;
+    const result=coord.executeAction(input,[],i,cmd,db);
     if(result.kind==="reject")throw new RejectedMove(result.reason);
-    if(result.kind!=="resume")return result.state;
-    const reply=resumePromptLifecycle(result.state,cmd,db,services(db));
-    if(reply.responseRejected)throw new RejectedMove("Invalid prompt response");
-    return coord.surfaceRevealTrigger(reply.state,db);
+    let next=result.state;
+    if(result.kind==="resume"){
+      const reply=resumePromptLifecycle(next,cmd,db,services(db));
+      if(reply.responseRejected)throw new RejectedMove("Invalid prompt response");
+      next=coord.surfaceRevealTrigger(reply.state,db);
+    }
+    if(mirrorRedraw){
+      const {rngState,...advanced}=next.executionContext;
+      next={...next,executionContext:{...old,...advanced,version:old.version}};
+    }
+    return next;
   }
   function act(rev, cmd) {
     if (rev !== revision) throw Error("Stale revision");
@@ -590,6 +617,7 @@ export function hydrate(snapshot, preparedDb) {
   }
   function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true, difficulty) {
     const budget=searchBudget(difficulty ?? (ranker?.legalMoveSearch?5:0));
+    if(difficulty!==undefined && budget.level>0 && !ranker.strategySearch)ranker={...ranker,strategySearch:true};
     const choices = moves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
@@ -793,17 +821,17 @@ export function hydrate(snapshot, preparedDb) {
     }
     // Compare actual legal continuations at a critical decision. Only full-information
     // seats can search the authoritative state; rollout policies cannot recurse.
-    if(ranker?.rogerTurnPlan && difficulty===undefined && !ranker.legalMoveSearch && openHand && deckOrder && knownLife && me.life.length<=1 &&
+    if(ranker?.rogerTurnPlan && ((difficulty===undefined && !ranker.legalMoveSearch) || (ranker.strategySearch && budget.level>0)) && openHand && deckOrder && knownLife && me.life.length<=1 &&
        me.leader.cardId==="OP13-003" && state.players[1-seat()].leader.cardId==="OP13-003" &&
        !state.pendingPrompt && choices[0][0].type==="DECLARE_ATTACK"){
       const first=choices[0][0],actor=seat(),startPlayer=state.turn.activePlayerIndex;
       const alternatives=choices.filter(([cmd])=>cmd.type==="DECLARE_ATTACK" &&
         cmd.attackerInstanceId===first.attackerInstanceId).slice(0,6);
       if(alternatives.length>1){
-        const rolloutPolicy={...ranker,rogerTurnPlan:false};
+        const rolloutPolicy={...ranker,rogerTurnPlan:false,legalMoveSearch:false};
         let best=-Infinity,selected;
         for(const option of alternatives){
-          const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,ids,keywords,optionsVersion,openLists},db);
+          const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,mirrorOrderSeed,ids,keywords,optionsVersion,openLists},db);
           branch.command(revision,option[0]);
           let projected=branch.observe(),replied=false;
           for(let step=0;step<45 && !projected.winner;step++){
@@ -846,20 +874,22 @@ export function hydrate(snapshot, preparedDb) {
       skipped.add(last.command.cardInstanceId + '/' + last.command.effectId);
     }
     let searchStats;
-    if(budget.level>0 && openHand && deckOrder && knownLife && choices.length>1){
-      const actor=seat(),rolloutPolicy={...ranker,legalMoveSearch:false,rogerTurnPlan:false};
+    if(budget.level>0 && !(ranker.strategySearch && ["verified-draw-win","roger-count-finish"].includes(strategy?.goalId)) && openHand && deckOrder && knownLife && choices.length>1){
+      const actor=seat(),rolloutPolicy={...ranker,legalMoveSearch:false,rogerTurnPlan:ranker.strategySearch?ranker.rogerTurnPlan:false};
       const pool=[...choices,...moves()].filter(([cmd])=>cmd.type!=="ACTIVATE_EFFECT" ||
         !skipped.has(cmd.cardInstanceId+"/"+cmd.effectId));
       const expand=cmd=>{
-        const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,ids,keywords,optionsVersion,openLists},db);
+        const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,mirrorOrderSeed,ids,keywords,optionsVersion,openLists},db);
         try{branch.command(revision,cmd);return branch;}catch{return undefined;}
       };
       const evaluate=b=>positionValue(b.snapshot().state,actor,db);
       searchStats=searchChoices(pool,expand,evaluate,branch=>{
         let v=branch.observe();
-        for(let step=0;step<budget.depth && !v.winner;step++)v=branch.bot(true,rolloutPolicy);
+        for(let step=0;step<budget.depth && !v.winner;step++){
+          v=branch.bot(true,rolloutPolicy,false,true,true,true,ranker.strategySearch?0:undefined);
+        }
         return evaluate(branch);
-      },budget.width);
+      },budget.width,ranker.strategySearch?5:1.5);
       if(searchStats){
         const [cmd,label]=searchStats.option;
         const i=choices.findIndex(([c])=>JSON.stringify(c)===JSON.stringify(cmd));
@@ -901,6 +931,6 @@ export function hydrate(snapshot, preparedDb) {
     trace,
     act: offered,
     command: act,
-    snapshot: () => ({ state, revision, trace, opaiMemory:structuredClone(memory), ids, keywords, optionsVersion, ...(openLists?{openLists}:{}), policyVersion:matchPolicy.version }),
+    snapshot: () => ({ state, revision, trace, opaiMemory:structuredClone(memory), ...(mirrorOrderSeed===undefined?{}:{mirrorOrderSeed}), ids, keywords, optionsVersion, ...(openLists?{openLists}:{}), policyVersion:matchPolicy.version }),
   };
 }

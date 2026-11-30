@@ -43,18 +43,18 @@ function labelStart(){
   el("start").textContent=paid || coached?"Run batch using Astra AI":"Run local simulations";
 }
 function seats(){
-  const team=el("format").value==="2v2";el("first").disabled=team;if(team)el("first").value="coin";
+  const team=el("format").value==="2v2";el("identical-order").disabled=team;if(team)el("identical-order").checked=false;el("first").disabled=team;if(team)el("first").value="coin";
   el("seats").replaceChildren(...Array.from({length:team?4:2},(_,i)=>seat(i)));labelStart();
 }
 function setupRogerMirror(){
   el("format").value="1v1";seats();el("first").value="alternate";
-  el("rounds").value="10";
+  el("rounds").value="10";el("identical-order").checked=true;
   for(const [i,box] of [...el("seats").children].entries()){
     const [deck,version]=box.querySelectorAll("select");
     const query=box.querySelector("input");
     query.value="Gol D. Roger";query.oninput();
     const index=decks.findIndex(d=>d.leader==="OP13-003" && d.name==="Gol D. Roger");
-    deck.value=String(index);version.value=i===0?"Opai20261130v6.8":"Opai20261130v6.7";version.onchange();
+    deck.value=String(index);version.value=i===0?"Opai20261130v6.19":"Opai20261130v6.8";version.onchange();
   }
 }
 function render(run){
@@ -87,7 +87,7 @@ async function poll(id){
 el("batch").onsubmit=async e=>{
   e.preventDefault();el("start").disabled=true;clearTimeout(pollTimer);
   try{
-    const cfg={format:el("format").value,rounds:Number(el("rounds").value),seed:el("seed").value,first:el("first").value,
+    const cfg={identicalOrder:el("identical-order").checked,format:el("format").value,rounds:Number(el("rounds").value),seed:el("seed").value,first:el("first").value,
       seats:[...el("seats").children].map(box=>box.config())};
     const run=await json("/api/developer/runs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cfg)});
     localStorage.setItem("opai-developer-last",run.id);

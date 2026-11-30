@@ -1,0 +1,122 @@
+[
+  {
+    "round": 1,
+    "policy": "Opai20261130v6.8",
+    "winner": "OPAI",
+    "first": "Astra AI",
+    "turn": 5,
+    "life": "0 / 0",
+    "actions": 81,
+    "added": 1,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 2,
+    "policy": "Opai20261130v6.9",
+    "winner": "Astra AI",
+    "first": "OPAI",
+    "turn": 5,
+    "life": "0 / 0",
+    "actions": 92,
+    "added": 1,
+    "matchedContexts": 1,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 3,
+    "policy": "Opai20261130v6.10",
+    "winner": "Astra AI",
+    "first": "Astra AI",
+    "turn": 6,
+    "life": "0 / 1",
+    "actions": 100,
+    "added": 4,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 4,
+    "policy": "Opai20261130v6.11",
+    "winner": "Astra AI",
+    "first": "OPAI",
+    "turn": 6,
+    "life": "0 / 0",
+    "actions": 110,
+    "added": 2,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 5,
+    "policy": "Opai20261130v6.12",
+    "winner": "OPAI",
+    "first": "Astra AI",
+    "turn": 7,
+    "life": "0 / 0",
+    "actions": 154,
+    "added": 5,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 6,
+    "policy": "Opai20261130v6.13",
+    "winner": "Astra AI",
+    "first": "OPAI",
+    "turn": 6,
+    "life": "0 / 0",
+    "actions": 125,
+    "added": 0,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 7,
+    "policy": "Opai20261130v6.14",
+    "winner": "Astra AI",
+    "first": "Astra AI",
+    "turn": 7,
+    "life": "0 / 2",
+    "actions": 156,
+    "added": 4,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 8,
+    "policy": "Opai20261130v6.15",
+    "winner": "Astra AI",
+    "first": "OPAI",
+    "turn": 6,
+    "life": "0 / 4",
+    "actions": 150,
+    "added": 4,
+    "matchedContexts": 0,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 9,
+    "policy": "Opai20261130v6.16",
+    "winner": "Astra AI",
+    "first": "Astra AI",
+    "turn": 6,
+    "life": "0 / 2",
+    "actions": 120,
+    "added": 2,
+    "matchedContexts": 5,
+    "priorLessonsChangingMove": 0
+  },
+  {
+    "round": 10,
+    "policy": "Opai20261130v6.17",
+    "winner": "Astra AI",
+    "first": "OPAI",
+    "turn": 6,
+    "life": "0 / 1",
+    "actions": 120,
+    "added": 2,
+    "matchedContexts": 1,
+    "priorLessonsChangingMove": 0
+  }
+]

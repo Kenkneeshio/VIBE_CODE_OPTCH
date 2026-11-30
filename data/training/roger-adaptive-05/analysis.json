@@ -1,0 +1,608 @@
+{
+  "round": 5,
+  "version": "Opai20261130v6.12",
+  "nextVersion": "Opai20261130v6.13",
+  "first": "Astra AI",
+  "winner": "OPAI",
+  "turn": 7,
+  "actions": 154,
+  "compared": 58,
+  "matched": 36,
+  "added": [
+    {
+      "turn": 5,
+      "revision": 75,
+      "previous": "Counter with Uta Ã‚Â· Douglas Bullet",
+      "selected": "Counter with Buggy Ã‚Â· Douglas Bullet",
+      "coached": false,
+      "why": "Buggy gives the targeted Douglas Bullet (card_0000005c) +2000, so it survives Scopper Gaban’s 7000 attack at 8000 power.",
+      "before": -11,
+      "after": 10
+    },
+    {
+      "turn": 5,
+      "revision": 77,
+      "previous": "Edward.Newgate attacks Douglas Bullet",
+      "selected": "Attach DON!! to Edward.Newgate",
+      "coached": true,
+      "why": "Give Newgate both DON!! and attack the rested Roger at 12k, forcing 3k counter to preserve their strongest attacker.",
+      "before": -10,
+      "after": 11
+    },
+    {
+      "turn": 6,
+      "revision": 83,
+      "previous": "Gol.D.Roger attacks Gol.D.Roger",
+      "selected": "Shanks attacks Edward.Newgate",
+      "coached": false,
+      "why": "Shanks attacks the rested Edward.Newgate (card_0000006o) for 12000 against 9000. The opponent needs at least 4000 counter to save him.",
+      "before": -11,
+      "after": 11
+    },
+    {
+      "turn": 7,
+      "revision": 132,
+      "previous": "Pass",
+      "selected": "Counter with Divine Departure Ã‚Â· Gol.D.Roger",
+      "coached": false,
+      "why": "Divine Departure can discard the spare Shanks to raise leader card_00000001 from 7000 to 10000, beating 9000. Uta alone would only tie.",
+      "before": -10,
+      "after": 10
+    },
+    {
+      "turn": 7,
+      "revision": 137,
+      "previous": "Attach DON!! to Gol.D.Roger",
+      "selected": "Gol.D.Roger attacks Gol.D.Roger",
+      "coached": true,
+      "why": "Attack with the second 9k Roger before spending DON!!, then use Rush Shanks for an 11k follow-up against their 7k Leader.",
+      "before": -10,
+      "after": 10
+    }
+  ],
+  "observations": [
+    {
+      "revision": 6,
+      "turn": 2,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_00000042"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "coached": false
+    },
+    {
+      "revision": 8,
+      "turn": 2,
+      "before": 10,
+      "after": -10,
+      "previous": {
+        "type": "USE_COUNTER_EVENT",
+        "cardInstanceId": "card_0000004j",
+        "counterTargetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "PASS"
+      },
+      "coached": true
+    },
+    {
+      "revision": 14,
+      "turn": 2,
+      "before": 10,
+      "after": 10,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000003o"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000001g",
+        "targetInstanceId": "card_00000001"
+      },
+      "coached": true
+    },
+    {
+      "revision": 22,
+      "turn": 3,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000004l"
+      },
+      "coached": false
+    },
+    {
+      "revision": 34,
+      "turn": 3,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000003y",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "suggested": {
+        "type": "PASS"
+      },
+      "coached": false
+    },
+    {
+      "revision": 37,
+      "turn": 4,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000005c"
+      },
+      "coached": false
+    },
+    {
+      "revision": 38,
+      "turn": 4,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000005c",
+        "targetInstanceId": "card_0000001g"
+      },
+      "coached": false
+    },
+    {
+      "revision": 42,
+      "turn": 4,
+      "before": 10,
+      "after": 10,
+      "previous": {
+        "type": "PASS"
+      },
+      "suggested": {
+        "type": "DECLARE_BLOCKER",
+        "blockerInstanceId": "card_00000051"
+      },
+      "coached": true
+    },
+    {
+      "revision": 49,
+      "turn": 4,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "PASS"
+      },
+      "suggested": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_00000066",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "coached": false
+    },
+    {
+      "revision": 50,
+      "turn": 4,
+      "before": -10,
+      "after": -10,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000003z",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "suggested": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000003y",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "coached": false
+    },
+    {
+      "revision": 52,
+      "turn": 4,
+      "before": 10,
+      "after": 10,
+      "previous": {
+        "type": "ADVANCE_PHASE"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000005t",
+        "targetInstanceId": "card_0000005c"
+      },
+      "coached": true
+    },
+    {
+      "revision": 56,
+      "turn": 5,
+      "before": -10,
+      "after": -11,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000001"
+      },
+      "suggested": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_00000040"
+      },
+      "coached": false
+    },
+    {
+      "revision": 58,
+      "turn": 5,
+      "before": -11,
+      "after": -11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000005c"
+      },
+      "coached": false
+    },
+    {
+      "revision": 69,
+      "turn": 5,
+      "before": 11,
+      "after": 10,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000004z"
+      },
+      "suggested": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000005w"
+      },
+      "coached": true
+    },
+    {
+      "revision": 75,
+      "turn": 5,
+      "before": -11,
+      "after": 10,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_00000063",
+        "counterTargetInstanceId": "card_0000005c"
+      },
+      "suggested": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_00000077",
+        "counterTargetInstanceId": "card_0000005c"
+      },
+      "coached": false
+    },
+    {
+      "revision": 77,
+      "turn": 5,
+      "before": -10,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000006o",
+        "targetInstanceId": "card_0000005c"
+      },
+      "suggested": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000006o"
+      },
+      "coached": true
+    },
+    {
+      "revision": 82,
+      "turn": 6,
+      "before": 10,
+      "after": -11,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000068"
+      },
+      "suggested": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_00000078"
+      },
+      "coached": false
+    },
+    {
+      "revision": 83,
+      "turn": 6,
+      "before": -11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000068",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000008e",
+        "targetInstanceId": "card_0000006o"
+      },
+      "coached": false
+    },
+    {
+      "revision": 92,
+      "turn": 6,
+      "before": -11,
+      "after": -11,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000005v",
+        "counterTargetInstanceId": "card_0000005t"
+      },
+      "suggested": {
+        "type": "PASS"
+      },
+      "coached": true
+    },
+    {
+      "revision": 93,
+      "turn": 6,
+      "before": -11,
+      "after": -11,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000006e",
+        "counterTargetInstanceId": "card_0000005t"
+      },
+      "suggested": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000007o",
+        "counterTargetInstanceId": "card_0000005t"
+      },
+      "coached": true
+    },
+    {
+      "revision": 95,
+      "turn": 6,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000068",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000068",
+        "targetInstanceId": "card_0000005t"
+      },
+      "coached": false
+    },
+    {
+      "revision": 99,
+      "turn": 6,
+      "before": -11,
+      "after": -10,
+      "previous": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000006m"
+      },
+      "suggested": {
+        "type": "PLAY_CARD",
+        "cardInstanceId": "card_0000005w"
+      },
+      "coached": true
+    },
+    {
+      "revision": 100,
+      "turn": 6,
+      "before": -11,
+      "after": -12,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000001g",
+        "targetInstanceId": "card_00000001"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000001g",
+        "targetInstanceId": "card_00000075"
+      },
+      "coached": true
+    },
+    {
+      "revision": 104,
+      "turn": 6,
+      "before": -11,
+      "after": -11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000007q",
+        "targetInstanceId": "card_00000001"
+      },
+      "suggested": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000007q"
+      },
+      "coached": true
+    },
+    {
+      "revision": 107,
+      "turn": 6,
+      "before": -11,
+      "after": -11,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_0000004g"
+      },
+      "suggested": {
+        "type": "ADVANCE_PHASE"
+      },
+      "coached": true
+    },
+    {
+      "revision": 110,
+      "turn": 7,
+      "before": 11,
+      "after": 11,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000001"
+      },
+      "coached": false
+    },
+    {
+      "revision": 111,
+      "turn": 7,
+      "before": 11,
+      "after": 10,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000001"
+      },
+      "coached": false
+    },
+    {
+      "revision": 112,
+      "turn": 7,
+      "before": 10,
+      "after": 10,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000007q"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000001",
+        "targetInstanceId": "card_0000001g"
+      },
+      "coached": false
+    },
+    {
+      "revision": 114,
+      "turn": 7,
+      "before": -10,
+      "after": -11,
+      "previous": {
+        "type": "PASS"
+      },
+      "suggested": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_00000092",
+        "counterTargetInstanceId": "card_0000001g"
+      },
+      "coached": true
+    },
+    {
+      "revision": 115,
+      "turn": 7,
+      "before": 10,
+      "after": -10,
+      "previous": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000068",
+        "targetInstanceId": "card_0000001g"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_0000008e",
+        "targetInstanceId": "card_0000001g"
+      },
+      "coached": false
+    },
+    {
+      "revision": 132,
+      "turn": 7,
+      "before": -10,
+      "after": 10,
+      "previous": {
+        "type": "PASS"
+      },
+      "suggested": {
+        "type": "USE_COUNTER_EVENT",
+        "cardInstanceId": "card_0000009a",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "coached": false
+    },
+    {
+      "revision": 137,
+      "turn": 7,
+      "before": -10,
+      "after": 10,
+      "previous": {
+        "type": "ATTACH_DON",
+        "count": 1,
+        "targetInstanceId": "card_00000094"
+      },
+      "suggested": {
+        "type": "DECLARE_ATTACK",
+        "attackerInstanceId": "card_00000094",
+        "targetInstanceId": "card_00000001"
+      },
+      "coached": true
+    },
+    {
+      "revision": 153,
+      "turn": 7,
+      "before": 10,
+      "after": -10,
+      "previous": {
+        "type": "USE_COUNTER",
+        "cardInstanceId": "card_0000009f",
+        "counterTargetInstanceId": "card_00000001"
+      },
+      "suggested": {
+        "type": "PASS"
+      },
+      "coached": false
+    }
+  ],
+  "final": {
+    "Astra": {
+      "life": 0,
+      "hand": 2,
+      "board": 4
+    },
+    "OPAI": {
+      "life": 0,
+      "hand": 2,
+      "board": 4
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "OPAI": {
+    "opening": {
+      "score": 73.02,
+      "decisions": 60,
+      "games": 10
+    },
+    "development": {
+      "score": 79.15,
+      "decisions": 137,
+      "games": 10
+    },
+    "closing": {
+      "score": 82.01,
+      "decisions": 214,
+      "games": 10
+    },
+    "balancedScore": 78.06
+  },
+  "Astra": {
+    "opening": {
+      "score": 80.2,
+      "decisions": 55,
+      "games": 10
+    },
+    "development": {
+      "score": 81.52,
+      "decisions": 119,
+      "games": 10
+    },
+    "closing": {
+      "score": 84.08,
+      "decisions": 235,
+      "games": 10
+    },
+    "balancedScore": 81.93
+  },
+  "holdout": {
+    "positions": 239,
+    "seeds": 40,
+    "actionChanges": 12,
+    "deltaBoardUtility": 0.05688577031892989,
+    "seedBootstrap95": [
+      0.0010006751543209336,
+      0.1272545331790122
+    ],
+    "perPhase": {
+      "opening": 0.0,
+      "development": 0.016746238425925864,
+      "closing": 0.1539110725308638
+    }
+  }
+}

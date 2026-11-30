@@ -27,15 +27,18 @@ export function batchConfig(input,allowModel=Boolean(process.env.GAME_CODEX_BIN)
     return {name:String(s.name||deck.leader).slice(0,200),text:s.text,version:s.version,...(s.searchDifficulty===undefined?{}:{searchDifficulty:s.searchDifficulty}),...(s.observer?{observer:modelId}:{}),openHand:s.version!==modelId && s.openHand!==false,deckOrder:s.version!==modelId && s.deckOrder!==false,knownLife:s.version!==modelId && s.knownLife!==false,deck};
   });
   if(input.format==="2v2")createTeamMatch(...seats.map(s=>s.deck),"validate-batch",1,true);
-  return {format:input.format,seed:input.seed.trim(),rounds:input.rounds,first:input.first,seats};
+  if(input.identicalOrder && (input.format!=="1v1" || seats[0].deck.leader!==seats[1].deck.leader ||
+     JSON.stringify(Object.entries(seats[0].deck.cards).sort())!==JSON.stringify(Object.entries(seats[1].deck.cards).sort())))
+    throw Error("Identical order requires two matching 1v1 decks.");
+  return {...(input.identicalOrder?{identicalOrder:true}:{}),format:input.format,seed:input.seed.trim(),rounds:input.rounds,first:input.first,seats};
 }
 export async function runRound(config,round,record,{prepare=prepareCodex,choose=chooseCodexMove,observe=observeCodexMove,stopped=()=>false}={}){
-  const {format,seats}=config,team=format==="2v2",seed=config.seed+"/"+round;
+  const {format,seats}=config,team=format==="2v2",seed=config.seed+"/"+(config.identicalOrder && config.first==="alternate"?Math.ceil(round/2):round);
   const rankers=seats.map(s=>s.version===modelId?null:savedPolicy(s.version,current));
   const labels=team?["A1","B1","A2","B2"]:["p1","p2"];
   const first=config.first==="alternate"?(round%2?"p1":"p2"):config.first;
   const match=team?createTeamMatch(...seats.map(s=>s.deck),seed,round,true):
-    createCatalogMatch(seats[0].deck,seats[1].deck,seed,first);
+    createCatalogMatch(seats[0].deck,seats[1].deck,seed,first,3,config.identicalOrder===true);
   const lobby=lobbyFor(seats.map(s=>s.deck));
   for(const [i,s] of seats.entries()){
     if(stopped())throw Error("Batch stopped.");

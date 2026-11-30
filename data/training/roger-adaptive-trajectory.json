@@ -1,0 +1,4251 @@
+[
+  {
+    "round": 1,
+    "winner": "OPAI",
+    "opening": {
+      "Astra": {
+        "choice": "REDRAW",
+        "hand": [
+          "OP13-075",
+          "OP13-063",
+          "OP13-067",
+          "OP13-075",
+          "EB04-007"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 6
+          }
+        ]
+      },
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-075",
+          "OP13-065",
+          "OP13-071",
+          "OP09-004",
+          "OP13-067"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 46
+      },
+      "Astra": {
+        "turn": 4,
+        "revision": 55
+      }
+    },
+    "firstThreat": {
+      "Astra": {
+        "turn": 4,
+        "revision": 38,
+        "card": "Edward.Newgate"
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 47,
+        "card": "Edward.Newgate"
+      }
+    },
+    "firstNewgate": {
+      "Astra": {
+        "turn": 4,
+        "revision": 38
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 47
+      }
+    },
+    "firstAtZero": {
+      "Astra": {
+        "turn": 4,
+        "revision": 54
+      },
+      "OPAI": {
+        "turn": 5,
+        "revision": 59
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 3
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 4
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks"
+            ],
+            "don": 6
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Kouzuki Oden"
+            ],
+            "don": 7
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Kouzuki Oden",
+              "Edward.Newgate"
+            ],
+            "don": 9
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Kouzuki Oden",
+              "Edward.Newgate"
+            ],
+            "don": 9
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 0,
+            "hand": 10,
+            "field": [
+              "Shanks",
+              "Kouzuki Oden",
+              "Edward.Newgate",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 0,
+            "hand": 10,
+            "field": [
+              "Shanks",
+              "Kouzuki Oden",
+              "Edward.Newgate",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 0,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 0,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 3,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 4,
+        "changedProjectedWinner": [
+          57,
+          60,
+          80
+        ],
+        "adopted": [
+          {
+            "turn": 5,
+            "move": 60,
+            "selected": "Attach DON!! to Edward.Newgate"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 2,
+    "winner": "Astra AI",
+    "opening": {
+      "OPAI": {
+        "choice": "REDRAW",
+        "hand": [
+          "EB04-007",
+          "OP13-076",
+          "ST23-001",
+          "OP13-075",
+          "EB04-007"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 5
+          }
+        ]
+      },
+      "Astra": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-075",
+          "OP16-003",
+          "EB04-007",
+          "OP13-067",
+          "OP13-065"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 5
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 5
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 46
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 58
+      }
+    },
+    "firstThreat": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 37,
+        "card": "Edward.Newgate"
+      },
+      "Astra": {
+        "turn": 4,
+        "revision": 47,
+        "card": "Edward.Newgate"
+      }
+    },
+    "firstNewgate": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 37
+      },
+      "Astra": {
+        "turn": 4,
+        "revision": 47
+      }
+    },
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 57
+      },
+      "Astra": {
+        "turn": 5,
+        "revision": 67
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 3
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 4
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet"
+            ],
+            "don": 6
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Douglas Bullet"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet"
+            ],
+            "don": 7
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 10,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet",
+              "Edward.Newgate"
+            ],
+            "don": 9
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet",
+              "Edward.Newgate"
+            ],
+            "don": 9
+          },
+          "Astra": {
+            "life": 1,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 0,
+            "hand": 8,
+            "field": [
+              "Douglas Bullet",
+              "Edward.Newgate",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 1,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 0,
+            "hand": 8,
+            "field": [
+              "Douglas Bullet",
+              "Edward.Newgate",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 0,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 2,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 5,
+        "changedProjectedWinner": [
+          41,
+          55
+        ],
+        "adopted": [
+          {
+            "turn": 4,
+            "move": 55,
+            "selected": "Scopper Gaban attacks Gol.D.Roger"
+          }
+        ]
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 6,
+        "changedProjectedWinner": [],
+        "adopted": []
+      }
+    ]
+  },
+  {
+    "round": 3,
+    "winner": "Astra AI",
+    "opening": {
+      "Astra": {
+        "choice": "REDRAW",
+        "hand": [
+          "OP13-065",
+          "P-107",
+          "EB04-007",
+          "OP13-063",
+          "OP09-004"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          }
+        ]
+      },
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-068",
+          "OP17-074",
+          "OP13-075",
+          "ST23-001",
+          "OP13-075"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 7
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 36
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 44
+      }
+    },
+    "firstThreat": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 45,
+        "card": "Edward.Newgate"
+      },
+      "Astra": {
+        "turn": 5,
+        "revision": 55,
+        "card": "Edward.Newgate"
+      }
+    },
+    "firstNewgate": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 45
+      },
+      "Astra": {
+        "turn": 5,
+        "revision": 55
+      }
+    },
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 6,
+        "revision": 87
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 3
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 4
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Yamato"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 6
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Yamato"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden"
+            ],
+            "don": 7
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Yamato",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden",
+              "Scopper Gaban"
+            ],
+            "don": 9
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Yamato",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Edward.Newgate",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 1,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Edward.Newgate",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 1,
+            "hand": 7,
+            "field": [
+              "Uta",
+              "Buggy",
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Edward.Newgate",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 1,
+            "hand": 6,
+            "field": [
+              "Nekomamushi",
+              "Buggy",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 4,
+            "field": [
+              "Edward.Newgate",
+              "Scopper Gaban",
+              "Yamato",
+              "Douglas Bullet"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 1,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 8,
+        "changedProjectedWinner": [],
+        "adopted": [
+          {
+            "turn": 4,
+            "move": 37,
+            "selected": "Gol.D.Roger attacks Gol.D.Roger"
+          },
+          {
+            "turn": 4,
+            "move": 44,
+            "selected": "End turn"
+          }
+        ]
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 11,
+        "changedProjectedWinner": [
+          81
+        ],
+        "adopted": [
+          {
+            "turn": 5,
+            "move": 63,
+            "selected": "Play Uta into slot 1"
+          },
+          {
+            "turn": 6,
+            "move": 81,
+            "selected": "Play Nekomamushi"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 4,
+    "winner": "Astra AI",
+    "opening": {
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-071",
+          "OP13-068",
+          "OP13-067",
+          "OP16-003",
+          "OP17-074"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 8
+          }
+        ]
+      },
+      "Astra": {
+        "choice": "REDRAW",
+        "hand": [
+          "P-107",
+          "OP09-004",
+          "EB04-007",
+          "OP13-072",
+          "EB04-007"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 38
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 46
+      }
+    },
+    "firstThreat": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 33,
+        "card": "Edward.Newgate"
+      },
+      "Astra": {
+        "turn": 4,
+        "revision": 39,
+        "card": "Gol.D.Roger"
+      }
+    },
+    "firstNewgate": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 33
+      }
+    },
+    "firstAtZero": {
+      "Astra": {
+        "turn": 6,
+        "revision": 84
+      },
+      "OPAI": {
+        "turn": 6,
+        "revision": 105
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Buggy"
+            ],
+            "don": 3
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Buggy"
+            ],
+            "don": 4
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Buggy",
+              "Yamato"
+            ],
+            "don": 6
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Yamato"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Buggy",
+              "Yamato"
+            ],
+            "don": 7
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Buggy",
+              "Yamato",
+              "Edward.Newgate"
+            ],
+            "don": 9
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Buggy",
+              "Yamato",
+              "Edward.Newgate"
+            ],
+            "don": 9
+          },
+          "Astra": {
+            "life": 2,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Buggy",
+              "Yamato",
+              "Edward.Newgate",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 2,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Buggy",
+              "Yamato",
+              "Edward.Newgate",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 1,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Gol.D.Roger",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 1,
+            "hand": 7,
+            "field": [
+              "Buggy",
+              "Gol.D.Roger",
+              "Edward.Newgate",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 1,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Gol.D.Roger",
+              "Gol.D.Roger",
+              "Uta"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 1,
+            "hand": 7,
+            "field": [
+              "Buggy",
+              "Gol.D.Roger",
+              "Edward.Newgate",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 0,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Scopper Gaban",
+              "Gol.D.Roger",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 1,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 4,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 14,
+        "changedProjectedWinner": [
+          50,
+          62,
+          86
+        ],
+        "adopted": [
+          {
+            "turn": 5,
+            "move": 50,
+            "selected": "Counter with Guess We'll Have Another Scrap. You Can Only Risk Death While You're Still Alive!! Ã‚Â· Gol.D.Roger"
+          },
+          {
+            "turn": 6,
+            "move": 86,
+            "selected": "Gol.D.Roger attacks Gol.D.Roger"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 5,
+    "winner": "OPAI",
+    "opening": {
+      "Astra": {
+        "choice": "REDRAW",
+        "hand": [
+          "OP13-072",
+          "OP13-072",
+          "EB04-007",
+          "OP09-004",
+          "OP09-004"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          }
+        ]
+      },
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "OP17-074",
+          "OP13-065",
+          "OP09-004",
+          "OP13-068",
+          "OP13-067"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 6
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 3,
+        "revision": 35
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 44
+      }
+    },
+    "firstThreat": {
+      "Astra": {
+        "turn": 4,
+        "revision": 36,
+        "card": "Gol.D.Roger"
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 45,
+        "card": "Edward.Newgate"
+      }
+    },
+    "firstNewgate": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 45
+      },
+      "Astra": {
+        "turn": 7,
+        "revision": 109
+      }
+    },
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 7,
+        "revision": 114
+      },
+      "Astra": {
+        "turn": 7,
+        "revision": 140
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [],
+            "don": 3
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 4
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Yamato"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet"
+            ],
+            "don": 6
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Yamato"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Douglas Bullet"
+            ],
+            "don": 8
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Yamato",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Yamato",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Douglas Bullet",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Yamato",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 5,
+            "field": [
+              "Douglas Bullet",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Yamato",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 4,
+            "field": [
+              "Douglas Bullet",
+              "Gol.D.Roger",
+              "Scopper Gaban",
+              "Uta"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 3,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Scopper Gaban",
+              "Edward.Newgate",
+              "Buggy"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 3,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 3,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Gol.D.Roger",
+              "Buggy"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 7,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 1,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 3,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Gol.D.Roger",
+              "Buggy"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 7,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 1,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 0,
+            "hand": 2,
+            "field": [
+              "Shanks",
+              "Gol.D.Roger",
+              "Gol.D.Roger",
+              "Buggy"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 3,
+        "changedProjectedWinner": [
+          8
+        ],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 8,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 22,
+        "changedProjectedWinner": [
+          75,
+          77,
+          82,
+          83,
+          115,
+          132,
+          137,
+          153
+        ],
+        "adopted": [
+          {
+            "turn": 5,
+            "move": 75,
+            "selected": "Counter with Buggy Ã‚Â· Douglas Bullet"
+          },
+          {
+            "turn": 5,
+            "move": 77,
+            "selected": "Attach DON!! to Edward.Newgate"
+          },
+          {
+            "turn": 6,
+            "move": 83,
+            "selected": "Shanks attacks Edward.Newgate"
+          },
+          {
+            "turn": 7,
+            "move": 132,
+            "selected": "Counter with Divine Departure Ã‚Â· Gol.D.Roger"
+          },
+          {
+            "turn": 7,
+            "move": 137,
+            "selected": "Gol.D.Roger attacks Gol.D.Roger"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 6,
+    "winner": "Astra AI",
+    "opening": {
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-065",
+          "P-107",
+          "OP13-065",
+          "OP09-004",
+          "OP13-068"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 6
+          }
+        ]
+      },
+      "Astra": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-068",
+          "OP13-067",
+          "OP13-063",
+          "EB04-007",
+          "ST23-001"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 6
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 6
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 45
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 60
+      }
+    },
+    "firstThreat": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 37,
+        "card": "Roronoa Zoro"
+      },
+      "Astra": {
+        "turn": 4,
+        "revision": 46,
+        "card": "Edward.Newgate"
+      }
+    },
+    "firstNewgate": {
+      "Astra": {
+        "turn": 4,
+        "revision": 46
+      }
+    },
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 5,
+        "revision": 77
+      },
+      "Astra": {
+        "turn": 6,
+        "revision": 119
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 3
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 3
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Shanks"
+            ],
+            "don": 3
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet"
+            ],
+            "don": 5
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Douglas Bullet"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet"
+            ],
+            "don": 6
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet",
+              "Roronoa Zoro"
+            ],
+            "don": 8
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet",
+              "Roronoa Zoro"
+            ],
+            "don": 8
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 7,
+            "field": [
+              "Douglas Bullet",
+              "Scopper Gaban",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet",
+              "Roronoa Zoro",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 7,
+            "field": [
+              "Douglas Bullet",
+              "Scopper Gaban",
+              "Edward.Newgate",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet",
+              "Roronoa Zoro",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Roronoa Zoro",
+              "Scopper Gaban",
+              "Edward.Newgate",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 0,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet",
+              "Roronoa Zoro",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Roronoa Zoro",
+              "Scopper Gaban",
+              "Edward.Newgate",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 0,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Shanks",
+              "Douglas Bullet",
+              "Roronoa Zoro",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 0,
+            "hand": 6,
+            "field": [
+              "Roronoa Zoro",
+              "Scopper Gaban",
+              "Edward.Newgate",
+              "Shanks",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 4,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 7,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 28,
+        "changedProjectedWinner": [],
+        "adopted": []
+      }
+    ]
+  },
+  {
+    "round": 7,
+    "winner": "Astra AI",
+    "opening": {
+      "Astra": {
+        "choice": "KEEP",
+        "hand": [
+          "P-107",
+          "OP13-063",
+          "OP13-075",
+          "OP13-071",
+          "ST23-001"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          }
+        ]
+      },
+      "OPAI": {
+        "choice": "REDRAW",
+        "hand": [
+          "OP13-071",
+          "OP09-004",
+          "OP17-074",
+          "OP13-075",
+          "OP13-065"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 37
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 47
+      }
+    },
+    "firstThreat": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 52,
+        "card": "Roronoa Zoro"
+      },
+      "Astra": {
+        "turn": 5,
+        "revision": 61,
+        "card": "Gol.D.Roger"
+      }
+    },
+    "firstNewgate": {},
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 7,
+        "revision": 152
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 3
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 4
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 4,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Kouzuki Oden"
+            ],
+            "don": 6
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 4,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Kouzuki Oden"
+            ],
+            "don": 7
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban"
+            ],
+            "don": 9
+          },
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 8,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Shanks"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Shanks",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban",
+              "Roronoa Zoro",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 5,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Shanks",
+              "Gol.D.Roger",
+              "Uta"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 6,
+            "field": [
+              "Gol.D.Roger",
+              "Buggy",
+              "Scopper Gaban",
+              "Roronoa Zoro",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 3,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Shanks",
+              "Gol.D.Roger",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 6,
+            "field": [
+              "Gol.D.Roger",
+              "Buggy",
+              "Scopper Gaban",
+              "Roronoa Zoro",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 3,
+            "hand": 3,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Shanks",
+              "Gol.D.Roger",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 2,
+            "field": [
+              "Gol.D.Roger",
+              "Buggy",
+              "Gol.D.Roger",
+              "Roronoa Zoro",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 7,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 2,
+            "hand": 2,
+            "field": [
+              "Kouzuki Oden",
+              "Scopper Gaban",
+              "Roronoa Zoro",
+              "Gol.D.Roger",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 2,
+            "hand": 2,
+            "field": [
+              "Gol.D.Roger",
+              "Buggy",
+              "Gol.D.Roger",
+              "Roronoa Zoro",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 6,
+        "changedProjectedWinner": [
+          11,
+          12,
+          17
+        ],
+        "adopted": [
+          {
+            "turn": 1,
+            "move": 5,
+            "selected": "Play Shanks"
+          }
+        ]
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 6,
+        "changedProjectedWinner": [
+          38,
+          41
+        ],
+        "adopted": [
+          {
+            "turn": 4,
+            "move": 50,
+            "selected": "Counter with Buggy Ã‚Â· Gol.D.Roger"
+          }
+        ]
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 41,
+        "changedProjectedWinner": [],
+        "adopted": [
+          {
+            "turn": 6,
+            "move": 103,
+            "selected": "Attach DON!! to Gol.D.Roger"
+          },
+          {
+            "turn": 6,
+            "move": 122,
+            "selected": "Counter with Yamato Ã‚Â· Gol.D.Roger"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 8,
+    "winner": "Astra AI",
+    "opening": {
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "ST23-001",
+          "OP13-072",
+          "OP13-065",
+          "OP13-075",
+          "EB04-007"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 6
+          }
+        ]
+      },
+      "Astra": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-072",
+          "OP13-065",
+          "OP13-068",
+          "OP13-063",
+          "OP13-075"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 6
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 56
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 68
+      }
+    },
+    "firstThreat": {
+      "Astra": {
+        "turn": 4,
+        "revision": 57,
+        "card": "Gol.D.Roger"
+      },
+      "OPAI": {
+        "turn": 6,
+        "revision": 103,
+        "card": "Shanks"
+      }
+    },
+    "firstNewgate": {},
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 6,
+        "revision": 135
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 3
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 4
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Douglas Bullet"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 6
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Douglas Bullet"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 6
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 4,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban"
+            ],
+            "don": 9
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Gol.D.Roger",
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Gol.D.Roger",
+              "Douglas Bullet",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Scopper Gaban",
+              "Scopper Gaban",
+              "Shanks"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 4,
+            "field": [
+              "Gol.D.Roger",
+              "Roronoa Zoro",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 1,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Shanks",
+              "Scopper Gaban",
+              "Shanks"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 3,
+            "field": [
+              "Gol.D.Roger",
+              "Roronoa Zoro",
+              "Scopper Gaban",
+              "Uta"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 1,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Shanks",
+              "Scopper Gaban",
+              "Shanks"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 2,
+            "field": [
+              "Roronoa Zoro",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 4,
+        "changedProjectedWinner": [
+          13
+        ],
+        "adopted": [
+          {
+            "turn": 1,
+            "move": 5,
+            "selected": "Play Shanks"
+          }
+        ]
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 15,
+        "changedProjectedWinner": [],
+        "adopted": [
+          {
+            "turn": 3,
+            "move": 21,
+            "selected": "Pass"
+          }
+        ]
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 26,
+        "changedProjectedWinner": [],
+        "adopted": [
+          {
+            "turn": 5,
+            "move": 76,
+            "selected": "Counter with Douglas Bullet Ã‚Â· Scopper Gaban"
+          },
+          {
+            "turn": 5,
+            "move": 101,
+            "selected": "Play Uta"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 9,
+    "winner": "Astra AI",
+    "opening": {
+      "Astra": {
+        "choice": "REDRAW",
+        "hand": [
+          "OP09-004",
+          "P-107",
+          "P-107",
+          "OP13-067",
+          "OP13-065"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 7
+          }
+        ]
+      },
+      "OPAI": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-065",
+          "OP13-063",
+          "OP13-071",
+          "OP09-004",
+          "EB04-007"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 6
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "Astra": {
+        "turn": 4,
+        "revision": 44
+      },
+      "OPAI": {
+        "turn": 4,
+        "revision": 58
+      }
+    },
+    "firstThreat": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 63,
+        "card": "Roronoa Zoro"
+      },
+      "Astra": {
+        "turn": 5,
+        "revision": 73,
+        "card": "Edward.Newgate"
+      }
+    },
+    "firstNewgate": {
+      "Astra": {
+        "turn": 5,
+        "revision": 73
+      }
+    },
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 6,
+        "revision": 106
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 1
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 3
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 4
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 4,
+            "field": [
+              "Shanks"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 6
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 3,
+            "field": [
+              "Shanks"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden"
+            ],
+            "don": 7
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 3,
+            "field": [
+              "Shanks"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden",
+              "Kouzuki Oden"
+            ],
+            "don": 9
+          },
+          "OPAI": {
+            "life": 5,
+            "hand": 2,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Kouzuki Oden",
+              "Kouzuki Oden"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 3,
+            "hand": 4,
+            "field": [
+              "Shanks",
+              "Buggy"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Edward.Newgate",
+              "Buggy",
+              "Kouzuki Oden"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 3,
+            "hand": 3,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Roronoa Zoro",
+              "Shanks"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Edward.Newgate",
+              "Buggy",
+              "Kouzuki Oden"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 1,
+            "hand": 4,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Roronoa Zoro",
+              "Shanks",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "Astra": {
+            "life": 2,
+            "hand": 8,
+            "field": [
+              "Edward.Newgate",
+              "Kouzuki Oden"
+            ],
+            "don": 10
+          },
+          "OPAI": {
+            "life": 1,
+            "hand": 4,
+            "field": [
+              "Shanks",
+              "Buggy",
+              "Roronoa Zoro",
+              "Shanks",
+              "Gol.D.Roger"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 5,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 12,
+        "changedProjectedWinner": [
+          32,
+          42
+        ],
+        "adopted": [
+          {
+            "turn": 4,
+            "move": 43,
+            "selected": "Play Kouzuki Oden"
+          }
+        ]
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 17,
+        "changedProjectedWinner": [],
+        "adopted": [
+          {
+            "turn": 5,
+            "move": 86,
+            "selected": "Pass"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "round": 10,
+    "winner": "Astra AI",
+    "opening": {
+      "OPAI": {
+        "choice": "REDRAW",
+        "hand": [
+          "OP13-067",
+          "OP17-074",
+          "OP13-063",
+          "OP13-075",
+          "OP13-065"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "Astra",
+            "turn": 7
+          }
+        ]
+      },
+      "Astra": {
+        "choice": "KEEP",
+        "hand": [
+          "OP13-067",
+          "OP13-067",
+          "OP17-074",
+          "OP13-075",
+          "OP17-074"
+        ],
+        "alternatives": [
+          {
+            "choice": "KEEP",
+            "projectedWinner": "Astra",
+            "turn": 7
+          },
+          {
+            "choice": "REDRAW",
+            "projectedWinner": "OPAI",
+            "turn": 7
+          }
+        ]
+      }
+    },
+    "firstTen": {
+      "OPAI": {
+        "turn": 4,
+        "revision": 35
+      },
+      "Astra": {
+        "turn": 4,
+        "revision": 42
+      }
+    },
+    "firstThreat": {
+      "Astra": {
+        "turn": 4,
+        "revision": 43,
+        "card": "Edward.Newgate"
+      },
+      "OPAI": {
+        "turn": 5,
+        "revision": 52,
+        "card": "Roronoa Zoro"
+      }
+    },
+    "firstNewgate": {
+      "Astra": {
+        "turn": 4,
+        "revision": 43
+      }
+    },
+    "firstAtZero": {
+      "OPAI": {
+        "turn": 5,
+        "revision": 81
+      }
+    },
+    "checkpoints": [
+      {
+        "turn": 1,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 0
+          }
+        }
+      },
+      {
+        "turn": 1,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [],
+            "don": 1
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Buggy"
+            ],
+            "don": 3
+          },
+          "Astra": {
+            "life": 5,
+            "hand": 6,
+            "field": [
+              "Shanks"
+            ],
+            "don": 2
+          }
+        }
+      },
+      {
+        "turn": 2,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 5,
+            "field": [
+              "Buggy"
+            ],
+            "don": 4
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 8,
+            "field": [
+              "Shanks"
+            ],
+            "don": 4
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 3,
+            "field": [
+              "Buggy",
+              "Buggy"
+            ],
+            "don": 6
+          },
+          "Astra": {
+            "life": 4,
+            "hand": 7,
+            "field": [
+              "Shanks",
+              "Yamato"
+            ],
+            "don": 5
+          }
+        }
+      },
+      {
+        "turn": 3,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 5,
+            "hand": 3,
+            "field": [
+              "Buggy",
+              "Buggy"
+            ],
+            "don": 7
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Yamato"
+            ],
+            "don": 7
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 6,
+            "field": [
+              "Buggy",
+              "Buggy",
+              "Scopper Gaban"
+            ],
+            "don": 9
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Yamato",
+              "Scopper Gaban"
+            ],
+            "don": 8
+          }
+        }
+      },
+      {
+        "turn": 4,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 4,
+            "hand": 5,
+            "field": [
+              "Buggy",
+              "Buggy",
+              "Scopper Gaban",
+              "Shanks"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Edward.Newgate",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 6,
+            "field": [
+              "Buggy",
+              "Buggy",
+              "Scopper Gaban",
+              "Shanks",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 9,
+            "field": [
+              "Shanks",
+              "Edward.Newgate",
+              "Scopper Gaban"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 5,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 2,
+            "hand": 4,
+            "field": [
+              "Nekomamushi",
+              "Buggy",
+              "Scopper Gaban",
+              "Shanks",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Roronoa Zoro",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "OPAI",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 0,
+            "hand": 4,
+            "field": [
+              "Nekomamushi",
+              "Buggy",
+              "Scopper Gaban",
+              "Shanks",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 3,
+            "hand": 6,
+            "field": [
+              "Roronoa Zoro",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      },
+      {
+        "turn": 6,
+        "actor": "Astra",
+        "at": "seat turn start (first committed action)",
+        "positions": {
+          "OPAI": {
+            "life": 0,
+            "hand": 4,
+            "field": [
+              "Nekomamushi",
+              "Buggy",
+              "Scopper Gaban",
+              "Shanks",
+              "Roronoa Zoro"
+            ],
+            "don": 10
+          },
+          "Astra": {
+            "life": 1,
+            "hand": 8,
+            "field": [
+              "Roronoa Zoro",
+              "Edward.Newgate"
+            ],
+            "don": 10
+          }
+        }
+      }
+    ],
+    "phases": [
+      {
+        "from": 1,
+        "through": 2,
+        "comparisons": 5,
+        "changedProjectedWinner": [],
+        "adopted": []
+      },
+      {
+        "from": 3,
+        "through": 4,
+        "comparisons": 6,
+        "changedProjectedWinner": [
+          20,
+          25
+        ],
+        "adopted": [
+          {
+            "turn": 3,
+            "move": 20,
+            "selected": "Play Kouzuki Oden"
+          },
+          {
+            "turn": 4,
+            "move": 47,
+            "selected": "Scopper Gaban attacks Gol.D.Roger"
+          }
+        ]
+      },
+      {
+        "from": 5,
+        "through": "finish",
+        "comparisons": 29,
+        "changedProjectedWinner": [],
+        "adopted": []
+      }
+    ]
+  }
+]
