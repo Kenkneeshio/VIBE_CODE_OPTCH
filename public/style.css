@@ -1150,3 +1150,5 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
   .catalog-table .lobby-grid,.catalog-table #board {grid-template-columns:minmax(0,1fr)}
   .catalog-table pre {white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+.current-phase:not(:empty){display:block;padding:.35rem .7rem;color:var(--gold);background:#152431;font-size:clamp(1rem,2.3vw,1.35rem);line-height:1.15;border-left:3px solid var(--gold)}

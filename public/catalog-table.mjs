@@ -121,7 +121,7 @@ function render() {
   clearTimeout(aiTimer);
   document.querySelector(".catalog-table").classList.add("match-started");
   el("waiting-room").hidden = !obs.lobby;
-  if(obs.lobby) return renderLobby();
+  if(obs.lobby){el("current-phase").textContent="Match preparation";return renderLobby();}
   const team = obs.format === "2v2";
   const external = controller(obs.activePlayer).value==="external";
   const computer = external || computerSeat(obs.activePlayer);
@@ -167,6 +167,8 @@ function render() {
       }),
     );
   }
+  el("current-phase").textContent=obs.winner?"Match complete":
+    "Current phase - "+pretty(obs.turnPhase)+(obs.battleStep?" / "+pretty(obs.battleStep):"");
   el("status").textContent = obs.winner
     ? "Winner · " + obs.winner
     : (team ? "Table " + obs.activeTable + " · " : "") +
@@ -174,8 +176,7 @@ function render() {
       obs.turn +
       " · " +
       (obs.turnPlayer === obs.activePlayer ? obs.self : obs.opponent).leader.name +
-      " (" + obs.turnPlayer + ") · " + pretty(obs.turnPhase) +
-      (obs.battleStep ? " · " + pretty(obs.battleStep) : "") +
+      " (" + obs.turnPlayer + ")" +
       (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
   const promptKind=obs.prompt?.effectDescription;
   if(promptKind==="PREGAME_FIRST_OR_SECOND")

@@ -46,7 +46,7 @@ function setupRogerMirror(){
     const query=box.querySelector("input");
     query.value="Gol D. Roger";query.oninput();
     const index=decks.findIndex(d=>d.leader==="OP13-003" && d.name==="Gol D. Roger");
-    deck.value=String(index);version.value=i===0?"Opai20261129v6.5":"Opai20261129v6.4";version.onchange();
+    deck.value=String(index);version.value=i===0?"Opai20261130v6.6":"Opai20261129v6.5";version.onchange();
   }
 }
 function render(run){

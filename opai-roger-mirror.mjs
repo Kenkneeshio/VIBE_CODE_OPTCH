@@ -19,10 +19,41 @@ export function rogerDefense(hand,don){
   return max;
 }
 
-export function rogerMirrorMove(v,planned,battle,enemyHand){
+export function rogerMirrorMove(v,planned,battle,enemyHand,planTurns=false){
   if(v.self.leader.cardNumber!=="OP13-003" || v.opponent.leader.cardNumber!=="OP13-003" || v.prompt)return;
   const {self,opponent,legalActions}=v;
   const result=(action,goalId,goal)=>action && {action,goalId,goal};
+  if(planTurns && battle && v.battleStep==="COUNTER_STEP" && battle.targetInstanceId===self.leader.instanceId){
+    const gap=battle.attackerPower-battle.defenderPower;
+    const reserve=self.hand.find(c=>c.cardNumber==="OP13-075");
+    if(gap>=0 && gap<3000 && reserve && (self.lifeCount<=1 || planned.type==="USE_COUNTER")){
+      // Use the expiring active DON!! when the Event replaces multiple cards.
+      const cheaper=self.hand.some(c=>(c.counter??0)>gap);
+      const event=legalActions.find(a=>a.command.type==="USE_COUNTER_EVENT" &&
+        a.command.cardInstanceId===reserve.instanceId && (!a.command.counterTargetInstanceId || a.command.counterTargetInstanceId===self.leader.instanceId));
+      if(event && !cheaper)return result(event,"roger-reserve-counters","Stop this swing with one Event and retain character counters for later attacks.");
+    }
+  }
+  if(planTurns && !battle){
+    const plays=legalActions.filter(a=>a.command.type==="PLAY_CARD" && a.command.position===undefined);
+    const play=id=>plays.find(a=>self.hand.some(c=>c.instanceId===a.command.cardInstanceId && c.cardNumber===id));
+    const hasNewgate=self.board.some(c=>c.cardNumber==="OP16-003");
+    if(!self.leader.rested && opponent.lifeCount>=2 && !hasNewgate && play("OP16-003"))
+      return result(play("OP16-003"),"roger-double-attack","Develop Newgate before attacking to threaten two Life this turn.");
+    if(self.donDeckCount>2 && self.board.length<5){
+      const attached=[self.leader,...self.board].some(c=>c.don>0);
+      const ramp=["OP13-067","OP17-074","OP13-068",...(attached?["OP13-072","OP13-063"]:[])].map(play).find(Boolean);
+      if(ramp)return result(ramp,"roger-early-ramp","Develop ramp before discretionary DON!! spending to reach the Newgate turn sooner.");
+    }
+    if(self.lifeCount<=1 && planned.type==="DECLARE_ATTACK" && planned.targetInstanceId!==opponent.leader.instanceId){
+      const attacker=[self.leader,...self.board].find(c=>c.instanceId===planned.attackerInstanceId);
+      const swings=legalActions.filter(a=>a.command.type==="DECLARE_ATTACK" && a.command.attackerInstanceId===planned.attackerInstanceId);
+      const threat=opponent.board.find(c=>c.cardNumber==="OP16-003" && c.rested && c.power<=attacker.power);
+      const target=threat?.instanceId ?? (attacker.power>=opponent.leader.power?opponent.leader.instanceId:null);
+      const attack=swings.find(a=>a.command.targetInstanceId===target);
+      if(attack)return result(attack,"roger-return-turn","Pressure the source of Double Attack or force Leader defense before the return turn.");
+    }
+  }
   if(battle && v.battleStep==="COUNTER_STEP" && self.lifeCount===0 && battle.targetInstanceId===self.leader.instanceId){
     const gap=battle.attackerPower-battle.defenderPower;
     const defense=rogerDefense(self.hand,self.activeDon);

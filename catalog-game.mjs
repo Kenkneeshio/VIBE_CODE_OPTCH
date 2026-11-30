@@ -304,6 +304,22 @@ function promptMoves(o, optionsVersion) {
 }
 export function hydrate(snapshot, preparedDb) {
   let { state, revision, trace, ids } = snapshot;
+  // Resume older saves by rebuilding decision memory from committed actions.
+  const memory=snapshot.opaiMemory ? structuredClone(snapshot.opaiMemory) :
+    {declined:[],pending:null,turn:null,counters:{p1:0,p2:0}};
+  function remember(entry){
+    const cmd=entry.command;
+    if(memory.turn!==entry.turn){memory.declined=[];memory.pending=null;memory.turn=entry.turn;}
+    if(cmd.type==="USE_COUNTER" || cmd.type==="USE_COUNTER_EVENT")memory.counters[entry.player]++;
+    if(cmd.choiceId==="choose-value:0" && memory.pending){
+      if(!memory.declined.includes(memory.pending))memory.declined.push(memory.pending);
+      memory.pending=null;
+    }else if(cmd.type==="ACTIVATE_EFFECT"){
+      if(memory.pending)memory.declined=[];
+      memory.pending=cmd.cardInstanceId+"/"+cmd.effectId;
+    }else{memory.declined=[];memory.pending=null;}
+  }
+  if(!snapshot.opaiMemory)for(const entry of trace)remember(entry);
   const optionsVersion=snapshot.optionsVersion ?? 1;
   const openLists=snapshot.openLists;
   let strategyProfiles;
@@ -500,6 +516,7 @@ export function hydrate(snapshot, preparedDb) {
       ...(counterEvent?{counterEvent}:{}),
       command: structuredClone(cmd),
     });
+    remember(trace.at(-1));
   }
   const view = (p) => ({
     leader: card(p.leader),
@@ -762,22 +779,49 @@ export function hydrate(snapshot, preparedDb) {
     if(ranker?.rogerMirror && me.leader.cardId==="OP13-003" && state.players[1-seat()].leader.cardId==="OP13-003" && !state.pendingPrompt && choices.length>1 &&
        !["verified-draw-win","split-counter-pressure"].includes(strategy?.goalId)){
       const opponent=state.players[1-seat()];
-      const suggestion=rogerMirrorMove(observe(),choices[0][0],state.turn.battle,openHand && opponent.life.length===0?opponent.hand.map(card):undefined);
+      const suggestion=rogerMirrorMove(observe(),choices[0][0],state.turn.battle,openHand && opponent.life.length===0?opponent.hand.map(card):undefined,ranker.rogerTurnPlan);
       if(suggestion){
         const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(suggestion.action.command));
         if(index>=0){choices.unshift(...choices.splice(index,1));strategy=suggestion;}
       }
     }
+    // Compare actual legal continuations at a critical decision. Only full-information
+    // seats can search the authoritative state; rollout policies cannot recurse.
+    if(ranker?.rogerTurnPlan && openHand && deckOrder && knownLife && me.life.length<=1 &&
+       me.leader.cardId==="OP13-003" && state.players[1-seat()].leader.cardId==="OP13-003" &&
+       !state.pendingPrompt && choices[0][0].type==="DECLARE_ATTACK"){
+      const first=choices[0][0],actor=seat(),startPlayer=state.turn.activePlayerIndex;
+      const alternatives=choices.filter(([cmd])=>cmd.type==="DECLARE_ATTACK" &&
+        cmd.attackerInstanceId===first.attackerInstanceId).slice(0,6);
+      if(alternatives.length>1){
+        const rolloutPolicy={...ranker,rogerTurnPlan:false};
+        let best=-Infinity,selected;
+        for(const option of alternatives){
+          const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,ids,keywords,optionsVersion,openLists},db);
+          branch.command(revision,option[0]);
+          let projected=branch.observe(),replied=false;
+          for(let step=0;step<45 && !projected.winner;step++){
+            const turn=branch.snapshot().state.turn.activePlayerIndex;
+            if(turn!==startPlayer)replied=true;
+            else if(replied)break;
+            projected=branch.bot(true,rolloutPolicy);
+          }
+          const future=branch.snapshot().state,own=future.players[actor],enemy=future.players[1-actor];
+          const score=projected.winner?(future.winner===actor?10000:-10000):
+            (own.life.length-enemy.life.length)*8+own.hand.length-enemy.hand.length+
+            2*(own.characters.filter(Boolean).length-enemy.characters.filter(Boolean).length);
+          if(score>best){best=score;selected=option;}
+        }
+        if(selected!==choices[0]){
+          choices.unshift(...choices.splice(choices.indexOf(selected),1));
+          strategy={action:{command:selected[0]},goalId:"roger-search-return",goal:"Compare attack targets through the projected return turn, prioritizing survival and forced wins."};
+        }
+      }
+    }
     let reason;
     // A declined optional value changes no resources. Remember every source
     // declined in succession so two copies cannot activate each other forever.
-    const skipped = new Set();
-    for (let i = trace.length - 1; i >= 1; i -= 2) {
-      const decision = trace[i], activation = trace[i - 1];
-      if (decision.command.choiceId !== "choose-value:0" ||
-          activation.command.type !== "ACTIVATE_EFFECT" || activation.turn !== state.turn.number) break;
-      skipped.add(activation.command.cardInstanceId + "/" + activation.command.effectId);
-    }
+    const skipped=new Set(memory.turn===state.turn.number && !memory.pending?memory.declined:[]);
     const last = trace.at(-1);
     if (last?.turn === state.turn.number &&
         last.command.effectId === 'activate_set_don_active_then_prohibit') {
@@ -814,6 +858,6 @@ export function hydrate(snapshot, preparedDb) {
     trace,
     act: offered,
     command: act,
-    snapshot: () => ({ state, revision, trace, ids, keywords, optionsVersion, ...(openLists?{openLists}:{}), policyVersion:matchPolicy.version }),
+    snapshot: () => ({ state, revision, trace, opaiMemory:structuredClone(memory), ids, keywords, optionsVersion, ...(openLists?{openLists}:{}), policyVersion:matchPolicy.version }),
   };
 }

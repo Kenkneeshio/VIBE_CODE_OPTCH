@@ -1,4 +1,5 @@
 import { readFileSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
+import {gunzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -12,17 +13,18 @@ assert.match(series,/^[a-z0-9-]+$/);
 const load=p=>JSON.parse(readFileSync(p)),dir=".cache/"+series;
 mkdirSync(dir,{recursive:true});
 const schedule=load("data/training/"+series+"/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
-assert.equal(schedule.games.length,10);if(schedule.paired){
+assert.equal(schedule.games.length,schedule.gameCount ?? 10);assert.equal(schedule.games.length,schedule.decks.length);if(schedule.paired){
   assert.equal(new Set(schedule.games.map(g=>g.seed)).size,5);
   for(let i=0;i<5;i++){
     const a=schedule.games[i],b=schedule.games[i+5];
     assert.equal(a.seed,b.seed);assert.notEqual(a.astraSeat,b.astraSeat);
     assert.equal(schedule.decks[i].text,schedule.decks[i+5].text);
   }
-}else assert.equal(new Set(schedule.games.map(g=>g.seed)).size,10);
+}else assert.equal(new Set(schedule.games.map(g=>g.seed)).size,schedule.games.length);
 assert.equal(schedule.model,"gpt-6.2-astra");
 const pinned="data/training/"+series+"/policy.json";
-const raw=readFileSync(existsSync(pinned)?pinned:"data/local-action-policy.json");
+const archive=/^Opai\d{8}v\d+\.\d+$/.test(schedule.version) ? "data/policies/"+schedule.version+".json.gz" : null;
+const raw=existsSync(pinned)?readFileSync(pinned):archive && existsSync(archive)?gunzipSync(readFileSync(archive)):readFileSync("data/local-action-policy.json");
 assert.equal(createHash("sha256").update(raw).digest("hex"),schedule.policySha256);
 const policy=JSON.parse(raw);
 const decks=schedule.decks.map(b=>catalogDeck(readDeck(b.text,cards,prints,ids)));
