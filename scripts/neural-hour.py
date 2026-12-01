@@ -35,10 +35,11 @@ def main():
     parser.add_argument("--epochs", type=int, default=12)
     parser.add_argument("--run-dir", type=Path)
     parser.add_argument("--bootstrap", type=Path)
+    parser.add_argument("--league-every", type=int, default=3, help="Run local reinforcement learning every N generations; zero disables it")
     parser.add_argument("--branches", type=int, default=2)
     parser.add_argument("--tag", default=uuid.uuid4().hex)
     args=parser.parse_args()
-    if not (0<args.minutes<=60 and 2<=args.games and 1<=args.workers<=args.games and args.epochs>=1):
+    if not (0<args.minutes<=60 and 2<=args.games and 1<=args.workers<=args.games and args.epochs>=1 and args.league_every>=0):
         parser.error("Invalid training limits")
     root=args.run_dir or Path(".cache/neural")/args.tag
     root.mkdir(parents=True,exist_ok=False)
@@ -69,6 +70,14 @@ def main():
         run(["node","--test","test/roger-rules-conformance.test.mjs","test/neural-features.test.mjs"],root/"rules.log",deadline)
         initial=evaluate(best,dev,16,training_end)
         best_score=report["originalDevelopmentWins"]=initial["modelWins"]
+        if args.bootstrap is None:
+            demo=root/"engine-demos"
+            demo.mkdir()
+            data=demo/"games.jsonl"
+            run(["node","scripts/neural-collect.mjs",args.games,args.workers,args.tag+"/demos",data],demo/"collection.log",training_end)
+            run([sys.executable,"scripts/neural-train.py","--input",data,"--output-dir",demo,
+                 "--objective","teacher","--epochs",args.epochs,"--device","cuda"],demo/"epochs.log",training_end)
+            args.bootstrap=demo/"model.json"
         for i in range(1,10000):
             if time.monotonic()>=training_end:break
             folder=root/("round-%03d"%i)
@@ -78,21 +87,31 @@ def main():
             # Explore under the latest candidate even when its development result dipped.
             actor=Path(latest) if latest else best
             try:
-                run(["node","scripts/neural-corrections.mjs",args.games,args.workers,
-                     args.tag+"/train/"+str(i),data,actor/"model.json",args.branches],folder/"collection.log",training_end)
-                train=[sys.executable,"-u","scripts/neural-train.py","--input",data,"--objective","teacher",
-                       "--output-dir",folder,"--device","cuda","--epochs",args.epochs,"--batch-size",256]
-                init=(best/"model.json") if (best/"model.json").exists() else (actor/"model.json")
-                if not init.exists() and args.bootstrap: init=args.bootstrap
-                if init.exists():train+=["--init-model",init]
-                run(train,folder/"epochs.log",training_end)
+                league=bool(args.league_every and i%args.league_every==0 and (actor/"model.json").exists())
+                if league:
+                    data=folder/"league.jsonl"
+                    start=actor/"model.json"
+                    run(["node","scripts/neural-rl-collect.mjs",start,data,args.tag+"/league/"+str(i),
+                         args.games,args.workers,.8,start,args.bootstrap],folder/"collection.log",training_end)
+                    run([sys.executable,"scripts/neural-ppo.py",start,data,folder,"--device","cuda"],
+                        folder/"epochs.log",training_end)
+                else:
+                    run(["node","scripts/neural-corrections.mjs",args.games,args.workers,
+                         args.tag+"/train/"+str(i),data,actor/"model.json",args.branches],folder/"collection.log",training_end)
+                    train=[sys.executable,"-u","scripts/neural-train.py","--input",data,"--objective","teacher",
+                           "--output-dir",folder,"--device","cuda","--epochs",args.epochs,"--batch-size",256]
+                    init=(best/"model.json") if (best/"model.json").exists() else (actor/"model.json")
+                    if not init.exists() and args.bootstrap: init=args.bootstrap
+                    if init.exists():train+=["--init-model",init]
+                    run(train,folder/"epochs.log",training_end)
                 result=evaluate(folder,dev,16,training_end)
             except subprocess.TimeoutExpired:
                 report["interruptedStage"]=str(folder)
                 break
             score=result["modelWins"]
             row={"round":i,"folder":str(folder),"developmentWins":score,"games":args.games,
-                 "metadata":read(Path(str(data)+".meta.json")),"bestEpoch":read(folder/"metrics.json")["bestEpoch"]}
+                 "method":"league-ppo" if league else "teacher-corrections",
+                 "metadata":read(Path(str(data)+".meta.json")),"bestEpoch":read(folder/("ppo-metrics.json" if league else "metrics.json"))["bestEpoch"]}
             report["rounds"].append(row)
             if score>=best_score and not result["unfinished"]:
                 best,best_score=folder,score

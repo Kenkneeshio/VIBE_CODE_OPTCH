@@ -65,3 +65,4 @@ The diagnostic command `node scripts/neural-diagnostics.mjs PATH_TO_CORRECTIONS_
 ### Retaining a run
 
 To keep completed captures outside the cache, run `python scripts/neural-archive.py SOURCE_DIR runtime/training/RUN_ID`. Each ZIP includes its dataset, manifest and full action ledger when one exists. The archiver verifies the available hashes and reads back each new ZIP before indexing it. The archive stays local. `scripts/neural-compare.py` compares two evaluations against the same engine on the same deals, grouping the two seats together.
+The timed runner now bootstraps from local engine demonstrations and runs a mixed self-play PPO generation every third round. Set `--league-every 0` for correction-only training. All stages run locally, including rule checks, replay validation, checkpoint selection, and the final benchmark.
