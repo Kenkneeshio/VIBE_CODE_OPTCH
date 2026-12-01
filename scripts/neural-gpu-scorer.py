@@ -1,0 +1,54 @@
+"""Persistent CUDA legal-action scorer for the offline evaluation workers."""
+import argparse
+import gzip
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+
+
+def serve(path, expected_sha):
+    raw = path.read_bytes() if path.is_file() else gzip.decompress(Path(str(path)+".gz").read_bytes())
+    if hashlib.sha256(raw).hexdigest() != expected_sha:
+        raise ValueError("GPU and simulator checkpoints differ")
+    model = json.loads(raw)
+    # Match the JS scorer's double precision. Near ties are resolved by JS.
+    def upload(values):
+        return torch.tensor(values, device="cuda:0", dtype=torch.float64)
+    mean, scale = upload(model["mean"]), upload(model["scale"])
+    layers = [(upload(layer["weight"]).T.contiguous(),upload(layer["bias"])) for layer in model["layers"]]
+    shared = 94 if model.get("encoderVersion")=="roger-public-v2" else 31
+    first, bias = layers[0]
+    stream = sys.stdin.buffer
+    with torch.inference_mode():
+        while header := stream.read(12):
+            worker, rows, menus = struct.unpack("<III",header)
+            lengths = np.frombuffer(stream.read(menus*4),dtype="<u4")
+            if len(lengths)!=menus or lengths.sum()!=rows:
+                raise ValueError("Invalid menu sizes")
+            prefix_size = menus*shared
+            size = (prefix_size+rows*(mean.numel()-shared))*8
+            buf = stream.read(size)
+            if len(buf) != size:
+                raise ValueError("Incomplete scoring request")
+            packed = torch.from_numpy(np.frombuffer(bytearray(buf),dtype="<f8")).to(mean.device)
+            prefix = ((packed[:prefix_size].view(menus,-1)-mean[:shared])/scale[:shared]).clamp_(-8,8)
+            suffix = ((packed[prefix_size:].view(rows,-1)-mean[shared:])/scale[shared:]).clamp_(-8,8)
+            owners = torch.from_numpy(np.repeat(np.arange(menus,dtype=np.int64),lengths.astype(np.int64))).to(mean.device)
+            base = torch.addmm(bias,prefix,first[:shared])
+            x = torch.addmm(base[owners],suffix,first[shared:])
+            for weight,layer_bias in layers[1:]:
+                x = torch.addmm(layer_bias,x.relu_(),weight)
+            print(json.dumps([worker,x.flatten().cpu().tolist()],allow_nan=False),flush=True)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("model",type=Path)
+    p.add_argument("sha")
+    args = p.parse_args()
+    serve(args.model,args.sha)

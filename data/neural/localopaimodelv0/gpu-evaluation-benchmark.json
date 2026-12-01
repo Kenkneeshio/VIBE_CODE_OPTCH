@@ -1,0 +1,63 @@
+{
+  "device": "RTX 3090",
+  "workers": 8,
+  "deck": "OP13-003",
+  "pairs": 96,
+  "seedSet": "gpu-eval-parity-v1",
+  "modelSha256": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+  "engine": "Opai20261130v6.20",
+  "layout": "independent",
+  "setup": "Fresh evaluator process per repetition, including CUDA startup. CPU/CUDA/CUDA/CPU. Actions hashed for both seats.",
+  "repetitions": [
+    {
+      "mode": "cpu",
+      "seconds": 15.359234500007005,
+      "gpu": 0,
+      "peakGpu": 0,
+      "cpu": 56.502,
+      "actionsHash": "8d7573382ee0c34afce060f748398a0d9a5fdee93d4a8dccce917d60c7efe179",
+      "modelWins": 112,
+      "stats": null
+    },
+    {
+      "mode": "cuda",
+      "seconds": 18.39758520000032,
+      "gpu": 2.3442622950819674,
+      "peakGpu": 13,
+      "cpu": 54.04754098360656,
+      "actionsHash": "8d7573382ee0c34afce060f748398a0d9a5fdee93d4a8dccce917d60c7efe179",
+      "modelWins": 112,
+      "stats": {
+        "batches": 560,
+        "menus": 9510,
+        "options": 148806,
+        "tieChecks": 730
+      }
+    },
+    {
+      "mode": "cuda",
+      "seconds": 18.6816991000087,
+      "gpu": 2.967741935483871,
+      "peakGpu": 21,
+      "cpu": 52.95645161290322,
+      "actionsHash": "8d7573382ee0c34afce060f748398a0d9a5fdee93d4a8dccce917d60c7efe179",
+      "modelWins": 112,
+      "stats": {
+        "batches": 560,
+        "menus": 9510,
+        "options": 148806,
+        "tieChecks": 730
+      }
+    },
+    {
+      "mode": "cpu",
+      "seconds": 15.334816999995383,
+      "gpu": 0,
+      "peakGpu": 0,
+      "cpu": 57.01,
+      "actionsHash": "8d7573382ee0c34afce060f748398a0d9a5fdee93d4a8dccce917d60c7efe179",
+      "modelWins": 112,
+      "stats": null
+    }
+  ]
+}

@@ -30,7 +30,7 @@ class PolicyTests(unittest.TestCase):
             for game in range(24):
                 group="unit-self/"+str(game)
                 for seat in ("p1","p2"):
-                    row={"group":group,"seat":seat,"outcome":int(seat=="p1"),"features":[[0.],[1.]],
+                    row={"group":group,"seat":seat,"ply":0 if seat=="p1" else 3,"outcome":int(seat=="p1"),"features":[[0.],[1.]],
                          "played":0,"oldLogP":-0.693}
                     if seat=="p2":row["replay"]={"group":group,"student":"p1","winner":"p1"}
                     rows.append(row)
@@ -40,6 +40,12 @@ class PolicyTests(unittest.TestCase):
             train,valid,_=check()
             self.assertFalse({r[5] for r in train}&{r[5] for r in valid})
             self.assertEqual({(r[4],r[3]) for r in train},{("p1",1),("p2",0)})
+            rows[1]["ply"]=0
+            with self.assertRaisesRegex(ValueError,"ply order"):check()
+            rows[1]["ply"]=3
+            rows.append({**rows[0],"ply":4})
+            with self.assertRaisesRegex(ValueError,"after completed"):check()
+            rows.pop()
             rows[1]["outcome"]=1
             with self.assertRaises(ValueError):check()
 

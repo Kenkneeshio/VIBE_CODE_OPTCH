@@ -88,7 +88,7 @@ def run(args):
                 settings=vars(args),gpu=torch.cuda.get_device_name(0),paidCalls=0,promoted=False)
     record["scriptHashes"]={name:digest(ROOT/"scripts"/name) for name in
         ("neural-hybrid.py","neural-astra-replay.mjs","neural-teacher-fit.py","neural-rl-collect.mjs",
-         "neural-ppo.py","neural-evaluate.mjs","neural-coach-queue.mjs","neural-blend-tracks.py")}
+         "neural-ppo.py","neural-evaluate.mjs","neural-gpu-scorer.py","neural-coach-queue.mjs","neural-blend-tracks.py")}
     save(folder/"result.json",record)
     watcher = threading.Thread(target=monitor,args=(stop,samples,folder/"hardware.jsonl",jobs,monitor_errors),daemon=True)
     watcher.start()
@@ -97,7 +97,8 @@ def run(args):
         stream=(folder/(name+".log")).open("w")
         try:
             priority=getattr(subprocess,"BELOW_NORMAL_PRIORITY_CLASS",0) if cmd[0]=="node" else 0
-            proc=subprocess.Popen([str(x) for x in cmd],stdout=stream,stderr=subprocess.STDOUT,creationflags=priority)
+            env={**os.environ,"OPAI_EVAL_PYTHON":sys.executable}
+            proc=subprocess.Popen([str(x) for x in cmd],stdout=stream,stderr=subprocess.STDOUT,creationflags=priority,env=env)
         finally:
             stream.close()
         jobs.append((name,proc))
@@ -123,7 +124,7 @@ def run(args):
 
     bench="hybrid-"+rid
     def evaluate(name):
-        return start("bench-"+name,["node","scripts/neural-evaluate.mjs",folder/name,args.pairs,bench,"independent",min(workers,args.pairs)])
+        return start("bench-"+name,["node","scripts/neural-evaluate.mjs",folder/name,args.pairs,bench,"independent",min(workers,args.pairs),args.eval_device])
 
     try:
         first=collect("engine",workers)
@@ -164,6 +165,7 @@ def run(args):
         queue=read(folder/"coach-queue.json")
         record.update(status="complete",workers=[workers,next_workers],seatSwappedPairs=args.pairs,
             wins={k:r["modelWins"] for k,r in results.items()},hashes={k:r["modelSha256"] for k,r in results.items()},
+            gpuScoring={k:r["gpuScoring"] for k,r in results.items() if "gpuScoring" in r},
             localGain=compare(results["parent"],results["local"]),coachedGain=compare(results["parent"],results["coached"]),
             coachingVsLocal=compare(results["local"],results["coached"]),
             teacherAblation=compare(results["control"],results["coached"]),coachQuestions=len(queue["shortlist"]),
@@ -194,6 +196,7 @@ if __name__=="__main__":
     parser.add_argument("--pairs",type=int,default=64)
     parser.add_argument("--epochs",type=int,default=4)
     parser.add_argument("--target",type=int,default=90)
+    parser.add_argument("--eval-device",choices=("cpu","cuda"),default="cpu",help="Device for scoring legal moves during match evaluation")
     parser.add_argument("--rounds",type=int,default=1,help="Independent experiments from the deployed incumbent")
     parser.add_argument("--history",action="store_true")
     opts=parser.parse_args()

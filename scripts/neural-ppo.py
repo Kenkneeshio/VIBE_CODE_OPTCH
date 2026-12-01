@@ -34,7 +34,7 @@ def read_data(path, model, meta, seed):
     """Validate whole-game payoff and active seat for every label before splitting deals."""
     mean = np.asarray(model["mean"], dtype=np.float32)
     scale = np.asarray(model["scale"], dtype=np.float32)
-    rows, completed, deal_result = [], {}, {}
+    rows, completed, deal_result, last_ply = [], {}, {}, {}
     digest = hashlib.sha256()
     with path.open("rb") as stream:
         for line in stream:
@@ -42,6 +42,13 @@ def read_data(path, model, meta, seed):
             row = json.loads(line)
             x = np.asarray(row["features"], dtype=np.float32)
             group, seat, outcome, index = row["group"], row["seat"], row["outcome"], row["played"]
+            if group in completed:
+                raise ValueError("Decision recorded after completed game")
+            if "ply" in row:
+                ply=row["ply"]
+                if type(ply) is not int or ply<=last_ply.get(group,-1):
+                    raise ValueError("Game decisions must be in strictly increasing ply order")
+                last_ply[group]=ply
             if (x.ndim != 2 or x.shape[1] != len(mean) or len(x) < 2 or not np.isfinite(x).all()
                     or not isinstance(index, int) or not 0 <= index < len(x) or seat not in ("p1", "p2")
                     or outcome not in (0, 1) or not math.isfinite(row["oldLogP"]) or row["oldLogP"] > 1e-9):
@@ -50,7 +57,7 @@ def read_data(path, model, meta, seed):
                 raise ValueError("Inconsistent payoff within game")
             if "replay" in row:
                 replay = row["replay"]
-                if group in completed or replay["group"] != group or (meta.get("learningSeats")!="both" and replay["student"]!=seat) or replay["winner"] not in ("p1", "p2"):
+                if replay["group"] != group or (meta.get("learningSeats")!="both" and replay["student"]!=seat) or replay["winner"] not in ("p1", "p2"):
                     raise ValueError("Invalid completed game record")
                 completed[group] = replay["winner"]
             x -= mean
