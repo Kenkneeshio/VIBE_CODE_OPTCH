@@ -1,0 +1,30 @@
+{
+  "run": "catalog-astra-six-hour-20261201-083628",
+  "seed": "catalog-astra-six-hour-20261201-083628/193/104",
+  "round": 193,
+  "checkpoint": "bf3e6ae057edd43f279c9b9e89566cbdd145437bf87d6b0eae10f14890c1938f",
+  "leaders": [
+    "OP10-001",
+    "OP13-003"
+  ],
+  "card": "OP10-030",
+  "observedBefore": {
+    "turn": 5,
+    "recordedLimit": 2000,
+    "diagnosticExtendedTo": 10000,
+    "won": false,
+    "note": "Repeated Character activations reapplied an existing turn restriction without readying DON!!."
+  },
+  "fixed": {
+    "turn": 5,
+    "plies": 98,
+    "winner": "p2"
+  },
+  "wholeRoundAudit": {
+    "verified": true,
+    "deals": 384,
+    "verifiedActions": 46455,
+    "verifiedDecisions": 38713,
+    "modelSha": "bf3e6ae057edd43f279c9b9e89566cbdd145437bf87d6b0eae10f14890c1938f"
+  }
+}

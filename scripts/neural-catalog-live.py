@@ -2,9 +2,9 @@
 import argparse
 import html
 import json
-import os
 from pathlib import Path
 import time
+from neural_publication import publish_bytes
 
 def follow(root):
     dest=Path("public/training-status.html")
@@ -31,9 +31,8 @@ def follow(root):
         if s["phase"]=="finished":
             page+=f"<p>Fresh test deals · Candidate {s['candidateWins']}/{s['holdoutGames']} wins · Starting model {s['referenceWins']}/{s['holdoutGames']} wins.</p>"
         page+="<p>Updates every 15 seconds.</p></main></body></html>"
-        tmp=dest.with_suffix(".tmp")
-        tmp.write_text(page,encoding="utf-8");os.replace(tmp,dest)
-        if s["phase"] in ("finished","failed") or time.time()>s["started"]+s["trainingSeconds"]+1800:break
+        publish_bytes(dest,page.encode())
+        if s["phase"] in ("finished","failed") or time.time()>s["started"]+s.get("downtimeSeconds",0)+s["trainingSeconds"]+1800:break
         time.sleep(5)
 
 if __name__=="__main__":

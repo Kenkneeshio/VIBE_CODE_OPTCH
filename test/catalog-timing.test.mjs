@@ -163,6 +163,32 @@ function place(p, id, slot) {
   };
   return p.characters[slot];
 }
+test("Smoker cannot ready more DON!! by repeating Character effects, while his Leader can still ready DON!!", () => {
+  const snap=main({leader:"OP10-001",cards:{"OP10-030":50}},crew);
+  const player=snap.state.players[0];
+  const first=place(player,"OP10-030",0), second=place(player,"OP10-030",1);
+  player.donCostArea.push(...player.donDeck.splice(0,4));
+  for(const d of player.donCostArea)d.state="RESTED";
+  const match=hydrate(snap);
+  const activation=(view,id)=>view.legalActions.find(a=>a.command.type==="ACTIVATE_EFFECT" && a.command.cardInstanceId===id);
+  const use=(a)=>{const v=match.observe();assert.ok(a);return match.act(v.revision,a.actionId);};
+  const choose=(n)=>{const v=match.observe();return use(v.legalActions.find(a=>a.command.choiceId==="choose-value:"+n));};
+  let view=match.observe();
+  use(activation(match.policyView(view),first.instanceId));view=choose(1);
+  assert.equal(view.self.activeDon,1);
+  for(const id of [first.instanceId,second.instanceId]) {
+    assert.ok(activation(view,id));
+    assert.equal(activation(match.policyView(view),id),undefined);
+  }
+  use(activation(view,second.instanceId));view=choose(1);
+  assert.equal(view.self.activeDon,1);
+  use(activation(match.policyView(view),player.leader.instanceId));view=choose(2);
+  assert.equal(view.self.activeDon,3);
+  assert.equal(activation(view,player.leader.instanceId),undefined);
+  for(let i=0;i<2;i++)use(match.observe().legalActions.find(a=>a.command.type==="ADVANCE_PHASE"));
+  assert.ok(activation(match.policyView(match.observe()),first.instanceId));
+});
+
 test("Zoro buffs his Characters after DON!! attachment, only during his turn", () => {
   const s = main(crew, crew);
   const p = s.state.players[0];

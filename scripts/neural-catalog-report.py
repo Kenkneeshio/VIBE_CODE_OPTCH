@@ -98,7 +98,13 @@ def report(root):
             subprocess.run(["node","scripts/neural-replay-opponent.mjs",model,lessons/"model.json",lessons/("opponent-"+tag+".json")],check=True,stdout=subprocess.DEVNULL)
         result["replayLessons"]={**state["replayLessons"],"final":read(lessons/"exam-final.json"),
             "offlineOpponent":{tag:read(lessons/("opponent-"+tag+".json")) for tag in ("baseline","warm","final")}}
-        result["liveAstraMilestones"]={"targets":[.25,.5],"freshGames":0,"verified":[]}
+        checks=read(root/"astra-checks.json") if (root/"astra-checks.json").exists() else {}
+        verified=[g for g in checks.get("games",[]) if g["state"]=="verified"]
+        checkpoint=hashlib.sha256((folder/"model.json").read_bytes()).hexdigest()
+        selected=[g for g in verified if g["sha"]==checkpoint]
+        result["liveAstraMilestones"]={"targets":[.25,.5],"freshGames":len(verified),
+            "selectedCheckpointGames":len(selected),"selectedCheckpointWins":sum(g["winner"]=="OPAI" for g in selected),
+            "verified":[],"games":verified,"sampling":"Periodic development checkpoints on rotating mirrors"}
     (root/"summary.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     return result
 

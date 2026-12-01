@@ -89,6 +89,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
       let view=match.observe();
       while(!view.winner&&actions.length<2000){
         if(actions.length%16===0)admission();
+        if(view.activePlayer===student || selfPlay)view=match.policyView(view);
         const before=view,seat=view.activePlayer;
         let index;
         if(seat===student || selfPlay){
@@ -142,7 +143,8 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
           }
         }
       }
-      if(!view.winner || !rows.length)throw Error("Incomplete game "+group);
+      if(!view.winner || !rows.length)throw Error("Incomplete game "+group+" at turn "+view.turn+" after "+actions.length+
+        " actions; recent commands: "+JSON.stringify(actions.slice(-6)));
       const outcome=Number(view.winner===student);
       if(usage)usage.finish(stats.rankings,seats.map(d=>d.leader),view.winner);
       if(tournaments){
@@ -215,6 +217,6 @@ else if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.m
   }
   await runCollection(new URL(import.meta.url),{games:count,workers:Number(workerArg),output:resolve(output),seed,
     options:{modelFile:resolve(modelFile),modelSha,engineSha,temperature,pool,selfPlay,adaptiveScoring,...deckOptions},
-    metadata:{...deckMeta,boardEncoder,learningSeats:selfPlay?"both":"student",boundedUpdate:true,valueBaseline:"deal-crossfit-v1",trainingOpponent:selfPlay?"same-neural-checkpoint":pool.length?"mixed-pool":"frozen-engine",independentDrawOrders:true,frozenOpponentPool:pool.map(p=>p.sha),behavior:"stochastic_neural_softmax",visibility:"standard",temperature,modelSha,engineSha,engineVersion:JSON.parse(engine).version},
+    metadata:{...deckMeta,boardEncoder,policyMenuVersion:1,learningSeats:selfPlay?"both":"student",boundedUpdate:true,valueBaseline:"deal-crossfit-v1",trainingOpponent:selfPlay?"same-neural-checkpoint":pool.length?"mixed-pool":"frozen-engine",independentDrawOrders:true,frozenOpponentPool:pool.map(p=>p.sha),behavior:"stochastic_neural_softmax",visibility:"standard",temperature,modelSha,engineSha,engineVersion:JSON.parse(engine).version},
     totals:["moves","decisions","studentWins","branches","contrasts","gpuMenus","cpuMenus"]});
 }

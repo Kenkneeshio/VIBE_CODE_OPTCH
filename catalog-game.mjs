@@ -620,10 +620,32 @@ export function hydrate(snapshot, preparedDb) {
     act(rev, a.command,true);
     return observe();
   }
+  function redundantActivations() {
+    if (!state.prohibitions.some(p=>p.prohibitionType==="CANNOT_SET_DON_ACTIVE" &&
+        p.controller===seat() && p.scope?.card_type_filter==="CHARACTER" && p.duration?.type==="THIS_TURN" &&
+        p.sourceEffectBlockId==="" && !p.conditionalOverride && !p.conditions && p.usesRemaining===null)) return null;
+    return new Set(current().characters.filter(c=>c?.cardId==="OP10-030").map(c=>c.instanceId));
+  }
+  function usefulCommand(cmd, excluded) {
+    return !(cmd.type==="ACTIVATE_EFFECT" && cmd.effectId==="activate_set_don_active_then_prohibit" &&
+      excluded.has(cmd.cardInstanceId));
+  }
+  function policyView(view) {
+    const excluded=redundantActivations();
+    if(!excluded?.size)return view;
+    const legalActions=view.legalActions.filter(a=>usefulCommand(a.command,excluded));
+    return legalActions.length>0 && legalActions.length<view.legalActions.length ? {...view,legalActions} : view;
+  }
+  function botMoves() {
+    const options=moves(),excluded=redundantActivations();
+    if(!excluded?.size)return options;
+    const useful=options.filter(([cmd])=>usefulCommand(cmd,excluded));
+    return useful.length?useful:options;
+  }
   function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true, difficulty) {
     const budget=searchBudget(difficulty ?? (ranker?.legalMoveSearch?5:0));
     if(difficulty!==undefined && budget.level>0 && !ranker.strategySearch)ranker={...ranker,strategySearch:true};
-    const choices = moves();
+    const choices = botMoves();
     const me = current();
     if (["OP13-079", "OP18-021", "OP18-079"].includes(me.leader.cardId)) {
       const enemy = state.players[1 - seat()];
@@ -890,7 +912,7 @@ export function hydrate(snapshot, preparedDb) {
     let searchStats;
     if(budget.level>0 && !(ranker.strategySearch && ["verified-draw-win","roger-count-finish"].includes(strategy?.goalId)) && openHand && deckOrder && knownLife && choices.length>1){
       const actor=seat(),rolloutPolicy={...ranker,legalMoveSearch:false,rogerTurnPlan:ranker.strategySearch?ranker.rogerTurnPlan:false};
-      const pool=[...choices,...moves()].filter(([cmd])=>cmd.type!=="ACTIVATE_EFFECT" ||
+      const pool=[...choices,...botMoves()].filter(([cmd])=>cmd.type!=="ACTIVATE_EFFECT" ||
         !skipped.has(cmd.cardInstanceId+"/"+cmd.effectId));
       const expand=cmd=>{
         const branch=hydrate({state:structuredClone(state),revision,trace:trace.slice(),opaiMemory:memory,mirrorOrderSeed,ids,keywords,optionsVersion,openLists},db);
@@ -942,6 +964,7 @@ export function hydrate(snapshot, preparedDb) {
   }
   return {
     observe,
+    policyView,
     bot,
     trace,
     act: offered,

@@ -122,6 +122,17 @@ function renderEvidence(s){
       "Final model · frozen local opponent takes over at the first changed move"));
     bench.push(stat("Live Astra win-rate goals","25% → 50%","Each milestone requires fresh games against Astra Medium."));
   }
+  const checks=s.astraChecks;
+  if(checks && s.storage?.path?.replaceAll("\\","/").split("/").at(-1)===checks.run){
+    const finished=checks.games.filter(g=>g.state==="verified");
+    bench.push(stat("Live Astra Medium checks",finished.length?result(finished.filter(g=>g.winner==="OPAI").length,finished.length):"In progress",
+      "One mirror every 15 minutes · best development checkpoint frozen at each start"));
+    for(const g of checks.games.filter(g=>g.state!=="scheduled")){
+      const detail=g.state==="verified"?g.winner+" won · "+g.actions+" actions":g.state==="playing"?"Turn "+(g.turn??1):g.state;
+      const note=[g.checkpoint,g.first?g.first+" went first":null,g.reason].filter(Boolean).join(" · ");
+      bench.push(stat("Game "+g.slot+(g.deck?" · "+g.deck:""),detail,note));
+    }
+  }
   el("benchmarks").replaceChildren(...bench);
   const c=s.comparison;
   el("benchmark-note").textContent=c?.interval?"95% deal-bootstrap interval "+c.interval.map(x=>(100*x).toFixed(1)+"%").join("–")+" · Paired improvement p = "+c.pairedP.toFixed(3)+(c.promotion?" · Promoted":" · Promotion threshold not reached"):
@@ -201,7 +212,8 @@ function chart(){
 el("metric").onchange=chart;el("checkpoint").onchange=e=>{selected=Number(e.target.value);followNewest=false;chart();};window.addEventListener("resize",chart);
 async function update(){
   try{
-    const res=await fetch("/training-watch-data.json",{cache:"no-store"});if(!res.ok)throw Error();state=await res.json();render();
+    const res=await fetch("/training-watch-data.json",{cache:"no-store"});if(!res.ok)throw Error();state=await res.json();
+    render();
     if(state.featuredVersion && state.featuredVersion===frameVersion)return;
     const resp=await fetch("/training-featured.json",{cache:"no-cache"});if(resp.ok){const d=await resp.json();frameVersion=state.featuredVersion;
       if(!deal)choose(d);else if(d.group===deal.group){if(deal.frames.length!==d.frames.length){deal=d;show();}}

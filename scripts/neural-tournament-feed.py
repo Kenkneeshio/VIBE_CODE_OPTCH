@@ -3,10 +3,11 @@ import json
 from pathlib import Path
 import sys
 import time
+from neural_publication import publish_bytes
 
 def read(p):return json.loads(p.read_bytes())
 def write(p,content):
-    tmp=p.with_suffix(".tmp");tmp.write_bytes(content);tmp.replace(p)
+    return publish_bytes(p,content)
 def follow(root):
     book=read(root/"decks.json")["decks"];cards=read(Path("data/cards.json"))
     base=Path("public/training-tournaments")/root.name;base.mkdir(parents=True,exist_ok=True)
@@ -56,6 +57,6 @@ def follow(root):
             if folder.name not in rounds:rounds.append(folder.name)
             if complete:done.add(folder)
         write(Path("public/training-tournament-index.json"),json.dumps({"run":root.name,"rounds":rounds,"updated":time.time()}).encode())
-        if s["phase"] in ("finished","failed") or time.time()>s["started"]+s["trainingSeconds"]+1800:break
+        if s["phase"] in ("finished","failed") or time.time()>s["started"]+s.get("downtimeSeconds",0)+s["trainingSeconds"]+1800:break
         time.sleep(3)
 if __name__=="__main__":follow(Path(sys.argv[1]))

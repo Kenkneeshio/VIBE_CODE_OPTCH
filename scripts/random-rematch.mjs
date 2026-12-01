@@ -111,7 +111,7 @@ if(neural && games.some(g=>!g.v.winner)){
  const file=join(dir,"matchup-plans.json");
  if(existsSync(file))matchPlans=load(file);
  else{
-   matchPlans=await ask("Prepare short matchup briefs for three independent One Piece TCG mirror games. Each list below is used by both seats. Consult official Bandai card/rules resources using web search. Return only a JSON object keyed by leader card ID, each value with a one-sentence opening priority, win condition, and source URL. "+JSON.stringify(refs),true);
+   matchPlans=await ask("Prepare a short matchup brief for each One Piece TCG mirror below. Each list is used by both seats. Consult official Bandai card/rules resources using web search. Return only a JSON object keyed by leader card ID, each value with a one-sentence opening priority, win condition, and source URL. "+JSON.stringify(refs),true);
    write("matchup-plans.json",matchPlans);
  }
 }

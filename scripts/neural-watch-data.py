@@ -7,11 +7,11 @@ import subprocess
 import psutil
 from neural_resources import targets
 from neural_monitor_info import RunInspector
+from neural_publication import publish_bytes
 
 def read(p):return json.loads(p.read_bytes())
 def publish(name,obj):
-    path=Path("public")/(name+".json");tmp=path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj,separators=(",",":")),encoding="utf8");tmp.replace(path)
+    publish_bytes(Path("public")/(name+".json"),json.dumps(obj,separators=(",",":")).encode())
 
 def follow(root):
     cache={}
@@ -66,8 +66,9 @@ def follow(root):
                 cache[i]=dict(gain=m["initial"]["loss"]-v["loss"],kl=v["kl"],epochs=len(m["epochs"]),gpuMenus=meta.get("gpuMenus",0),cpuMenus=meta.get("cpuMenus",0),split=m.get("valueBaseline",{}).get("tournamentSplit",{}),
                               trainDeals=m["trainDeals"],validationDeals=m["validationDeals"],guard=m.get("guard",{}))
             rounds.append({**r,**cache[i]})
-        publish("training-watch-data",{**s,**inspector.inspect(s),"rounds":rounds,"updated":time.time(),"gpuWindow":gpu,"device":device,"sample":{k:hw.get(k) for k in ("cpu","gpu","ram","control","at","vramMiB","gpuWatts")},"targets":hw.get("targets",targets()),"pods":latest_pods,"tournamentGames":tournament_games,"featuredVersion":last_frame[1] if last_frame else None})
+        checks=root/"astra-checks.json"
+        publish("training-watch-data",{**s,**inspector.inspect(s),"astraChecks":read(checks) if checks.exists() else None,"rounds":rounds,"updated":time.time(),"gpuWindow":gpu,"device":device,"sample":{k:hw.get(k) for k in ("cpu","gpu","ram","control","at","vramMiB","gpuWatts")},"targets":hw.get("targets",targets()),"pods":latest_pods,"tournamentGames":tournament_games,"featuredVersion":last_frame[1] if last_frame else None})
         if s["phase"] in ("finished","failed"):break
-        if time.time()>s["started"]+s["trainingSeconds"]+1800:break
+        if time.time()>s["started"]+s.get("downtimeSeconds",0)+s["trainingSeconds"]+1800:break
         time.sleep(1.5)
 if __name__=="__main__":follow(Path(sys.argv[1]))

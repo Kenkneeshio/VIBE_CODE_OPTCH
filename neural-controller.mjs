@@ -75,6 +75,7 @@ export function neuralScores(model,features){
 }
 
 export function neuralChoice(match,model,view=match.observe()){
+  if(match.policyView)view=match.policyView(view);
   if(!view.legalActions.length)throw Error("No available game action.");
   if(view.legalActions.length===1)return {actionId:view.legalActions[0].actionId,reason:"Only legal action."};
   const features=encodeDecision(view,publicBattle(match),model.encoderVersion??legacyEncoderVersion);

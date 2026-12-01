@@ -55,6 +55,7 @@ for await(const line of createInterface({input:createReadStream(data),crlfDelay:
   for(const [ply,a] of replay.actions.entries()){
     assert.equal(view.activePlayer,a.seat);
     if(a.seat===replay.student || meta.learningSeats==="both"){
+      if(meta.policyMenuVersion===1)view=match.policyView(view);
       const r=rows.get(ply);
       const index=view.legalActions.length===1?0:r.played;
       if(r){

@@ -73,9 +73,9 @@ async function gpuGames(){
       for(const game of group){
         const {match,seat}=game;
         while(!game.view.winner && game.steps<1500){
-          const v=game.view;
+          const v=game.view.activePlayer===seat?match.policyView(game.view):game.view;
           if(v.activePlayer===seat && v.legalActions.length>1){
-            pending.push({game,menu:encodeDecision(v,publicBattle(match),model.encoderVersion??legacyEncoderVersion)});
+            pending.push({game,actions:v.legalActions,menu:encodeDecision(v,publicBattle(match),model.encoderVersion??legacyEncoderVersion)});
             break;
           }
           game.view=v.activePlayer===seat?match.act(v.revision,v.legalActions[0].actionId):match.bot(true,engine,false,false,false,false,0);
@@ -90,7 +90,7 @@ async function gpuGames(){
       if(useGpu){stats.batches++;stats.options+=options;stats.menus+=pending.length;}
       else stats.cpuMenus+=pending.length;
       let offset=0;
-      for(const {game,menu} of pending){
+      for(const {game,menu,actions} of pending){
         let best=0,second=-Infinity;
         for(let i=1;i<menu.length;i++){
           if(scores[offset+i]>scores[offset+best]){second=scores[offset+best];best=i;}
@@ -100,7 +100,7 @@ async function gpuGames(){
           const exact=neuralScores(model,menu);
           best=exact.indexOf(Math.max(...exact));stats.tieChecks++;
         }
-        game.view=game.match.act(game.view.revision,game.view.legalActions[best].actionId);
+        game.view=game.match.act(game.view.revision,actions[best].actionId);
         game.steps++;offset+=menu.length;
       }
     }

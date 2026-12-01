@@ -89,6 +89,9 @@ def main():
         s=read(root/"status.json")
         if s["phase"]=="finished" or "trainingStopped" not in s:raise ValueError("Can resume only a stopped training job")
         s["downtimeSeconds"]=s.get("downtimeSeconds",0)+time.time()-s.pop("trainingStopped")
+        if s.get("phase")=="failed":
+            s.setdefault("interruptions",[]).append({"stage":s.pop("failedStage",None),"error":s.pop("error",None),"roundFolder":s.get("folder")})
+        s["phase"]="resuming"
         s["workers"]=a.workers
         s["resumedAt"]=time.time()
     s.update(wholeTournamentBatches=a.whole_tournaments,fullDuration=a.full_duration)
