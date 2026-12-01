@@ -1,0 +1,45 @@
+{
+  "gameCount": 3,
+  "model": "gpt-6.2-astra",
+  "reasoning": "medium",
+  "version": "localopaimodelv0",
+  "neuralCheckpoint": "data/neural/localopaimodelv0/catalog-20261130/catalog-candidate.json",
+  "policySha256": "bc79bcc78348867db5d1cf455b98ab5b3d110747171422efceaa8ea738e67819",
+  "first": "p1",
+  "optionsVersion": 4,
+  "identicalOrder": true,
+  "decks": [
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    }
+  ],
+  "games": [
+    {
+      "seed": "catalog-astra-medium-20261130/1",
+      "leader": "OP13-003",
+      "astraSeat": "p2"
+    },
+    {
+      "seed": "catalog-astra-medium-20261130/2",
+      "leader": "OP18-021",
+      "astraSeat": "p1"
+    },
+    {
+      "seed": "catalog-astra-medium-20261130/3",
+      "leader": "OP11-041",
+      "astraSeat": "p2"
+    }
+  ]
+}

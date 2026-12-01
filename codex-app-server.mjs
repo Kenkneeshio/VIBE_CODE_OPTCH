@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-export function askDesktop(bin, model, prompt, cwd, research) {
+export function askDesktop(bin, model, prompt, cwd, research, effort = "low") {
+  if(!["low","medium"].includes(effort))throw Error("Unsupported opponent effort");
   return new Promise((resolve, reject) => {
     const child = spawn(bin, ["app-server","--disable","shell_tool","-c",
       research ? 'web_search="live"' : 'web_search="disabled"'],
@@ -18,7 +19,8 @@ export function askDesktop(bin, model, prompt, cwd, research) {
       if (error) reject(error);
       else resolve(answer.trim());
     }
-    const timer = setTimeout(()=>finish(Error("Codex decision timed out.")),research?240000:120000);
+    const timeoutMs=effort==="medium"?300000:research?240000:120000;
+    const timer = setTimeout(()=>finish(Error("Codex decision timed out.")),timeoutMs);
     const send = (id,method,params)=>child.stdin.write(JSON.stringify({jsonrpc:"2.0",id,method,params})+"\n");
     child.on("error",finish);
     child.stdin.on("error",finish);
@@ -32,7 +34,7 @@ export function askDesktop(bin, model, prompt, cwd, research) {
         if(m.id===1) send(2,"thread/start",{model,cwd,ephemeral:true,approvalPolicy:"never",sandbox:"read-only"});
         if(m.id===2){
           if(m.result.model!==model) throw Error("Codex returned a different model.");
-          send(3,"turn/start",{threadId:m.result.thread.id,model,effort:"low",input:[{type:"text",text:prompt,text_elements:[]}]});
+          send(3,"turn/start",{threadId:m.result.thread.id,model,effort,input:[{type:"text",text:prompt,text_elements:[]}]});
         }
         if(m.method==="item/completed" && m.params.item.type==="agentMessage") answer=m.params.item.text;
         if(m.method==="turn/completed"){

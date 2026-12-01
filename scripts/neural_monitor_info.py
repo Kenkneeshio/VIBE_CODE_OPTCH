@@ -96,9 +96,14 @@ class RunInspector:
         spec=self.model(path) if path.exists() else None
         profile_path=self.root/"inference-profile.json"
         profile=read(profile_path) if spec and profile_path.exists() else {}
+        benchmark=Path("data/training/catalog-astra-medium-three/results.json")
+        astra=read(benchmark) if spec and benchmark.exists() else {}
+        medium=None
+        if spec and astra.get("modelSha256")==spec["sha"] and astra.get("opponent")=="gpt-6.2-astra" and astra.get("effort")=="medium":
+            medium={"wins":astra["wins"],"games":len(astra["games"])}
         return {"rankings":self.leaderboard(s["rounds"]),"storage":self.storage(),
                 "modelInfo":{"checkpoint":selected or "start","selected":spec,
                              "cpuProfile":profile if spec and profile.get("sha256")==spec["sha"] else None,
                              "released":self.released},"legacyAstra":self.historical,
-                "comparison":{"interval":held.get("winRate95PctDealBootstrap"),"pairedP":held.get("pairedChange",{}).get("oneSidedSignP"),
+                "comparison":{"astraMedium":medium,"interval":held.get("winRate95PctDealBootstrap"),"pairedP":held.get("pairedChange",{}).get("oneSidedSignP"),
                     "promotion":summary.get("promotedForFutureTraining")}}

@@ -3,10 +3,13 @@ import {gunzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
 import { askDesktop } from "../codex-app-server.mjs";
 import { createCatalogMatch,catalogDeck } from "../catalog-game.mjs";
 import { readDeck } from "../deck-box.mjs";
+import { loadNeuralPolicy,neuralChoice } from "../neural-controller.mjs";
+import { publicBattle } from "../neural-features.mjs";
 
 const series=process.argv[2] || "random-rematch-10";
 assert.match(series,/^[a-z0-9-]+$/);
@@ -24,9 +27,15 @@ assert.equal(schedule.games.length,schedule.gameCount ?? 10);assert.equal(schedu
 assert.equal(schedule.model,"gpt-6.2-astra");
 const pinned="data/training/"+series+"/policy.json";
 const archive=/^Opai\d{8}v\d+\.\d+$/.test(schedule.version) ? "data/policies/"+schedule.version+".json.gz" : null;
-const raw=existsSync(pinned)?readFileSync(pinned):archive && existsSync(archive)?gunzipSync(readFileSync(archive)):readFileSync("data/local-action-policy.json");
-assert.equal(createHash("sha256").update(raw).digest("hex"),schedule.policySha256);
-const policy=JSON.parse(raw);
+const neural=schedule.neuralCheckpoint?loadNeuralPolicy(schedule.neuralCheckpoint):null;
+const raw=neural?null:existsSync(pinned)?readFileSync(pinned):archive && existsSync(archive)?gunzipSync(readFileSync(archive)):readFileSync("data/local-action-policy.json");
+assert.equal(neural?.sha256??createHash("sha256").update(raw).digest("hex"),schedule.policySha256);
+const policy=neural?null:JSON.parse(raw);
+const effort=schedule.reasoning??"low";
+if(neural && existsSync(join("data/training",series,"results.json"))){
+ execFileSync(process.execPath,["scripts/verify-neural-astra.mjs",series],{stdio:"inherit"});
+ process.exit(0);
+}
 const decks=schedule.decks.map(b=>catalogDeck(readDeck(b.text,cards,prints,ids)));
 const refs=decks.map(d=>Object.fromEntries([d.leader,...Object.keys(d.cards)].map(k=>{const c=cards[k];return [k,[d.cards[k]||1,c.name,c.cost,c.power,c.counter,c.traits,c.effect,c.trigger]]})));
 const write=(name,data)=>{const p=join(dir,name);writeFileSync(p+".tmp",JSON.stringify(data));renameSync(p+".tmp",p)};
@@ -41,7 +50,7 @@ function compact(v){
 const dbin=process.env.CODEX_APP_RUNTIME_CLI_PATH || process.env.GAME_CODEX_BIN;
 if(!dbin)throw Error("Desktop Codex executable required.");
 async function ask(prompt,research=false){
- const text=await askDesktop(dbin,schedule.model,prompt,tmpdir(),research);
+ const text=await askDesktop(dbin,schedule.model,prompt,tmpdir(),research,effort);
  return JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,""));
 }
 const lock=join(dir,"running.lock");
@@ -57,7 +66,9 @@ const games=schedule.games.map((g,i)=>{
  return {...g,m,file,i,first,v:m.observe(),seen:new Set()};
 });
 function record(g,v,source,command,index,reason,shortTerm,longTerm,goalId){
- atomicLog(g.file,{revision:v.revision,seat:v.activePlayer,source,version:schedule.version,command,index,reason,shortTerm,longTerm,goalId,...(source==="local" && g.m.trace.at(-1)?.strategyChecks?{strategyChecks:g.m.trace.at(-1).strategyChecks}:{}),...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model?{view:v}:{})});
+ atomicLog(g.file,{revision:v.revision,turn:v.turn,phase:v.phase,seat:v.activePlayer,source,version:schedule.version,
+   ...(neural?{controller:v.activePlayer===g.astraSeat?schedule.model:"localopaimodelv0",...(v.activePlayer===g.astraSeat?{effort}:{checkpoint:neural.sha256})}:{}),
+   command,index,reason,shortTerm,longTerm,goalId,...(source==="local" && g.m.trace.at(-1)?.strategyChecks?{strategyChecks:g.m.trace.at(-1).strategyChecks}:{}),...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model||neural?{view:v}:{})});
  if(g.v.winner){
   console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.astraSeat?"Astra AI":"OPAI",winner:g.v.winner===g.astraSeat?"Astra AI":"OPAI",turn:g.v.turn}));
  }
@@ -68,6 +79,11 @@ function prepare(g){
   if(v.activePlayer===g.astraSeat && v.legalActions.length>1)return true;
   if(v.activePlayer===g.astraSeat){
    const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0,"Only legal move.",a.summary,"Forced resolution; no strategic choice.");
+  }else if(neural){
+   const choice=neuralChoice(g.m,neural.model,v);
+   const index=v.legalActions.findIndex(a=>a.actionId===choice.actionId);
+   const a=v.legalActions[index];g.v=g.m.act(v.revision,a.actionId);
+   record(g,v,v.legalActions.length===1?"forced":"neural",a.command,index,choice.reason);
   }else{
    g.v=g.m.bot(true,policy,true);const entry=g.m.trace.at(-1);record(g,v,"local",entry.command,undefined,entry.reason,entry.shortTerm,entry.longTerm,entry.goalId);
   }
@@ -78,7 +94,7 @@ async function advanceBatch(input){
  const pending=input.filter(prepare);
  if(!pending.length)return;
  const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
- const prompt="Play each independent One Piece TCG position as the active seat against a local bot. Same deck for both seats. Use card texts, preserve counters when winning, pay attention to target IDs. Options indexed from zero. Return ONLY a JSON object mapping each game number to an object with index (chosen integer) , reason (brief evidence), shortTerm (immediate tactical objective), and longTerm (one sentence about future turns or winning the game). Each game needs exactly one choice. Do not use tools. "+JSON.stringify({context,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:g.m.snapshot().state.turn.battle,avoidInvalidIndices:[...g.seen]}))});
+ const prompt="Play each independent One Piece TCG position as the active seat. Both seats have the listed deck. Select the strongest legal move now. Return only JSON keyed by game number. Each value has index (zero-based integer), reason (brief public tactical annotation), shortTerm and longTerm (compact goal labels). Do not use tools. "+JSON.stringify({context,plans:matchPlans,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:publicBattle(g.m),avoidInvalidIndices:[...g.seen]}))});
  const choices=await ask(prompt);
  for(const g of pending){
   const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
@@ -90,6 +106,15 @@ async function advanceBatch(input){
  }
 }
 
+let matchPlans;
+if(neural && games.some(g=>!g.v.winner)){
+ const file=join(dir,"matchup-plans.json");
+ if(existsSync(file))matchPlans=load(file);
+ else{
+   matchPlans=await ask("Prepare short matchup briefs for three independent One Piece TCG mirror games. Each list below is used by both seats. Consult official Bandai card/rules resources using web search. Return only a JSON object keyed by leader card ID, each value with a one-sentence opening priority, win condition, and source URL. "+JSON.stringify(refs),true);
+   write("matchup-plans.json",matchPlans);
+ }
+}
 while(games.some(g=>!g.v.winner)){
  const outcomes=await Promise.allSettled([advanceBatch(games.slice(0,5)),advanceBatch(games.slice(5))]);
  write("status.json", games.map(g=>({match:g.i+1,deck:schedule.decks[g.i].name,revision:g.v.revision,turn:g.v.turn,

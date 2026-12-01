@@ -103,9 +103,11 @@ function renderEvidence(s){
     }
   }
   const n=s.holdoutGames,h=s.legacyAstra;
+  const medium=s.comparison?.astraMedium;
   const bench=[stat("vs localopaienginev0",result(s.candidateWins,n),"Selected checkpoint · held-out deals · search level 0"),
     stat("Starting model vs engine",result(s.referenceWins,n),"Same decks, deals and seat swaps"),
-    stat("vs Astra 6.2 Low","Untested","Selected neural checkpoint · no recorded head-to-head in this run")];
+    stat("vs Astra 6.2 Low","Untested","Selected neural checkpoint · no recorded head-to-head in this run"),
+    stat("vs Astra 6.2 Medium",medium?result(medium.wins,medium.games):"Untested","Selected neural checkpoint · three-deck mirror benchmark")];
   if(h)bench.push(stat("Earlier programmed OPAI vs Astra",result(h.wins,h.games),"Archived mirror series · programmed OPAI wins"));
   el("benchmarks").replaceChildren(...bench);
   const c=s.comparison;

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {catalogDeck,createCatalogMatch} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
+import {isRogerMirror} from "../neural-controller.mjs";
 
 const root="data/training/";
 const read=file=>JSON.parse(readFileSync(file,"utf8"));
@@ -11,6 +12,23 @@ const unpack=file=>gunzipSync(readFileSync(file)).toString();
 // Read the large move logs only when a game from that series is missing.
 export async function importHistoricalSeries(add,replay,cards){
   const prints=read("data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
+  const cohort="catalog-astra-medium-three",base=root+cohort+"/";
+  if(existsSync(base+"results.json")){
+    const schedule=read(base+"schedule.json"),results=read(base+"results.json");
+    assert.equal(results.modelSha256,schedule.policySha256);
+    const reference=read("public/preloaded-decks.json").find(d=>d.name==="Gol D. Roger");
+    const roger=catalogDeck(readDeck(reference.text,cards,prints,ids));
+    for(const [i,g] of schedule.games.entries()){
+      await add("archived-astra",cohort+"/"+(i+1),id=>{
+        const deck=catalogDeck(readDeck(schedule.decks[i].text,cards,prints,ids));
+        const match=createCatalogMatch(deck,deck,g.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder);
+        const events=unpack(base+"game-"+(i+1)+".jsonl.gz").trim().split("\n").map(JSON.parse);
+        const rogerEligible=isRogerMirror({seats:["p1","p2"],decks:{p1:deck,p2:deck}},roger,schedule.optionsVersion);
+        return replay(match,events,{id,seed:g.seed,source:"archived-astra",winner:results.games[i].winnerSeat,
+          format:"catalog-1v1",rogerEligible});
+      });
+    }
+  }
   for(const series of ["astra-mirror-30","random-rematch-10","opai-astra-10-v2","roger-astra-three"]){
     const original=series==="astra-mirror-30",individual=series==="roger-astra-three";
     const schedule=read(original?"scripts/astra-mirror-30.json":root+series+"/schedule.json");

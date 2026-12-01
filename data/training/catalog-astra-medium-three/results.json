@@ -1,0 +1,151 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "bc79bcc78348867db5d1cf455b98ab5b3d110747171422efceaa8ea738e67819",
+  "opponent": "gpt-6.2-astra",
+  "effort": "medium",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 1,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "catalog-astra-medium-20261130/1",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 108,
+      "astraChoices": 41,
+      "neuralChoices": 48,
+      "forced": 19,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 8,
+          "characterAttacks": 0
+        },
+        "astra": {
+          "leaderAttacks": 11,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 35,
+          "characters": 3
+        },
+        "astra": {
+          "life": 0,
+          "hand": 7,
+          "deck": 34,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Gol.D.Roger",
+        "target": "Gol.D.Roger",
+        "revision": 105,
+        "attackPower": 9000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 2,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "catalog-astra-medium-20261130/2",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 181,
+      "astraChoices": 97,
+      "neuralChoices": 64,
+      "forced": 20,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 4,
+          "characterAttacks": 4
+        },
+        "astra": {
+          "leaderAttacks": 12,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 30,
+          "characters": 5
+        },
+        "astra": {
+          "life": 3,
+          "hand": 6,
+          "deck": 27,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "The Franky Family",
+        "target": "Franky",
+        "revision": 177,
+        "attackPower": 7000,
+        "defensePower": 6000
+      }
+    },
+    {
+      "game": 3,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "catalog-astra-medium-20261130/3",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 188,
+      "astraChoices": 98,
+      "neuralChoices": 67,
+      "forced": 23,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 7,
+          "characterAttacks": 0
+        },
+        "astra": {
+          "leaderAttacks": 12,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 7,
+          "deck": 31,
+          "characters": 3
+        },
+        "astra": {
+          "life": 2,
+          "hand": 17,
+          "deck": 16,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 185,
+        "attackPower": 12000,
+        "defensePower": 5000
+      }
+    }
+  ]
+}
