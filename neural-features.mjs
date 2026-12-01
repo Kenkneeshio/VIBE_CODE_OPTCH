@@ -1,5 +1,12 @@
 // Versioned, public-information-only encoder used identically at collection and inference.
-export const encoderVersion = "roger-public-v1";
+import {readFileSync} from "node:fs";
+export const legacyEncoderVersion = "roger-public-v1";
+export const encoderVersion = "roger-public-v2";
+const rogerIds=["OP13-003","OP13-065","OP13-072","OP13-068","OP13-071","OP17-074","OP13-063",
+  "OP13-067","ST23-001","EB04-007","OP16-003","P-107","OP09-004","OP13-076","OP13-075"];
+const rogerIndex=new Map(rogerIds.map((id,i)=>[id,i]));
+const rogerCards=(()=>{const all=JSON.parse(readFileSync(new URL("./data/cards.json",import.meta.url)));
+  return Object.fromEntries(rogerIds.map(id=>[id,all[id]]));})();
 const types = ["ACTIVATE_EFFECT","ADVANCE_PHASE","ARRANGE_TOP_CARDS","ATTACH_DON","DECLARE_ATTACK",
   "DECLARE_BLOCKER","PASS","PLAY_CARD","PLAYER_CHOICE","REDISTRIBUTE_DON","REVEAL_TRIGGER",
   "SELECT_TARGET","USE_COUNTER","USE_COUNTER_EVENT"];
@@ -21,7 +28,7 @@ function fingerprint(value) {
   return Array.from({length:12}, (_, i) => (hash >>> i) & 1);
 }
 
-export function encodeDecision(view, battle = {}) {
+function legacyDecision(view, battle) {
   const {self,opponent} = view;
   const field = [self.leader,...self.board,opponent.leader,...opponent.board];
   const cards = new Map([...self.hand,...field,self.stage,opponent.stage,...(view.prompt?.cards ?? [])]
@@ -49,4 +56,79 @@ export function encodeDecision(view, battle = {}) {
       ratio(c.selectedInstanceIds?.length,5),ratio(c.keptCardInstanceIds?.length,5),ratio(c.position,5),
       ...fingerprint(promptIdentity ?? c.effectId)];
   });
+}
+
+// The 15 positions are fixed by encoder version. Counts and identities use only
+// the active player's hand, cards shown in a prompt and public field information.
+const numberOf=c=>c?.cardNumber??c?.cardId;
+const idCode=c=>((rogerIndex.get(numberOf(c))??-1)+1)/16;
+const kind=c=>rogerCards[numberOf(c)]?.kind;
+const effect=c=>c?.effect??rogerCards[numberOf(c)]?.effect??"";
+const power=c=>c?.power??rogerCards[numberOf(c)]?.power??0;
+const cost=c=>c?.cost??rogerCards[numberOf(c)]?.cost??0;
+const counter=c=>c?.counter??rogerCards[numberOf(c)]?.counter??0;
+const identity=c=>rogerIds.map(id=>Number(numberOf(c)===id));
+function inventory(cards){
+  const counts=Array(rogerIds.length).fill(0);
+  for(const c of cards){const i=rogerIndex.get(numberOf(c));if(i!==undefined)counts[i]+=.25;}
+  return counts;
+}
+const choices=["KEEP","REDRAW","FIRST","SECOND","ACCEPT","DECLINE","YES","NO"];
+function publicDecision(view,battle){
+  const {self,opponent}=view;
+  const own=[self.leader,...self.board],enemy=[opponent.leader,...opponent.board];
+  // Full field records carry current power/cost, whereas prompt records can be just IDs.
+  const cards=new Map([...(view.prompt?.cards??[]),...self.hand,...own,...enemy,self.stage,opponent.stage]
+    .filter(c=>c?.instanceId).map(c=>[c.instanceId,c]));
+  const inHand=new Set(self.hand.map(c=>c.instanceId));
+  const ready=c=>!c.rested && (!c.enteredThisTurn || /\[Rush\]/i.test(effect(c)));
+  const blockers=p=>p.board.filter(c=>!c.rested && /\[Blocker\]/i.test(effect(c))).length;
+  const resources=p=>[ratio(p.lifeCount,6),ratio(p.handCount,10),ratio(p.activeDon,10),
+    ratio(p.restedDon,10),ratio(p.donDeckCount,10),ratio(p.deckCount,50),ratio(p.board.length,5),
+    ratio(blockers(p),5),ratio(power(p.leader),10000),Number(Boolean(p.leader.rested)),
+    ratio(p.board.filter(ready).length,5),ratio(p.board.filter(c=>ready(c)&&power(c)>=5000).length,5),
+    ratio(Math.max(0,...p.board.filter(ready).map(power)),10000),ratio(p.trash?.length,30)];
+  const gap=(battle.attackerPower??0)-(battle.defenderPower??0);
+  const handPower=self.hand.reduce((n,c)=>n+counter(c),0);
+  const context=[ratio(view.turn,20),Number(view.activePlayer===view.turnPlayer),
+    ...resources(self),...resources(opponent),...inventory(self.hand),...inventory(self.board),...inventory(opponent.board),
+    ratio(handPower,10000),ratio(self.hand.filter(c=>kind(c)==="CHARACTER" && cost(c)<=self.activeDon).length,5),
+    ratio(self.hand.filter(c=>cost(c)<=3 && kind(c)==="CHARACTER").length,5),
+    ratio(battle.attackerPower,10000),ratio(battle.defenderPower,10000),ratio(gap,10000),
+    Number(battle.targetInstanceId===self.leader.instanceId),...fingerprint(view.battleStep||view.phase)];
+  const optionCode=id=>idCode(cards.get(id));
+  return view.legalActions.map(({command:c,summary})=>{
+    const src=cards.get(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId);
+    const kept=c.keptCardInstanceIds??(c.keptCardInstanceId?[c.keptCardInstanceId]:[]);
+    const selected=c.selectedInstanceIds??[];
+    const dest=cards.get(c.targetInstanceId??c.counterTargetInstanceId??selected[0]??kept[0]);
+    const actionPower=c.type==="DECLARE_ATTACK"?power(src):0;
+    const attacking=c.type==="DECLARE_ATTACK",paying=c.type==="PLAY_CARD"||c.type==="USE_COUNTER_EVENT";
+    const countering=c.type==="USE_COUNTER"||c.type==="USE_COUNTER_EVENT";
+    const recipient=c.type==="ATTACH_DON"?dest:undefined;
+    const choice=String(c.choiceId??"").toUpperCase();
+    const spend=paying?cost(src):c.type==="ATTACH_DON"?(c.count??0):0;
+    const order=c.orderedInstanceIds??[];
+    const swap=c.position===undefined?undefined:self.board[c.position];
+    return [...context,...types.map(t=>Number(t===c.type)),...identity(src),...identity(dest),
+      ratio(cost(src),10),ratio(power(src),10000),ratio(counter(src),2000),ratio(src?.don,10),
+      Number(Boolean(src?.rested)),Number(Boolean(src?.enteredThisTurn)),
+      ratio(cost(dest),10),ratio(power(dest),10000),ratio(dest?.don,10),Number(Boolean(dest?.rested)),
+      Number(own.includes(dest)),Number(enemy.includes(dest)),Number(dest===self.leader),Number(dest===opponent.leader),
+      Number(Boolean(src)&&inHand.has(src.instanceId)),Number(Boolean(dest)&&inHand.has(dest.instanceId)),
+      ratio(self.activeDon-spend,10),ratio(c.count,10),ratio(attacking?actionPower-power(dest):0,10000),
+      Number(attacking&&actionPower>=power(dest)),Number(attacking&&dest===opponent.leader&&opponent.lifeCount===0),
+      ratio(countering?counter(src)-gap:0,10000),Number(c.type==="USE_COUNTER"&&counter(src)>gap),
+      Number(Boolean(dest)&&dest.instanceId===battle.targetInstanceId),Number(Boolean(battle.attackerInstanceId)&&gap<0),
+      Number(Boolean(recipient)&&ready(recipient)),idCode(swap),
+      Number(Boolean(c.reveal)),...choices.map(x=>Number(choice===x)),...fingerprint(c.effectId??(c.type==="PLAYER_CHOICE"?summary:undefined)),
+      ratio(selected.length,5),ratio(kept.length,5),Number(c.destination==="top"),Number(c.destination==="bottom"),
+      ...Array.from({length:3},(_,i)=>optionCode(selected[i])),...Array.from({length:2},(_,i)=>optionCode(kept[i])),
+      ...Array.from({length:5},(_,i)=>optionCode(order[i]))];
+  });
+}
+export function encodeDecision(view,battle={},version=encoderVersion){
+  if(version===legacyEncoderVersion)return legacyDecision(view,battle);
+  if(version===encoderVersion)return publicDecision(view,battle);
+  throw Error("Unsupported neural encoder: "+version);
 }

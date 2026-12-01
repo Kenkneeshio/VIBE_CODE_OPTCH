@@ -31,3 +31,37 @@ The first training dataset contained 128 games. The larger dataset contained 2,0
 The larger imitation model won two of 32 development games and the outcome model won one. The selected imitation checkpoint then won two of 64 final games across 32 additional paired shuffles, one win from each seat. The shipped programmed engine remains stronger in this matchup. The exact deal results, engine version, weight hash and per-epoch validation measurements are under `data/neural/localopaimodelv0/`.
 
 To play the trained checkpoint in the browser, open the catalog table, choose **Set up Roger mirror vs neural AI**, then start the match. The neural controller is available for the premade Roger 1v1 mirror.
+
+## Timed policy improvement
+
+From the repository root, run `scripts/neural-hour.py` with the CUDA-enabled Python interpreter. For example:
+
+```powershell
+& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-hour.py --minutes 60 --games 144 --workers 4 --epochs 10
+```
+
+Each generation uses the previous learned player's own games against a pinned programmed engine. At a student decision, an independent copy of the position lets the engine recommend a legal move without changing the game being collected. The student still executes its own move. Training keeps proposals from both winning and losing games. For selected disagreements, complete simulations compare alternative actions across matched samples of hidden cards. The data distinguishes the teacher move, the move actually played, and the final training label. These offline continuations are estimates under a particular rollout opponent.
+
+The v2 neural policy sees only the acting player's visible information. It scores the legal menu with a PyTorch network. Validation groups are complete deals, kept separate by a stable hash when newer games are added. The dense action scorer is exported to JSON for deterministic Node inference. Old v1 checkpoints retain their original feature encoder.
+
+The run directory contains `status.json`, one folder per generation, per-epoch losses, captured datasets and paired game results. New correction datasets include full action ledgers with seat, revision and indexed legal choice. The replay verifier reconstructs the game, checks each decision's visible features and validates the winner. Run it independently with `node scripts/neural-verify-ledger.mjs PATH_TO_CORRECTIONS_JSONL`.
+
+Repeated development matches guide checkpoint selection. A candidate that exceeds 50% on development gets fresh seat-swapped confirmation games. Early stopping uses a one-sided exact test on paired sweeps and losses, with a spending schedule to account for repeated attempts. One win, an isolated winning shuffle, or a high rate of copying the teacher does not trigger promotion. The script reserves time for a separate end-of-budget evaluation. Experimental checkpoints stay in their run directory until selected for release.
+
+### Reinforcement learning and opponent pools
+
+The policy can also learn directly from game outcomes with clipped PPO updates. The collector samples from the model's probability distribution over the legal menu and records the action actually taken, its probability, actor, seed and eventual result. The trainer checks that it can reproduce those probabilities from the originating checkpoint, excludes held-out deals, and limits the size of the policy update. Evaluation uses the same deterministic action selection as the live game.
+
+To mix opponents, append frozen model file paths after the temperature in the rollout command. Half the games use the programmed engine; the remaining games rotate through the supplied checkpoints, with both student seats represented for each opponent. Supplying the starting checkpoint adds self-play. Supplying an earlier checkpoint adds historical opponents. With no checkpoint paths, all games use the engine. The manifest records opponent hashes.
+
+```powershell
+node scripts/neural-rl-collect.mjs START/model.json RUN/games.jsonl training-seed 192 2 0.8 START/model.json OLDER/model.json
+& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-ppo.py START/model.json RUN/games.jsonl RUN --device cuda
+node scripts/neural-evaluate.mjs RUN 16 development-seeds
+```
+
+The diagnostic command `node scripts/neural-diagnostics.mjs PATH_TO_CORRECTIONS_JSONL` breaks disagreements down by stage, phase and action. A pass against a hitting attack at zero Life is particularly informative when a verified defensive line survives. Training can give verified rescues extra weight while reporting ordinary unweighted validation scores.
+
+### Retaining a run
+
+To keep completed captures outside the cache, run `python scripts/neural-archive.py SOURCE_DIR runtime/training/RUN_ID`. Each ZIP includes its dataset, manifest and full action ledger when one exists. The archiver verifies the available hashes and reads back each new ZIP before indexing it. The archive stays local. `scripts/neural-compare.py` compares two evaluations against the same engine on the same deals, grouping the two seats together.

@@ -1,11 +1,12 @@
+import {runCollection} from "./neural-pool.mjs";
 import {availableParallelism} from "node:os";
-import {createReadStream, createWriteStream, readFileSync} from "node:fs";
-import {mkdtemp, mkdir, rename, rm, writeFile} from "node:fs/promises";
-import {dirname, resolve, join} from "node:path";
+import {createWriteStream, readFileSync} from "node:fs";
+import {writeFile} from "node:fs/promises";
+import {resolve, join} from "node:path";
 import {finished} from "node:stream/promises";
 import {once} from "node:events";
-import {Worker, isMainThread, workerData, parentPort} from "node:worker_threads";
-import {encodeDecision,encoderVersion, publicBattle} from "../neural-features.mjs";
+import {isMainThread, workerData, parentPort} from "node:worker_threads";
+import {encodeDecision, publicBattle} from "../neural-features.mjs";
 
 async function collect({shard,workers,games,seed,directory}) {
   const {catalogDeck,createCatalogMatch} = await import("../catalog-game.mjs");
@@ -65,39 +66,5 @@ if(!isMainThread){
   // Run from repo root: node scripts/neural-collect.mjs [games] [workers] [seed prefix] [output JSONL]
   const games=Number(process.argv[2]??128), workers=Number(process.argv[3]??Math.min(4,availableParallelism(),games));
   const seed=process.argv[4]??"neural/train-v1",output=resolve(process.argv[5]??".cache/neural/train.jsonl");
-  if(!Number.isSafeInteger(games)||!Number.isSafeInteger(workers)||workers<1||workers>games||workers>availableParallelism())throw Error("Invalid game or worker count");
-  await mkdir(dirname(output),{recursive:true});
-  const directory=await mkdtemp(join(dirname(output),".rollout-"));
-  const pool=[];
-  try {
-    const counts=Array(workers).fill(0);
-    let nextReport=0.1;
-    const jobs=Array.from({length:workers},(_,shard)=>{
-      const worker=new Worker(new URL(import.meta.url),{workerData:{shard,workers,games,seed,directory}});
-      pool.push(worker);
-      worker.on("message",({completed})=>{
-        counts[shard]=completed;
-        const total=counts.reduce((a,b)=>a+b,0);
-        if(total/games>=nextReport || total===games){console.error("Collected "+total+"/"+games+" games");nextReport=total/games+.1;}
-      });
-      return new Promise((done,fail)=>{worker.once("error",fail);worker.once("exit",code=>code?fail(Error("Worker exit "+code)):done());});
-    });
-    await Promise.all(jobs);
-    const combined=join(directory,"train.jsonl"), destination=createWriteStream(combined);
-    const result={encoderVersion,seed,games,workers,moves:0,decisions:0,explored:0};
-    for(let i=0;i<workers;i++){
-      const s=JSON.parse(readFileSync(join(directory,i+".json")));
-      result.dimension=s.dimension;
-      result.menuRevision=s.menuRevision;
-      for(const key of ["moves","decisions","explored"])result[key]+=s[key];
-      for await (const chunk of createReadStream(join(directory,i+".jsonl")))if(!destination.write(chunk))await once(destination,"drain");
-    }
-    destination.end();await finished(destination);
-    await rename(combined,output);
-    await writeFile(output+".meta.json",JSON.stringify(result,null,2));
-    console.log(JSON.stringify(result));
-  } finally {
-    await Promise.all(pool.map(worker=>worker.terminate()));
-    await rm(directory,{recursive:true,force:true});
-  }
+  await runCollection(new URL(import.meta.url),{games,workers,seed,output,totals:["moves","decisions","explored"]});
 }
