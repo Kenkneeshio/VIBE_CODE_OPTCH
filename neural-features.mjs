@@ -2,6 +2,8 @@
 import {readFileSync} from "node:fs";
 export const legacyEncoderVersion = "roger-public-v1";
 export const encoderVersion = "roger-public-v2";
+export const catalogEncoder = "catalog-public-v1";
+const allCards=JSON.parse(readFileSync(new URL("./data/cards.json",import.meta.url)));
 const rogerIds=["OP13-003","OP13-065","OP13-072","OP13-068","OP13-071","OP17-074","OP13-063",
   "OP13-067","ST23-001","EB04-007","OP16-003","P-107","OP09-004","OP13-076","OP13-075"];
 const rogerIndex=new Map(rogerIds.map((id,i)=>[id,i]));
@@ -128,6 +130,22 @@ function publicDecision(view,battle){
   });
 }
 export function encodeDecision(view,battle={},version=encoderVersion){
+  if(version===catalogEncoder){
+    const base=publicDecision(view,battle);
+    const units=[view.self.leader,view.opponent.leader,...view.self.hand,...view.self.board,...view.opponent.board,view.self.stage,view.opponent.stage,...(view.prompt?.cards??[])];
+    const byId=new Map(units.filter(c=>c?.instanceId).map(c=>[c.instanceId,c]));
+    const leaderBits=[...fingerprint(numberOf(view.self.leader)),...fingerprint(numberOf(view.opponent.leader))];
+    function describe(id){
+      const code=numberOf(byId.get(id)),c=allCards[code],text=c?.effect??"";
+      return [...fingerprint(code),...["CHARACTER","EVENT","STAGE","LEADER"].map(k=>Number(c?.kind===k)),
+        ...["Blocker","Rush","On Play","When Attacking","Once Per Turn","On K.O.","Double Attack","Activate: Main"].map(k=>Number(text.includes("["+k+"]")))];
+    }
+    return base.map((row,i)=>{
+      const c=view.legalActions[i].command;
+      return [...row,...leaderBits,...describe(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId),
+        ...describe(c.targetInstanceId??c.counterTargetInstanceId??c.selectedInstanceIds?.[0]??c.keptCardInstanceIds?.[0])];
+    });
+  }
   if(version===legacyEncoderVersion)return legacyDecision(view,battle);
   if(version===encoderVersion)return publicDecision(view,battle);
   throw Error("Unsupported neural encoder: "+version);

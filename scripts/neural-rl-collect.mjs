@@ -1,12 +1,15 @@
 import {createHash} from "node:crypto";
-import {readFileSync,createWriteStream} from "node:fs";
+import {readFileSync,createWriteStream,existsSync,appendFileSync,writeFileSync} from "node:fs";
 import {writeFile} from "node:fs/promises";
-import {join,resolve} from "node:path";
+import {join,resolve,dirname} from "node:path";
+import {broadcastFrame,publishFrames} from "./neural-broadcast.mjs";
+import {emptyRanks,recordGameUse,useTypes} from "./neural-rankings.mjs";
 import {pathToFileURL} from "node:url";
 import {once} from "node:events";
 import {finished} from "node:stream/promises";
 import {workerData,parentPort,isMainThread} from "node:worker_threads";
-import {encodeDecision,encoderVersion,publicBattle} from "../neural-features.mjs";
+import {encodeDecision,encoderVersion,catalogEncoder,publicBattle} from "../neural-features.mjs";
+import {schedule,tournamentSchedule} from "./neural-deck-pool.mjs";
 import {beforeDecision,boardEncoder} from "../game-training.mjs";
 import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.mjs";
 import {batchedScorer} from "./neural-score-service.mjs";
@@ -35,13 +38,13 @@ export function sampledPolicy(logits,temperature,draw){
   throw Error("Invalid cumulative policy mass");
 }
 
-async function collect({shard,workers,games,seed,directory,modelFile,modelSha,engineSha,temperature,pool=[],selfPlay=false,adaptiveScoring=false}){
+async function collect({shard,workers,games,seed,directory,modelFile,modelSha,engineSha,temperature,pool=[],selfPlay=false,adaptiveScoring=false,deckPool,deckSchedule,tournaments}){
   const {createCatalogMatch,catalogDeck,hydrate}=await import("../catalog-game.mjs");
   const {readDeck}=await import("../deck-box.mjs");
   const read=path=>JSON.parse(readFileSync(path));
   const engineBytes=readFileSync("data/local-action-policy.json"),engine=JSON.parse(engineBytes);
   const {model,sha256}=loadNeuralPolicy(modelFile);
-  if(sha256!==modelSha||digest(engineBytes)!==engineSha||model.encoderVersion!==encoderVersion)
+  if(sha256!==modelSha||digest(engineBytes)!==engineSha||model.encoderVersion!==(deckPool?catalogEncoder:encoderVersion))
     throw Error("Behavior model, engine, or encoder changed");
   const opponents=pool.map(entry=>{
     const frozen=loadNeuralPolicy(entry.file);
@@ -53,15 +56,21 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
   const output=createWriteStream(join(directory,shard+".jsonl"));
   const stats={moves:0,decisions:0,studentWins:0,branches:0,contrasts:0,dimension:model.mean.length,menuRevision:4,gpuMenus:0,cpuMenus:0};
   let completed=0;
+  const roundDirectory=dirname(directory);
+  if(tournaments && shard===0)writeFileSync(join(roundDirectory,"tournament-field.json"),JSON.stringify({tournaments,deckSchedule}));
   const score=batchedScorer(model);
+  if (deckSchedule) stats.rankings=emptyRanks();
   async function play(game){
       const group=seed+"/"+game,student=game%2?"p2":"p1";
       // Each opponent gets both seats. Half the deals still use the frozen engine.
       const slot=Math.floor(game/2)%(2*opponents.length||1);
       const opponent=selfPlay?{model,sha256}:slot<opponents.length?opponents[slot]:null;
-      const match=createCatalogMatch(deck,deck,group,"p1",4);
+      const seats=deckSchedule?deckSchedule[game].map(i=>deckPool[i]):[deck,deck];
+      const match=createCatalogMatch(...seats,group,"p1",4);
       const draw=seeded(group+"/policy");
       const rows=[],actions=[];
+      const usage=deckSchedule?recordGameUse():null;
+      const frames=deckSchedule && (game===0 || tournaments&&tournaments[game-1]?.pod!==tournaments[game].pod)?[]:null;
       let branches=0;
       // The two continuations see the same deal. Their hidden cards never enter the policy inputs.
       function finishOption(action,actingSeat){
@@ -71,7 +80,10 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
           const scorer=obs.activePlayer===student?model:opponent?.model;
           obs=scorer?fork.act(obs.revision,neuralChoice(fork,scorer,obs).actionId):fork.bot(true,engine,false,false,false,false,0);
         }
-        if(!obs.winner)throw Error("Unfinished counterfactual at "+group);
+        if(!obs.winner){
+          if(deckPool)return null;
+          throw Error("Unfinished counterfactual at "+group);
+        }
         return Number(obs.winner===actingSeat);
       }
       let view=match.observe();
@@ -94,9 +106,12 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
               const command=view.legalActions[index].command;
               const other=order.find(i=>i!==index && view.legalActions[i].command.type!==command.type);
               if(other!==undefined){
-                row.branch={alternatives:[index,other],wins:[finishOption(view.legalActions[index],seat),finishOption(view.legalActions[other],seat)]};
-                branches++;stats.branches++;
-                if(row.branch.wins[0]!==row.branch.wins[1])stats.contrasts++;
+                const wins=[finishOption(view.legalActions[index],seat),finishOption(view.legalActions[other],seat)];
+                branches++;
+                if(wins.every(w=>w!==null)){
+                  row.branch={alternatives:[index,other],wins};stats.branches++;
+                  if(wins[0]!==wins[1])stats.contrasts++;
+                }else stats.unresolvedBranches=(stats.unresolvedBranches??0)+1;
               }
             }
             rows.push(row);
@@ -114,18 +129,36 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
         if(index<0 || JSON.stringify(match.trace.at(-1).command)!==JSON.stringify(before.legalActions[index].command))
           throw Error("Executed action disagrees with recorded action");
         actions.push({seat,action:before.legalActions[index].command});
+        const command=before.legalActions[index].command;
+        if(usage && useTypes.has(command.type)){
+          const card=before.self.hand.find(c=>c.instanceId===command.cardInstanceId);
+          usage.action(seat,before.turn,command.type,card?.cardNumber);
+        }
+        if(frames){
+          frames.push(broadcastFrame(before,view,before.legalActions[index].command));
+          if(view.winner || frames.length%24===0){
+            if(game===0)publishFrames(roundDirectory,frames,group);
+            if(tournaments)publishFrames(roundDirectory,frames,group,"pod-"+tournaments[game].pod+".json");
+          }
+        }
       }
       if(!view.winner || !rows.length)throw Error("Incomplete game "+group);
       const outcome=Number(view.winner===student);
+      if(usage)usage.finish(stats.rankings,seats.map(d=>d.leader),view.winner);
+      if(tournaments){
+        const result={game,winner:view.winner,plies:actions.length};
+        (stats.results??=[]).push(result);
+        appendFileSync(join(roundDirectory,"tournament-results-"+shard+".jsonl"),JSON.stringify(result)+"\n");
+      }
       stats.studentWins+=outcome;stats.moves+=actions.length;stats.decisions+=rows.length;
-      rows.at(-1).replay={group,opponentSha:opponent?.sha256??engineSha,student,first:"p1",winner:view.winner,actions};
+      rows.at(-1).replay={group,...(deckSchedule?{decks:seats.map(d=>d.id)}:{}),opponentSha:opponent?.sha256??engineSha,student,first:"p1",winner:view.winner,actions};
       return rows.map(row=>({...row,outcome:Number(view.winner===row.seat)}));
   }
   try{
     for(let game=shard;game<games;){
       admission();
       const batch=[];
-      const width=adaptiveScoring?inFlight(8):1;
+      const width=adaptiveScoring?inFlight(tournaments?16:8):1;
       while(game<games && batch.length<width){batch.push(play(game));game+=workers;}
       // Keep the capture in deterministic shard/game/ply order even if CUDA replies interleave.
       for(const rows of await Promise.all(batch)){
@@ -142,7 +175,28 @@ if(!isMainThread){await collect(workerData);}
 else if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
   const [modelFile,output,seed="neural/rl-experiment",gameArg="160",workerArg="2",tempArg=".8",...opponentFiles]=process.argv.slice(2);
   if(!modelFile||!output)throw Error("Usage: node scripts/neural-rl-collect.mjs model.json output.jsonl [seed] [games] [workers] [temperature]");
-  const adaptiveScoring=process.env.OPAI_COLLECT_DEVICE==="adaptive";
+  let scoringMode=process.env.OPAI_COLLECT_DEVICE,tournament=false,count=Number(gameArg),fieldSize=4;
+  if(process.env.OPAI_DECK_POOL){
+    const config=join(dirname(process.env.OPAI_DECK_POOL),"scoring.json");
+    if(existsSync(config)){
+      const settings=JSON.parse(readFileSync(config));
+      scoringMode=settings.mode;
+      tournament=settings.tournament===true;
+      if(tournament)count=Math.max(96,24*Math.floor(count/24));
+      if(tournament){
+        const root=dirname(config),read=f=>JSON.parse(readFileSync(join(root,f)));
+        const status=existsSync(join(root,"status.json"))?read("status.json"):{rounds:[]};
+        const control=existsSync(join(root,"control.json"))?read("control.json"):{};
+        const last=status.rounds.slice(-3);
+        const stable=last.length===3 && last.filter(r=>r.epoch>0).length>=2 && !control.memoryPressure;
+        const groups=stable?4:8;
+        const possible=[32,16,8,4].filter(n=>count%(6*n)===0 && count/(6*n)>=4);
+        fieldSize=possible.includes(settings.entrants)?settings.entrants:possible.find(n=>count/(6*n)>=groups)??4;
+      }
+      if(settings.python)process.env.OPAI_EVAL_PYTHON=settings.python;
+    }
+  }
+  const adaptiveScoring=scoringMode==="adaptive" && process.env.OPAI_PREFETCH_CPU!=="1";
   const selfPlay=opponentFiles.includes("--self-play");
   if(selfPlay && opponentFiles.length!==1)throw Error("Self-play requires only the behavior checkpoint");
   const pool=(selfPlay?[]:opponentFiles).map(file=>({file:resolve(file),sha:loadNeuralPolicy(file).sha256}));
@@ -150,8 +204,17 @@ else if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.m
   const engine=readFileSync("data/local-action-policy.json"),engineSha=digest(engine);
   const temperature=Number(tempArg);
   if(!(temperature>0)||!Number.isFinite(temperature))throw Error("Invalid temperature");
-  await runCollection(new URL(import.meta.url),{games:Number(gameArg),workers:Number(workerArg),output:resolve(output),seed,
-    options:{modelFile:resolve(modelFile),modelSha,engineSha,temperature,pool,selfPlay,adaptiveScoring},
-    metadata:{boardEncoder,learningSeats:selfPlay?"both":"student",boundedUpdate:true,valueBaseline:"deal-crossfit-v1",trainingOpponent:selfPlay?"same-neural-checkpoint":pool.length?"mixed-pool":"frozen-engine",independentDrawOrders:true,frozenOpponentPool:pool.map(p=>p.sha),behavior:"stochastic_neural_softmax",visibility:"standard",temperature,modelSha,engineSha,engineVersion:JSON.parse(engine).version},
+  let deckOptions={},deckMeta={};
+  if(process.env.OPAI_DECK_POOL){
+    const file=resolve(process.env.OPAI_DECK_POOL),bytes=readFileSync(file),book=JSON.parse(bytes);
+    const args=[book,process.env.OPAI_SCHEDULE_SEED,Number(process.env.OPAI_GAME_OFFSET),count];
+    const event=tournament?tournamentSchedule(...args,fieldSize):null;
+    const deckSchedule=event?.tables??schedule(...args);
+    deckOptions={deckPool:book.decks,deckSchedule,tournaments:event?.events};
+    deckMeta={encoderVersion:catalogEncoder,deckPoolSha:digest(bytes),scheduleOffset:Number(process.env.OPAI_GAME_OFFSET),scheduleSeed:process.env.OPAI_SCHEDULE_SEED,deckSchedule,...(event?{tournaments:event.events,entrantsPerTournament:fieldSize}:{})};
+  }
+  await runCollection(new URL(import.meta.url),{games:count,workers:Number(workerArg),output:resolve(output),seed,
+    options:{modelFile:resolve(modelFile),modelSha,engineSha,temperature,pool,selfPlay,adaptiveScoring,...deckOptions},
+    metadata:{...deckMeta,boardEncoder,learningSeats:selfPlay?"both":"student",boundedUpdate:true,valueBaseline:"deal-crossfit-v1",trainingOpponent:selfPlay?"same-neural-checkpoint":pool.length?"mixed-pool":"frozen-engine",independentDrawOrders:true,frozenOpponentPool:pool.map(p=>p.sha),behavior:"stochastic_neural_softmax",visibility:"standard",temperature,modelSha,engineSha,engineVersion:JSON.parse(engine).version},
     totals:["moves","decisions","studentWins","branches","contrasts","gpuMenus","cpuMenus"]});
 }

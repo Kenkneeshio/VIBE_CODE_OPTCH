@@ -5,6 +5,7 @@ import importlib.util
 import json
 import math
 import random
+import sys
 import runpy
 import tempfile
 import time
@@ -13,6 +14,13 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch import nn
+
+# Optional faster decoder in the trainer's private dependency directory.
+sys.path.append(str(Path(__file__).resolve().parents[1]/"runtime"/"training"/"python-libs"))
+try:
+    from orjson import loads as decode_transition
+except ImportError:
+    decode_transition=json.loads
 
 spec = importlib.util.spec_from_file_location("neural_train", Path(__file__).with_name("neural-train.py"))
 common = importlib.util.module_from_spec(spec)
@@ -53,7 +61,7 @@ def read_data(path, model, meta, seed):
     with tempfile.TemporaryFile() as backing, path.open("rb") as stream:
         for line in stream:
             digest.update(line)
-            row = json.loads(line)
+            row = decode_transition(line)
             x = np.asarray(row["features"], dtype=np.float32)
             group, seat, outcome, index = row["group"], row["seat"], row["outcome"], row["played"]
             if group in completed:
@@ -109,8 +117,10 @@ def read_data(path, model, meta, seed):
     if (len(rows) != meta["decisions"] or len(completed) != meta["games"] or set(completed) != {g for g,_ in deal_result}
             or any(outcome != int(completed[g]==s) for (g,s),outcome in deal_result.items())):
         raise ValueError("Incomplete rollout file")
-    train = [r for r in rows if not common.teacher_validation_group(r[5], seed)]
-    valid = [r for r in rows if common.teacher_validation_group(r[5], seed)]
+    groups,held_pods=tournament_groups(meta,seed)
+    held={g for g in completed if (groups[g] in held_pods if groups else common.teacher_validation_group(g,seed))}
+    train = [r for r in rows if r[5] not in held]
+    valid = [r for r in rows if r[5] in held]
     if not train or not valid:
         raise ValueError("Both training and validation deals are required")
     train_groups = {r[5] for r in train}
@@ -120,6 +130,14 @@ def read_data(path, model, meta, seed):
         wins = [outcome for (g,s),outcome in deal_result.items() if s == seat and g in train_groups]
         baseline[seat] = (sum(wins) + 1) / (len(wins) + 2)
     return train, valid, baseline
+
+
+def tournament_groups(meta, seed):
+    if not meta.get("tournaments"):return {},set()
+    groups={meta["seed"]+"/"+str(i):meta["seed"]+"/pod/"+str(e["pod"]) for i,e in enumerate(meta["tournaments"])}
+    pods=sorted(set(groups.values()),key=lambda key:hashlib.sha256(f"{seed}/{key}".encode()).digest())
+    if len(pods)<4:raise ValueError("Need four complete tournament pods")
+    return groups,set(pods[:max(1,round(len(pods)*.2))])
 
 
 def use_simulator_prior(rows, train_size, values, weights, device):
@@ -150,7 +168,7 @@ def use_simulator_prior(rows, train_size, values, weights, device):
         "outOfFoldDealBrier":baseline,"blendedOutOfFoldDealBrier":candidate,"datasetVersion":prior["datasetVersion"]}
 
 
-def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_prior=None):
+def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_prior=None, tournament_deals=None):
     """Estimate state value on different training deals than each scored trajectory."""
     train_size=len(train)
     rows=train+valid
@@ -158,6 +176,10 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_pr
     states=torch.tensor(np.stack([r[0][0,:75] for r in rows]),device=device)
     returns=torch.tensor([r[3] for r in train],dtype=torch.float32,device=device)
     folds=np.array([int.from_bytes(hashlib.sha256(str(r[5]).encode()).digest()[:4],"little")%3 for r in train])
+    if tournament_deals:
+        pods=sorted({tournament_deals[r[5]] for r in train})
+        fold_by_pod={pod:i%3 for i,pod in enumerate(pods)}
+        folds=np.array([fold_by_pod[tournament_deals[r[5]]] for r in train])
     if set(folds)!={0,1,2}:
         raise ValueError("Need three independent deal folds to estimate state value")
     values=np.zeros(len(rows))
@@ -207,6 +229,7 @@ def historical_preferences(rollouts, meta, model, seed, device):
     scale=np.asarray(model["scale"],dtype=np.float32)
     for source in sources:
         old=json.loads(source.read_bytes())
+        old_groups,old_valid=tournament_groups(old,seed)
         if (old.get("trainingOpponent")!=meta["trainingOpponent"] or old.get("engineSha")!=meta["engineSha"]
                 or old["encoderVersion"]!=meta["encoderVersion"] or not old.get("contrasts")):
             continue
@@ -216,9 +239,9 @@ def historical_preferences(rollouts, meta, model, seed, device):
                 digest.update(line)
                 if b'"branch":' not in line:
                     continue
-                row=json.loads(line)
+                row=decode_transition(line)
                 # Training groups only. Future comparisons use independent games.
-                if common.teacher_validation_group(row["group"],seed):
+                if (old_groups[row["group"]] in old_valid if old_groups else common.teacher_validation_group(row["group"],seed)):
                     continue
                 branch=row["branch"]
                 wins=branch["wins"]
@@ -264,7 +287,25 @@ def ppo_loss(logits, ref_logits, mask, choices, old_logp, advantages, clip, kl_c
     return -surrogate.mean() + kl_coeff * kl.mean(), kl, surrogate, anchor_error, ratio
 
 
-def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer=None):
+def stage_menus(dataset,reference,temperature):
+    lengths=np.array([len(r[0]) for r in dataset],dtype=np.int64)
+    size=sum(r[0].nbytes for r in dataset)
+    free,total=torch.cuda.mem_get_info()
+    ctl=pacer.read()
+    headroom=max(0,free-total*(1-ctl.get("vramTarget",90)/100))
+    if pacer.spilled or size*2>min(headroom,free*.8) or ctl.get("memoryPressure"):return None
+    # All epochs reuse these immutable option vectors and frozen reference scores.
+    offsets=np.cumsum(lengths)-lengths
+    packed=torch.empty((int(lengths.sum()),dataset[0][0].shape[1]),device="cuda")
+    with torch.inference_mode():
+        for i in range(0,len(dataset),256):
+            block=np.concatenate([r[0] for r in dataset[i:i+256]])
+            packed[offsets[i]:offsets[i]+len(block)].copy_(torch.from_numpy(block))
+        logits=torch.cat([reference(chunk).flatten()/temperature for chunk in packed.split(8192)])
+    return packed,logits,torch.tensor(offsets,device="cuda"),torch.tensor(lengths,device="cuda")
+
+
+def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer=None, staged=None):
     order = list(range(len(dataset)))
     if optimizer:
         rng.shuffle(order)
@@ -280,16 +321,25 @@ def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer
         batch_started=time.monotonic()
         rows = [dataset[i] for i in ids]
         lengths = [len(r[0]) for r in rows]
-        x = np.zeros((len(rows), max(lengths), rows[0][0].shape[1]), dtype=np.float32)
-        for i, row in enumerate(rows):
-            x[i, :lengths[i]] = row[0]
-        x = torch.from_numpy(x).to(device)
-        mask = torch.arange(max(lengths), device=device)[None, :] >= torch.tensor(lengths, device=device)[:, None]
+        if staged is None:
+            x = np.zeros((len(rows), max(lengths), rows[0][0].shape[1]), dtype=np.float32)
+            for i, row in enumerate(rows):
+                x[i, :lengths[i]] = row[0]
+            x = torch.from_numpy(x).to(device)
+            mask = torch.arange(max(lengths), device=device)[None, :] >= torch.tensor(lengths, device=device)[:, None]
+            with torch.no_grad():
+                anchor_logits = reference(x).squeeze(-1) / args.temperature
+        else:
+            packed,frozen,offsets,counts=staged
+            ix=torch.tensor(ids,device=device)
+            col=torch.arange(max(lengths),device=device)[None,:]
+            mask=col>=counts[ix,None]
+            index=(offsets[ix,None]+col).masked_fill(mask,0)
+            x=packed[index]
+            anchor_logits=frozen[index]
         choices = torch.tensor([r[1] for r in rows], device=device)
         old = torch.tensor([r[2] for r in rows], device=device)
         advantages = torch.tensor([r[6] if len(r)>7 else r[3] - baseline[r[4]] for r in rows], device=device)
-        with torch.no_grad():
-            anchor_logits = reference(x).squeeze(-1) / args.temperature
         with torch.set_grad_enabled(optimizer is not None):
             logits = policy(x).squeeze(-1) / args.temperature
             loss, kl, surrogate, error, ratio = ppo_loss(logits, anchor_logits, mask, choices, old, advantages, args.clip, args.kl)
@@ -322,6 +372,10 @@ def main():
     parser.add_argument("rollouts", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--epochs", type=int, default=4)
+    parser.add_argument("--patience",type=int,help="Catalog default: stop after two passes without validation improvement")
+    parser.add_argument("--min-improvement",type=float,default=.0001)
+    parser.add_argument("--gpu-cache",choices=("auto","off"),default="auto")
+    parser.add_argument("--step-size",choices=("auto","fixed"),default="auto")
     parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--lr", type=float, default=.00006)
     parser.add_argument("--clip", type=float, default=.15)
@@ -340,14 +394,28 @@ def main():
     model_bytes = args.source.read_bytes()
     model = json.loads(model_bytes)
     meta = json.loads(Path(str(args.rollouts) + ".meta.json").read_text())
+    guarded=meta["encoderVersion"]=="catalog-public-v1"
+    requested_lr=args.lr
+    if guarded and args.step_size=="auto" and args.rollouts.parent.name.startswith("r"):
+        previous=sorted(p for p in args.rollouts.parent.parent.glob("r*/ppo-metrics.json") if p.parent.name<args.rollouts.parent.name)[-4:]
+        if len(previous)==4 and all(json.loads(p.read_bytes())["bestEpoch"]==0 for p in previous):
+            args.lr*=.25
+    patience=args.patience if args.patience is not None else (2 if guarded else 0)
+    if patience<0 or not math.isfinite(args.min_improvement) or args.min_improvement<0:
+        parser.error("Invalid validation guard settings")
     if (meta["modelSha"] != hashlib.sha256(model_bytes).hexdigest() or meta["behavior"] != "stochastic_neural_softmax"
             or meta["encoderVersion"] != model["encoderVersion"]):
         raise ValueError("Dataset was generated by a different behavior policy")
     args.temperature = float(meta["temperature"])
+    began=time.perf_counter()
     train, valid, baseline = read_data(args.rollouts, model, meta, args.seed)
+    timings={"readValidateAndNormalize":time.perf_counter()-began}
     value_stats=None
     if meta.get("valueBaseline")=="deal-crossfit-v1":
-        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device,simulator_prior=args.simulator_prior)
+        groups,held_pods=tournament_groups(meta,args.seed)
+        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device,simulator_prior=args.simulator_prior,tournament_deals=groups)
+        if groups:value_stats["tournamentSplit"]={"training":len(set(groups.values())-held_pods),"validation":len(held_pods)}
+    timings["creditAssignment"]=time.perf_counter()-began-sum(timings.values())
     policy = network(model, args.device)
     reference = network(model, args.device).requires_grad_(False)
     replay=historical_preferences(args.rollouts,meta,model,args.seed,args.device)
@@ -359,28 +427,45 @@ def main():
               "settings":{k:getattr(args,k) for k in ("lr","clip","kl","max_kl","temperature","seed","device","batch_size")},
               "diskBackedFeatures":pacer.spilled,"valueBaseline":value_stats,"historicalPreferenceRows":0 if replay is None else len(replay[0]),
               "preferenceSources":[] if replay is None else replay[1], "epochs":[]}
-    initial = run_epoch(policy, reference, valid, args, rng, baseline, args.device)
+    cached_train=cached_valid=None
+    if guarded and args.device=="cuda" and args.gpu_cache=="auto":
+        try:
+            cached_train=stage_menus(train,reference,args.temperature)
+            cached_valid=stage_menus(valid,reference,args.temperature)
+        except torch.cuda.OutOfMemoryError:
+            cached_train=cached_valid=None
+            torch.cuda.empty_cache()
+    result["gpuStagedMenus"]=(len(train) if cached_train else 0)+(len(valid) if cached_valid else 0)
+    timings["stageAndSetup"]=time.perf_counter()-began-sum(timings.values())
+    result["timingsSeconds"]=timings
+    initial = run_epoch(policy, reference, valid, args, rng, baseline, args.device,staged=cached_valid)
     # The match benchmark protects the incumbent. Allow a bounded challenger to be
     # tested even if the noisy, short-horizon validation surrogate declines.
-    best = float("inf") if meta.get("boundedUpdate") else initial["loss"]
+    best = float("inf") if meta.get("boundedUpdate") and not guarded else initial["loss"]
+    result["guard"]={"enabled":guarded,"patience":patience,"minImprovement":args.min_improvement,"reason":"epoch limit","requestedLr":requested_lr,"effectiveLr":args.lr}
     result.update(initial=initial,bestEpoch=0)
     common.atomic_write(args.output/"model.json", lambda tmp: tmp.write_bytes(model_bytes))
     for n in range(1,args.epochs+1):
-        training = run_epoch(policy, reference, train, args, rng, baseline, args.device, optimizer)
+        training = run_epoch(policy, reference, train, args, rng, baseline, args.device, optimizer,staged=cached_train)
         improve_preferences(policy,reference,optimizer,replay)
-        validation = run_epoch(policy, reference, valid, args, rng, baseline, args.device)
+        validation = run_epoch(policy, reference, valid, args, rng, baseline, args.device,staged=cached_valid)
         row = {"epoch":n,"training":training,"validation":validation}
         result["epochs"].append(row)
-        if validation["kl"] <= args.max_kl and validation["loss"] < best:
+        if validation["kl"] <= args.max_kl and validation["loss"] < best-(args.min_improvement if guarded else 0):
             best = validation["loss"]
             result["bestEpoch"] = n
             updated = {**model, "objective":"on_policy_ppo", "behaviorSha256":meta["modelSha"],"ppoEpoch":n,
                        "layers":[{"weight":m.weight.detach().cpu().tolist(),"bias":m.bias.detach().cpu().tolist()}
                                  for m in policy if isinstance(m,nn.Linear)]}
             common.json_file(args.output/"model.json", updated)
+        if validation["kl"] > args.max_kl:
+            result["guard"]["reason"]="policy moved too far"
+        elif patience and n-result["bestEpoch"]>=patience:
+            result["guard"]["reason"]="validation stopped improving"
+        timings["fitAndValidation"]=time.perf_counter()-began-sum(timings[k] for k in ("readValidateAndNormalize","creditAssignment","stageAndSetup"))
         common.json_file(args.output/"ppo-metrics.json",result)
         print(json.dumps(row),flush=True)
-        if validation["kl"] > args.max_kl:
+        if result["guard"]["reason"]!="epoch limit":
             break
     print(json.dumps({k:result[k] for k in ("trainDeals","validationDeals","trainDecisions","validationDecisions","bestEpoch")}),flush=True)
 

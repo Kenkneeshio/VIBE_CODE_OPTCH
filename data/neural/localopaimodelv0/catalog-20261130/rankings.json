@@ -1,0 +1,330 @@
+{
+  "games": 19584,
+  "minimum": 20,
+  "leaders": [
+    {
+      "codes": [
+        "OP11-041"
+      ],
+      "names": [
+        "Nami"
+      ],
+      "wins": 625,
+      "games": 809
+    },
+    {
+      "codes": [
+        "OP16-001"
+      ],
+      "names": [
+        "Portgas.D.Ace"
+      ],
+      "wins": 37,
+      "games": 44
+    },
+    {
+      "codes": [
+        "OP02-001"
+      ],
+      "names": [
+        "Edward.Newgate"
+      ],
+      "wins": 1876,
+      "games": 2598
+    },
+    {
+      "codes": [
+        "OP09-001"
+      ],
+      "names": [
+        "Shanks"
+      ],
+      "wins": 630,
+      "games": 862
+    },
+    {
+      "codes": [
+        "OP13-003"
+      ],
+      "names": [
+        "Gol.D.Roger"
+      ],
+      "wins": 50,
+      "games": 64
+    },
+    {
+      "codes": [
+        "OP09-061"
+      ],
+      "names": [
+        "Monkey.D.Luffy"
+      ],
+      "wins": 86,
+      "games": 117
+    },
+    {
+      "codes": [
+        "OP15-098"
+      ],
+      "names": [
+        "Monkey.D.Luffy"
+      ],
+      "wins": 63,
+      "games": 84
+    },
+    {
+      "codes": [
+        "OP10-099"
+      ],
+      "names": [
+        "Eustass\"Captain\"Kid"
+      ],
+      "wins": 52,
+      "games": 70
+    },
+    {
+      "codes": [
+        "OP05-098"
+      ],
+      "names": [
+        "Enel"
+      ],
+      "wins": 786,
+      "games": 1243
+    },
+    {
+      "codes": [
+        "OP13-002"
+      ],
+      "names": [
+        "Portgas.D.Ace"
+      ],
+      "wins": 484,
+      "games": 762
+    }
+  ],
+  "cards": [
+    {
+      "codes": [
+        "OP16-052"
+      ],
+      "names": [
+        "Monkey.D.Luffy"
+      ],
+      "wins": 21,
+      "games": 21
+    },
+    {
+      "codes": [
+        "OP15-113"
+      ],
+      "names": [
+        "Roronoa Zoro"
+      ],
+      "wins": 158,
+      "games": 183
+    },
+    {
+      "codes": [
+        "OP13-042"
+      ],
+      "names": [
+        "Edward.Newgate"
+      ],
+      "wins": 267,
+      "games": 317
+    },
+    {
+      "codes": [
+        "ST21-014"
+      ],
+      "names": [
+        "Monkey.D.Luffy"
+      ],
+      "wins": 333,
+      "games": 401
+    },
+    {
+      "codes": [
+        "OP14-112"
+      ],
+      "names": [
+        "Boa Hancock"
+      ],
+      "wins": 32,
+      "games": 35
+    },
+    {
+      "codes": [
+        "OP16-015"
+      ],
+      "names": [
+        "Monkey.D.Luffy"
+      ],
+      "wins": 32,
+      "games": 35
+    },
+    {
+      "codes": [
+        "OP13-067"
+      ],
+      "names": [
+        "Scopper Gaban"
+      ],
+      "wins": 29,
+      "games": 32
+    },
+    {
+      "codes": [
+        "OP07-119"
+      ],
+      "names": [
+        "Portgas.D.Ace"
+      ],
+      "wins": 184,
+      "games": 230
+    },
+    {
+      "codes": [
+        "OP16-108"
+      ],
+      "names": [
+        "Shiryu"
+      ],
+      "wins": 87,
+      "games": 106
+    },
+    {
+      "codes": [
+        "OP16-119"
+      ],
+      "names": [
+        "Marshall.D.Teach"
+      ],
+      "wins": 121,
+      "games": 150
+    }
+  ],
+  "combos": [
+    {
+      "codes": [
+        "OP01-016",
+        "ST01-012"
+      ],
+      "names": [
+        "Nami",
+        "Monkey.D.Luffy"
+      ],
+      "wins": 41,
+      "games": 52
+    },
+    {
+      "codes": [
+        "EB01-023",
+        "ST17-005"
+      ],
+      "names": [
+        "Edward Weevil",
+        "Marshall.D.Teach"
+      ],
+      "wins": 33,
+      "games": 43
+    },
+    {
+      "codes": [
+        "OP01-016",
+        "OP03-003"
+      ],
+      "names": [
+        "Nami",
+        "Izo"
+      ],
+      "wins": 63,
+      "games": 91
+    },
+    {
+      "codes": [
+        "OP13-043",
+        "ST22-002"
+      ],
+      "names": [
+        "Otama",
+        "Izo"
+      ],
+      "wins": 56,
+      "games": 81
+    },
+    {
+      "codes": [
+        "ST01-006",
+        "ST01-012"
+      ],
+      "names": [
+        "Tony Tony.Chopper",
+        "Monkey.D.Luffy"
+      ],
+      "wins": 24,
+      "games": 32
+    },
+    {
+      "codes": [
+        "OP07-046",
+        "ST17-005"
+      ],
+      "names": [
+        "Sengoku",
+        "Marshall.D.Teach"
+      ],
+      "wins": 55,
+      "games": 81
+    },
+    {
+      "codes": [
+        "OP14-102",
+        "P-096"
+      ],
+      "names": [
+        "Kumacy",
+        "Girl"
+      ],
+      "wins": 19,
+      "games": 25
+    },
+    {
+      "codes": [
+        "OP03-113",
+        "ST07-007"
+      ],
+      "names": [
+        "Charlotte Perospero",
+        "Charlotte Brulee"
+      ],
+      "wins": 17,
+      "games": 22
+    },
+    {
+      "codes": [
+        "OP01-013",
+        "OP03-003"
+      ],
+      "names": [
+        "Sanji",
+        "Izo"
+      ],
+      "wins": 26,
+      "games": 36
+    },
+    {
+      "codes": [
+        "OP07-046",
+        "ST17-003"
+      ],
+      "names": [
+        "Sengoku",
+        "Buggy"
+      ],
+      "wins": 77,
+      "games": 120
+    }
+  ]
+}

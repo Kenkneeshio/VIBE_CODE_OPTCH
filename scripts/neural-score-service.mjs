@@ -48,7 +48,7 @@ export function scoringService(modelFile,sha,shared){
 }
 
 export async function scoreMenus(model,menus){
-  const shared=model.encoderVersion==="roger-public-v2"?94:31;
+  const shared=["roger-public-v2","catalog-public-v1"].includes(model.encoderVersion)?94:31;
   const options=menus.reduce((n,menu)=>n+menu.length,0);
   const lengths=Uint32Array.from(menus,menu=>menu.length);
   const features=new Float64Array(shared*menus.length+(model.mean.length-shared)*options);

@@ -1,6 +1,6 @@
 import {availableParallelism} from "node:os";
 import {isMainThread,parentPort,workerData} from "node:worker_threads";
-import {readFileSync, writeFileSync} from "node:fs";
+import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
 import {createCatalogMatch,catalogDeck} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.mjs";
@@ -8,6 +8,7 @@ import {encodeDecision,legacyEncoderVersion,publicBattle} from "../neural-featur
 import {runShards,admission,gpuShare,inFlight} from "./neural-resource-pool.mjs";
 import {scoringService,scoreMenus} from "./neural-score-service.mjs";
 import {createHash} from "node:crypto";
+import {schedule} from "./neural-deck-pool.mjs";
 
 const read=path=>JSON.parse(readFileSync(path,"utf8"));
 const directory=process.argv[2]??".cache/neural";
@@ -23,16 +24,31 @@ const cards=read("data/cards.json"), prints=read("data/oppp-print-codes.json");
 const list=read("public/preloaded-decks.json").find(d=>d.text.includes("OP13-003") && /Roger/i.test(d.name));
 const deck=catalogDeck(readDeck(list.text,cards,prints,new Set(Object.keys(cards))));
 const engine=read("data/local-action-policy.json");
+const book=process.env.OPAI_DECK_POOL?read(process.env.OPAI_DECK_POOL):null;
+const catalogPairs=book?schedule(book,seedSet,0,pairs):null;
+const selectedDecks=n=>book?catalogPairs[n].map(i=>book.decks[i]):[deck,deck];
 const count=Number(process.argv[6]??(pairs>=64?Math.min(4,availableParallelism()):1));
 if(!Number.isSafeInteger(count)||count<1 || count>availableParallelism())throw Error("Invalid evaluation worker count");
 const jobs=Math.min(count,pairs);
 const adaptive=process.argv[7]==="adaptive";
 const gpu=adaptive || process.argv[7]==="cuda";
 const audit=process.argv.includes("--audit-actions");
+// A fixed reference can play the final deals while the GPU fits challengers.
+// Reuse is scoped to an exact checkpoint, rules and evaluator, and deal configuration.
+const cachePath=directory+"/reference-"+seedSet+".json";
+const stamp=book&&isMainThread?createHash("sha256").update(JSON.stringify([modelSha256,pairs,seedSet,layout,audit,
+  menuRevision,engine,catalogPairs,book.decks])).update(readFileSync(new URL(import.meta.url)))
+  .update(readFileSync("catalog-game.mjs")).update(readFileSync("neural-features.mjs")).update(readFileSync("neural-controller.mjs")).digest("hex"):null;
+if(stamp&&existsSync(cachePath)&&!process.argv.includes("--prepare-reference")){
+  const cache=read(cachePath);
+  if(cache.stamp===stamp&&cache.result.games.length===2*pairs&&!cache.result.unfinished){
+    writeFileSync(directory+"/paired-"+seedSet+".json",JSON.stringify(cache.result,null,2));console.log("Verified precomputed reference");process.exit(0);
+  }
+}
 const stats={batches:0,menus:0,options:0,tieChecks:0,cpuMenus:0};
 const games=[];
 function result(seed,seat,match,view,steps){
-  const row={seed,seat,first:"p1",winner:view.winner,steps};
+  const row={seed,seat,first:"p1",winner:view.winner,steps,...(book?{decks:selectedDecks(Number(seed.split("/").at(-1))).map(d=>d.id)}:{})};
   if(audit)row.actionsSha256=createHash("sha256").update(JSON.stringify(match.trace.map(t=>t.command))).digest("hex");
   return row;
 }
@@ -47,7 +63,7 @@ async function gpuGames(){
     admission();
     const size=adaptive?inFlight(32)*4:32;
     const group=deals.slice(start,start+size).map(({seed,seat})=>{
-      const match=createCatalogMatch(deck,deck,seed,"p1",menuRevision,layout==="matched");
+      const match=createCatalogMatch(...selectedDecks(Number(seed.split("/").at(-1))),seed,"p1",menuRevision,layout==="matched");
       return {seed,seat,match,view:match.observe(),steps:0};
     });
     start+=size;
@@ -108,7 +124,7 @@ if(isMainThread && (jobs>1 || gpu)){
 }else if(gpu){await gpuGames();}
 else for(let n=workerData?.shard??0;n<pairs;n+=jobs){
   for(const seat of ["p1","p2"]){
-    const seed="neural/"+seedSet+"/"+n, match=createCatalogMatch(deck,deck,seed,"p1",menuRevision,layout==="matched");
+    const seed="neural/"+seedSet+"/"+n, match=createCatalogMatch(...selectedDecks(n),seed,"p1",menuRevision,layout==="matched");
     let view=match.observe(),steps=0;
     while(!view.winner && steps++<1500){
       if(steps%16===1)admission();
@@ -131,6 +147,8 @@ for(let i=0;i<games.length;i+=2){
 const result={layout,menuRevision,seedSet,pairScores,modelSha256,candidate:"localopaimodelv0",baseline:"localopaienginev0",engineVersion:engine.version,pairs,
   modelWins:games.filter(g=>g.winner===g.seat).length,engineWins:games.filter(g=>g.winner && g.winner!==g.seat).length,
   unfinished:games.filter(g=>!g.winner).length,...(gpu?{gpuScoring:stats}:{}),games};
-writeFileSync(directory+"/paired-"+seedSet+".json",JSON.stringify(result,null,2)+"\n");
+if(stamp&&process.argv.includes("--prepare-reference")){
+  writeFileSync(cachePath+".tmp",JSON.stringify({stamp,result}));renameSync(cachePath+".tmp",cachePath);
+}else writeFileSync(directory+"/paired-"+seedSet+".json",JSON.stringify(result,null,2)+"\n");
 console.log(JSON.stringify({...result,games:undefined}));
 }

@@ -24,7 +24,7 @@ def serve(path, expected_sha):
         return torch.tensor(values, device="cuda:0", dtype=torch.float64)
     mean, scale = upload(model["mean"]), upload(model["scale"])
     layers = [(upload(layer["weight"]).T.contiguous(),upload(layer["bias"])) for layer in model["layers"]]
-    shared = 94 if model.get("encoderVersion")=="roger-public-v2" else 31
+    shared = 94 if model.get("encoderVersion") in ("roger-public-v2","catalog-public-v1") else 31
     first, bias = layers[0]
     stream = sys.stdin.buffer
     pacer=CudaPacer()

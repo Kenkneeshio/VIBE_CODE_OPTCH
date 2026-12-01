@@ -37,3 +37,16 @@ test("v2 sees opening hand composition, effective combat power and distinct lega
   assert.equal(new Set(encodeDecision(view).map(JSON.stringify)).size,4);
   assert.equal(encodeDecision(view,{},legacyEncoderVersion)[0].length,103);
 });
+test("catalog fork preserves Roger inputs and distinguishes other leaders and legal card choices",()=>{
+  const view=position();
+  const handCard={instanceId:"hand",cardNumber:"ST01-003"};
+  view.self.hand=[handCard];
+  view.legalActions=[{command:{type:"PLAY_CARD",cardInstanceId:"hand"},summary:"Play from hand"}];
+  const old=encodeDecision(view)[0], next=encodeDecision(view,{},"catalog-public-v1")[0];
+  assert.equal(next.length,272);
+  assert.deepEqual(next.slice(0,200),old);
+  view.self.leader={...view.self.leader,cardNumber:"OP18-021"};
+  assert.notDeepEqual(encodeDecision(view,{},"catalog-public-v1")[0].slice(200,224),next.slice(200,224));
+  view.self.hand=[{...handCard,cardNumber:"ST01-006"}];
+  assert.notDeepEqual(encodeDecision(view,{},"catalog-public-v1")[0].slice(224),next.slice(224));
+});

@@ -8,6 +8,7 @@ import {once} from "node:events";
 import {runShards} from "./neural-resource-pool.mjs";
 import {scoringService} from "./neural-score-service.mjs";
 import {encoderVersion} from "../neural-features.mjs";
+import {emptyRanks,mergeRanks} from "./neural-rankings.mjs";
 
 export async function runCollection(entry,{games,workers,seed,output,options={},metadata={},totals,ledger=false}){
   if(!Number.isSafeInteger(games)||!Number.isSafeInteger(workers)||workers<1||workers>games||workers>availableParallelism())throw Error("Invalid game or worker count");
@@ -28,13 +29,27 @@ export async function runCollection(entry,{games,workers,seed,output,options={},
       },[],scorer?.failure);
 
     const result={encoderVersion,seed,games,workers,...metadata};
+    const rankings=options.deckSchedule?emptyRanks():null;
     for(let i=0;i<workers;i++){
       const s=JSON.parse(readFileSync(join(directory,i+".json")));
+      if(rankings)mergeRanks(rankings,s.rankings);
+      if(s.results)(result.results??=[]).push(...s.results);
+      if(s.unresolvedBranches)result.unresolvedBranches=(result.unresolvedBranches??0)+s.unresolvedBranches;
       result.dimension=s.dimension;
       result.menuRevision=s.menuRevision;
       for(const key of totals)result[key]=(result[key]??0)+s[key];
     }
     const artifacts=[];
+    if(rankings){
+      if(rankings.games!==games)throw Error("Incomplete leaderboard counts");
+      const file=join(directory,"rankings.json");
+      await writeFile(file,JSON.stringify(rankings));
+      artifacts.push([file,output+".rankings.json"]);
+    }
+    if(result.tournaments){
+      const {scoreTournaments}=await import("./neural-deck-pool.mjs");
+      result.standings=scoreTournaments(result);
+    }
     for(const [suffix,target,key] of [[".jsonl",output,"dataSha256"],...(ledger?[[".ledger.jsonl",output+".ledger.jsonl","ledgerSha256"]]:[])]){
       const combined=join(directory,"combined"+suffix),dest=createWriteStream(combined),digest=createHash("sha256");
       try {

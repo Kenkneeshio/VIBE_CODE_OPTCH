@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPAI · Training room</title><link rel="stylesheet" href="/training-watch.css?v=5"><script type="module" src="/training-watch.mjs?v=5"></script></head>
+<body><main><header><strong>OP<span>AI</span></strong><div><b id="live">Connecting</b> <span id="clock"></span></div></header>
+<h1>Training monitor</h1><div class="bar"><i id="progress"></i></div>
+<div class="overview">
+<section class="panel"><div class="section"><h2>System resources</h2><span id="workers"></span></div>
+<div id="resources"></div><p class="sub" id="clocks"></p>
+<div class="section minor"><h3>GPU activity</h3><span>Last sampled minute</span></div><canvas id="gpu-trend" role="img" aria-label="GPU activity, zero to one hundred percent"></canvas><p id="gpu-stats" class="sub"></p>
+<div class="disk"><h3>Storage</h3><p id="disk-values"></p><p id="disk-path" class="sub"></p></div></section>
+<section class="panel"><div class="section"><h2>AI training</h2><span id="phase"></span></div><div id="metrics"></div><p id="training-story"></p><p id="recovery" class="sub"></p>
+<div class="system-tree"><h3>System hierarchy</h3><ul><li>Training host<ul><li>CPU · match workers and rules</li><li>GPU · batched scoring and model fitting</li><li>Disk · decks, replays and weights</li></ul></li><li>Monitor · read-only data for phone and desktop</li></ul></div><div class="minor"><h3>Training flow</h3><ol id="flow" aria-label="Training stages"></ol><p id="flow-detail" class="sub"></p><button id="animate-flow" type="button">Preview flow</button></div></section></div>
+<div class="overview secondary"><section class="panel"><h2>Opponent benchmarks</h2><div id="benchmarks"></div><p class="sub" id="benchmark-note"></p></section>
+<section class="panel"><h2>Local OPAI model</h2><div id="model-spec"></div><p id="runtime-spec" class="sub"></p></section></div>
+<section class="rank-section"><div class="section"><h2>Top 10 in self-play</h2><span id="rank-games"></span></div>
+<p class="sub" id="rank-note">Ranked by the Wilson lower win-rate estimate, with at least 20 seat appearances. Each seat counts once per entry per game.</p>
+<div id="leaderboards"></div></section>
+<div class="broadcast-grid"><section class="review tournament"><div class="section"><h2>Tournament field</h2><span id="event-state">Live scores</span></div>
+<div class="series-select"><label>Training round <select id="event-round"></select></label><label>Tournament <select id="event-pod"></select></label><button id="follow">Follow live</button></div>
+<p id="field-note" class="sub"></p><div id="entrants"></div><p id="round-detail" class="sub">Tap a result to inspect the opponent and rematch.</p><button id="event-replay" disabled>Watch this tournament’s deal</button></section>
+<section class="arena"><div class="section"><h2>Match viewer</h2><span id="round">Recorded self-play</span></div>
+<p class="sub" id="match">Waiting for a recorded deal…</p>
+<div id="stage" class="stage"><div id="p2" class="seat rival"></div><div class="action"><span id="turn"></span><strong id="play" aria-live="off"></strong></div><div id="p1" class="seat home"></div></div>
+<div class="scrub"><label for="position" id="positionText">Move</label><input id="position" type="range" min="0" value="0" max="0"></div>
+<div class="controls"><button id="back" aria-label="Previous move">‹</button><button id="pause">Pause</button><button id="next" aria-label="Next move">›</button><select id="speed" aria-label="Playback speed"><option value="3300">1×</option><option value="1650">2×</option><option value="800">4×</option></select><button id="latest" disabled>Latest deal</button></div></section>
+</div><section class="review"><div class="section"><h2>Checkpoint history</h2><select id="metric" aria-label="Chart metric"><option value="dev">Wins vs engine</option><option value="rate">Games per hour</option><option value="loss">Validation improvement</option></select></div>
+<canvas id="chart" role="img" aria-label="Checkpoint trend"></canvas>
+<label for="checkpoint">Inspect checkpoint</label> <select id="checkpoint"></select><p id="details"></p><p id="final"></p></section>
+<p class="sub" id="sync">Waiting for training data. <a href="/training-status.html">Open text view</a></p><noscript><p><a href="/training-status.html">Open the live text dashboard</a></p></noscript>
+</main></body></html>

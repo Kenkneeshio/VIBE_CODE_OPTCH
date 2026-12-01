@@ -1,5 +1,7 @@
 # Local neural training
 
+For catalog-wide self-play, the phone monitor and automatic recovery settings, see [All-deck training](catalog-neural-training.md).
+
 Each hybrid training round refreshes completed simulator recordings before fitting the model. [Sources, data splits, privacy and policy transfer](simulator-training-data.md)
 
 ## CPU and CUDA training with archived Astra coaching

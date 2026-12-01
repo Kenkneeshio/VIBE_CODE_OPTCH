@@ -73,16 +73,16 @@ def monitor(stop, samples, folder, jobs, errors, controller, limits):
             cpu=psutil.cpu_percent()
             try:
                 result=subprocess.check_output(["nvidia-smi","-i","0",
-                    "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw",
+                    "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,clocks.current.sm,clocks.current.memory,utilization.memory",
                     "--format=csv,noheader,nounits"],text=True,timeout=4)
-                gpu,used,total,temp,watts=result.strip().split(",")
+                gpu,used,total,temp,watts,core_clock,mem_clock,mem_busy=result.strip().split(",")
                 gpu,used,total,temp=map(int,(gpu,used,total,temp))
                 try: watts=float(watts)
                 except ValueError: watts=None
                 gpu_memory_percent=100*used/total
             except (OSError,ValueError,subprocess.SubprocessError) as exc:
                 error("Missing GPU sample: "+str(exc))
-                gpu=used=temp=watts=None
+                gpu=used=temp=watts=total=core_clock=mem_clock=mem_busy=None
                 gpu_memory_percent=100
             private=rss=cpu_seconds=0
             now=time.monotonic()
@@ -114,6 +114,9 @@ def monitor(stop, samples, folder, jobs, errors, controller, limits):
                      trainingPrivateMiB=round(private/2**20),trainingRssMiB=round(rss/2**20),seconds=dt,
                      trainingCpuPercent=round(min(100,cpu_seconds*100/(dt*controller.slots)),1),gpu=gpu,vramMiB=used,tempC=temp,gpuWatts=watts,
                      targets=limits,control=decision,phases=[name for name,proc in jobs.copy() if proc.poll() is None])
+            for key,val in (("gpuClockMHz",core_clock),("memoryClockMHz",mem_clock),("memoryBusyPercent",mem_busy),("vramTotalMiB",total)):
+                try:row[key]=int(val)
+                except (TypeError,ValueError):pass
             samples.append(row)
             f.write(json.dumps(row)+"\n")
             f.flush()

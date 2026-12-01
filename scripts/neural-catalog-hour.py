@@ -1,0 +1,212 @@
+"""Run timed 1v1 catalog-wide neural self-play and assess frozen checkpoints afterward."""
+import argparse
+import gzip
+import json
+import os
+import runpy
+import statistics
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+from neural_resources import ResourceController, targets
+from neural_prefetch import RolloutBuffer
+from neural_plateau import next_plan
+
+infra = runpy.run_path(str(Path(__file__).with_name("neural-hybrid.py")))
+read, save = infra["read"], infra["save"]
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder", type=Path)
+    p.add_argument("--seconds", type=int, default=3600)
+    p.add_argument("--workers", type=int, default=12)
+    p.add_argument("--games", type=int, default=192)
+    p.add_argument("--epochs",type=int,default=4)
+    p.add_argument("--minibatch",type=int,default=96)
+    p.add_argument("--patience",type=int,default=2)
+    p.add_argument("--learning-rate",type=float,default=.00006)
+    p.add_argument("--scoring",choices=("adaptive","cpu"),default="adaptive")
+    p.add_argument("--format",choices=("tournament","random"),default="tournament")
+    p.add_argument("--pairs", type=int, default=256)
+    p.add_argument("--stale-rounds", type=int, default=4)
+    p.add_argument("--resume",action="store_true")
+    p.add_argument("--no-publish",action="store_true",help="Keep an isolated benchmark off the shared training dashboard")
+    a = p.parse_args()
+    if (a.stale_rounds<1 or a.seconds<1 or a.workers<1 or a.workers>min(a.games,os.cpu_count() or 1) or a.games<12
+            or a.epochs<1 or a.minibatch<1 or a.patience<0 or not 0<a.learning_rate<1 or a.pairs<1):
+        p.error("Invalid time, worker count, deal count, or PPO settings")
+    root = a.folder.resolve()
+    if (root/"status.json").exists() and not a.resume:
+        p.error("Use a fresh run directory")
+    root.mkdir(parents=True, exist_ok=True)
+    start = root/"start"
+    start.mkdir(exist_ok=True)
+    pool = root/"decks.json"
+    if not pool.exists():
+        subprocess.run(["node","scripts/neural-deck-pool.mjs",pool],check=True)
+    base = json.loads(gzip.decompress(Path("data/neural/localopaimodelv0/model.json.gz").read_bytes()))
+    base["encoderVersion"] = "catalog-public-v1"
+    base["mean"].extend([0]*72)
+    base["scale"].extend([1]*72)
+    for w in base["layers"][0]["weight"]:
+        w.extend([0]*72)
+    champion=Path("runtime/training/catalog-champion.json.gz")
+    if not a.resume:
+        if champion.exists():
+            selected=gzip.decompress(champion.read_bytes())
+            if json.loads(selected)["encoderVersion"]!="catalog-public-v1":raise ValueError("Incompatible catalog champion")
+            (start/"model.json").write_bytes(selected)
+        else:save(start/"model.json",base)
+    env = {**os.environ,"OPAI_DECK_POOL":str(pool),"OPAI_SCHEDULE_SEED":root.name,
+           "OPAI_COLLECT_DEVICE":"cpu","OPAI_RESOURCE_CONTROL":str(root/"control.json")}
+    save(root/"scoring.json",dict(mode=a.scoring,python=sys.executable,tournament=a.format=="tournament"))
+    limits = targets(95,95,95,95)
+    save(root/"targets.json", limits)
+    save(root/"control.json",dict(workers=a.workers,inFlight=1,gpuShare=0,ramHeadroomMiB=2048))
+    if a.resume and (root/"hardware.jsonl").exists():
+        previous=read(root/"status.json")
+        if previous["phase"]=="finished" or "trainingStopped" not in previous:
+            raise ValueError("Can resume only a stopped training job")
+        (root/"hardware.jsonl").rename(root/("hardware-"+str(time.time_ns())+".jsonl"))
+    stop, samples, jobs, errors = threading.Event(), [], [], []
+    monitor = threading.Thread(target=infra["monitor"], args=(stop,samples,root,jobs,errors,ResourceController(limits,a.workers),limits),daemon=True)
+    monitor.start()
+    s = dict(phase="starting",started=time.time(),rounds=[],games=0,decisions=0,moves=0,distinctDecks=0,
+             poolSize=len(read(pool)["decks"]),workers=a.workers,paidCalls=0,trainingSeconds=a.seconds)
+    if a.resume:
+        s=read(root/"status.json")
+        if s["phase"]=="finished" or "trainingStopped" not in s:raise ValueError("Can resume only a stopped training job")
+        s["downtimeSeconds"]=s.get("downtimeSeconds",0)+time.time()-s.pop("trainingStopped")
+        s["workers"]=a.workers
+        s["resumedAt"]=time.time()
+    end=s["started"]+a.seconds+s.get("downtimeSeconds",0)
+    def record():
+        s["updated"]=time.time()
+        save(root/"status.json",s)
+        if not a.no_publish:save(Path("public/training-live.json"),s)
+    def run(folder,task,cmd,cutoff=None):
+        s.update(phase=task,folder=folder.name);record()
+        with (folder/(task+".log")).open("w",encoding="utf8") as log:
+            proc=subprocess.Popen(list(map(str,cmd)),stdout=log,stderr=subprocess.STDOUT,env=env)
+            jobs.append((task,proc))
+            try:
+                code=proc.wait(timeout=max(.1,cutoff-time.time()) if cutoff else None)
+            except subprocess.TimeoutExpired:
+                proc.kill();proc.wait();raise
+            if code:raise RuntimeError("See "+str(folder/(task+".log")))
+    def evaluate(folder,label,pairs):
+        run(folder,label,["node","scripts/neural-evaluate.mjs",folder,pairs,label,"independent",a.workers,"cpu"])
+        result=read(folder/("paired-"+label+".json"))
+        if result["unfinished"]:raise RuntimeError("Unfinished evaluation games")
+        return result["modelWins"]
+    current=best=start
+    covered=set()
+    buffer=RolloutBuffer(root)
+    reference=None
+    try:
+        if not a.no_publish:
+            pointer=Path("runtime/training/current-catalog-run.txt")
+            pointer.parent.mkdir(parents=True,exist_ok=True)
+            pointer.write_text(str(a.folder),encoding="utf8")
+        record()
+        if not a.no_publish:
+            for script in ["neural-catalog-live.py","neural-watch-data.py","neural-tournament-feed.py"]:
+                subprocess.Popen([sys.executable,"scripts/"+script,root])
+        if not a.resume:
+            reference=subprocess.Popen([sys.executable,"scripts/neural-background-reference.py",root,str(a.pairs)])
+            run(root,"corpus",["node","scripts/neural-game-corpus.mjs"])
+            run(root,"value",[sys.executable,"scripts/neural-game-value.py","--report",root/"value.json"])
+        val=read(root/"value.json")
+        prior=[]
+        if val.get("status")=="trained":
+            prior=["--simulator-prior",Path(os.getenv("GAME_DATA_DIR","runtime"))/"training/live-games/value-history"/val["datasetVersion"]/"model.json"]
+        dev=root.name+"-dev"
+        if a.resume:
+            current=root/s["latest"];best=root/s.get("best","start");score=s["bestDevWins"]
+            for row in s["rounds"]:
+                for pair in read(root/("r%03d"%row["round"])/"games.jsonl.meta.json")["deckSchedule"]:covered.update(pair)
+        else:
+            score=evaluate(start,dev,48)
+            s["initialDevWins"]=s["bestDevWins"]=score
+        for i in range(len(s["rounds"])+1,10000):
+            plan=next_plan(s["rounds"],s["initialDevWins"],a.stale_rounds)
+            s["trainingPlan"]=plan
+            if plan["stop"]:
+                s["stopReason"]="No sustained improvement after two recovery trials"
+                break
+            if plan["restart"]:
+                current=best
+            temperature=plan["temperature"]
+            remaining=end-time.time()
+            estimate=statistics.median(r["seconds"] for r in s["rounds"][-3:]) if s["rounds"] else 85
+            if remaining<16:break
+            count=min(a.games,max(12,int(a.games*max(0,remaining-10)/max(1,estimate))))
+            if a.format=="tournament":
+                count-=count%24
+                if count<96:break
+            folder=root/f"r{i:03d}"
+            begin=time.time()
+            env["OPAI_GAME_OFFSET"]=str(s["games"])
+            data=folder/"games.jsonl"
+            s.update(phase="collect",folder=folder.name);record()
+            reused=buffer.consume(current/"model.json",folder,i,count,s["games"],end,temperature)
+            if not reused:
+                if folder.exists() and a.resume:
+                    archived=root/"interrupted"
+                    archived.mkdir(exist_ok=True)
+                    folder.rename(archived/(folder.name+"-"+str(time.time_ns())))
+                folder.mkdir()
+                run(folder,"collect",["node","scripts/neural-rl-collect.mjs",current/"model.json",data,root.name+"/"+str(i),count,a.workers,temperature,"--self-play"],end)
+            m=read(Path(str(data)+".meta.json"))
+            run(folder,"audit",["node","scripts/neural-verify-rollout.mjs",data,current/"model.json",2],end)
+            recent=s["rounds"][-3:]
+            if (len(recent)==3 and all(r["epoch"]==0 for r in recent) and remaining>2*estimate and count==a.games
+                        and not read(root/"control.json").get("memoryPressure")):
+                buffer.start(current/"model.json",i+1,count,s["games"]+count,a.workers,env,jobs,temperature)
+            run(folder,"fit",[sys.executable,"scripts/neural-ppo.py",current/"model.json",data,folder,"--device","cuda",
+                              "--epochs",a.epochs,"--batch-size",a.minibatch*plan["batchFactor"],"--step-size","fixed",
+                              "--lr",a.learning_rate*plan["lrFactor"],"--patience",a.patience,*prior],end)
+            fit=read(folder/"ppo-metrics.json")
+            for pair in m["deckSchedule"]:covered.update(pair)
+            s["games"]+=count;s["decisions"]+=m["decisions"];s["moves"]+=m["moves"];s["distinctDecks"]=len(covered)
+            row=dict(round=i,games=count,decisions=m["decisions"],seconds=time.time()-begin,epoch=fit["bestEpoch"],sha=infra["digest"](folder/"model.json"))
+            s["rounds"].append(row)
+            row["prefetched"]=reused
+            row.update(planLevel=plan["level"],trainingPlan=plan["name"],behaviorCheckpoint=fit["sourceSha256"])
+            s["pipeline"]={"used":buffer.used,"discardedAfterChange":buffer.missed}
+            current=folder
+            s["latest"]=folder.name;record()
+            if i%4==0 and remaining>30:
+                wins=evaluate(folder,dev,48)
+                row["devWins"]=wins
+                if wins>score:best,score=folder,wins
+                s.update(best=best.name,bestDevWins=score)
+            row["seconds"]=time.time()-begin;record()
+    except subprocess.TimeoutExpired:
+        s["cutoffPhase"]=s["phase"]
+    except Exception as exc:
+        s["failedStage"]=s["phase"];s["phase"]="failed";s["error"]=str(exc);raise
+    finally:
+        buffer.cancel()
+        s["trainingStopped"]=time.time();record()
+        stop.set();monitor.join()
+        s.update(hardware=infra["summary"](samples),monitorErrors=errors);record()
+    if current!=start and best!=current:
+        wins=evaluate(current,dev,48)
+        if wins>score:best,score=current,wins
+    # If the starting policy won development, still measure a trained challenger.
+    candidate=best if best!=start else current
+    label=root.name+"-holdout"
+    if reference is not None:reference.wait()
+    s["referenceWins"]=evaluate(start,label,a.pairs)
+    s["candidateWins"]=evaluate(candidate,label,a.pairs) if candidate!=start else s["referenceWins"]
+    s.update(phase="finished",candidate=candidate.name,bestDevelopment=best.name,bestDevWins=score,holdoutGames=2*a.pairs,ended=time.time());record()
+    subprocess.run(["node","scripts/neural-runtime-profile.mjs",root],check=True)
+
+
+if __name__=="__main__":
+    main()

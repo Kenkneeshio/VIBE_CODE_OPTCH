@@ -1,14 +1,14 @@
 import {createHash} from "node:crypto";
 import {existsSync,readFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
-import {encodeDecision,encoderVersion,legacyEncoderVersion,publicBattle} from "./neural-features.mjs";
+import {encodeDecision,encoderVersion,legacyEncoderVersion,catalogEncoder,publicBattle} from "./neural-features.mjs";
 
 export const neuralName="localopaimodelv0";
 
 export function loadNeuralPolicy(file){
   const raw=existsSync(file)?readFileSync(file):gunzipSync(readFileSync(file+".gz"));
   const model=JSON.parse(raw);
-  if(model.model!==neuralName || (model.encoderVersion && ![encoderVersion,legacyEncoderVersion].includes(model.encoderVersion)))
+  if(model.model!==neuralName || (model.encoderVersion && ![encoderVersion,legacyEncoderVersion,catalogEncoder].includes(model.encoderVersion)))
     throw Error("Unexpected model name or encoder version");
   if(!Array.isArray(model.mean) || !Array.isArray(model.scale) || model.scale.length!==model.mean.length ||
     model.scale.some(n=>!Number.isFinite(n)||n<=0))throw Error("Invalid model normalization");
@@ -41,7 +41,7 @@ function packedNetwork(model){
 }
 export function neuralScores(model,features){
   if(!features.length)return [];
-  const width=model.mean.length,shared=model.encoderVersion===encoderVersion?94:31;
+  const width=model.mean.length,shared=[encoderVersion,catalogEncoder].includes(model.encoderVersion)?94:31;
   const layers=packedNetwork(model),first=layers[0];
   const input=new Float64Array(width),prefix=first.bias.slice();
   const buffers=layers.map(l=>new Float64Array(l.bias.length));

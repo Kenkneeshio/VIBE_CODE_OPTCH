@@ -7,10 +7,23 @@ import {readDeck} from "../deck-box.mjs";
 import {encodeDecision,publicBattle} from "../neural-features.mjs";
 import {beforeDecision,boardEncoder} from "../game-training.mjs";
 import {loadNeuralPolicy,neuralChoice} from "../neural-controller.mjs";
+import {schedule,tournamentSchedule} from "./neural-deck-pool.mjs";
 
 const [data,source,limitArg]=process.argv.slice(2);
 const read=f=>JSON.parse(readFileSync(f,"utf8"));
 const meta=read(data+".meta.json");
+let pool;
+if(meta.deckPoolSha){
+  const bytes=readFileSync(process.env.OPAI_DECK_POOL);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"),meta.deckPoolSha);
+  pool=JSON.parse(bytes).decks;
+  if(meta.scheduleSeed!=null && meta.scheduleOffset!=null){
+    const args=[{decks:pool},meta.scheduleSeed,meta.scheduleOffset,meta.games];
+    const event=meta.tournaments?tournamentSchedule(...args,meta.entrantsPerTournament):null;
+    assert.deepEqual(meta.deckSchedule,event?.tables??schedule(...args));
+    if(event)assert.deepEqual(meta.tournaments,event.events);
+  }
+}
 const {model,sha256}=loadNeuralPolicy(source);
 assert.equal(meta.modelSha,sha256);
 const engineBytes=readFileSync("data/local-action-policy.json");
@@ -35,7 +48,9 @@ for await(const line of createInterface({input:createReadStream(data),crlfDelay:
   if(!row.replay)continue;
   const replay=row.replay;
   assert.equal(replay.opponentSha,meta.trainingOpponent==="same-neural-checkpoint"?sha256:meta.engineSha);
-  const match=createCatalogMatch(deck,deck,row.group,"p1",4,false);
+  const seats=pool?meta.deckSchedule[id].map(i=>pool[i]):[deck,deck];
+  if(pool)assert.deepEqual(replay.decks,seats.map(d=>d.id));
+  const match=createCatalogMatch(...seats,row.group,"p1",4,false);
   let view=match.observe();
   for(const [ply,a] of replay.actions.entries()){
     assert.equal(view.activePlayer,a.seat);

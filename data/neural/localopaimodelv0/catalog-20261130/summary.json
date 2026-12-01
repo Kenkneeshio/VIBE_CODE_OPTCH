@@ -1,0 +1,363 @@
+{
+  "candidate": "r016",
+  "parameters": 38861,
+  "trainingSeconds": 3591.0465474128723,
+  "games": 19584,
+  "trainingGamesPerHour": 19632.828221286254,
+  "decisions": 1988592,
+  "actions": 2398169,
+  "distinctDecks": 6807,
+  "availableDecks": 6807,
+  "leaderCount": 116,
+  "fewestSeatsPerList": 2,
+  "mostSeatsPerList": 15,
+  "rounds": 80,
+  "selectedUpdateRounds": 20,
+  "comparedMovePairs": 16814,
+  "differentBranchOutcomes": 2235,
+  "holdout": {
+    "games": 512,
+    "pairedDeals": 256,
+    "candidateWins": 286,
+    "startingWins": 271,
+    "firstSeatWins": 138,
+    "secondSeatWins": 148,
+    "winRate95PctDealBootstrap": [
+      0.5234375,
+      0.59375
+    ],
+    "pairedChange": {
+      "pairs": 256,
+      "beforeWins": 271,
+      "afterWins": 286,
+      "betterDeals": 54,
+      "worseDeals": 40,
+      "tiedDeals": 162,
+      "oneSidedSignP": 0.08983250740401522
+    },
+    "leaderRecords": {
+      "OP04-019": {
+        "games": 10,
+        "wins": 2
+      },
+      "OP05-041": {
+        "games": 27,
+        "wins": 11
+      },
+      "ST13-003": {
+        "games": 26,
+        "wins": 11
+      },
+      "ST10-001": {
+        "games": 19,
+        "wins": 11
+      },
+      "OP07-097": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP03-001": {
+        "games": 2,
+        "wins": 1
+      },
+      "OP07-019": {
+        "games": 29,
+        "wins": 16
+      },
+      "OP06-022": {
+        "games": 2,
+        "wins": 2
+      },
+      "OP09-061": {
+        "games": 2,
+        "wins": 2
+      },
+      "OP01-002": {
+        "games": 12,
+        "wins": 10
+      },
+      "OP13-079": {
+        "games": 6,
+        "wins": 3
+      },
+      "OP01-001": {
+        "games": 13,
+        "wins": 9
+      },
+      "OP01-060": {
+        "games": 31,
+        "wins": 20
+      },
+      "OP03-040": {
+        "games": 12,
+        "wins": 1
+      },
+      "OP08-021": {
+        "games": 1,
+        "wins": 1
+      },
+      "EB02-010": {
+        "games": 15,
+        "wins": 11
+      },
+      "OP02-093": {
+        "games": 7,
+        "wins": 5
+      },
+      "OP07-079": {
+        "games": 26,
+        "wins": 13
+      },
+      "OP11-040": {
+        "games": 19,
+        "wins": 10
+      },
+      "OP02-025": {
+        "games": 8,
+        "wins": 3
+      },
+      "OP05-098": {
+        "games": 21,
+        "wins": 15
+      },
+      "OP02-001": {
+        "games": 26,
+        "wins": 21
+      },
+      "OP16-022": {
+        "games": 6,
+        "wins": 1
+      },
+      "OP02-071": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP09-081": {
+        "games": 13,
+        "wins": 7
+      },
+      "OP12-001": {
+        "games": 6,
+        "wins": 4
+      },
+      "OP06-080": {
+        "games": 18,
+        "wins": 11
+      },
+      "OP03-099": {
+        "games": 17,
+        "wins": 10
+      },
+      "OP05-060": {
+        "games": 11,
+        "wins": 10
+      },
+      "OP11-041": {
+        "games": 11,
+        "wins": 6
+      },
+      "OP09-001": {
+        "games": 9,
+        "wins": 8
+      },
+      "OP04-040": {
+        "games": 3,
+        "wins": 1
+      },
+      "OP08-002": {
+        "games": 3,
+        "wins": 0
+      },
+      "OP12-020": {
+        "games": 5,
+        "wins": 4
+      },
+      "ST14-001": {
+        "games": 3,
+        "wins": 2
+      },
+      "OP12-061": {
+        "games": 5,
+        "wins": 3
+      },
+      "OP13-001": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP15-058": {
+        "games": 13,
+        "wins": 0
+      },
+      "OP05-002": {
+        "games": 3,
+        "wins": 1
+      },
+      "OP15-002": {
+        "games": 2,
+        "wins": 1
+      },
+      "OP14-020": {
+        "games": 5,
+        "wins": 2
+      },
+      "ST07-001": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP12-040": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP13-002": {
+        "games": 14,
+        "wins": 6
+      },
+      "ST11-001": {
+        "games": 4,
+        "wins": 4
+      },
+      "OP14-079": {
+        "games": 1,
+        "wins": 0
+      },
+      "ST04-001": {
+        "games": 2,
+        "wins": 0
+      },
+      "OP03-076": {
+        "games": 2,
+        "wins": 1
+      },
+      "OP09-042": {
+        "games": 1,
+        "wins": 1
+      },
+      "ST02-001": {
+        "games": 6,
+        "wins": 5
+      },
+      "ST10-002": {
+        "games": 3,
+        "wins": 2
+      },
+      "OP06-042": {
+        "games": 4,
+        "wins": 2
+      },
+      "OP08-098": {
+        "games": 2,
+        "wins": 1
+      },
+      "OP16-079": {
+        "games": 2,
+        "wins": 1
+      },
+      "OP07-038": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP16-080": {
+        "games": 4,
+        "wins": 4
+      },
+      "ST09-001": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP02-049": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP02-072": {
+        "games": 1,
+        "wins": 0
+      },
+      "ST03-001": {
+        "games": 2,
+        "wins": 0
+      },
+      "OP10-099": {
+        "games": 2,
+        "wins": 2
+      },
+      "OP13-003": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP14-040": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP04-039": {
+        "games": 1,
+        "wins": 0
+      },
+      "OP09-022": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP10-001": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP10-042": {
+        "games": 1,
+        "wins": 1
+      },
+      "OP14-041": {
+        "games": 1,
+        "wins": 1
+      }
+    }
+  },
+  "hardware": {
+    "samples": 1288,
+    "cpu": 56.2,
+    "peakCpu": 100.0,
+    "ram": 66.9,
+    "peakRam": 80.81,
+    "gpu": 23.0,
+    "peakGpu": 99,
+    "vramMiB": 2296.2,
+    "peakVramMiB": 3333,
+    "tempC": 36.7,
+    "peakTempC": 41,
+    "trainingPrivateMiB": 4667.9,
+    "peakTrainingPrivateMiB": 7191,
+    "trainingRssMiB": 3132.1,
+    "peakTrainingRssMiB": 5502,
+    "trainingCpuPercent": 40.0,
+    "peakTrainingCpuPercent": 98.8,
+    "gpuWatts": 56.1,
+    "peakGpuWatts": 104.78,
+    "minAvailableMiB": 6135,
+    "sampledGpuWh": 16.961,
+    "workerRange": [
+      9,
+      16
+    ],
+    "adjustments": 367,
+    "withinFivePoints": {
+      "cpu": 431,
+      "ram": 0,
+      "gpu": 3
+    },
+    "allThreeWithinFivePoints": 0
+  },
+  "paidCalls": 0,
+  "averageHardwareAllSegments": {
+    "cpu": 46.35,
+    "ram": 63.26,
+    "gpu": 12.21,
+    "vramMiB": 2158.4
+  },
+  "averageHardwareHighLoadTarget": {
+    "cpu": 52.57,
+    "ram": 66.11,
+    "gpu": 20.01,
+    "vramMiB": 2274.93
+  },
+  "allFourAt90Samples": 0,
+  "tournamentGames": 12672,
+  "promotedForFutureTraining": false
+}
