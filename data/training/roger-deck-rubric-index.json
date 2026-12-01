@@ -1,0 +1,308 @@
+{
+  "categories": {
+    "openingCurve": [
+      7,
+      "Opening hand and playable curve"
+    ],
+    "search": [
+      5,
+      "Search hits and hand selection"
+    ],
+    "ramp": [
+      6,
+      "Taking optional DON!! gains"
+    ],
+    "blankRamp": [
+      4,
+      "Avoiding expired ramp"
+    ],
+    "cost": [
+      4,
+      "Paying optional event costs"
+    ],
+    "reserve": [
+      5,
+      "Keeping Counter Events live"
+    ],
+    "counterTarget": [
+      5,
+      "Counter target and power threshold"
+    ],
+    "overcounter": [
+      4,
+      "Avoiding counters after winning the battle"
+    ],
+    "blocker": [
+      4,
+      "Blocker conservation"
+    ],
+    "attack": [
+      5,
+      "Attacks that reach the target"
+    ],
+    "finish": [
+      8,
+      "Converting a verified finishing attack"
+    ],
+    "leader": [
+      6,
+      "Roger's ten-DON!! breakpoint"
+    ],
+    "newgate": [
+      6,
+      "Newgate before Roger's swing"
+    ],
+    "uta": [
+      4,
+      "Discounted Uta deployment"
+    ],
+    "zoro": [
+      4,
+      "Zoro Rush against a rested Character"
+    ],
+    "bullet": [
+      3,
+      "Douglas Bullet's eight-DON!! breakpoint"
+    ],
+    "removal": [
+      4,
+      "Nekomamushi removal window"
+    ],
+    "p107": [
+      4,
+      "P-107 Leader boost condition"
+    ],
+    "spentSearch": [
+      3,
+      "Replacing spent search Characters"
+    ],
+    "rush": [
+      4,
+      "Using a newly deployed Rush attacker"
+    ],
+    "printedSetup": [
+      4,
+      "Named combo enabler before payoff"
+    ],
+    "newgateReveal": [
+      3,
+      "Two 8000-power cards for Newgate's reveal"
+    ],
+    "oden": [
+      4,
+      "Attached DON!! before Oden's ramp"
+    ],
+    "buggy": [
+      3,
+      "Attached DON!! before Buggy's ramp"
+    ],
+    "burst": [
+      4,
+      "Converting Newgate's Double Attack into Leader pressure"
+    ],
+    "partners": [
+      4,
+      "Search for listed combo partners"
+    ],
+    "counterplay": [
+      5,
+      "Pressure on an opposing engine Character"
+    ]
+  },
+  "baseWeights": {
+    "openingCurve": 6.306306306306307,
+    "search": 4.504504504504505,
+    "ramp": 5.405405405405405,
+    "blankRamp": 3.6036036036036037,
+    "cost": 3.6036036036036037,
+    "reserve": 4.504504504504505,
+    "counterTarget": 4.504504504504505,
+    "overcounter": 3.6036036036036037,
+    "blocker": 3.6036036036036037,
+    "attack": 4.504504504504505,
+    "finish": 7.207207207207207,
+    "leader": 5.405405405405405,
+    "newgate": 5.405405405405405,
+    "uta": 0,
+    "zoro": 3.6036036036036037,
+    "bullet": 2.7027027027027026,
+    "removal": 0,
+    "p107": 3.6036036036036037,
+    "spentSearch": 2.7027027027027026,
+    "rush": 3.6036036036036037,
+    "printedSetup": 3.6036036036036037,
+    "newgateReveal": 0,
+    "oden": 3.6036036036036037,
+    "buggy": 2.7027027027027026,
+    "burst": 3.6036036036036037,
+    "partners": 3.6036036036036037,
+    "counterplay": 4.504504504504505
+  },
+  "contextOnly": [
+    "newgateReveal",
+    "uta",
+    "removal"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "engine": "Opai20261130v6.8",
+      "gradedWith": "RogerRubric-v2.0",
+      "nextRubric": "RogerRubric-v2.1",
+      "nextEngine": "Opai20261130v6.9",
+      "opportunities": 48,
+      "frozen": {
+        "OPAI": 97.22222222222223,
+        "Astra": 92.4731182795699
+      },
+      "adaptive": {
+        "OPAI": 97.22222222222223,
+        "Astra": 92.4731182795699
+      }
+    },
+    {
+      "round": 2,
+      "engine": "Opai20261130v6.9",
+      "gradedWith": "RogerRubric-v2.1",
+      "nextRubric": "RogerRubric-v2.2",
+      "nextEngine": "Opai20261130v6.10",
+      "opportunities": 60,
+      "frozen": {
+        "OPAI": 91.02564102564104,
+        "Astra": 100
+      },
+      "adaptive": {
+        "OPAI": 91.06002554278416,
+        "Astra": 100
+      }
+    },
+    {
+      "round": 3,
+      "engine": "Opai20261130v6.10",
+      "gradedWith": "RogerRubric-v2.2",
+      "nextRubric": "RogerRubric-v2.3",
+      "nextEngine": "Opai20261130v6.11",
+      "opportunities": 53,
+      "frozen": {
+        "OPAI": 86.92185007974483,
+        "Astra": 100
+      },
+      "adaptive": {
+        "OPAI": 86.68430335097001,
+        "Astra": 100
+      }
+    },
+    {
+      "round": 4,
+      "engine": "Opai20261130v6.11",
+      "gradedWith": "RogerRubric-v2.3",
+      "nextRubric": "RogerRubric-v2.4",
+      "nextEngine": "Opai20261130v6.12",
+      "opportunities": 60,
+      "frozen": {
+        "OPAI": 100,
+        "Astra": 85.22544283413849
+      },
+      "adaptive": {
+        "OPAI": 100,
+        "Astra": 85.03104901308495
+      }
+    },
+    {
+      "round": 5,
+      "engine": "Opai20261130v6.12",
+      "gradedWith": "RogerRubric-v2.4",
+      "nextRubric": "RogerRubric-v2.5",
+      "nextEngine": "Opai20261130v6.13",
+      "opportunities": 85,
+      "frozen": {
+        "OPAI": 100,
+        "Astra": 91.02564102564104
+      },
+      "adaptive": {
+        "OPAI": 100,
+        "Astra": 90.9426358847377
+      }
+    },
+    {
+      "round": 6,
+      "engine": "Opai20261130v6.13",
+      "gradedWith": "RogerRubric-v2.5",
+      "nextRubric": "RogerRubric-v2.6",
+      "nextEngine": "Opai20261130v6.14",
+      "opportunities": 72,
+      "frozen": {
+        "OPAI": 100,
+        "Astra": 95.72649572649573
+      },
+      "adaptive": {
+        "OPAI": 100,
+        "Astra": 95.72649572649573
+      }
+    },
+    {
+      "round": 7,
+      "engine": "Opai20261130v6.14",
+      "gradedWith": "RogerRubric-v2.6",
+      "nextRubric": "RogerRubric-v2.7",
+      "nextEngine": "Opai20261130v6.15",
+      "opportunities": 88,
+      "frozen": {
+        "OPAI": 84.73015873015873,
+        "Astra": 100
+      },
+      "adaptive": {
+        "OPAI": 84.73015873015873,
+        "Astra": 100
+      }
+    },
+    {
+      "round": 8,
+      "engine": "Opai20261130v6.15",
+      "gradedWith": "RogerRubric-v2.7",
+      "nextRubric": "RogerRubric-v2.8",
+      "nextEngine": "Opai20261130v6.16",
+      "opportunities": 66,
+      "frozen": {
+        "OPAI": 95.04347826086956,
+        "Astra": 100
+      },
+      "adaptive": {
+        "OPAI": 95.0178268183422,
+        "Astra": 100
+      }
+    },
+    {
+      "round": 9,
+      "engine": "Opai20261130v6.16",
+      "gradedWith": "RogerRubric-v2.8",
+      "nextRubric": "RogerRubric-v2.9",
+      "nextEngine": "Opai20261130v6.17",
+      "opportunities": 57,
+      "frozen": {
+        "OPAI": 93.71492704826039,
+        "Astra": 100
+      },
+      "adaptive": {
+        "OPAI": 93.56595802776671,
+        "Astra": 100
+      }
+    },
+    {
+      "round": 10,
+      "engine": "Opai20261130v6.17",
+      "gradedWith": "RogerRubric-v2.9",
+      "nextRubric": "RogerRubric-v2.10",
+      "nextEngine": "Opai20261130v6.18",
+      "opportunities": 61,
+      "frozen": {
+        "OPAI": 88.21839080459772,
+        "Astra": 100
+      },
+      "adaptive": {
+        "OPAI": 88.19691220602716,
+        "Astra": 100
+      }
+    }
+  ]
+}

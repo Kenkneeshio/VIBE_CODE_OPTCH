@@ -1,3 +1,6 @@
+import {inspectOpportunity} from "../opai-deck-rubric.mjs";
+import {profileFor} from "../opai-open-hand.mjs";
+import {updateRoundRubric,coachingWeights} from "./roger-rubric-history.mjs";
 import {reviewDecisions,observedPosition} from "../astra-observer.mjs";
 import {askDesktop} from "../codex-app-server.mjs";
 import {tmpdir} from "node:os";
@@ -19,6 +22,13 @@ const version=n=>"Opai20261130v6."+(8+n);
 const archive=v=>"data/policies/"+v+".json.gz";
 const plain=x=>JSON.parse(JSON.stringify(x));
 const team=(s,seat)=>s.players[seat==="p1"?0:1];
+function nextEngineVersion(policy,round){
+  if(round<=10)return version(round);
+  const match=/^(Opai\d{8}v\d+\.)(\d+)$/.exec(policy.version);
+  let minor=Number(match[2])+1;
+  while(existsSync(archive(match[1]+minor)))minor++;
+  return match[1]+minor;
+}
 function rollout(snapshot,first,policy,seat){
   const m=hydrate(structuredClone(snapshot));m.command(snapshot.revision,first);
   let view=m.observe(),steps=0;
@@ -56,6 +66,7 @@ async function train(round,path,schedule,policy){
     }
     for(const n of notes)rows[n.revision].observerNote=n;
   }
+  const focus=coachingWeights(round),profile={...profileFor(deck,cards),catalog:cards};
   let compared=0,matched=0;
   for(const row of rows){
     const v=m.observe();
@@ -71,14 +82,21 @@ async function train(round,path,schedule,policy){
         const use=position.actionKey(suggested),insteadOf=position.actionKey(previous.command);
         if(use && insteadOf && use!==insteadOf && !lessons[position.key]){
           const before=rollout(snapshot,previous.command,policy,row.seat),after=rollout(snapshot,suggested,policy,row.seat);
-          observations.push({revision:v.revision,turn:v.turn,before,after,previous:previous.command,suggested,coached});
-          if(before!==null && after!==null && after>before && (after>0 || after-before>=2)){
+          const actualChecks=inspectOpportunity(v,previous.command,snapshot.state,profile);
+          const proposedChecks=inspectOpportunity(v,suggested,snapshot.state,profile);
+          const tradeoffs=proposedChecks.flatMap(check=>{
+            const old=actualChecks.find(c=>c.id===check.id);
+            return old && old.quality!==check.quality?[{category:check.id,delta:check.quality-old.quality}]:[];
+          });
+          const rubricDelta=tradeoffs.reduce((sum,c)=>sum+focus[c.category]*c.delta,0);
+          observations.push({tradeoffs,rubricDelta,revision:v.revision,turn:v.turn,before,after,previous:previous.command,suggested,coached});
+          if(before!==null && after!==null && (after>before && (after>0 || after-before>=2) || after===before && after>0 && rubricDelta>0)){
             const lesson={insteadOf,use,summary:note,round,revision:v.revision};
             const probe={...policy,...(round>=6?{legalMoveSearch:true}:{}),rogerLessons:{...lessons,[position.key]:lesson}};
             const audit=hydrate(structuredClone(snapshot));audit.bot(true,probe,true);
             if(position.actionKey(audit.trace.at(-1).command)===use){
               lessons[position.key]=lesson;
-              added.push({turn:v.turn,revision:v.revision,previous:previous.shortTerm,selected:v.legalActions[index].summary,coached,why:note,before,after});
+              added.push({turn:v.turn,revision:v.revision,previous:previous.shortTerm,selected:v.legalActions[index].summary,coached,why:note,before,after,tradeoffs,rubricDelta});
             }
           }
         }
@@ -87,7 +105,7 @@ async function train(round,path,schedule,policy){
     m.command(v.revision,row.command);
   }
   const final=m.observe();assert.ok(final.winner,"Training requires a completed game");
-  const next={...policy,version:version(round),rogerLessons:lessons,...(round>=6?{legalMoveSearch:true}:{})};
+  const next={...policy,version:nextEngineVersion(policy,round),rogerLessons:lessons,...(round>=6?{legalMoveSearch:true}:{})};
   save(archive(next.version),gzipSync(JSON.stringify(next)));
   const status=read(".cache/"+path+"/status.json")[0],s=m.snapshot().state;
   const result={round,version:policy.version,nextVersion:next.version,first:status.first,winner:status.winner,turn:final.turn,actions:rows.length,compared,matched,added,observations,
@@ -96,10 +114,16 @@ async function train(round,path,schedule,policy){
   save("data/training/"+path+"/analysis.json",JSON.stringify(result,null,2));
   console.log(JSON.stringify({...result,observations:observations.length}));
 }
-for(let round=1;round<=10;round++){
+const through=Number(process.argv[2]??10);
+assert.ok(Number.isSafeInteger(through) && through>=1 && through<=99,"Specify the last training game (1-99).");
+for(let round=1;round<=through;round++){
   const suffix=String(round).padStart(2,"0"),path="roger-adaptive-"+suffix,dir="data/training/"+path;
-  if(existsSync(dir+"/analysis.json"))continue;
-  const raw=gunzipSync(readFileSync(archive(version(round-1)))),policy=JSON.parse(raw);
+  if(existsSync(dir+"/analysis.json")){
+    if(!existsSync(dir+"/deck-rubric.json") || round===through)updateRoundRubric(round);
+    continue;
+  }
+  const previous=round===1?version(0):read("data/training/roger-adaptive-"+String(round-1).padStart(2,"0")+"/analysis.json").nextVersion;
+  const raw=gunzipSync(readFileSync(archive(previous))),policy=JSON.parse(raw);
   const schedule={...template,version:policy.version,policySha256:createHash("sha256").update(raw).digest("hex"),games:[{seed:"roger-adaptive-nov30-"+suffix,astraSeat:round%2?"p1":"p2",leader:"OP13-003"}]};
   mkdirSync(dir,{recursive:true});
   if(existsSync(dir+"/schedule.json"))assert.deepEqual(read(dir+"/schedule.json"),schedule);else save(dir+"/schedule.json",JSON.stringify(schedule));
@@ -108,4 +132,5 @@ for(let round=1;round<=10;round++){
     if(res.status!==0)throw Error("Match runner stopped in round "+round);
   }
   await train(round,path,schedule,policy);
+  updateRoundRubric(round);
 }

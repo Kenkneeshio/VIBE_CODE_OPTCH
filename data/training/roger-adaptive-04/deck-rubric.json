@@ -1,0 +1,997 @@
+{
+  "round": 4,
+  "actionSha256": "4097dd6d48c58191008ffdb8c3ec3caef708624807f40d738a7f611f0e41693a",
+  "leader": "OP13-003",
+  "engine": "Opai20261130v6.11",
+  "gradedWith": "RogerRubric-v2.3",
+  "goals": [],
+  "frozen": {
+    "Astra": {
+      "opening": {
+        "score": 69.56521739130434,
+        "stats": {
+          "openingCurve": {
+            "count": 1,
+            "earned": 0
+          },
+          "search": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 1,
+            "earned": 1
+          },
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "development": {
+        "score": 100,
+        "stats": {
+          "attack": {
+            "count": 3,
+            "earned": 3
+          },
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          },
+          "counterTarget": {
+            "count": 1,
+            "earned": 1
+          },
+          "overcounter": {
+            "count": 1,
+            "earned": 1
+          },
+          "p107": {
+            "count": 1,
+            "earned": 1
+          },
+          "reserve": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "closing": {
+        "score": 86.11111111111113,
+        "stats": {
+          "counterTarget": {
+            "count": 4,
+            "earned": 4
+          },
+          "overcounter": {
+            "count": 4,
+            "earned": 4
+          },
+          "p107": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 7,
+            "earned": 7
+          },
+          "counterplay": {
+            "count": 1,
+            "earned": 1
+          },
+          "reserve": {
+            "count": 1,
+            "earned": 0
+          },
+          "uta": {
+            "count": 1,
+            "earned": 1
+          },
+          "finish": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "overall": 85.22544283413849
+    },
+    "OPAI": {
+      "opening": {
+        "score": 100,
+        "stats": {
+          "openingCurve": {
+            "count": 1,
+            "earned": 1
+          },
+          "buggy": {
+            "count": 1,
+            "earned": 1
+          },
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "development": {
+        "score": 100,
+        "stats": {
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 2,
+            "earned": 2
+          },
+          "counterTarget": {
+            "count": 1,
+            "earned": 1
+          },
+          "overcounter": {
+            "count": 1,
+            "earned": 1
+          },
+          "newgate": {
+            "count": 1,
+            "earned": 1
+          },
+          "newgateReveal": {
+            "count": 1,
+            "earned": 0
+          },
+          "burst": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "closing": {
+        "score": 100,
+        "stats": {
+          "newgateReveal": {
+            "count": 1,
+            "earned": 0
+          },
+          "attack": {
+            "count": 5,
+            "earned": 5
+          },
+          "burst": {
+            "count": 1,
+            "earned": 1
+          },
+          "counterTarget": {
+            "count": 4,
+            "earned": 4
+          },
+          "overcounter": {
+            "count": 4,
+            "earned": 4
+          },
+          "p107": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "overall": 100
+    }
+  },
+  "adaptive": {
+    "Astra": {
+      "opening": {
+        "score": 68.98203592814373,
+        "stats": {
+          "openingCurve": {
+            "count": 1,
+            "earned": 0
+          },
+          "search": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 1,
+            "earned": 1
+          },
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "development": {
+        "score": 100.00000000000001,
+        "stats": {
+          "attack": {
+            "count": 3,
+            "earned": 3
+          },
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          },
+          "counterTarget": {
+            "count": 1,
+            "earned": 1
+          },
+          "overcounter": {
+            "count": 1,
+            "earned": 1
+          },
+          "p107": {
+            "count": 1,
+            "earned": 1
+          },
+          "reserve": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "closing": {
+        "score": 86.11111111111111,
+        "stats": {
+          "counterTarget": {
+            "count": 4,
+            "earned": 4
+          },
+          "overcounter": {
+            "count": 4,
+            "earned": 4
+          },
+          "p107": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 7,
+            "earned": 7
+          },
+          "counterplay": {
+            "count": 1,
+            "earned": 1
+          },
+          "reserve": {
+            "count": 1,
+            "earned": 0
+          },
+          "uta": {
+            "count": 1,
+            "earned": 1
+          },
+          "finish": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "overall": 85.03104901308495
+    },
+    "OPAI": {
+      "opening": {
+        "score": 100,
+        "stats": {
+          "openingCurve": {
+            "count": 1,
+            "earned": 1
+          },
+          "buggy": {
+            "count": 1,
+            "earned": 1
+          },
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "development": {
+        "score": 100,
+        "stats": {
+          "ramp": {
+            "count": 1,
+            "earned": 1
+          },
+          "attack": {
+            "count": 2,
+            "earned": 2
+          },
+          "counterTarget": {
+            "count": 1,
+            "earned": 1
+          },
+          "overcounter": {
+            "count": 1,
+            "earned": 1
+          },
+          "newgate": {
+            "count": 1,
+            "earned": 1
+          },
+          "newgateReveal": {
+            "count": 1,
+            "earned": 0
+          },
+          "burst": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "closing": {
+        "score": 100,
+        "stats": {
+          "newgateReveal": {
+            "count": 1,
+            "earned": 0
+          },
+          "attack": {
+            "count": 5,
+            "earned": 5
+          },
+          "burst": {
+            "count": 1,
+            "earned": 1
+          },
+          "counterTarget": {
+            "count": 4,
+            "earned": 4
+          },
+          "overcounter": {
+            "count": 4,
+            "earned": 4
+          },
+          "p107": {
+            "count": 1,
+            "earned": 1
+          }
+        }
+      },
+      "overall": 100
+    }
+  },
+  "events": [
+    {
+      "id": "openingCurve",
+      "quality": 1,
+      "detail": "Early ramp plus a payoff, or five expensive cards.",
+      "turn": 1,
+      "phase": "opening",
+      "revision": 0,
+      "actor": "OPAI"
+    },
+    {
+      "id": "openingCurve",
+      "quality": 0,
+      "detail": "Early ramp plus a payoff, or five expensive cards.",
+      "turn": 1,
+      "phase": "opening",
+      "revision": 1,
+      "actor": "Astra"
+    },
+    {
+      "id": "search",
+      "quality": 1,
+      "detail": "A legal search hit could enter hand.",
+      "turn": 1,
+      "phase": "opening",
+      "revision": 4,
+      "actor": "Astra"
+    },
+    {
+      "id": "buggy",
+      "quality": 1,
+      "detail": "On Play ramp requires DON!! already attached.",
+      "turn": 2,
+      "phase": "opening",
+      "revision": 6,
+      "actor": "OPAI"
+    },
+    {
+      "id": "ramp",
+      "quality": 1,
+      "detail": "A rested DON!! was offered without a further payment.",
+      "turn": 2,
+      "phase": "opening",
+      "revision": 7,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 2,
+      "phase": "opening",
+      "revision": 8,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 2,
+      "phase": "opening",
+      "revision": 12,
+      "actor": "Astra"
+    },
+    {
+      "id": "ramp",
+      "quality": 1,
+      "detail": "A rested DON!! was offered without a further payment.",
+      "turn": 2,
+      "phase": "opening",
+      "revision": 16,
+      "actor": "Astra"
+    },
+    {
+      "id": "ramp",
+      "quality": 1,
+      "detail": "A rested DON!! was offered without a further payment.",
+      "turn": 3,
+      "phase": "development",
+      "revision": 19,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 3,
+      "phase": "development",
+      "revision": 21,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 3,
+      "phase": "development",
+      "revision": 25,
+      "actor": "Astra"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 3,
+      "phase": "development",
+      "revision": 27,
+      "actor": "OPAI"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 3,
+      "phase": "development",
+      "revision": 27,
+      "actor": "OPAI"
+    },
+    {
+      "id": "ramp",
+      "quality": 1,
+      "detail": "A rested DON!! was offered without a further payment.",
+      "turn": 3,
+      "phase": "development",
+      "revision": 31,
+      "actor": "Astra"
+    },
+    {
+      "id": "newgate",
+      "quality": 1,
+      "detail": "Enable Double Attack before committing Roger.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 33,
+      "actor": "OPAI"
+    },
+    {
+      "id": "newgateReveal",
+      "quality": 0,
+      "detail": "Two remaining 8000-power Characters enable Newgate's optional debuff.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 33,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 34,
+      "actor": "OPAI"
+    },
+    {
+      "id": "burst",
+      "quality": 1,
+      "detail": "Roger can threaten two Life. A Character attack trades that opportunity for board control.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 34,
+      "actor": "OPAI"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 36,
+      "actor": "Astra"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 36,
+      "actor": "Astra"
+    },
+    {
+      "id": "p107",
+      "quality": 1,
+      "detail": "At least one player has ten DON!! to enable the boost.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 39,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 40,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 43,
+      "actor": "Astra"
+    },
+    {
+      "id": "reserve",
+      "quality": 1,
+      "detail": "An active DON!! and Scrap remain available for defense.",
+      "turn": 4,
+      "phase": "development",
+      "revision": 46,
+      "actor": "Astra"
+    },
+    {
+      "id": "newgateReveal",
+      "quality": 0,
+      "detail": "Two remaining 8000-power Characters enable Newgate's optional debuff.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 47,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 48,
+      "actor": "OPAI"
+    },
+    {
+      "id": "burst",
+      "quality": 1,
+      "detail": "Roger can threaten two Life. A Character attack trades that opportunity for board control.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 48,
+      "actor": "OPAI"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 50,
+      "actor": "Astra"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 50,
+      "actor": "Astra"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 51,
+      "actor": "Astra"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 51,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 54,
+      "actor": "OPAI"
+    },
+    {
+      "id": "p107",
+      "quality": 1,
+      "detail": "At least one player has ten DON!! to enable the boost.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 58,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 59,
+      "actor": "Astra"
+    },
+    {
+      "id": "counterplay",
+      "quality": 1,
+      "detail": "Pressure the rested source of opposing Double Attack.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 59,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 62,
+      "actor": "Astra"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 64,
+      "actor": "OPAI"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 64,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 66,
+      "actor": "Astra"
+    },
+    {
+      "id": "reserve",
+      "quality": 0,
+      "detail": "This play spends the final DON!! backing Scrap. A defensive Character may justify the trade.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 69,
+      "actor": "Astra"
+    },
+    {
+      "id": "uta",
+      "quality": 1,
+      "detail": "Deploy Uta at its discounted cost.",
+      "turn": 5,
+      "phase": "closing",
+      "revision": 69,
+      "actor": "Astra"
+    },
+    {
+      "id": "p107",
+      "quality": 1,
+      "detail": "At least one player has ten DON!! to enable the boost.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 71,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 72,
+      "actor": "OPAI"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 74,
+      "actor": "Astra"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 74,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 76,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 81,
+      "actor": "OPAI"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 83,
+      "actor": "Astra"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 83,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 86,
+      "actor": "Astra"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 88,
+      "actor": "OPAI"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 88,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 90,
+      "actor": "Astra"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 92,
+      "actor": "OPAI"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 92,
+      "actor": "OPAI"
+    },
+    {
+      "id": "counterTarget",
+      "quality": 1,
+      "detail": "Counter protects the actual target.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 93,
+      "actor": "OPAI"
+    },
+    {
+      "id": "overcounter",
+      "quality": 1,
+      "detail": "Additional defense was required before paying.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 93,
+      "actor": "OPAI"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 103,
+      "actor": "Astra"
+    },
+    {
+      "id": "attack",
+      "quality": 1,
+      "detail": "Declared attack reaches the defender's displayed power.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 107,
+      "actor": "Astra"
+    },
+    {
+      "id": "finish",
+      "quality": 1,
+      "detail": "Direct Leader swing reaches the known hand's modeled defense ceiling.",
+      "turn": 6,
+      "phase": "closing",
+      "revision": 107,
+      "actor": "Astra"
+    }
+  ],
+  "next": {
+    "version": "RogerRubric-v2.4",
+    "engine": "Opai20261130v6.12",
+    "weights": {
+      "openingCurve": 6.440420500250296,
+      "search": 4.488097909582089,
+      "ramp": 5.385717491498506,
+      "blankRamp": 3.7976213081079213,
+      "cost": 3.5904783276656707,
+      "reserve": 4.488097909582089,
+      "counterTarget": 4.488097909582089,
+      "overcounter": 3.5904783276656707,
+      "blocker": 3.5904783276656707,
+      "attack": 4.488097909582089,
+      "finish": 7.180956655331341,
+      "leader": 5.385717491498506,
+      "newgate": 5.385717491498506,
+      "uta": 0,
+      "zoro": 3.5904783276656707,
+      "bullet": 2.692858745749253,
+      "removal": 0,
+      "p107": 3.5904783276656707,
+      "spentSearch": 2.692858745749253,
+      "rush": 3.5904783276656707,
+      "printedSetup": 3.5904783276656707,
+      "newgateReveal": 0,
+      "oden": 3.5904783276656707,
+      "buggy": 2.692858745749253,
+      "burst": 3.5904783276656707,
+      "partners": 3.5904783276656707,
+      "counterplay": 4.488097909582089
+    },
+    "evidence": {
+      "blankRamp": {
+        "count": 5,
+        "misses": 3
+      },
+      "cost": {
+        "count": 5,
+        "misses": 0
+      },
+      "attack": {
+        "count": 28,
+        "misses": 0
+      },
+      "search": {
+        "count": 1,
+        "misses": 0
+      },
+      "ramp": {
+        "count": 8,
+        "misses": 0
+      },
+      "counterTarget": {
+        "count": 21,
+        "misses": 0
+      },
+      "overcounter": {
+        "count": 21,
+        "misses": 0
+      },
+      "newgate": {
+        "count": 4,
+        "misses": 0
+      },
+      "newgateReveal": {
+        "count": 5,
+        "misses": 5
+      },
+      "burst": {
+        "count": 5,
+        "misses": 0
+      },
+      "openingCurve": {
+        "count": 2,
+        "misses": 1
+      },
+      "bullet": {
+        "count": 2,
+        "misses": 0
+      },
+      "p107": {
+        "count": 2,
+        "misses": 0
+      },
+      "buggy": {
+        "count": 1,
+        "misses": 0
+      }
+    }
+  }
+}
