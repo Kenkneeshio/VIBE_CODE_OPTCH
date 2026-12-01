@@ -1,0 +1,272 @@
+{
+  "sourceRound": "r015",
+  "behaviorModel": "2c4e36f4a25baeeee3dbee171155d4bdb7661999f85763be60ccc5ef1006b33c",
+  "benchmarkModel": "cb27abff03644c61422072d5d453a36591aae5f724d7f691dcade02a3a2f2cb8",
+  "benchmark": "independent-nov30-pm-dev",
+  "scoredDeals": 32,
+  "replayActions": 3901,
+  "branchTotal": 63,
+  "examples": {
+    "branchLoss": [
+      {
+        "deal": "selfplay-20261130-15/90",
+        "ply": 84
+      }
+    ],
+    "declinedRescue": []
+  },
+  "metrics": {
+    "win": {
+      "label": "Paired engine win rate",
+      "definition": "Games won / completed engine benchmark games",
+      "use": "release",
+      "sum": 32,
+      "n": 48,
+      "value": 0.6666666666666666
+    },
+    "first": {
+      "label": "Going-first win rate",
+      "definition": "Wins going first / completed games going first",
+      "use": "release",
+      "sum": 12,
+      "n": 24,
+      "value": 0.5
+    },
+    "second": {
+      "label": "Going-second win rate",
+      "definition": "Wins going second / completed games going second",
+      "use": "release",
+      "sum": 20,
+      "n": 24,
+      "value": 0.8333333333333334
+    },
+    "gain": {
+      "label": "Gain over starting model",
+      "definition": "Candidate wins minus baseline wins / matched seat-swapped deals",
+      "use": "release",
+      "sum": 7,
+      "n": 24,
+      "value": 0.2916666666666667
+    },
+    "regret": {
+      "label": "Branch loss rate",
+      "definition": "Played move lost / decisive paired alternative continuations",
+      "use": "replay",
+      "sum": 1,
+      "n": 2,
+      "value": 0.5
+    },
+    "rescue": {
+      "label": "Zero-Life rescue declined",
+      "definition": "Passes / hitting Leader attacks at zero Life with a sufficient legal printed counter",
+      "use": "replay",
+      "sum": 0,
+      "n": 65,
+      "value": 0
+    },
+    "overcounter": {
+      "label": "Unnecessary counter spend",
+      "definition": "Counters after defender already leads / counter uses",
+      "use": "replay",
+      "sum": 0,
+      "n": 362,
+      "value": 0
+    },
+    "counterTarget": {
+      "label": "Counter target accuracy",
+      "definition": "Counters targeting the attacked card / targeted counter uses",
+      "use": "replay",
+      "sum": 362,
+      "n": 362,
+      "value": 1
+    },
+    "efficient": {
+      "label": "Single-card counter economy",
+      "definition": "Minimum sufficient symbol spent / symbol counters with a sufficient single-card option",
+      "use": "replay",
+      "sum": 253,
+      "n": 255,
+      "value": 0.9921568627450981
+    },
+    "blocker": {
+      "label": "Blocker conservation",
+      "definition": "Passes / blocker offers on attacks already below defender power",
+      "use": "replay",
+      "sum": 0,
+      "n": 0,
+      "value": null
+    },
+    "attack": {
+      "label": "Attack power threshold",
+      "definition": "Attacks reaching displayed target power / graded attacks",
+      "use": "context",
+      "sum": 661,
+      "n": 661,
+      "value": 1
+    },
+    "openingCurve": {
+      "label": "Roger opening curve",
+      "definition": "Keeps with ramp and payoff or redraws of five expensive cards / such graded opening hands",
+      "use": "context",
+      "sum": 33,
+      "n": 39,
+      "value": 0.8461538461538461
+    },
+    "search": {
+      "label": "Search hit taken",
+      "definition": "Successful keeps / search resolutions with an eligible hit",
+      "use": "context",
+      "sum": 50,
+      "n": 50,
+      "value": 1
+    },
+    "rush": {
+      "label": "Rush pressure used",
+      "definition": "Fresh reachable attacks taken / those attacks plus turns ended while one remained",
+      "use": "context",
+      "sum": 34,
+      "n": 34,
+      "value": 1
+    },
+    "finish": {
+      "label": "Modeled lethal converted",
+      "definition": "Finishing Leader attacks / graded attack-or-end decisions with a modeled forced win",
+      "use": "replay",
+      "sum": 29,
+      "n": 31,
+      "value": 0.9354838709677419
+    },
+    "readyDon": {
+      "label": "DON!! on an available attacker",
+      "definition": "Attachments to ready legal attackers / graded attachments without printed DON!! effect",
+      "use": "context",
+      "sum": 96,
+      "n": 97,
+      "value": 0.9896907216494846
+    },
+    "cost": {
+      "label": "Event prerequisites available",
+      "definition": "Condition and resource checks met / graded Scrap and Divine Departure plays",
+      "use": "context",
+      "sum": 41,
+      "n": 58,
+      "value": 0.7068965517241379
+    },
+    "reserve": {
+      "label": "Counter Event reserve",
+      "definition": "Reserve preserved / graded low-Life decisions to retain or spend final DON!! backing Scrap",
+      "use": "context",
+      "sum": 9,
+      "n": 14,
+      "value": 0.6428571428571429
+    },
+    "ramp": {
+      "label": "Optional ramp taken",
+      "definition": "Free one-DON!! gains taken / eligible offers",
+      "use": "context",
+      "sum": 133,
+      "n": 133,
+      "value": 1
+    },
+    "leader": {
+      "label": "Roger ten-DON!! sequencing",
+      "definition": "Ramp before Leader swing / graded nine-DON!! swing-or-ramp decisions",
+      "use": "replay",
+      "sum": 0,
+      "n": 1,
+      "value": 0
+    },
+    "newgate": {
+      "label": "Newgate before Roger attacks",
+      "definition": "Newgate played first / graded swing-or-play windows",
+      "use": "replay",
+      "sum": 35,
+      "n": 36,
+      "value": 0.9722222222222222
+    },
+    "burst": {
+      "label": "Double Attack pressure",
+      "definition": "Leader targets / graded Roger attacks with Newgate and two or more opposing Life",
+      "use": "context",
+      "sum": 62,
+      "n": 62,
+      "value": 1
+    },
+    "printedSetup": {
+      "label": "Named combo setup",
+      "definition": "Payoffs with enabler on field / graded named-combo payoff plays",
+      "use": "context",
+      "sum": 0,
+      "n": 0,
+      "value": null
+    },
+    "rampSetup": {
+      "label": "Oden and Buggy ramp setup",
+      "definition": "Plays with attached DON!! / graded Oden or Buggy plays with DON!! remaining in deck",
+      "use": "replay",
+      "sum": 36,
+      "n": 41,
+      "value": 0.8780487804878049
+    },
+    "counterplay": {
+      "label": "Pressure on opposing Newgate",
+      "definition": "Power-reaching attacks / attacks targeting rested opposing Newgate",
+      "use": "context",
+      "sum": 0,
+      "n": 0,
+      "value": null
+    },
+    "coverage": {
+      "label": "Decision coverage by game stage",
+      "definition": "Multi-choice decisions in turns 1–4, 5–8 and 9+ / all sampled multi-choice decisions",
+      "use": "sampling",
+      "n": 3241,
+      "value": {
+        "opening": {
+          "count": 1440,
+          "share": 0.4443073125578525
+        },
+        "middle": {
+          "count": 1801,
+          "share": 0.5556926874421475
+        },
+        "late": {
+          "count": 0,
+          "share": 0
+        }
+      }
+    },
+    "replay": {
+      "label": "Replay agreement",
+      "definition": "Sampled games reproducing every command, actor and winner / sampled games",
+      "use": "integrity",
+      "sum": 32,
+      "n": 32,
+      "value": 1
+    },
+    "brier": {
+      "label": "Position-value calibration",
+      "definition": "Mean squared error of predicted win probability on held-out decisions",
+      "use": "learning",
+      "sum": 1428.0937754637748,
+      "n": 7149,
+      "value": 0.19976133381784514
+    },
+    "kl": {
+      "label": "Policy change per decision",
+      "definition": "Mean held-out KL from the behavior policy to the extent specified by PPO (updated policy relative to behavior)",
+      "use": "learning",
+      "sum": 11.641332705505192,
+      "n": 7149,
+      "value": 0.0016283861666673929
+    },
+    "aliases": {
+      "label": "Indistinguishable decisive alternatives",
+      "definition": "Decisive branch pairs with identical encoded inputs / decisive pairs",
+      "use": "engineering",
+      "sum": 0,
+      "n": 2,
+      "value": 0
+    }
+  }
+}

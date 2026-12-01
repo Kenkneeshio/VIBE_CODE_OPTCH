@@ -1,0 +1,94 @@
+{
+  "logicalCPUs": 16,
+  "recommendedWorkers": 12,
+  "verifiedIdenticalDeals": 144,
+  "runs": [
+    {
+      "workers": 2,
+      "games": 48,
+      "seconds": 25.966890700015938,
+      "gamesPerHour": 6654.628079899221,
+      "decisionsPerSecond": 178.4965344347968,
+      "bytesPerGame": 775595.7291666666
+    },
+    {
+      "workers": 4,
+      "games": 48,
+      "seconds": 13.64592489998904,
+      "gamesPerHour": 12663.121134437635,
+      "decisionsPerSecond": 339.66184292892615,
+      "bytesPerGame": 775595.7291666666
+    },
+    {
+      "workers": 6,
+      "games": 48,
+      "seconds": 9.873956600000383,
+      "gamesPerHour": 17500.5833021378,
+      "decisionsPerSecond": 469.4166875313003,
+      "bytesPerGame": 775595.7291666666
+    },
+    {
+      "workers": 8,
+      "games": 48,
+      "seconds": 8.687035700015258,
+      "gamesPerHour": 19891.71058658093,
+      "decisionsPerSecond": 533.5536954213114,
+      "bytesPerGame": 775595.7291666666
+    },
+    {
+      "workers": 12,
+      "games": 48,
+      "seconds": 8.308726699993713,
+      "gamesPerHour": 20797.410510581696,
+      "decisionsPerSecond": 557.8472090077903,
+      "bytesPerGame": 775595.7291666666
+    },
+    {
+      "workers": 16,
+      "games": 48,
+      "seconds": 8.742730300000403,
+      "gamesPerHour": 19764.992636223953,
+      "decisionsPerSecond": 530.1547503987155,
+      "bytesPerGame": 775595.7291666666
+    },
+    {
+      "workers": 12,
+      "games": 144,
+      "seconds": 21.7442453999829,
+      "gamesPerHour": 23840.790538558198,
+      "decisionsPerSecond": 659.0709282563224,
+      "bytesPerGame": 785896.2083333334
+    },
+    {
+      "workers": 8,
+      "games": 144,
+      "seconds": 24.784274500008905,
+      "gamesPerHour": 20916.48880017907,
+      "decisionsPerSecond": 578.2295543892096,
+      "bytesPerGame": 785896.2083333334
+    }
+  ],
+  "modelSha": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b",
+  "includesWorkerStartup": true,
+  "includesTraining": false,
+  "cpu": "AMD Ryzen 7 7800X3D, 8 cores / 16 threads",
+  "gpu": "NVIDIA GeForce RTX 3090, 24 GB",
+  "installedMemoryGB": 32,
+  "gpuCacheTrial": {
+    "off": {
+      "seconds": 15.59399999998277,
+      "stagedSets": 0,
+      "bestEpoch": 1,
+      "loss": -0.0069430519744460755,
+      "logProbabilityError": 5.9604644775390625e-06
+    },
+    "auto": {
+      "seconds": 15.48399999999674,
+      "stagedSets": 2,
+      "bestEpoch": 1,
+      "loss": -0.0068301425458747725,
+      "logProbabilityError": 7.152557373046875e-06
+    }
+  },
+  "gpuCacheDecision": "Not enabled: end-to-end difference below 1% in the four-epoch trial."
+}

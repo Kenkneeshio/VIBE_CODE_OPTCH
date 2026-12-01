@@ -67,7 +67,7 @@ The diagnostic command `node scripts/neural-diagnostics.mjs PATH_TO_CORRECTIONS_
 To keep completed captures outside the cache, run `python scripts/neural-archive.py SOURCE_DIR runtime/training/RUN_ID`. Each ZIP includes its dataset, manifest and full action ledger when one exists. The archiver verifies the available hashes and reads back each new ZIP before indexing it. The archive stays local. `scripts/neural-compare.py` compares two evaluations against the same engine on the same deals, grouping the two seats together.
 The timed runner now bootstraps from local engine demonstrations and runs a mixed self-play PPO generation every third round. Set `--league-every 0` for correction-only training. All stages run locally, including rule checks, replay validation, checkpoint selection, and the final benchmark.
 
-### Current Roger checkpoint
+### Earlier Roger checkpoint (77fd3d16579d)
 
 The hour-run release uses the v2 encoder and a learned terminal-defense adjustment. At inference the local server scores the legal menu with the exported neural weights. The fixed programmed engine remains available separately.
 
@@ -94,3 +94,10 @@ To test a joint checkpoint without mixing either training dataset, use `scripts/
 Run `python scripts/neural-calibrate.py` while the workstation is free. This measures complete self-play collection at several worker counts, including startup and disk writes. The calibrator checks every training row by deal and saves the smallest worker count within 5% of the measured peak. The timed runner uses the host-specific profile automatically. Use `--parallel-tracks 2` to split that budget between two runs, or `--workers N` to override it. Keep a fixed games-per-round setting to bound RAM while increasing the duration for larger runs. The wall-clock cap covers collection and optimization; benchmark time is additional.
 
 The [training scorecard](neural-training-metrics.md) defines 30 measurements for replay prioritization, model comparison and learning diagnostics.
+
+
+### Independent-shuffle release (2706a65983cd)
+
+Two local training tracks ran against separate opponents. Self-play fitted on 7,680 games, and engine play fitted on 7,360. The engine-trained candidate achieved 156 wins in 256 held-out games. On a separate, predeclared replication of 192 seat-swapped deals it won 230/384 games (59.9%); the previous neural model won 200/384 on those same deals. The engine-trained candidate improved on 44 deals, regressed on 20, and tied on 128 (one-sided paired sign test p=0.00185). This is evidence for the independently shuffled preset Roger mirror at standard visibility and engine search difficulty zero. The released player remains a neural action scorer and does not consult the engine to choose live moves.
+
+The self-play and blended weights, raw results, sampled scorecards, timing measurements and released engine-trained checkpoint are in [the experiment directory](../data/neural/localopaimodelv0/20261130-independent/). Full local captures and training states remain under `runtime/training/selfplay-20261130` and `runtime/training/engineplay-20261130`.
