@@ -78,8 +78,8 @@ Across the same 48 fresh seat-swapped deals, the original neural model won 10 of
 Run the two commands below from the repository root in separate terminals. Give each run a new output directory and training seed. Using the same benchmark tag makes the two controllers play exactly the same evaluation deals.
 
 ```powershell
-& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-track.py runtime/training/self-run --opponent self --seed train-self-01 --benchmark compare-01
-& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-track.py runtime/training/engine-run --opponent engine --seed train-engine-01 --benchmark compare-01
+& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-track.py runtime/training/self-run --opponent self --parallel-tracks 2 --seed train-self-01 --benchmark compare-01
+& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-track.py runtime/training/engine-run --opponent engine --parallel-tracks 2 --seed train-engine-01 --benchmark compare-01
 ```
 
 Both seats use the preloaded Roger list with independently shuffled decks. In self-play, both seats sample legal actions from the same frozen neural weights. Both seats contribute training examples, each with its own win or loss. The entire deal stays in one training or validation split. Earlier captures with one exploring seat remain readable. In engine play, the exploring neural seat faces the fixed programmed policy with standard visibility. A track retains the complete trajectories, model hashes, behavior probabilities, outcomes, optimizer metrics and portable checkpoints in its own directory.
@@ -88,3 +88,9 @@ The trainer fits a public-position value estimator on separate deals to assign c
 
 `node scripts/neural-verify-rollout.mjs DATA_JSONL SOURCE_MODEL_JSON 12` independently reconstructs 12 evenly spaced recorded games from a pure track. It checks the exact visible input vectors, acting seat, commands, frozen opponent choices and winner. Omit the sample count to verify the whole capture.
 To test a joint checkpoint without mixing either training dataset, use `scripts/neural-blend-tracks.py SELF_DIR ENGINE_DIR OUTPUT/model.json` after both selections freeze. It takes the arithmetic mean of corresponding weights and requires identical public input normalization and a common starting checkpoint. Evaluate it with the same independent layout and held-out seeds. The separate track weights and captures remain available for future training.
+
+## Local hardware calibration
+
+Run `python scripts/neural-calibrate.py` while the workstation is free. This measures complete self-play collection at several worker counts, including startup and disk writes. The calibrator checks every training row by deal and saves the smallest worker count within 5% of the measured peak. The timed runner uses the host-specific profile automatically. Use `--parallel-tracks 2` to split that budget between two runs, or `--workers N` to override it. Keep a fixed games-per-round setting to bound RAM while increasing the duration for larger runs. The wall-clock cap covers collection and optimization; benchmark time is additional.
+
+The [training scorecard](neural-training-metrics.md) defines 30 measurements for replay prioritization, model comparison and learning diagnostics.

@@ -26,12 +26,22 @@ def main():
     p.add_argument("--opponent",choices=("self","engine"),required=True)
     p.add_argument("--minutes",type=float,default=60)
     p.add_argument("--games",type=int,default=320)
-    p.add_argument("--workers",type=int,default=4)
+    p.add_argument("--workers",type=int,default=0,help="Zero reads the measured hardware profile")
+    p.add_argument("--parallel-tracks",type=int,default=1,help="Share the total rollout worker budget across this many simultaneous tracks")
     p.add_argument("--seed",required=True)
     p.add_argument("--benchmark",required=True)
     p.add_argument("--external-first",action="store_true",help="First collector was already launched")
     a=p.parse_args()
-    if not (0<a.minutes<=60 and 2<=a.games and 1<=a.workers<=a.games):p.error("Invalid limits")
+    if a.parallel_tracks<1:p.error("Invalid track count")
+    if a.workers==0:
+        config=Path("runtime/training/hardware-profile.json")
+        total=4
+        if config.exists():
+            measured=read(config)
+            if measured.get("host")==platform.node() and measured.get("logicalCPUs")==os.cpu_count():
+                total=int(measured["recommendedWorkers"])
+        a.workers=max(1,min(a.games,total//a.parallel_tracks))
+    if not (math.isfinite(a.minutes) and 0<a.minutes and 2<=a.games and 1<=a.workers<=a.games):p.error("Invalid limits")
     root=a.root
     if not a.external_first:
         root.mkdir(parents=True,exist_ok=False)
@@ -43,7 +53,7 @@ def main():
     initial=root/"start"
     digest=lambda b:hashlib.sha256(b).hexdigest()
     frozen=digest(Path("data/local-action-policy.json").read_bytes())
-    status={"opponent":a.opponent,"encoder":"roger-public-v2","started":start,"deadline":end,
+    status={"opponent":a.opponent,"encoder":"roger-public-v2","workers":a.workers,"started":start,"deadline":end,
             "engineSha":frozen,"initialSha":digest((initial/"model.json").read_bytes()),"rounds":[]}
     def record():
         store(root/"status.json",status)

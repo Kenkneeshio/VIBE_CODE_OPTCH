@@ -27,7 +27,7 @@ for(let n=0;n<pairs;n++){
         view=match.bot(true,engine,false,false,false,false,0);
         continue;
       }
-      view=match.act(view.revision,neuralChoice(match,model).actionId);
+      view=match.act(view.revision,neuralChoice(match,model,view).actionId);
     }
     games.push({seed,seat,first:"p1",winner:view.winner,steps});
   }

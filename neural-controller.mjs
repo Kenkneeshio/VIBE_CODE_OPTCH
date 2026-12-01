@@ -28,12 +28,57 @@ export function neuralScore(model,features){
   return x[0];
 }
 
-export function neuralChoice(match,model){
-  const view=match.observe();
+// A whole legal menu shares the visible position prefix. Preserve the original
+// accumulation order so close scores and first-in-menu ties resolve identically.
+const packedNetworks=new WeakMap();
+function packedNetwork(model){
+  let saved=packedNetworks.get(model);
+  if(saved)return saved;
+  saved=model.layers.map(layer=>({bias:Float64Array.from(layer.bias),
+    weights:layer.weight.map(row=>Float64Array.from(row))}));
+  packedNetworks.set(model,saved);
+  return saved;
+}
+export function neuralScores(model,features){
+  if(!features.length)return [];
+  const width=model.mean.length,shared=model.encoderVersion===encoderVersion?94:31;
+  const layers=packedNetwork(model),first=layers[0];
+  const input=new Float64Array(width),prefix=first.bias.slice();
+  const buffers=layers.map(l=>new Float64Array(l.bias.length));
+  const normalize=(v,i)=>Math.min(8,Math.max(-8,(v-model.mean[i])/model.scale[i]));
+  for(let i=0;i<shared;i++)input[i]=normalize(features[0][i],i);
+  for(let j=0;j<prefix.length;j++){
+    const w=first.weights[j];let sum=prefix[j];
+    for(let k=0;k<shared;k++)sum+=w[k]*input[k];
+    prefix[j]=sum;
+  }
+  return features.map(f=>{
+    if(f.length!==width)throw Error("Incompatible input width");
+    for(let i=shared;i<width;i++)input[i]=normalize(f[i],i);
+    for(let j=0;j<prefix.length;j++){
+      const w=first.weights[j];let sum=prefix[j];
+      for(let k=shared;k<width;k++)sum+=w[k]*input[k];
+      buffers[0][j]=Math.max(0,sum);
+    }
+    for(let l=1;l<layers.length;l++){
+      const layer=layers[l],previous=buffers[l-1];
+      for(let j=0;j<layer.bias.length;j++){
+        let sum=layer.bias[j];const w=layer.weights[j];
+        for(let k=0;k<previous.length;k++)sum+=w[k]*previous[k];
+        buffers[l][j]=l===layers.length-1?sum:Math.max(0,sum);
+      }
+    }
+    const score=buffers.at(-1)[0];
+    if(!Number.isFinite(score))throw Error("Nonfinite model score");
+    return score;
+  });
+}
+
+export function neuralChoice(match,model,view=match.observe()){
   if(!view.legalActions.length)throw Error("No available game action.");
   if(view.legalActions.length===1)return {actionId:view.legalActions[0].actionId,reason:"Only legal action."};
   const features=encodeDecision(view,publicBattle(match),model.encoderVersion??legacyEncoderVersion);
-  const values=features.map(x=>neuralScore(model,x));
+  const values=neuralScores(model,features);
   let best=0;
   for(let i=1;i<values.length;i++)if(values[i]>values[best])best=i;
   return {actionId:view.legalActions[best].actionId,reason:"Highest neural score among "+values.length+" legal choices using standard player visibility."};

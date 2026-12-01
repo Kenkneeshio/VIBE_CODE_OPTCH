@@ -51,7 +51,7 @@ for await(const line of createInterface({input:createReadStream(data),crlfDelay:
       assert.equal(JSON.stringify(option.command),JSON.stringify(a.action));
       view=match.act(view.revision,option.actionId);
     }else if(meta.trainingOpponent==="same-neural-checkpoint"){
-      const c=neuralChoice(match,model);
+      const c=neuralChoice(match,model,view);
       view=match.act(view.revision,c.actionId);
     }else{
       assert.equal(meta.frozenOpponentPool.length,0);

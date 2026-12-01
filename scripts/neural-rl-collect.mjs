@@ -7,7 +7,7 @@ import {once} from "node:events";
 import {finished} from "node:stream/promises";
 import {workerData,parentPort,isMainThread} from "node:worker_threads";
 import {encodeDecision,encoderVersion,publicBattle} from "../neural-features.mjs";
-import {loadNeuralPolicy,neuralChoice,neuralScore} from "../neural-controller.mjs";
+import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.mjs";
 import {runCollection} from "./neural-pool.mjs";
 
 const digest=data=>createHash("sha256").update(data).digest("hex");
@@ -66,7 +66,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
         let obs=fork.act(view.revision,action.actionId);
         for(let k=0;!obs.winner && k<1000;k++){
           const scorer=obs.activePlayer===student?model:opponent?.model;
-          obs=scorer?fork.act(obs.revision,neuralChoice(fork,scorer).actionId):fork.bot(true,engine,false,false,false,false,0);
+          obs=scorer?fork.act(obs.revision,neuralChoice(fork,scorer,obs).actionId):fork.bot(true,engine,false,false,false,false,0);
         }
         if(!obs.winner)throw Error("Unfinished counterfactual at "+group);
         return Number(obs.winner===actingSeat);
@@ -79,7 +79,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
           index=0;
           if(view.legalActions.length>1){
             const features=encodeDecision(view,publicBattle(match),model.encoderVersion);
-            const scores=features.map(x=>neuralScore(model,x));
+            const scores=neuralScores(model,features);
             const sample=sampledPolicy(scores,temperature,draw());
             index=sample.index;
             const row={game,group,seat,ply:actions.length,features,played:index,oldLogP:sample.logProbability};
@@ -97,7 +97,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
           }
           view=match.act(view.revision,view.legalActions[index].actionId);
         }else if(opponent){
-          const action=neuralChoice(match,opponent.model);
+          const action=neuralChoice(match,opponent.model,view);
           index=before.legalActions.findIndex(a=>a.actionId===action.actionId);
           view=match.act(view.revision,action.actionId);
         }else {
