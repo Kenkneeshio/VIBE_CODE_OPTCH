@@ -38,11 +38,12 @@ for await(const line of createInterface({input:createReadStream(data),crlfDelay:
   let view=match.observe();
   for(const [ply,a] of replay.actions.entries()){
     assert.equal(view.activePlayer,a.seat);
-    if(a.seat===replay.student){
+    if(a.seat===replay.student || meta.learningSeats==="both"){
       const r=rows.get(ply);
       const index=view.legalActions.length===1?0:r.played;
       if(r){
-        assert.equal(r.outcome,Number(replay.winner===replay.student));
+        assert.equal(r.seat,a.seat);
+        assert.equal(r.outcome,Number(replay.winner===a.seat));
         assert.deepEqual(encodeDecision(view,publicBattle(match),model.encoderVersion),r.features);
         rows.delete(ply);verifiedDecisions++;
       }

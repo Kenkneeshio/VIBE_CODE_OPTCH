@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
+import json
 
 import torch
 import numpy as np
@@ -20,6 +22,26 @@ class PolicyTests(unittest.TestCase):
             tr,va,_=ppo.crossfit_advantages(rows(range(18),flipped),rows(range(18,22),None),42,"cpu",1.)
             return [r[3]-r[6] for r in tr if r[5]=="3"]
         np.testing.assert_allclose(score(None),score(3),atol=1e-6)
+
+    def test_two_seats_share_validation_deal_but_receive_opposite_returns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"games.jsonl"
+            rows=[]
+            for game in range(24):
+                group="unit-self/"+str(game)
+                for seat in ("p1","p2"):
+                    row={"group":group,"seat":seat,"outcome":int(seat=="p1"),"features":[[0.],[1.]],
+                         "played":0,"oldLogP":-0.693}
+                    if seat=="p2":row["replay"]={"group":group,"student":"p1","winner":"p1"}
+                    rows.append(row)
+            def check():
+                path.write_text("".join(json.dumps(row)+"\n" for row in rows))
+                return ppo.read_data(path,{"mean":[0.],"scale":[1.]},{"games":24,"decisions":48,"learningSeats":"both"},620)
+            train,valid,_=check()
+            self.assertFalse({r[5] for r in train}&{r[5] for r in valid})
+            self.assertEqual({(r[4],r[3]) for r in train},{("p1",1),("p2",0)})
+            rows[1]["outcome"]=1
+            with self.assertRaises(ValueError):check()
 
     def test_clipping_both_return_signs_and_mask(self):
         # Favorable and unfavorable choices both moved too far. Padded logits must be ignored.

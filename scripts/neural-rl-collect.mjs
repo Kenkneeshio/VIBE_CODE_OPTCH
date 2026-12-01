@@ -61,7 +61,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
       const rows=[],actions=[];
       let branches=0;
       // The two continuations see the same deal. Their hidden cards never enter the policy inputs.
-      function finishOption(action){
+      function finishOption(action,actingSeat){
         const fork=hydrate(structuredClone(match.snapshot()));
         let obs=fork.act(view.revision,action.actionId);
         for(let k=0;!obs.winner && k<1000;k++){
@@ -69,13 +69,13 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
           obs=scorer?fork.act(obs.revision,neuralChoice(fork,scorer).actionId):fork.bot(true,engine,false,false,false,false,0);
         }
         if(!obs.winner)throw Error("Unfinished counterfactual at "+group);
-        return Number(obs.winner===student);
+        return Number(obs.winner===actingSeat);
       }
       let view=match.observe();
       while(!view.winner&&actions.length<2000){
         const before=view,seat=view.activePlayer;
         let index;
-        if(seat===student){
+        if(seat===student || selfPlay){
           index=0;
           if(view.legalActions.length>1){
             const features=encodeDecision(view,publicBattle(match),model.encoderVersion);
@@ -88,7 +88,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
               const command=view.legalActions[index].command;
               const other=order.find(i=>i!==index && view.legalActions[i].command.type!==command.type);
               if(other!==undefined){
-                row.branch={alternatives:[index,other],wins:[finishOption(view.legalActions[index]),finishOption(view.legalActions[other])]};
+                row.branch={alternatives:[index,other],wins:[finishOption(view.legalActions[index],seat),finishOption(view.legalActions[other],seat)]};
                 branches++;stats.branches++;
                 if(row.branch.wins[0]!==row.branch.wins[1])stats.contrasts++;
               }
@@ -113,7 +113,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
       const outcome=Number(view.winner===student);
       stats.studentWins+=outcome;stats.moves+=actions.length;stats.decisions+=rows.length;
       rows.at(-1).replay={group,opponentSha:opponent?.sha256??engineSha,student,first:"p1",winner:view.winner,actions};
-      for(const row of rows)if(!output.write(JSON.stringify({...row,outcome})+"\n"))await once(output,"drain");
+      for(const row of rows)if(!output.write(JSON.stringify({...row,outcome:Number(view.winner===row.seat)})+"\n"))await once(output,"drain");
       if(++completed%8===0 || game+workers>=games)parentPort.postMessage({completed});
     }
     output.end();await finished(output);
@@ -134,6 +134,6 @@ else if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.m
   if(!(temperature>0)||!Number.isFinite(temperature))throw Error("Invalid temperature");
   await runCollection(new URL(import.meta.url),{games:Number(gameArg),workers:Number(workerArg),output:resolve(output),seed,
     options:{modelFile:resolve(modelFile),modelSha,engineSha,temperature,pool,selfPlay},
-    metadata:{boundedUpdate:true,valueBaseline:"deal-crossfit-v1",trainingOpponent:selfPlay?"same-neural-checkpoint":pool.length?"mixed-pool":"frozen-engine",independentDrawOrders:true,frozenOpponentPool:pool.map(p=>p.sha),behavior:"stochastic_neural_softmax",visibility:"standard",temperature,modelSha,engineSha,engineVersion:JSON.parse(engine).version},
+    metadata:{learningSeats:selfPlay?"both":"student",boundedUpdate:true,valueBaseline:"deal-crossfit-v1",trainingOpponent:selfPlay?"same-neural-checkpoint":pool.length?"mixed-pool":"frozen-engine",independentDrawOrders:true,frozenOpponentPool:pool.map(p=>p.sha),behavior:"stochastic_neural_softmax",visibility:"standard",temperature,modelSha,engineSha,engineVersion:JSON.parse(engine).version},
     totals:["moves","decisions","studentWins","branches","contrasts"]});
 }

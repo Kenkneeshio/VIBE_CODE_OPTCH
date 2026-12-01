@@ -46,13 +46,13 @@ def read_data(path, model, meta, seed):
                     or not isinstance(index, int) or not 0 <= index < len(x) or seat not in ("p1", "p2")
                     or outcome not in (0, 1) or not math.isfinite(row["oldLogP"]) or row["oldLogP"] > 1e-9):
                 raise ValueError("Invalid on-policy transition")
-            if deal_result.setdefault(group, (seat, outcome)) != (seat, outcome):
+            if deal_result.setdefault((group,seat), outcome) != outcome:
                 raise ValueError("Inconsistent payoff within game")
             if "replay" in row:
                 replay = row["replay"]
-                if group in completed or replay["group"] != group or replay["student"] != seat or replay["winner"] not in ("p1", "p2"):
+                if group in completed or replay["group"] != group or (meta.get("learningSeats")!="both" and replay["student"]!=seat) or replay["winner"] not in ("p1", "p2"):
                     raise ValueError("Invalid completed game record")
-                completed[group] = int(replay["winner"] == seat)
+                completed[group] = replay["winner"]
             x -= mean
             x /= scale
             np.clip(x, -8, 8, out=x)
@@ -67,8 +67,8 @@ def read_data(path, model, meta, seed):
             rows.append((x, index, row["oldLogP"], outcome, seat, group, pref))
     if meta.get("dataSha256") and digest.hexdigest() != meta["dataSha256"]:
         raise ValueError("Rollout SHA differs from collection manifest")
-    if (len(rows) != meta["decisions"] or len(completed) != meta["games"] or set(completed) != set(deal_result)
-            or any(outcome != completed[g] for g, (_, outcome) in deal_result.items())):
+    if (len(rows) != meta["decisions"] or len(completed) != meta["games"] or set(completed) != {g for g,_ in deal_result}
+            or any(outcome != int(completed[g]==s) for (g,s),outcome in deal_result.items())):
         raise ValueError("Incomplete rollout file")
     train = [r for r in rows if not common.teacher_validation_group(r[5], seed)]
     valid = [r for r in rows if common.teacher_validation_group(r[5], seed)]
@@ -78,7 +78,7 @@ def read_data(path, model, meta, seed):
     # A constant per seat removes first-player advantage without using held-out returns.
     baseline = {}
     for seat in ("p1", "p2"):
-        wins = [outcome for g, (s, outcome) in deal_result.items() if s == seat and g in train_groups]
+        wins = [outcome for (g,s),outcome in deal_result.items() if s == seat and g in train_groups]
         baseline[seat] = (sum(wins) + 1) / (len(wins) + 2)
     return train, valid, baseline
 
@@ -111,7 +111,7 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9):
             values[train_size:]+=critic(states[train_size:]).flatten().sigmoid().cpu().numpy()/3
     by_game={}
     for i,row in enumerate(rows):
-        by_game.setdefault(row[5],[]).append(i)
+        by_game.setdefault((row[5],row[4]),[]).append(i)
     advantages=np.zeros(len(rows))
     for indices in by_game.values():
         next_value=rows[indices[-1]][3]
@@ -123,6 +123,62 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9):
     enriched=[(*row[:6],float(a),row[6] if len(row)>6 else None) for row,a in zip(rows,advantages)]
     brier=np.mean((values[train_size:]-np.array([r[3] for r in valid]))**2)
     return enriched[:train_size],enriched[train_size:],{"validationBrier":float(brier),"folds":3,"lambda":trace_decay}
+
+
+def historical_preferences(rollouts, meta, model, seed, device):
+    """Recover matched terminal comparisons from earlier deals in this lane, separately from on-policy returns."""
+    folder=rollouts.parent
+    if not folder.name.startswith("r") or not folder.name[1:].isdigit() or not meta.get("boundedUpdate"):
+        return None
+    sources=sorted(p for p in folder.parent.glob("r*/games.jsonl.meta.json") if p.parent.name<folder.name)[-6:]
+    preferences=[]
+    digests=[]
+    mean=np.asarray(model["mean"],dtype=np.float32)
+    scale=np.asarray(model["scale"],dtype=np.float32)
+    for source in sources:
+        old=json.loads(source.read_bytes())
+        if (old.get("trainingOpponent")!=meta["trainingOpponent"] or old.get("engineSha")!=meta["engineSha"]
+                or old["encoderVersion"]!=meta["encoderVersion"] or not old.get("contrasts")):
+            continue
+        digest=hashlib.sha256()
+        with (source.parent/"games.jsonl").open("rb") as stream:
+            for line in stream:
+                digest.update(line)
+                if b'"branch":' not in line:
+                    continue
+                row=json.loads(line)
+                # Training groups only. Future comparisons use independent games.
+                if common.teacher_validation_group(row["group"],seed):
+                    continue
+                branch=row["branch"]
+                wins=branch["wins"]
+                if wins[0]==wins[1]:
+                    continue
+                indices=branch["alternatives"] if wins[0] else branch["alternatives"][::-1]
+                x=np.asarray([row["features"][i] for i in indices],dtype=np.float32)
+                preferences.append(np.clip((x-mean)/scale,-8,8))
+        if digest.hexdigest()!=old["dataSha256"]:
+            raise ValueError("Historical preference capture changed")
+        digests.append(digest.hexdigest())
+    if not preferences:return None
+    return torch.tensor(np.stack(preferences),device=device),digests
+
+
+def improve_preferences(policy,reference,optimizer,replay):
+    if replay is None:return
+    examples,_=replay
+    for ids in torch.randperm(len(examples),device=examples.device).split(64):
+        inputs=examples[ids]
+        with torch.no_grad():
+            base=reference(inputs).squeeze(-1)
+        scores=policy(inputs).squeeze(-1)
+        # Learn relative to the known starting preference; keep the ordinary action scores close.
+        delta=scores-base
+        loss=.2*nn.functional.softplus(-(delta[:,0]-delta[:,1])).mean()+delta.square().mean()
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        nn.utils.clip_grad_norm_(policy.parameters(),.5)
+        optimizer.step()
 
 
 def ppo_loss(logits, ref_logits, mask, choices, old_logp, advantages, clip, kl_coeff):
@@ -221,13 +277,15 @@ def main():
         train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device)
     policy = network(model, args.device)
     reference = network(model, args.device).requires_grad_(False)
+    replay=historical_preferences(args.rollouts,meta,model,args.seed,args.device)
     optimizer = torch.optim.Adam(policy.parameters(), lr=args.lr)
     args.output.mkdir(parents=True, exist_ok=True)
     result = {"algorithm":"on-policy PPO with clipped policy ratios and exact KL anchor", "sourceSha256":meta["modelSha"],
               "collection":meta, "trainDeals":len({r[5] for r in train}), "validationDeals":len({r[5] for r in valid}),
               "trainDecisions":len(train), "validationDecisions":len(valid), "winBaselineBySeat":baseline,
               "settings":{k:getattr(args,k) for k in ("lr","clip","kl","max_kl","temperature","seed","device","batch_size")},
-              "valueBaseline":value_stats, "epochs":[]}
+              "valueBaseline":value_stats,"historicalPreferenceRows":0 if replay is None else len(replay[0]),
+              "preferenceSources":[] if replay is None else replay[1], "epochs":[]}
     initial = run_epoch(policy, reference, valid, args, rng, baseline, args.device)
     # The match benchmark protects the incumbent. Allow a bounded challenger to be
     # tested even if the noisy, short-horizon validation surrogate declines.
@@ -236,6 +294,7 @@ def main():
     common.atomic_write(args.output/"model.json", lambda tmp: tmp.write_bytes(model_bytes))
     for n in range(1,args.epochs+1):
         training = run_epoch(policy, reference, train, args, rng, baseline, args.device, optimizer)
+        improve_preferences(policy,reference,optimizer,replay)
         validation = run_epoch(policy, reference, valid, args, rng, baseline, args.device)
         row = {"epoch":n,"training":training,"validation":validation}
         result["epochs"].append(row)

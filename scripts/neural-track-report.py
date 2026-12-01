@@ -26,6 +26,7 @@ def main():
     p.add_argument("engine_root",type=Path)
     p.add_argument("output",type=Path)
     p.add_argument("--bootstrap-holdout",type=Path,required=True)
+    p.add_argument("--combined",type=Path,help="Folder containing an equal-weight blend benchmarked on the same seeds")
     args=p.parse_args()
     out=args.output
     out.mkdir(exist_ok=True,parents=True)
@@ -62,13 +63,27 @@ def main():
             "totalDeals":sum(r["games"] for r in s["rounds"]),"decisions":sum(r["decisions"] for r in s["rounds"]),
             "rounds":s["rounds"],"final":final,"originalComparison":comparison,
             "engineOneSidedPairedP":exact(pair["sweeps"],pair["losses"])}
+    if args.combined:
+        finalfile=args.combined/("paired-"+old["seedSet"]+".json")
+        devfile=args.combined/("paired-"+old["seedSet"].removesuffix("-holdout")+"-dev.json")
+        while not finalfile.exists():
+            time.sleep(5)
+        blended=load(finalfile)
+        dev=load(devfile)
+        if blended["unfinished"] or dev["unfinished"]:raise ValueError("Unfinished blend evaluation")
+        path=args.combined/"model.json"
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=blended["modelSha256"]:raise ValueError("Blend hash changed")
+        pair=blended["pairScores"]
+        report["tracks"]["combined"]={"bestCheckpoint":str(path),"developmentWins":dev["modelWins"],
+            "final":blended,"originalComparison":comp.compare(old,blended),
+            "engineOneSidedPairedP":exact(pair["sweeps"],pair["losses"])}
     # Select by common development performance, without using holdout scores as a tiebreaker.
-    selected=max(roots,key=lambda lane:(report["tracks"][lane]["developmentWins"],lane=="self"))
+    selected=max(report["tracks"],key=lambda lane:(report["tracks"][lane]["developmentWins"],lane=="self"))
     row=report["tracks"][selected]
     comparison=row["originalComparison"]
     report.update(selectedByDevelopment=selected,
-        qualifiesForPromotion=row["engineOneSidedPairedP"]<.025 and comparison["oneSidedSignP"]<.025 and comparison["afterWins"]>comparison["beforeWins"])
+        qualifiesForPromotion=row["engineOneSidedPairedP"]<.05/len(report["tracks"]) and comparison["oneSidedSignP"]<.05/len(report["tracks"]) and comparison["afterWins"]>comparison["beforeWins"])
     save(out/"report.json",report)
-    print(json.dumps({l:(t["totalDeals"],t["final"]["modelWins"],t["engineOneSidedPairedP"]) for l,t in report["tracks"].items()}))
+    print(json.dumps({l:(t.get("totalDeals",0),t["final"]["modelWins"],t["engineOneSidedPairedP"]) for l,t in report["tracks"].items()}))
 
 if __name__=="__main__":main()
