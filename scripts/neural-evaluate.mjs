@@ -7,6 +7,8 @@ const read=path=>JSON.parse(readFileSync(path,"utf8"));
 const directory=process.argv[2]??".cache/neural";
 const seedSet=process.argv[4]??"roger-development-v0";
 if(!/^[A-Za-z0-9_-]+$/.test(seedSet))throw Error("Invalid seed set");
+const layout=process.argv[5]??"matched";
+if(!["matched","independent"].includes(layout))throw Error("Unknown deal layout");
 const pairs=Number(process.argv[3]??10);
 if(!Number.isSafeInteger(pairs)||pairs<1)throw Error("Expected positive pair count");
 const {model,sha256:modelSha256}=loadNeuralPolicy(directory+"/model.json");
@@ -18,7 +20,7 @@ const engine=read("data/local-action-policy.json");
 const games=[];
 for(let n=0;n<pairs;n++){
   for(const seat of ["p1","p2"]){
-    const seed="neural/"+seedSet+"/"+n, match=createCatalogMatch(deck,deck,seed,"p1",menuRevision,true);
+    const seed="neural/"+seedSet+"/"+n, match=createCatalogMatch(deck,deck,seed,"p1",menuRevision,layout==="matched");
     let view=match.observe(),steps=0;
     while(!view.winner && steps++<1500){
       if(view.activePlayer!==seat){
@@ -36,7 +38,7 @@ for(let i=0;i<games.length;i+=2){
   const wins=group.filter(g=>g.winner===g.seat).length;
   pairScores[group.some(g=>!g.winner)?"incomplete":wins===2?"sweeps":wins===1?"splits":"losses"]++;
 }
-const result={menuRevision,seedSet,pairScores,modelSha256,candidate:"localopaimodelv0",baseline:"localopaienginev0",engineVersion:engine.version,pairs,
+const result={layout,menuRevision,seedSet,pairScores,modelSha256,candidate:"localopaimodelv0",baseline:"localopaienginev0",engineVersion:engine.version,pairs,
   modelWins:games.filter(g=>g.winner===g.seat).length,engineWins:games.filter(g=>g.winner && g.winner!==g.seat).length,
   unfinished:games.filter(g=>!g.winner).length,games};
 writeFileSync(directory+"/paired-"+seedSet+".json",JSON.stringify(result,null,2)+"\n");

@@ -23,6 +23,7 @@ def compare(before, after):
         return by_seed
     if any(before.get(k)!=after.get(k) for k in ("engineVersion","menuRevision","seedSet","baseline")):
         raise ValueError("Benchmarks used different rules, engine, or deals")
+    if before.get("layout","matched")!=after.get("layout","matched"): raise ValueError("Different deal layouts")
     left,right=index(before),index(after)
     if left.keys()!=right.keys(): raise ValueError("Deal sets differ")
     differences=[]

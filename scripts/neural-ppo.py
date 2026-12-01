@@ -56,23 +56,73 @@ def read_data(path, model, meta, seed):
             x -= mean
             x /= scale
             np.clip(x, -8, 8, out=x)
-            rows.append((x, index, row["oldLogP"], outcome, seat, group))
+            branch=row.get("branch")
+            pref=None
+            if branch is not None:
+                choices,wins=branch["alternatives"],branch["wins"]
+                if (len(wins)!=2 or len(choices)!=2 or choices[0]!=index or choices[0]==choices[1]
+                    or any(w not in (0,1) for w in wins) or any(not 0<=i<len(x) for i in choices)):
+                    raise ValueError("Invalid paired action branch")
+                if wins[0]!=wins[1]:pref=choices if wins[0] else choices[::-1]
+            rows.append((x, index, row["oldLogP"], outcome, seat, group, pref))
     if meta.get("dataSha256") and digest.hexdigest() != meta["dataSha256"]:
         raise ValueError("Rollout SHA differs from collection manifest")
     if (len(rows) != meta["decisions"] or len(completed) != meta["games"] or set(completed) != set(deal_result)
             or any(outcome != completed[g] for g, (_, outcome) in deal_result.items())):
         raise ValueError("Incomplete rollout file")
-    train = [r for r in rows if not common.teacher_validation_group(r[-1], seed)]
-    valid = [r for r in rows if common.teacher_validation_group(r[-1], seed)]
+    train = [r for r in rows if not common.teacher_validation_group(r[5], seed)]
+    valid = [r for r in rows if common.teacher_validation_group(r[5], seed)]
     if not train or not valid:
         raise ValueError("Both training and validation deals are required")
-    train_groups = {r[-1] for r in train}
+    train_groups = {r[5] for r in train}
     # A constant per seat removes first-player advantage without using held-out returns.
     baseline = {}
     for seat in ("p1", "p2"):
         wins = [outcome for g, (s, outcome) in deal_result.items() if s == seat and g in train_groups]
         baseline[seat] = (sum(wins) + 1) / (len(wins) + 2)
     return train, valid, baseline
+
+
+def crossfit_advantages(train, valid, seed, device, trace_decay=.9):
+    """Estimate state value on different training deals than each scored trajectory."""
+    train_size=len(train)
+    rows=train+valid
+    # Roger v2 prefix: turn, two resource summaries, hand and board inventories.
+    states=torch.tensor(np.stack([r[0][0,:75] for r in rows]),device=device)
+    returns=torch.tensor([r[3] for r in train],dtype=torch.float32,device=device)
+    folds=np.array([int.from_bytes(hashlib.sha256(str(r[5]).encode()).digest()[:4],"little")%3 for r in train])
+    if set(folds)!={0,1,2}:
+        raise ValueError("Need three independent deal folds to estimate state value")
+    values=np.zeros(len(rows))
+    for fold in range(3):
+        torch.manual_seed(seed+fold)
+        critic=nn.Sequential(nn.Linear(75,64),nn.ReLU(),nn.Linear(64,1)).to(device)
+        optimizer=torch.optim.AdamW(critic.parameters(),lr=.001)
+        fit_ids=torch.as_tensor(np.flatnonzero(folds!=fold),device=device)
+        held_ids=np.flatnonzero(folds==fold)
+        for _ in range(4):
+            for ids in fit_ids[torch.randperm(len(fit_ids),device=device)].split(256):
+                loss=nn.functional.binary_cross_entropy_with_logits(critic(states[ids]).flatten(),returns[ids])
+                optimizer.zero_grad(set_to_none=True)
+                loss.backward()
+                optimizer.step()
+        with torch.no_grad():
+            values[held_ids]=critic(states[held_ids]).flatten().sigmoid().cpu().numpy()
+            values[train_size:]+=critic(states[train_size:]).flatten().sigmoid().cpu().numpy()/3
+    by_game={}
+    for i,row in enumerate(rows):
+        by_game.setdefault(row[5],[]).append(i)
+    advantages=np.zeros(len(rows))
+    for indices in by_game.values():
+        next_value=rows[indices[-1]][3]
+        following=0.
+        for i in reversed(indices):
+            following=next_value-values[i]+trace_decay*following
+            advantages[i]=following
+            next_value=values[i]
+    enriched=[(*row[:6],float(a),row[6] if len(row)>6 else None) for row,a in zip(rows,advantages)]
+    brier=np.mean((values[train_size:]-np.array([r[3] for r in valid]))**2)
+    return enriched[:train_size],enriched[train_size:],{"validationBrier":float(brier),"folds":3,"lambda":trace_decay}
 
 
 def ppo_loss(logits, ref_logits, mask, choices, old_logp, advantages, clip, kl_coeff):
@@ -110,12 +160,19 @@ def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer
         mask = torch.arange(max(lengths), device=device)[None, :] >= torch.tensor(lengths, device=device)[:, None]
         choices = torch.tensor([r[1] for r in rows], device=device)
         old = torch.tensor([r[2] for r in rows], device=device)
-        advantages = torch.tensor([r[3] - baseline[r[4]] for r in rows], device=device)
+        advantages = torch.tensor([r[6] if len(r)>7 else r[3] - baseline[r[4]] for r in rows], device=device)
         with torch.no_grad():
             anchor_logits = reference(x).squeeze(-1) / args.temperature
         with torch.set_grad_enabled(optimizer is not None):
             logits = policy(x).squeeze(-1) / args.temperature
             loss, kl, surrogate, error, ratio = ppo_loss(logits, anchor_logits, mask, choices, old, advantages, args.clip, args.kl)
+            prefs=[(i,r[7]) for i,r in enumerate(rows) if len(r)>7 and r[7] is not None]
+            if prefs:
+                ix=[i for i,_ in prefs]
+                win=[v[0] for _,v in prefs]
+                lose=[v[1] for _,v in prefs]
+                pair_loss=nn.functional.softplus(logits[ix,lose]-logits[ix,win])
+                loss=loss+1.5*pair_loss.sum()/len(rows)
             current_error = error.max().item()
             if current_error > .002:
                 raise ValueError(f"Recorded behavior log probability does not match action and model ({current_error:.6f})")
@@ -159,17 +216,22 @@ def main():
         raise ValueError("Dataset was generated by a different behavior policy")
     args.temperature = float(meta["temperature"])
     train, valid, baseline = read_data(args.rollouts, model, meta, args.seed)
+    value_stats=None
+    if meta.get("valueBaseline")=="deal-crossfit-v1":
+        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device)
     policy = network(model, args.device)
     reference = network(model, args.device).requires_grad_(False)
     optimizer = torch.optim.Adam(policy.parameters(), lr=args.lr)
     args.output.mkdir(parents=True, exist_ok=True)
     result = {"algorithm":"on-policy PPO with clipped policy ratios and exact KL anchor", "sourceSha256":meta["modelSha"],
-              "collection":meta, "trainDeals":len({r[-1] for r in train}), "validationDeals":len({r[-1] for r in valid}),
+              "collection":meta, "trainDeals":len({r[5] for r in train}), "validationDeals":len({r[5] for r in valid}),
               "trainDecisions":len(train), "validationDecisions":len(valid), "winBaselineBySeat":baseline,
               "settings":{k:getattr(args,k) for k in ("lr","clip","kl","max_kl","temperature","seed","device","batch_size")},
-              "epochs":[]}
+              "valueBaseline":value_stats, "epochs":[]}
     initial = run_epoch(policy, reference, valid, args, rng, baseline, args.device)
-    best = initial["loss"]
+    # The match benchmark protects the incumbent. Allow a bounded challenger to be
+    # tested even if the noisy, short-horizon validation surrogate declines.
+    best = float("inf") if meta.get("boundedUpdate") else initial["loss"]
     result.update(initial=initial,bestEpoch=0)
     common.atomic_write(args.output/"model.json", lambda tmp: tmp.write_bytes(model_bytes))
     for n in range(1,args.epochs+1):

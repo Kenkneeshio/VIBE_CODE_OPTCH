@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 import torch
+import numpy as np
 
 spec = importlib.util.spec_from_file_location("neural_ppo", Path(__file__).parents[1] / "scripts/neural-ppo.py")
 ppo = importlib.util.module_from_spec(spec)
@@ -10,6 +11,16 @@ spec.loader.exec_module(ppo)
 
 
 class PolicyTests(unittest.TestCase):
+    def test_value_predictions_hold_out_the_entire_scored_game(self):
+        torch.set_num_threads(1)
+        def rows(groups, flipped):
+            return [(np.zeros((2,200),np.float32),0,-.69,int(g%2) ^ int(g==flipped),"p1",str(g))
+                    for g in groups for _ in range(2)]
+        def score(flipped):
+            tr,va,_=ppo.crossfit_advantages(rows(range(18),flipped),rows(range(18,22),None),42,"cpu",1.)
+            return [r[3]-r[6] for r in tr if r[5]=="3"]
+        np.testing.assert_allclose(score(None),score(3),atol=1e-6)
+
     def test_clipping_both_return_signs_and_mask(self):
         # Favorable and unfavorable choices both moved too far. Padded logits must be ignored.
         logits = torch.tensor([[.9, .1], [.1, .9]]).log()

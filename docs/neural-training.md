@@ -72,3 +72,18 @@ The timed runner now bootstraps from local engine demonstrations and runs a mixe
 The hour-run release uses the v2 encoder and a learned terminal-defense adjustment. At inference the local server scores the legal menu with the exported neural weights. The fixed programmed engine remains available separately.
 
 Across the same 48 fresh seat-swapped deals, the original neural model won 10 of 96 and the replacement won 51 of 96. A separate replication of the replacement finished 101–91. The improvement over the original model was statistically clear. Neither individual benchmark establishes superiority over the programmed engine at the 5% significance level. The original checkpoint, full scorecards, per-deal comparison and training provenance are under `data/neural/localopaimodelv0/`. The release checkpoint SHA starts with `77fd3d16579d`.
+
+### Separate one-hour self-play and engine tracks
+
+Run the two commands below from the repository root in separate terminals. Give each run a new output directory and training seed. Using the same benchmark tag makes the two controllers play exactly the same evaluation deals.
+
+```powershell
+& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-track.py runtime/training/self-run --opponent self --seed train-self-01 --benchmark compare-01
+& D:\Programs\Miniconda3\envs\comfyui\python.exe scripts/neural-track.py runtime/training/engine-run --opponent engine --seed train-engine-01 --benchmark compare-01
+```
+
+Both seats use the preloaded Roger list with independently shuffled decks. In self-play, one seat explores by sampling legal actions and the other plays the same frozen neural weights greedily. The exploring seat alternates between first and second. In engine play, the exploring neural seat faces the fixed programmed policy with standard visibility. A track retains the complete trajectories, model hashes, behavior probabilities, outcomes, optimizer metrics and portable checkpoints in its own directory.
+
+The trainer fits a public-position value estimator on separate deals to assign credit to decisions throughout the game. On selected turns, it also branches two legal moves from the same deal and compares their terminal results against the same type of opponent. These branch comparisons are training labels. Live inference uses only the learned network. A bounded PPO update is benchmarked as a challenger; failed updates do not displace the best checkpoint. Development uses 24 paired deals. The final 128 paired deals are evaluated after freezing the selection. The final benchmark can run beyond the training time limit.
+
+`node scripts/neural-verify-rollout.mjs DATA_JSONL SOURCE_MODEL_JSON 12` independently reconstructs 12 evenly spaced recorded games from a pure track. It checks the exact visible input vectors, acting seat, commands, frozen opponent choices and winner. Omit the sample count to verify the whole capture.
