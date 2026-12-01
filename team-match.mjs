@@ -110,8 +110,8 @@ function teamController(saved, games) {
       advance(expected, (g, rev) => g.act(rev, id.slice(prefix.length)));
       return observe();
     },
-    command(expected, cmd) {
-      advance(expected, (g, rev) => g.command(rev, cmd));
+    command(expected, cmd, review=false) {
+      advance(expected, (g, rev) => g.command(rev, cmd,review));
     },
     snapshot: () => ({
       format: "2v2",

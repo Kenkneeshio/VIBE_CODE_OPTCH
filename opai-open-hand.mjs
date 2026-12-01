@@ -17,17 +17,28 @@ export function profileFor(list,catalog){
     const name=catalog[id]?.name;
     if(name){const ids=names.get(name)??[];ids.push(id);names.set(name,ids);}
   }
+  const onPlayCondition=(text,index)=>Array.from(text.slice(0,index).matchAll(/\[(On Play|When Attacking|Activate: Main|On K\.O\.|End of Your Turn|End of Your Opponent's Turn|On Block|Trigger|Counter|Main)\]/gi)).at(-1)?.[1].toLowerCase()==="on play";
   const printedCombos=[];
   for(const [id] of entries){
     const text=catalog[id]?.effect??"";
     for(const match of text.matchAll(/(?:if you have|if your Leader is) \[([^\]]+)\]/gi)){
       const enablers=names.get(match[1]);
-      if(enablers){printedCombos.push({payoff:id,enablers});partners.add(id);for(const e of enablers)if(e!==list.leader)partners.add(e);}
+      if(enablers){printedCombos.push({payoff:id,enablers,onPlay:onPlayCondition(text,match.index),leaderOnly:/if your Leader is/i.test(match[0])});partners.add(id);for(const e of enablers)if(e!==list.leader)partners.add(e);}
     }
   }
   const blockers=new Set(entries.filter(([id])=>/^\[Blocker\]/i.test(catalog[id]?.effect??"")).map(([id])=>id));
   const punishKO=new Set(entries.filter(([id])=>/\[On K\.O\.\]/i.test(catalog[id]?.effect??"")).map(([id])=>id));
-  const profile={leader:list.leader,printedCombos,punishKO,goals:goals.map(g=>({objective:g.objective,partners:g.partners.filter(id=>partners.has(id))})),partners,blockers};
+  const traitCombos=[];
+  for(const [payoff] of entries){
+    // Only unconditional trait membership: cost, power and name qualifiers need their own evaluator.
+    for(const m of (catalog[payoff]?.effect??"").matchAll(/if you have an? \{([^}]+)\} type Character,/gi)){
+      const enablers=entries.filter(([id])=>id!==payoff && catalog[id]?.kind==="CHARACTER" &&
+        String(catalog[id].traits??"").split("/").includes(m[1])).map(([id])=>id);
+      if(enablers.length)traitCombos.push({payoff,enablers,onPlay:onPlayCondition(catalog[payoff].effect,m.index),trait:m[1]});
+    }
+  }
+  const characterIds=new Set(entries.filter(([id])=>catalog[id]?.kind==="CHARACTER").map(([id])=>id));
+  const profile={leader:list.leader,traitCombos,characterIds,printedCombos,punishKO,goals:goals.map(g=>({objective:g.objective,partners:g.partners.filter(id=>partners.has(id))})),partners,blockers};
   if(cache.size>=256)cache.delete(cache.keys().next().value);
   cache.set(key,profile);return profile;
 }

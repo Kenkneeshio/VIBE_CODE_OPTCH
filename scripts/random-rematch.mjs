@@ -57,7 +57,7 @@ const games=schedule.games.map((g,i)=>{
  return {...g,m,file,i,first,v:m.observe(),seen:new Set()};
 });
 function record(g,v,source,command,index,reason,shortTerm,longTerm,goalId){
- atomicLog(g.file,{revision:v.revision,seat:v.activePlayer,source,version:schedule.version,command,index,reason,shortTerm,longTerm,goalId,...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model?{view:v}:{})});
+ atomicLog(g.file,{revision:v.revision,seat:v.activePlayer,source,version:schedule.version,command,index,reason,shortTerm,longTerm,goalId,...(source==="local" && g.m.trace.at(-1)?.strategyChecks?{strategyChecks:g.m.trace.at(-1).strategyChecks}:{}),...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model?{view:v}:{})});
  if(g.v.winner){
   console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.astraSeat?"Astra AI":"OPAI",winner:g.v.winner===g.astraSeat?"Astra AI":"OPAI",turn:g.v.turn}));
  }

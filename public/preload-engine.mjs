@@ -1,3 +1,4 @@
+import {economicalCounter} from "./general-play.mjs";
 import {
   GameService,
   RegistryRulesAgent,
@@ -127,7 +128,10 @@ export function game(
       (obs.legalActions.length === 1
         ? obs.legalActions[0]
         : await agents[obs.activePlayer].chooseAction(obs));
-    return act(obs.revision, choice.actionId);
+    const economical=choice.type==="counter" && obs.activeBattle
+      ? economicalCounter(obs.legalActions.filter(a=>a.type==="counter"),obs.activeBattle.counterShortfall-1,a=>a.counterPower)
+      : undefined;
+    return act(obs.revision,(economical??choice).actionId);
   }
   return { observe: () => obs, act, bot, trace };
 }

@@ -1,0 +1,417 @@
+{
+  "policy": "Opai20261130v6.20",
+  "searchBudget": 0,
+  "profiles": 8073,
+  "duels": [
+    {
+      "list": "Saint Gunko",
+      "leader": "OP18-060",
+      "winner": "p2",
+      "moves": 125
+    },
+    {
+      "list": "Ms. All Sunday",
+      "leader": "OP18-041",
+      "winner": "p1",
+      "moves": 156
+    },
+    {
+      "list": "Yamato",
+      "leader": "OP06-022",
+      "winner": "p1",
+      "moves": 90
+    },
+    {
+      "list": "Monkey D. Luffy",
+      "leader": "ST10-002",
+      "winner": "p2",
+      "moves": 179
+    },
+    {
+      "list": "Gol D. Roger",
+      "leader": "OP13-003",
+      "winner": "p1",
+      "moves": 107
+    },
+    {
+      "list": "Yamato \u00c2\u00b7 Wano revival",
+      "leader": "OP16-079",
+      "winner": "p1",
+      "moves": 100
+    },
+    {
+      "list": "Sanji \u00c2\u00b7 Red Rush",
+      "leader": "PRB01-001",
+      "winner": "p2",
+      "moves": 118
+    },
+    {
+      "list": "Monkey D. Luffy \u00c2\u00b7 Sanji and Roger ramp",
+      "leader": "OP11-040",
+      "winner": "p1",
+      "moves": 102
+    },
+    {
+      "list": "Saint Gunko \u00c2\u00b7 Holy Knights revival",
+      "leader": "OP18-060",
+      "winner": "p2",
+      "moves": 129
+    },
+    {
+      "list": "Spandam \u00c2\u00b7 CP9 Life control",
+      "leader": "OP18-079",
+      "winner": "p1",
+      "moves": 123
+    },
+    {
+      "list": "Franky",
+      "leader": "OP18-021",
+      "winner": "p2",
+      "moves": 205
+    },
+    {
+      "list": "Karoo",
+      "leader": "OP18-001",
+      "winner": "p1",
+      "moves": 114
+    },
+    {
+      "list": "Nefeltari Vivi",
+      "leader": "EB03-001",
+      "winner": "p2",
+      "moves": 151
+    },
+    {
+      "list": "Vegapunk",
+      "leader": "OP07-097",
+      "winner": "p2",
+      "moves": 191
+    },
+    {
+      "list": "Imu",
+      "leader": "OP13-079",
+      "winner": "p2",
+      "moves": 173
+    },
+    {
+      "list": "Sanji \u00c2\u00b7 Straw Hat events",
+      "leader": "OP12-041",
+      "winner": "p2",
+      "moves": 100
+    },
+    {
+      "list": "Yamato \u00c2\u00b7 Double Attack and Big Mom",
+      "leader": "OP06-022",
+      "winner": "p2",
+      "moves": 236
+    },
+    {
+      "list": "Monkey D. Luffy \u00c2\u00b7 Extra-turn Luffy",
+      "leader": "ST10-002",
+      "winner": "p1",
+      "moves": 147
+    },
+    {
+      "list": "Franky \u00c2\u00b7 Water Seven stages",
+      "leader": "OP18-021",
+      "winner": "p2",
+      "moves": 138
+    },
+    {
+      "list": "Spandam",
+      "leader": "OP18-079",
+      "winner": "p1",
+      "moves": 170
+    },
+    {
+      "list": "Nico Robin",
+      "leader": "EB05-010",
+      "winner": "p1",
+      "moves": 156
+    },
+    {
+      "list": "Nami",
+      "leader": "OP11-041",
+      "winner": "p1",
+      "moves": 120
+    },
+    {
+      "list": "Buggy",
+      "leader": "OP09-042",
+      "winner": "p2",
+      "moves": 206
+    },
+    {
+      "list": "Roronoa Zoro",
+      "leader": "OP12-020",
+      "winner": "p2",
+      "moves": 125
+    },
+    {
+      "list": "Roronoa Zoro \u00c2\u00b7 Slash and restand",
+      "leader": "OP12-020",
+      "winner": "p1",
+      "moves": 130
+    },
+    {
+      "list": "Gol D. Roger \u00c2\u00b7 Roger Pirates ramp",
+      "leader": "OP13-003",
+      "winner": "p2",
+      "moves": 161
+    },
+    {
+      "list": "Imu \u00c2\u00b7 Five Elders",
+      "leader": "OP13-079",
+      "winner": "p2",
+      "moves": 116
+    },
+    {
+      "list": "Monkey D. Luffy \u00c2\u00b7 Water Seven restand",
+      "leader": "OP18-022",
+      "winner": "p2",
+      "moves": 121
+    },
+    {
+      "list": "Monkey D. Luffy",
+      "leader": "OP18-022",
+      "winner": "p2",
+      "moves": 89
+    },
+    {
+      "list": "Rocks D. Xebec",
+      "leader": "OP17-039",
+      "winner": "p2",
+      "moves": 89
+    },
+    {
+      "list": "Sanji",
+      "leader": "OP12-041",
+      "winner": "p2",
+      "moves": 158
+    },
+    {
+      "list": "Boa Hancock",
+      "leader": "OP14-041",
+      "winner": "p1",
+      "moves": 116
+    },
+    {
+      "list": "Nefeltari Vivi \u00c2\u00b7 Alabasta Rush",
+      "leader": "EB03-001",
+      "winner": "p2",
+      "moves": 182
+    },
+    {
+      "list": "Roronoa Zoro & Sanji \u00c2\u00b7 Bounce and restand",
+      "leader": "ST12-001",
+      "winner": "p1",
+      "moves": 124
+    },
+    {
+      "list": "Buggy \u00c2\u00b7 Mihawk and Cross Guild",
+      "leader": "OP09-042",
+      "winner": "p1",
+      "moves": 113
+    },
+    {
+      "list": "Karoo \u00c2\u00b7 Alabasta Duck Rush",
+      "leader": "OP18-001",
+      "winner": "p1",
+      "moves": 104
+    },
+    {
+      "list": "Ms. All Sunday \u00c2\u00b7 Baroque Works trades",
+      "leader": "OP18-041",
+      "winner": "p2",
+      "moves": 132
+    }
+  ],
+  "teams": [
+    {
+      "list": "Saint Gunko",
+      "winner": "Team B",
+      "moves": 407
+    },
+    {
+      "list": "Ms. All Sunday",
+      "winner": "Team A",
+      "moves": 323
+    },
+    {
+      "list": "Yamato",
+      "winner": "Team A",
+      "moves": 407
+    },
+    {
+      "list": "Monkey D. Luffy",
+      "winner": "Team A",
+      "moves": 215
+    },
+    {
+      "list": "Gol D. Roger",
+      "winner": "Team A",
+      "moves": 260
+    },
+    {
+      "list": "Yamato \u00c2\u00b7 Wano revival",
+      "winner": "Team B",
+      "moves": 365
+    },
+    {
+      "list": "Sanji \u00c2\u00b7 Red Rush",
+      "winner": "Team B",
+      "moves": 254
+    },
+    {
+      "list": "Monkey D. Luffy \u00c2\u00b7 Sanji and Roger ramp",
+      "winner": "Team B",
+      "moves": 232
+    },
+    {
+      "list": "Saint Gunko \u00c2\u00b7 Holy Knights revival",
+      "winner": "Team A",
+      "moves": 321
+    },
+    {
+      "list": "Spandam \u00c2\u00b7 CP9 Life control",
+      "winner": "Team A",
+      "moves": 513
+    },
+    {
+      "list": "Franky",
+      "winner": "Team A",
+      "moves": 370
+    },
+    {
+      "list": "Karoo",
+      "winner": "Team A",
+      "moves": 238
+    },
+    {
+      "list": "Nefeltari Vivi",
+      "winner": "Team B",
+      "moves": 305
+    },
+    {
+      "list": "Vegapunk",
+      "winner": "Team A",
+      "moves": 282
+    },
+    {
+      "list": "Imu",
+      "winner": "Team B",
+      "moves": 369
+    },
+    {
+      "list": "Sanji \u00c2\u00b7 Straw Hat events",
+      "winner": "Team A",
+      "moves": 318
+    },
+    {
+      "list": "Yamato \u00c2\u00b7 Double Attack and Big Mom",
+      "winner": "Team B",
+      "moves": 268
+    },
+    {
+      "list": "Monkey D. Luffy \u00c2\u00b7 Extra-turn Luffy",
+      "winner": "Team B",
+      "moves": 251
+    },
+    {
+      "list": "Franky \u00c2\u00b7 Water Seven stages",
+      "winner": "Team A",
+      "moves": 304
+    },
+    {
+      "list": "Spandam",
+      "winner": "Team A",
+      "moves": 322
+    },
+    {
+      "list": "Nico Robin",
+      "winner": "Team A",
+      "moves": 420
+    },
+    {
+      "list": "Nami",
+      "winner": "Team B",
+      "moves": 420
+    },
+    {
+      "list": "Buggy",
+      "winner": "Team B",
+      "moves": 426
+    },
+    {
+      "list": "Roronoa Zoro",
+      "winner": "Team A",
+      "moves": 308
+    },
+    {
+      "list": "Roronoa Zoro \u00c2\u00b7 Slash and restand",
+      "winner": "Team A",
+      "moves": 249
+    },
+    {
+      "list": "Gol D. Roger \u00c2\u00b7 Roger Pirates ramp",
+      "winner": "Team B",
+      "moves": 329
+    },
+    {
+      "list": "Imu \u00c2\u00b7 Five Elders",
+      "winner": "Team B",
+      "moves": 312
+    },
+    {
+      "list": "Monkey D. Luffy \u00c2\u00b7 Water Seven restand",
+      "winner": "Team A",
+      "moves": 246
+    },
+    {
+      "list": "Monkey D. Luffy",
+      "winner": "Team A",
+      "moves": 223
+    },
+    {
+      "list": "Rocks D. Xebec",
+      "winner": "Team B",
+      "moves": 337
+    },
+    {
+      "list": "Sanji",
+      "winner": "Team A",
+      "moves": 276
+    },
+    {
+      "list": "Boa Hancock",
+      "winner": "Team B",
+      "moves": 342
+    },
+    {
+      "list": "Nefeltari Vivi \u00c2\u00b7 Alabasta Rush",
+      "winner": "Team A",
+      "moves": 287
+    },
+    {
+      "list": "Roronoa Zoro & Sanji \u00c2\u00b7 Bounce and restand",
+      "winner": "Team A",
+      "moves": 296
+    },
+    {
+      "list": "Buggy \u00c2\u00b7 Mihawk and Cross Guild",
+      "winner": "Team A",
+      "moves": 342
+    },
+    {
+      "list": "Karoo \u00c2\u00b7 Alabasta Duck Rush",
+      "winner": "Team B",
+      "moves": 242
+    },
+    {
+      "list": "Ms. All Sunday \u00c2\u00b7 Baroque Works trades",
+      "winner": "Team B",
+      "moves": 295
+    }
+  ],
+  "totalMoves": 16770
+}

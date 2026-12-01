@@ -79,7 +79,7 @@ async function poll(id){
     const run=await json("/api/developer/runs/"+id);render(run);
     const recent=await json("/api/developer/runs/"+id+"/recent");
     el("recent").replaceChildren(...recent.reverse().map(e=>{const item=document.createElement("li");item.textContent=
-      "Round "+e.round+" · table "+e.table+" · turn "+e.turn+" · "+e.actor+" ("+e.version+") · "+e.summary+(e.reason?" — "+e.reason:"");return item;}));
+      "Round "+e.round+" · table "+e.table+" · turn "+e.turn+" · "+e.actor+" ("+e.version+") · "+e.summary+(e.reason?" — "+e.reason:"")+(e.strategyChecks?.length?" · "+e.strategyChecks.map(c=>c.category+" "+(c.met?"met":"review")).join(", "):"");return item;}));
     if(run.status==="running"){pollTimer=setTimeout(()=>poll(id),900);return;}
   }catch(e){el("status").textContent=e.message;}
   el("start").disabled=false;

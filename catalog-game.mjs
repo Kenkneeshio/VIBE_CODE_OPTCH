@@ -1,3 +1,4 @@
+import {generalDecision,reviewGeneralPlay} from "./public/general-play.mjs";
 import {positionValue,searchChoices,searchBudget} from "./opai-search.mjs";
 import {learningPosition} from "./opai-roger-learning.mjs";
 import {rogerMirrorMove,rogerResourceMove,rogerTempoMove} from "./opai-roger-mirror.mjs";
@@ -518,7 +519,7 @@ export function hydrate(snapshot, preparedDb) {
     }
     return next;
   }
-  function act(rev, cmd) {
+  function act(rev, cmd, review=false) {
     if (rev !== revision) throw Error("Stale revision");
     if (state.status === "FINISHED") throw Error("Match is complete");
     if (!cmd || typeof cmd.type !== "string")
@@ -536,12 +537,14 @@ export function hydrate(snapshot, preparedDb) {
       before = state.turn.number;
     checkPlayerCommand(state,i,cmd);
     const counterEvent=cmd.type==="USE_COUNTER_EVENT" && current().hand.find(c=>c.instanceId===cmd.cardInstanceId)?.cardId;
+    const checks=review?reviewGeneralPlay(observe(),state.turn.battle,cmd,profileFor(openLists?.[i],cards)):[];
     state=resolveCommand(cmd,i);
     trace.push({
       revision: revision++,
       turn: before,
       player: i ? "p2" : "p1",
       action: cmd.type,
+      ...(checks.length?{strategyChecks:checks}:{}),
       ...(counterEvent?{counterEvent}:{}),
       command: structuredClone(cmd),
     });
@@ -612,7 +615,7 @@ export function hydrate(snapshot, preparedDb) {
     const o = observe(),
       a = o.legalActions.find((a) => a.actionId === id);
     if (!a) throw Error("Action not offered");
-    act(rev, a.command);
+    act(rev, a.command,true);
     return observe();
   }
   function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true, difficulty) {
@@ -864,6 +867,15 @@ export function hydrate(snapshot, preparedDb) {
         }
       }
     }
+    let general;
+    if(ranker?.generalEfficiency && choices.length>1 && !state.pendingPrompt){
+      strategyProfiles??=[0,1].map(i=>profileFor(openLists?.[i],cards));
+      general=generalDecision(observe(),state.turn.battle,choices[0][0],strategyProfiles[seat()],strategyProfiles[1-seat()]);
+      if(general && !["verified-draw-win","roger-count-finish","split-counter-pressure","survive-leader-attack"].includes(strategy?.goalId)){
+        const index=choices.findIndex(([cmd])=>JSON.stringify(cmd)===JSON.stringify(general.action.command));
+        if(index>0){choices.unshift(...choices.splice(index,1));strategy=general;}
+      }
+    }
     let reason;
     // A declined optional value changes no resources. Remember every source
     // declined in succession so two copies cannot activate each other forever.
@@ -901,13 +913,14 @@ export function hydrate(snapshot, preparedDb) {
     for (const [cmd] of choices)
       try {
         if (cmd.type === "ACTIVATE_EFFECT" && skipped.has(cmd.cardInstanceId + "/" + cmd.effectId)) continue;
-        act(revision, cmd);
+        act(revision, cmd,explain);
         if(openHand)trace.at(-1).openHand=true;
         if(deckOrder)trace.at(-1).deckOrder=true;
         if(knownLife)trace.at(-1).knownLife=true;
         if(explain){
           const entry=trace.at(-1);
           if(difficulty!==undefined || ranker?.legalMoveSearch)entry.searchDifficulty=budget.level;
+          if(general)entry.generalReview={category:general.goalId,met:JSON.stringify(general.action.command)===JSON.stringify(cmd)};
           if(searchStats)entry.search={level:budget.level,depth:budget.depth,expanded:searchStats.expanded,continued:searchStats.continued,score:searchStats.score,baseline:searchStats.baseline};
           if(strategy?.goalId && JSON.stringify(strategy.action.command)===JSON.stringify(cmd))entry.goalId=strategy.goalId;
           entry.reason=choices.length===1?"Only legal move.":strategy && JSON.stringify(strategy.action.command)===JSON.stringify(cmd)?strategy.goal:"Highest-priority valid move under the current OPAI policy.";

@@ -1,3 +1,4 @@
+import {economicalCounter} from "./general-play.mjs";
 // The server owns this state. Only view() leaves the server.
 function randomInt(max) {
   const limit = 2 ** 32 - (2 ** 32 % max);
@@ -311,7 +312,7 @@ function botAction(g, cards) {
       .sort((a, b) => b.v - a.v);
     const protect = target !== d.leader || d.life.length <= 2 || gap === 0;
     if (protect && gap >= 0 && available.reduce((n, c) => n + c.v, 0) > gap)
-      return { type: "counter", index: available[0].index };
+      return { type: "counter", index: (economicalCounter(available,gap,c=>c.v) ?? available[0]).index };
     return { type: "resolve" };
   }
   const play = p.hand

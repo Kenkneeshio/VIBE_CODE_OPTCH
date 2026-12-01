@@ -46,6 +46,7 @@ export async function runRound(config,round,record,{prepare=prepareCodex,choose=
   }
   const started={},last=new Map();
   let view=match.observe(),moves=0;
+  const strategyTotals={};
   while(!view.winner){
     if(moves>=(team?6000:3000))throw Error("Decision limit reached at round "+round+", revision "+view.revision);
     const table=view.activeTable??1,actor=view.activePlayer,index=labels.indexOf(actor);
@@ -63,11 +64,16 @@ export async function runRound(config,round,record,{prepare=prepareCodex,choose=
     const action=view.legalActions.find(a=>JSON.stringify(a.command)===JSON.stringify(entry.command));
     const observerNote=seats[index].observer && view.legalActions.length>1 ? await observe(observedPosition(view,entry.command,entry.shortTerm)) : undefined;
     const board=state.state.players.map(p=>({life:p.life.length,hand:p.hand.length,characters:p.characters.filter(Boolean).length,deck:p.deck.length}));
+    for(const check of entry.strategyChecks??[]){
+      const totals=strategyTotals[actor]??={};
+      const item=totals[check.category]??={met:0,opportunities:0};
+      item.opportunities++;if(check.met)item.met++;
+    }
     record({round,seed,table,revision:view.revision,turn:view.turn,phase:view.phase,actor,version:seats[index].version,
       deck:seats[index].name,openHand:seats[index].openHand,deckOrder:seats[index].deckOrder,knownLife:seats[index].knownLife,options:view.legalActions.length,summary:action?.summary??entry.action,
-      ...(observerNote?{observerNote}:{}),searchDifficulty:entry.searchDifficulty,search:entry.search,command:entry.command,reason:decision?.reason??entry.reason,shortTerm:decision?.shortTerm??entry.shortTerm,longTerm:decision?.longTerm??entry.longTerm,goal:entry.goalId,board});
+      ...(observerNote?{observerNote}:{}),searchDifficulty:entry.searchDifficulty,search:entry.search,strategyChecks:entry.strategyChecks,command:entry.command,reason:decision?.reason??entry.reason,shortTerm:decision?.shortTerm??entry.shortTerm,longTerm:decision?.longTerm??entry.longTerm,goal:entry.goalId,board});
     last.set(table,{table,first:started[table],turns:state.state.turn.number,board,winner:state.state.winner==null?null:labels[(table-1)*2+state.state.winner]});
     view=next;moves++;
   }
-  return {round,seed,winner:view.winner,moves,tables:[...last.values()].sort((a,b)=>a.table-b.table),score:view.score};
+  return {round,seed,winner:view.winner,moves,strategyTotals,tables:[...last.values()].sort((a,b)=>a.table-b.table),score:view.score};
 }

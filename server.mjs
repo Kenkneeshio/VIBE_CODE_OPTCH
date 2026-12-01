@@ -368,8 +368,8 @@ async function recordAction(tx,id,event) {
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
   const view=match.observe(true);
-  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm,observerNote}) => ({
-    controller,observerNote,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
+  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm,observerNote,strategyChecks}) => ({
+    controller,observerNote,strategyChecks:view.winner?strategyChecks:undefined,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
   }));
   return {...view, log};
@@ -475,7 +475,7 @@ async function catalogMatchApi(req, res, path, a) {
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
         else if (modelAction) m.act(a.revision, modelAction.actionId);
         else if (action === "bot") m.bot(true,undefined,true,a.openHand!==false,a.deckOrder!==false,a.knownLife!==false,a.searchDifficulty);
-        else if (a.command) m.command(a.revision, a.command);
+        else if (a.command) m.command(a.revision, a.command,true);
         else m.act(a.revision, a.actionId);
       }
     } catch (e) {

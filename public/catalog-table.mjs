@@ -108,7 +108,11 @@ function renderLobby() {
     button.textContent="Player #"+(i+1)+": "+leaders[seat]+" · "+(ready.includes(seat)?"Ready":controller(seat).value==="external"?"Waiting for API":computer(seat)?"AI preparing":"Accept ready");
     button.disabled=ready.includes(seat)||controller(seat).value!=="human";
     button.onclick=()=>move("ready",{seat});
-    return button;
+    const profile=obs.lobby.strategies?.[seat];
+    if(!profile)return button;
+    const section=document.createElement("div"),plan=document.createElement("p");
+    plan.textContent=[...profile.strengths,...profile.weaknesses,...profile.goals.slice(0,1),...profile.combos.filter(c=>c.onPlay && !c.leaderOnly).slice(0,2).map(c=>c.enablerName+' enables '+c.payoffName),...profile.counterplay.map(t=>'Against this deck: '+t)].join(" · ");
+    section.append(button,plan);return section;
   }));
   if(aiPaused && seats.some(s=>computer(s)&&!ready.includes(s))) {
     const retry=document.createElement("button"); retry.textContent="Retry AI preparation";
@@ -207,6 +211,7 @@ function render() {
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
     li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":"OPAI","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
+    if(e.strategyChecks?.length)li.append(document.createTextNode(" | "+e.strategyChecks.map(c=>c.category+" "+(c.met?"met":"review")).join(", ")));
     if(e.observerNote)li.append(document.createTextNode(" | Astra note: "+e.observerNote.suggestion+" - "+e.observerNote.note));
     return li;
   });
