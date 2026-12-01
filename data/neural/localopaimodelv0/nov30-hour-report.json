@@ -1,0 +1,7135 @@
+{
+  "trainingExperiment": "nov30-hour",
+  "scope": "premade Roger mirror, standard visibility, seat-swapped deals",
+  "releaseCandidate": "terminal-risk-transfer",
+  "selectionRule": "Highest development wins; ties favor smaller gzip model, then SHA",
+  "promoted": true,
+  "modelSha256": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b",
+  "beforeAndAfter": {
+    "pairs": 48,
+    "beforeWins": 10,
+    "afterWins": 51,
+    "betterDeals": 36,
+    "worseDeals": 1,
+    "tiedDeals": 11,
+    "oneSidedSignP": 2.764863893389702e-10
+  },
+  "oldFinal": {
+    "menuRevision": 4,
+    "seedSet": "nov30-hour-final",
+    "pairScores": {
+      "sweeps": 0,
+      "splits": 10,
+      "losses": 38,
+      "incomplete": 0
+    },
+    "modelSha256": "cafc18a58dc58023a5c553ad114aded931834ae6b22ee2026221338ae131acdf",
+    "candidate": "localopaimodelv0",
+    "baseline": "localopaienginev0",
+    "engineVersion": "Opai20261130v6.20",
+    "pairs": 48,
+    "modelWins": 10,
+    "engineWins": 86,
+    "unfinished": 0,
+    "games": [
+      {
+        "seed": "neural/nov30-hour-final/0",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 95
+      },
+      {
+        "seed": "neural/nov30-hour-final/0",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 82
+      },
+      {
+        "seed": "neural/nov30-hour-final/1",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 88
+      },
+      {
+        "seed": "neural/nov30-hour-final/1",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 94
+      },
+      {
+        "seed": "neural/nov30-hour-final/2",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 66
+      },
+      {
+        "seed": "neural/nov30-hour-final/2",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 66
+      },
+      {
+        "seed": "neural/nov30-hour-final/3",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 71
+      },
+      {
+        "seed": "neural/nov30-hour-final/3",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 74
+      },
+      {
+        "seed": "neural/nov30-hour-final/4",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 70
+      },
+      {
+        "seed": "neural/nov30-hour-final/4",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 68
+      },
+      {
+        "seed": "neural/nov30-hour-final/5",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 88
+      },
+      {
+        "seed": "neural/nov30-hour-final/5",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 92
+      },
+      {
+        "seed": "neural/nov30-hour-final/6",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 72
+      },
+      {
+        "seed": "neural/nov30-hour-final/6",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 85
+      },
+      {
+        "seed": "neural/nov30-hour-final/7",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 130
+      },
+      {
+        "seed": "neural/nov30-hour-final/7",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-hour-final/8",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 95
+      },
+      {
+        "seed": "neural/nov30-hour-final/8",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 106
+      },
+      {
+        "seed": "neural/nov30-hour-final/9",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 75
+      },
+      {
+        "seed": "neural/nov30-hour-final/9",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 72
+      },
+      {
+        "seed": "neural/nov30-hour-final/10",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 70
+      },
+      {
+        "seed": "neural/nov30-hour-final/10",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 59
+      },
+      {
+        "seed": "neural/nov30-hour-final/11",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 90
+      },
+      {
+        "seed": "neural/nov30-hour-final/11",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-hour-final/12",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-hour-final/12",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-hour-final/13",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 101
+      },
+      {
+        "seed": "neural/nov30-hour-final/13",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-hour-final/14",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-hour-final/14",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-hour-final/15",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 75
+      },
+      {
+        "seed": "neural/nov30-hour-final/15",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 83
+      },
+      {
+        "seed": "neural/nov30-hour-final/16",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-hour-final/16",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 82
+      },
+      {
+        "seed": "neural/nov30-hour-final/17",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 95
+      },
+      {
+        "seed": "neural/nov30-hour-final/17",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 103
+      },
+      {
+        "seed": "neural/nov30-hour-final/18",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 76
+      },
+      {
+        "seed": "neural/nov30-hour-final/18",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 60
+      },
+      {
+        "seed": "neural/nov30-hour-final/19",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-hour-final/19",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-hour-final/20",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 103
+      },
+      {
+        "seed": "neural/nov30-hour-final/20",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-hour-final/21",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 98
+      },
+      {
+        "seed": "neural/nov30-hour-final/21",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-hour-final/22",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 84
+      },
+      {
+        "seed": "neural/nov30-hour-final/22",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-hour-final/23",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 59
+      },
+      {
+        "seed": "neural/nov30-hour-final/23",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 79
+      },
+      {
+        "seed": "neural/nov30-hour-final/24",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 78
+      },
+      {
+        "seed": "neural/nov30-hour-final/24",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 75
+      },
+      {
+        "seed": "neural/nov30-hour-final/25",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 88
+      },
+      {
+        "seed": "neural/nov30-hour-final/25",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 80
+      },
+      {
+        "seed": "neural/nov30-hour-final/26",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 101
+      },
+      {
+        "seed": "neural/nov30-hour-final/26",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 105
+      },
+      {
+        "seed": "neural/nov30-hour-final/27",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 73
+      },
+      {
+        "seed": "neural/nov30-hour-final/27",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-hour-final/28",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 83
+      },
+      {
+        "seed": "neural/nov30-hour-final/28",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 71
+      },
+      {
+        "seed": "neural/nov30-hour-final/29",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 57
+      },
+      {
+        "seed": "neural/nov30-hour-final/29",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 56
+      },
+      {
+        "seed": "neural/nov30-hour-final/30",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-hour-final/30",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 82
+      },
+      {
+        "seed": "neural/nov30-hour-final/31",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 67
+      },
+      {
+        "seed": "neural/nov30-hour-final/31",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 53
+      },
+      {
+        "seed": "neural/nov30-hour-final/32",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 79
+      },
+      {
+        "seed": "neural/nov30-hour-final/32",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 58
+      },
+      {
+        "seed": "neural/nov30-hour-final/33",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 104
+      },
+      {
+        "seed": "neural/nov30-hour-final/33",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 94
+      },
+      {
+        "seed": "neural/nov30-hour-final/34",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 68
+      },
+      {
+        "seed": "neural/nov30-hour-final/34",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 83
+      },
+      {
+        "seed": "neural/nov30-hour-final/35",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 70
+      },
+      {
+        "seed": "neural/nov30-hour-final/35",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 83
+      },
+      {
+        "seed": "neural/nov30-hour-final/36",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 70
+      },
+      {
+        "seed": "neural/nov30-hour-final/36",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 93
+      },
+      {
+        "seed": "neural/nov30-hour-final/37",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 82
+      },
+      {
+        "seed": "neural/nov30-hour-final/37",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 75
+      },
+      {
+        "seed": "neural/nov30-hour-final/38",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 86
+      },
+      {
+        "seed": "neural/nov30-hour-final/38",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 117
+      },
+      {
+        "seed": "neural/nov30-hour-final/39",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-hour-final/39",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 108
+      },
+      {
+        "seed": "neural/nov30-hour-final/40",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-hour-final/40",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 94
+      },
+      {
+        "seed": "neural/nov30-hour-final/41",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-hour-final/41",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 90
+      },
+      {
+        "seed": "neural/nov30-hour-final/42",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 83
+      },
+      {
+        "seed": "neural/nov30-hour-final/42",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 57
+      },
+      {
+        "seed": "neural/nov30-hour-final/43",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-hour-final/43",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 95
+      },
+      {
+        "seed": "neural/nov30-hour-final/44",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 98
+      },
+      {
+        "seed": "neural/nov30-hour-final/44",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 82
+      },
+      {
+        "seed": "neural/nov30-hour-final/45",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 96
+      },
+      {
+        "seed": "neural/nov30-hour-final/45",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 78
+      },
+      {
+        "seed": "neural/nov30-hour-final/46",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 73
+      },
+      {
+        "seed": "neural/nov30-hour-final/46",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 65
+      },
+      {
+        "seed": "neural/nov30-hour-final/47",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 64
+      },
+      {
+        "seed": "neural/nov30-hour-final/47",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 86
+      }
+    ]
+  },
+  "newFinal": {
+    "menuRevision": 4,
+    "seedSet": "nov30-hour-final",
+    "pairScores": {
+      "sweeps": 9,
+      "splits": 33,
+      "losses": 6,
+      "incomplete": 0
+    },
+    "modelSha256": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b",
+    "candidate": "localopaimodelv0",
+    "baseline": "localopaienginev0",
+    "engineVersion": "Opai20261130v6.20",
+    "pairs": 48,
+    "modelWins": 51,
+    "engineWins": 45,
+    "unfinished": 0,
+    "games": [
+      {
+        "seed": "neural/nov30-hour-final/0",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 144
+      },
+      {
+        "seed": "neural/nov30-hour-final/0",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 136
+      },
+      {
+        "seed": "neural/nov30-hour-final/1",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 90
+      },
+      {
+        "seed": "neural/nov30-hour-final/1",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 114
+      },
+      {
+        "seed": "neural/nov30-hour-final/2",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-hour-final/2",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-hour-final/3",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 104
+      },
+      {
+        "seed": "neural/nov30-hour-final/3",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 91
+      },
+      {
+        "seed": "neural/nov30-hour-final/4",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 68
+      },
+      {
+        "seed": "neural/nov30-hour-final/4",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 138
+      },
+      {
+        "seed": "neural/nov30-hour-final/5",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 130
+      },
+      {
+        "seed": "neural/nov30-hour-final/5",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-hour-final/6",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 90
+      },
+      {
+        "seed": "neural/nov30-hour-final/6",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 108
+      },
+      {
+        "seed": "neural/nov30-hour-final/7",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 109
+      },
+      {
+        "seed": "neural/nov30-hour-final/7",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 154
+      },
+      {
+        "seed": "neural/nov30-hour-final/8",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-hour-final/8",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 120
+      },
+      {
+        "seed": "neural/nov30-hour-final/9",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 112
+      },
+      {
+        "seed": "neural/nov30-hour-final/9",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-hour-final/10",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 123
+      },
+      {
+        "seed": "neural/nov30-hour-final/10",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 120
+      },
+      {
+        "seed": "neural/nov30-hour-final/11",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 114
+      },
+      {
+        "seed": "neural/nov30-hour-final/11",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 116
+      },
+      {
+        "seed": "neural/nov30-hour-final/12",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 128
+      },
+      {
+        "seed": "neural/nov30-hour-final/12",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 120
+      },
+      {
+        "seed": "neural/nov30-hour-final/13",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 127
+      },
+      {
+        "seed": "neural/nov30-hour-final/13",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 128
+      },
+      {
+        "seed": "neural/nov30-hour-final/14",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 134
+      },
+      {
+        "seed": "neural/nov30-hour-final/14",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-hour-final/15",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 77
+      },
+      {
+        "seed": "neural/nov30-hour-final/15",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 76
+      },
+      {
+        "seed": "neural/nov30-hour-final/16",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 149
+      },
+      {
+        "seed": "neural/nov30-hour-final/16",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 160
+      },
+      {
+        "seed": "neural/nov30-hour-final/17",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 108
+      },
+      {
+        "seed": "neural/nov30-hour-final/17",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-hour-final/18",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 98
+      },
+      {
+        "seed": "neural/nov30-hour-final/18",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-hour-final/19",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-hour-final/19",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 86
+      },
+      {
+        "seed": "neural/nov30-hour-final/20",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 161
+      },
+      {
+        "seed": "neural/nov30-hour-final/20",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 139
+      },
+      {
+        "seed": "neural/nov30-hour-final/21",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-hour-final/21",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 132
+      },
+      {
+        "seed": "neural/nov30-hour-final/22",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 135
+      },
+      {
+        "seed": "neural/nov30-hour-final/22",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-hour-final/23",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 94
+      },
+      {
+        "seed": "neural/nov30-hour-final/23",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-hour-final/24",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 125
+      },
+      {
+        "seed": "neural/nov30-hour-final/24",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 92
+      },
+      {
+        "seed": "neural/nov30-hour-final/25",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 116
+      },
+      {
+        "seed": "neural/nov30-hour-final/25",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 147
+      },
+      {
+        "seed": "neural/nov30-hour-final/26",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 128
+      },
+      {
+        "seed": "neural/nov30-hour-final/26",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-hour-final/27",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 126
+      },
+      {
+        "seed": "neural/nov30-hour-final/27",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 134
+      },
+      {
+        "seed": "neural/nov30-hour-final/28",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 99
+      },
+      {
+        "seed": "neural/nov30-hour-final/28",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 90
+      },
+      {
+        "seed": "neural/nov30-hour-final/29",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 77
+      },
+      {
+        "seed": "neural/nov30-hour-final/29",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 103
+      },
+      {
+        "seed": "neural/nov30-hour-final/30",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 118
+      },
+      {
+        "seed": "neural/nov30-hour-final/30",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 118
+      },
+      {
+        "seed": "neural/nov30-hour-final/31",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 91
+      },
+      {
+        "seed": "neural/nov30-hour-final/31",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 105
+      },
+      {
+        "seed": "neural/nov30-hour-final/32",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 77
+      },
+      {
+        "seed": "neural/nov30-hour-final/32",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 82
+      },
+      {
+        "seed": "neural/nov30-hour-final/33",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 110
+      },
+      {
+        "seed": "neural/nov30-hour-final/33",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 143
+      },
+      {
+        "seed": "neural/nov30-hour-final/34",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 97
+      },
+      {
+        "seed": "neural/nov30-hour-final/34",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 117
+      },
+      {
+        "seed": "neural/nov30-hour-final/35",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 97
+      },
+      {
+        "seed": "neural/nov30-hour-final/35",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 132
+      },
+      {
+        "seed": "neural/nov30-hour-final/36",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-hour-final/36",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 103
+      },
+      {
+        "seed": "neural/nov30-hour-final/37",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 116
+      },
+      {
+        "seed": "neural/nov30-hour-final/37",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 131
+      },
+      {
+        "seed": "neural/nov30-hour-final/38",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 55
+      },
+      {
+        "seed": "neural/nov30-hour-final/38",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 135
+      },
+      {
+        "seed": "neural/nov30-hour-final/39",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 140
+      },
+      {
+        "seed": "neural/nov30-hour-final/39",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 147
+      },
+      {
+        "seed": "neural/nov30-hour-final/40",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 113
+      },
+      {
+        "seed": "neural/nov30-hour-final/40",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-hour-final/41",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 144
+      },
+      {
+        "seed": "neural/nov30-hour-final/41",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 126
+      },
+      {
+        "seed": "neural/nov30-hour-final/42",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 87
+      },
+      {
+        "seed": "neural/nov30-hour-final/42",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 94
+      },
+      {
+        "seed": "neural/nov30-hour-final/43",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-hour-final/43",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-hour-final/44",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 130
+      },
+      {
+        "seed": "neural/nov30-hour-final/44",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 136
+      },
+      {
+        "seed": "neural/nov30-hour-final/45",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 147
+      },
+      {
+        "seed": "neural/nov30-hour-final/45",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 132
+      },
+      {
+        "seed": "neural/nov30-hour-final/46",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-hour-final/46",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 107
+      },
+      {
+        "seed": "neural/nov30-hour-final/47",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 91
+      },
+      {
+        "seed": "neural/nov30-hour-final/47",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 95
+      }
+    ],
+    "pairedOneSidedP": 0.303619384765625
+  },
+  "development": {
+    "aggregate/round-003": {
+      "modelSha256": "870adc3853db9d872b5d799298a28071f15d5fe202541903a4f31a55d87bfe83",
+      "modelWins": 11,
+      "engineWins": 21,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 9,
+        "losses": 6,
+        "incomplete": 0
+      }
+    },
+    "aggregate/round-006": {
+      "modelSha256": "f1b65681df863a1f7008f11eda406907ed0e79933c0ca161900735fe5f6ed607",
+      "modelWins": 16,
+      "engineWins": 16,
+      "pairScores": {
+        "sweeps": 3,
+        "splits": 10,
+        "losses": 3,
+        "incomplete": 0
+      }
+    },
+    "aggregate/round-009": {
+      "modelSha256": "1992741217d26c6e6d15cd4202f23e409a9989ed595b0215e9777148129e8648",
+      "modelWins": 13,
+      "engineWins": 19,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 11,
+        "losses": 4,
+        "incomplete": 0
+      }
+    },
+    "bootstrap": {
+      "modelSha256": "305cb20c9b70204063b95521d229f0c6496485f7ca2e921dd65070eac34b0647",
+      "modelWins": 8,
+      "engineWins": 24,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 6,
+        "losses": 9,
+        "incomplete": 0
+      }
+    },
+    "demos-large": {
+      "modelSha256": "e89a9f6a02b946e1b9c71738d9644393171ab5da54b63625dd6b3b74e2043947",
+      "modelWins": 14,
+      "engineWins": 18,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 12,
+        "losses": 3,
+        "incomplete": 0
+      }
+    },
+    "distilled": {
+      "modelSha256": "e4e3a04c318b6390a498d37edd2f5782a8a73be280baccb50fd9ce2c4b9ac051",
+      "modelWins": 18,
+      "engineWins": 14,
+      "pairScores": {
+        "sweeps": 4,
+        "splits": 10,
+        "losses": 2,
+        "incomplete": 0
+      }
+    },
+    "distilled-league": {
+      "modelSha256": "e4e3a04c318b6390a498d37edd2f5782a8a73be280baccb50fd9ce2c4b9ac051",
+      "modelWins": 18,
+      "engineWins": 14,
+      "pairScores": {
+        "sweeps": 4,
+        "splits": 10,
+        "losses": 2,
+        "incomplete": 0
+      }
+    },
+    "ensemble": {
+      "modelSha256": "cfd937d602ea02a023c13772b2a12e86d9e05907043069f8813d3b7772b0307c",
+      "modelWins": 17,
+      "engineWins": 15,
+      "pairScores": {
+        "sweeps": 3,
+        "splits": 11,
+        "losses": 2,
+        "incomplete": 0
+      }
+    },
+    "league": {
+      "modelSha256": "9f4575f94631770ad48a6c4e0f65fd087af7c67a46931bda56a91f7aa5f73b11",
+      "modelWins": 13,
+      "engineWins": 19,
+      "pairScores": {
+        "sweeps": 4,
+        "splits": 5,
+        "losses": 7,
+        "incomplete": 0
+      }
+    },
+    "league-2": {
+      "modelSha256": "9f4575f94631770ad48a6c4e0f65fd087af7c67a46931bda56a91f7aa5f73b11",
+      "modelWins": 13,
+      "engineWins": 19,
+      "pairScores": {
+        "sweeps": 4,
+        "splits": 5,
+        "losses": 7,
+        "incomplete": 0
+      }
+    },
+    "league-3": {
+      "modelSha256": "9f4575f94631770ad48a6c4e0f65fd087af7c67a46931bda56a91f7aa5f73b11",
+      "modelWins": 13,
+      "engineWins": 19,
+      "pairScores": {
+        "sweeps": 4,
+        "splits": 5,
+        "losses": 7,
+        "incomplete": 0
+      }
+    },
+    "live/original": {
+      "modelSha256": "cafc18a58dc58023a5c553ad114aded931834ae6b22ee2026221338ae131acdf",
+      "modelWins": 3,
+      "engineWins": 29,
+      "pairScores": {
+        "sweeps": 0,
+        "splits": 3,
+        "losses": 13,
+        "incomplete": 0
+      }
+    },
+    "live/round-001": {
+      "modelSha256": "c1d3347be3a922f54bfc0d235224f114003d3c4e4d88db2b43c1d0980934a4df",
+      "modelWins": 11,
+      "engineWins": 21,
+      "pairScores": {
+        "sweeps": 0,
+        "splits": 11,
+        "losses": 5,
+        "incomplete": 0
+      }
+    },
+    "live/round-002": {
+      "modelSha256": "44c8b609f0a18d1ce328b589313c25bcff9c8abd1d62030d95d08b9a9d479c99",
+      "modelWins": 12,
+      "engineWins": 20,
+      "pairScores": {
+        "sweeps": 2,
+        "splits": 8,
+        "losses": 6,
+        "incomplete": 0
+      }
+    },
+    "live/round-003": {
+      "modelSha256": "17557ac443cd3b76e44f582ed5b0009492a9df93786b9503ee2f2177c1eaf241",
+      "modelWins": 9,
+      "engineWins": 23,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 7,
+        "losses": 8,
+        "incomplete": 0
+      }
+    },
+    "live/round-004": {
+      "modelSha256": "f05e0b1885ad7eecad63d26dac0a5000abc84f8009bdc6f03c6a08e6499f924d",
+      "modelWins": 9,
+      "engineWins": 23,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 7,
+        "losses": 8,
+        "incomplete": 0
+      }
+    },
+    "live/round-005": {
+      "modelSha256": "473d392cc050de51c9822256c5ee9f9786e8233a8645911631843dc47432dc57",
+      "modelWins": 10,
+      "engineWins": 22,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 8,
+        "losses": 7,
+        "incomplete": 0
+      }
+    },
+    "live/round-006": {
+      "modelSha256": "fc3cda62a3adcddcb02f737aabb208edd3f599e8739f7db17dc5a549f4046c64",
+      "modelWins": 10,
+      "engineWins": 22,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 8,
+        "losses": 7,
+        "incomplete": 0
+      }
+    },
+    "live/round-007": {
+      "modelSha256": "586916c429f47eacff577efdf10cf64b7854902bbad025943ffc5c3cba366304",
+      "modelWins": 9,
+      "engineWins": 23,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 7,
+        "losses": 8,
+        "incomplete": 0
+      }
+    },
+    "live/round-008": {
+      "modelSha256": "a2b6dd4b3bc5eab131e07d8967c4b72b03f8fd9da364b5477520f71cfd46798f",
+      "modelWins": 14,
+      "engineWins": 18,
+      "pairScores": {
+        "sweeps": 3,
+        "splits": 8,
+        "losses": 5,
+        "incomplete": 0
+      }
+    },
+    "live/round-009": {
+      "modelSha256": "bcd67e89cb2a648130821faed3527f5802a2c80efb9f1008b574d239c38dd168",
+      "modelWins": 13,
+      "engineWins": 19,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 11,
+        "losses": 4,
+        "incomplete": 0
+      }
+    },
+    "live/round-010": {
+      "modelSha256": "fa89d831e2314fe38c3598ce752f5f07aeb5072162f77640862e21d166efb2c9",
+      "modelWins": 17,
+      "engineWins": 15,
+      "pairScores": {
+        "sweeps": 4,
+        "splits": 9,
+        "losses": 3,
+        "incomplete": 0
+      }
+    },
+    "pool-refinement": {
+      "modelSha256": "f1b65681df863a1f7008f11eda406907ed0e79933c0ca161900735fe5f6ed607",
+      "modelWins": 16,
+      "engineWins": 16,
+      "pairScores": {
+        "sweeps": 3,
+        "splits": 10,
+        "losses": 3,
+        "incomplete": 0
+      }
+    },
+    "preferences/round-2": {
+      "modelSha256": "74cdaaec4c44ad9968a67559a59cd6f2e8ea6cb6bc4aab2d21dc05b4ad37832b",
+      "modelWins": 10,
+      "engineWins": 22,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 8,
+        "losses": 7,
+        "incomplete": 0
+      }
+    },
+    "preferences/round-6": {
+      "modelSha256": "0ee1169600f16cf38b378277df872c89ba9e6b023d5a24b10303cbcbcb4cea55",
+      "modelWins": 12,
+      "engineWins": 20,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 10,
+        "losses": 5,
+        "incomplete": 0
+      }
+    },
+    "rl": {
+      "modelSha256": "8ea25771c1c738f6ce69e39205ddb4f65868feff410521e61b84831a8ef3caec",
+      "modelWins": 8,
+      "engineWins": 24,
+      "pairScores": {
+        "sweeps": 1,
+        "splits": 6,
+        "losses": 9,
+        "incomplete": 0
+      }
+    },
+    "terminal-risk": {
+      "modelSha256": "4d511ab70d7026e57bf1d28041b6420e82819274fe86a64fc8c951db526e5b2f",
+      "modelWins": 14,
+      "engineWins": 18,
+      "pairScores": {
+        "sweeps": 2,
+        "splits": 10,
+        "losses": 4,
+        "incomplete": 0
+      }
+    },
+    "terminal-risk-transfer": {
+      "modelSha256": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b",
+      "modelWins": 18,
+      "engineWins": 14,
+      "pairScores": {
+        "sweeps": 5,
+        "splits": 8,
+        "losses": 3,
+        "incomplete": 0
+      }
+    }
+  },
+  "confirmation": {
+    "distilled": {
+      "menuRevision": 4,
+      "seedSet": "nov30-challenge-e4e3a04c318b",
+      "pairScores": {
+        "sweeps": 5,
+        "splits": 33,
+        "losses": 10,
+        "incomplete": 0
+      },
+      "modelSha256": "e4e3a04c318b6390a498d37edd2f5782a8a73be280baccb50fd9ce2c4b9ac051",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 48,
+      "modelWins": 43,
+      "engineWins": 53,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 102
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 103
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 154
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 143
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 95
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/10",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/10",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/11",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 168
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/11",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 136
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/12",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/12",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/13",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 78
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/13",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 87
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/14",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/14",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 148
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/15",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/15",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 155
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/16",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 100
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/16",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/17",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/17",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/18",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/18",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/19",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/19",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/20",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/20",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 98
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/21",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 140
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/21",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/22",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 140
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/22",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/23",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/23",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/24",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 153
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/24",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 174
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/25",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 163
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/25",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 157
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/26",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 134
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/26",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/27",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/27",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/28",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/28",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 142
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/29",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/29",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/30",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 81
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/30",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 91
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/31",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 122
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/31",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/32",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 137
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/32",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/33",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/33",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/34",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/34",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/35",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 156
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/35",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 155
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/36",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/36",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 133
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/37",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 79
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/37",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 78
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/38",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/38",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/39",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 171
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/39",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 158
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/40",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 80
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/40",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 84
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/41",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/41",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/42",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 156
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/42",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/43",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/43",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/44",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/44",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/45",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/45",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/46",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/46",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/47",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 94
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/47",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 88
+        }
+      ]
+    },
+    "distilled-league": {
+      "menuRevision": 4,
+      "seedSet": "nov30-challenge-e4e3a04c318b",
+      "pairScores": {
+        "sweeps": 5,
+        "splits": 33,
+        "losses": 10,
+        "incomplete": 0
+      },
+      "modelSha256": "e4e3a04c318b6390a498d37edd2f5782a8a73be280baccb50fd9ce2c4b9ac051",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 48,
+      "modelWins": 43,
+      "engineWins": 53,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 102
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 103
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 154
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 143
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 95
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/10",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/10",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/11",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 168
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/11",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 136
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/12",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/12",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/13",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 78
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/13",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 87
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/14",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/14",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 148
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/15",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/15",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 155
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/16",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 100
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/16",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/17",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/17",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/18",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/18",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/19",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/19",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/20",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/20",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 98
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/21",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 140
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/21",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/22",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 140
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/22",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/23",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/23",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/24",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 153
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/24",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 174
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/25",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 163
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/25",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 157
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/26",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 134
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/26",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/27",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/27",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/28",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/28",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 142
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/29",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/29",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/30",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 81
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/30",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 91
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/31",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 122
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/31",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/32",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 137
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/32",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/33",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/33",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/34",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/34",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/35",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 156
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/35",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 155
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/36",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/36",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 133
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/37",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 79
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/37",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 78
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/38",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/38",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/39",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 171
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/39",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 158
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/40",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 80
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/40",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 84
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/41",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/41",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/42",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 156
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/42",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/43",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/43",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/44",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/44",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/45",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/45",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/46",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/46",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/47",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 94
+        },
+        {
+          "seed": "neural/nov30-challenge-e4e3a04c318b/47",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 88
+        }
+      ]
+    },
+    "ensemble": {
+      "menuRevision": 4,
+      "seedSet": "nov30-challenge-cfd937d602ea",
+      "pairScores": {
+        "sweeps": 10,
+        "splits": 28,
+        "losses": 10,
+        "incomplete": 0
+      },
+      "modelSha256": "cfd937d602ea02a023c13772b2a12e86d9e05907043069f8813d3b7772b0307c",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 48,
+      "modelWins": 48,
+      "engineWins": 48,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 129
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 152
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 108
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 109
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 155
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 119
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 133
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/10",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 168
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/10",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 160
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/11",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 133
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/11",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 157
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/12",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/12",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/13",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 125
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/13",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 109
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/14",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/14",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/15",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 148
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/15",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 122
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/16",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 127
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/16",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 142
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/17",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 140
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/17",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 150
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/18",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/18",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/19",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/19",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/20",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/20",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/21",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/21",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/22",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 90
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/22",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 92
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/23",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 122
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/23",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/24",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 98
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/24",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 100
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/25",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/25",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/26",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 156
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/26",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 176
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/27",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/27",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/28",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/28",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 149
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/29",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/29",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 102
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/30",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/30",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 127
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/31",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 160
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/31",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/32",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 119
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/32",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 155
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/33",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/33",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/34",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 108
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/34",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 82
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/35",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/35",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/36",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/36",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 142
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/37",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/37",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/38",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/38",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/39",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/39",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 78
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/40",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/40",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/41",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/41",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/42",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/42",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 125
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/43",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 102
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/43",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 101
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/44",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 88
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/44",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 92
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/45",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/45",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 148
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/46",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 90
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/46",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 90
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/47",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 92
+        },
+        {
+          "seed": "neural/nov30-challenge-cfd937d602ea/47",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 87
+        }
+      ]
+    },
+    "terminal-risk-transfer": {
+      "menuRevision": 4,
+      "seedSet": "nov30-challenge-77fd3d16579d",
+      "pairScores": {
+        "sweeps": 11,
+        "splits": 26,
+        "losses": 11,
+        "incomplete": 0
+      },
+      "modelSha256": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 48,
+      "modelWins": 48,
+      "engineWins": 48,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 125
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 148
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 148
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 99
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 91
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 98
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 103
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 114
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 146
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 152
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 129
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 96
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/10",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 113
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/10",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/11",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 92
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/11",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 87
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/12",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 108
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/12",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 73
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/13",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/13",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/14",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 127
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/14",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 109
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/15",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/15",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 144
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/16",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/16",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 122
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/17",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/17",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/18",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 97
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/18",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/19",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/19",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 99
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/20",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/20",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/21",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/21",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/22",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/22",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/23",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 95
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/23",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 129
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/24",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 125
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/24",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 134
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/25",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 154
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/25",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 136
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/26",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/26",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 143
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/27",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/27",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/28",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/28",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/29",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 149
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/29",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/30",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/30",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 90
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/31",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/31",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/32",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 147
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/32",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/33",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/33",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/34",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/34",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/35",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 134
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/35",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 103
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/36",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 103
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/36",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/37",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/37",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 109
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/38",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 108
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/38",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/39",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/39",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 134
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/40",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 135
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/40",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 143
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/41",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 144
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/41",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 169
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/42",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 85
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/42",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 83
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/43",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/43",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/44",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 162
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/44",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/45",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 99
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/45",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 94
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/46",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/46",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/47",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 140
+        },
+        {
+          "seed": "neural/nov30-challenge-77fd3d16579d/47",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 121
+        }
+      ]
+    }
+  },
+  "timedRun": {
+    "tag": "nov30-hour",
+    "started": 1796087083.4637406,
+    "engineSha256": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+    "rounds": [
+      {
+        "round": 1,
+        "folder": ".cache\\neural-hour-v1\\live\\round-001",
+        "developmentWins": 11,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/1",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "studentSha": "cafc18a58dc58023a5c553ad114aded931834ae6b22ee2026221338ae131acdf",
+          "studentEncoder": "roger-public-v1",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 12222,
+          "decisions": 4812,
+          "disagreements": 1494,
+          "branches": 229,
+          "branchOverrides": 9,
+          "studentWins": 16
+        },
+        "bestEpoch": 7
+      },
+      {
+        "round": 2,
+        "folder": ".cache\\neural-hour-v1\\live\\round-002",
+        "developmentWins": 12,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/2",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "a0c7f44e71baefb34d399bcb150464e2ce840b2eca1c4f18a61498395d8f1f91",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "c1d3347be3a922f54bfc0d235224f114003d3c4e4d88db2b43c1d0980934a4df",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 16564,
+          "decisions": 6804,
+          "disagreements": 1675,
+          "branches": 260,
+          "branchOverrides": 15,
+          "studentWins": 60,
+          "dataSha256": "3b6967a0c2ec8eda0fc1b0f364607a81cafffe642acad1ddb4d20355d4bd415a",
+          "ledgerSha256": "344f996d9ef12b088117c8dc2d51abb94038b3f6f54d90af4adbadfb6cb63b70",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "actions": 16564,
+            "decisions": 6804,
+            "studentWins": 60,
+            "disagreements": 1675,
+            "branches": 260,
+            "branchOverrides": 15
+          }
+        },
+        "bestEpoch": 3
+      },
+      {
+        "round": 3,
+        "folder": ".cache\\neural-hour-v1\\live\\round-003",
+        "developmentWins": 9,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/3",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "ce1a4e35a855519241ece5964b26bde77da2a5ba3ad924d7c7cf60e07f4d388f",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "44c8b609f0a18d1ce328b589313c25bcff9c8abd1d62030d95d08b9a9d479c99",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 17167,
+          "decisions": 7067,
+          "disagreements": 1609,
+          "branches": 271,
+          "branchOverrides": 15,
+          "studentWins": 57,
+          "verifiedRescues": 28,
+          "dataSha256": "78b1bd39e9f7caf4e6bc92ecb95856af4d4217f006a317035693416ca9cca543",
+          "ledgerSha256": "9473513130edb709c8bf79fc8365a823ea40d2e0747b6aeec7084239c1760a6b",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 0,
+            "independentDeals": 144,
+            "actions": 17167,
+            "decisions": 7067,
+            "studentWins": 57,
+            "disagreements": 1609,
+            "branches": 271,
+            "branchOverrides": 15
+          }
+        },
+        "bestEpoch": 5
+      },
+      {
+        "round": 4,
+        "folder": ".cache\\neural-hour-v1\\live\\round-004",
+        "developmentWins": 9,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/4",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "2063369ea8ffe1f386d851d76e785a7bfcb41223dea751c86a7e7f70f75217ef",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "17557ac443cd3b76e44f582ed5b0009492a9df93786b9503ee2f2177c1eaf241",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 17177,
+          "decisions": 7083,
+          "disagreements": 1529,
+          "branches": 253,
+          "branchOverrides": 15,
+          "studentWins": 53,
+          "verifiedRescues": 43,
+          "dataSha256": "b4701fea660972bb22f4571d51bdd710753c10ddcc8436b87501a2ba6bb3fd0d",
+          "ledgerSha256": "a61270bc2635dc24625ac9f10ce28cb179efb61353bd612e79724cb18e943897",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 17177,
+            "decisions": 7083,
+            "studentWins": 53,
+            "disagreements": 1529,
+            "branches": 253,
+            "branchOverrides": 15
+          }
+        },
+        "bestEpoch": 2
+      },
+      {
+        "round": 5,
+        "folder": ".cache\\neural-hour-v1\\live\\round-005",
+        "developmentWins": 10,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/5",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "e0b979119814c9f80541501b7aec44d643ef0aa99ee4231307270f5a6386bfe9",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "f05e0b1885ad7eecad63d26dac0a5000abc84f8009bdc6f03c6a08e6499f924d",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 16317,
+          "decisions": 6606,
+          "disagreements": 1478,
+          "branches": 252,
+          "branchOverrides": 13,
+          "studentWins": 49,
+          "verifiedRescues": 38,
+          "dataSha256": "c47b8ff0076dc2910082742d1da80ac1e672b9bd7eca98e678548dd30a01fc22",
+          "ledgerSha256": "f415736e794fa204a91563cfe685ec1c37cc9f790b44f40a78c9146c3fbb34c1",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 16317,
+            "decisions": 6606,
+            "studentWins": 49,
+            "disagreements": 1478,
+            "branches": 252,
+            "branchOverrides": 13
+          }
+        },
+        "bestEpoch": 3
+      },
+      {
+        "round": 6,
+        "folder": ".cache\\neural-hour-v1\\live\\round-006",
+        "developmentWins": 10,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/6",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "2e1911f8fafc8341a9ebece90ceef18e8923d472f148326afb6dffcd9fb9dc3c",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "473d392cc050de51c9822256c5ee9f9786e8233a8645911631843dc47432dc57",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 17006,
+          "decisions": 7012,
+          "disagreements": 1560,
+          "branches": 260,
+          "branchOverrides": 9,
+          "studentWins": 60,
+          "verifiedRescues": 25,
+          "dataSha256": "5c522fc4376b2a2e83cba0c5a04989ce6f9e354a793fe5215b093802cdab811c",
+          "ledgerSha256": "41f1172eccdf6708d09038a677255e7b2b2f159b8492a11c226792a55f78fc27",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 17006,
+            "decisions": 7012,
+            "studentWins": 60,
+            "disagreements": 1560,
+            "branches": 260,
+            "branchOverrides": 9
+          }
+        },
+        "bestEpoch": 3
+      },
+      {
+        "round": 7,
+        "folder": ".cache\\neural-hour-v1\\live\\round-007",
+        "developmentWins": 9,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/7",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "2e1911f8fafc8341a9ebece90ceef18e8923d472f148326afb6dffcd9fb9dc3c",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "fc3cda62a3adcddcb02f737aabb208edd3f599e8739f7db17dc5a549f4046c64",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 16342,
+          "decisions": 6607,
+          "disagreements": 1493,
+          "branches": 253,
+          "branchOverrides": 17,
+          "studentWins": 69,
+          "verifiedRescues": 43,
+          "dataSha256": "3d619135ff59063be55817392d65566b54d79cc398896f3525685361ba17d2a7",
+          "ledgerSha256": "b6de301c079a2defed00f9cf9bf2416d46c30bb3a31ee383df132067425c2a48",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 16342,
+            "decisions": 6607,
+            "studentWins": 69,
+            "disagreements": 1493,
+            "branches": 253,
+            "branchOverrides": 17
+          }
+        },
+        "bestEpoch": 3
+      },
+      {
+        "round": 8,
+        "folder": ".cache\\neural-hour-v1\\live\\round-008",
+        "developmentWins": 14,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/8",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "2e1911f8fafc8341a9ebece90ceef18e8923d472f148326afb6dffcd9fb9dc3c",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "586916c429f47eacff577efdf10cf64b7854902bbad025943ffc5c3cba366304",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 15951,
+          "decisions": 6438,
+          "disagreements": 1432,
+          "branches": 239,
+          "branchOverrides": 15,
+          "studentWins": 51,
+          "verifiedRescues": 57,
+          "dataSha256": "60670b1b969f4f8a4c3ce8145e98bcbed2ded69122213f4289d1951332e34964",
+          "ledgerSha256": "59522334fbf4530bd5bb830544f3a91327ee7bb3e93afd85e002c607269f2716",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 15951,
+            "decisions": 6438,
+            "studentWins": 51,
+            "disagreements": 1432,
+            "branches": 239,
+            "branchOverrides": 15
+          }
+        },
+        "bestEpoch": 5
+      },
+      {
+        "round": 9,
+        "folder": ".cache\\neural-hour-v1\\live\\round-009",
+        "developmentWins": 13,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/9",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "b9a6a70da66e4f68f364ed9ae961e44f85daa398",
+            "sourceInputsSha256": "59701191c22d1a11cf33b19d3f09aace32255da2822526cafb0f11fbbb25f752",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "a2b6dd4b3bc5eab131e07d8967c4b72b03f8fd9da364b5477520f71cfd46798f",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 17182,
+          "decisions": 7148,
+          "disagreements": 1635,
+          "branches": 261,
+          "branchOverrides": 18,
+          "studentWins": 51,
+          "verifiedRescues": 26,
+          "dataSha256": "2864849c334e0d74da7ee06af64365a20d9ee0196cdd8c70501b3a14e4609349",
+          "ledgerSha256": "caa4a4db11dd5d78cf129779d9f66a4070dce4513c29635cdce9db3b54a2bb99",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 17182,
+            "decisions": 7148,
+            "studentWins": 51,
+            "disagreements": 1635,
+            "branches": 261,
+            "branchOverrides": 18
+          }
+        },
+        "bestEpoch": 9
+      },
+      {
+        "round": 10,
+        "folder": ".cache\\neural-hour-v1\\live\\round-010",
+        "developmentWins": 17,
+        "games": 144,
+        "metadata": {
+          "encoderVersion": "roger-public-v2",
+          "seed": "nov30-hour/train/10",
+          "games": 144,
+          "workers": 4,
+          "source": "dagger",
+          "identicalOrder": "alternating-seat-pairs-v1",
+          "provenance": {
+            "commit": "06ea52871d43f35a5eb6267949d2b51be3c70a58",
+            "sourceInputsSha256": "59701191c22d1a11cf33b19d3f09aace32255da2822526cafb0f11fbbb25f752",
+            "rulesMenuSha256": "bbaf56fd9c3e6688dd58683c70866de0e234fc070a81d4aa1103bb79a4cf34e4",
+            "bundle": "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs"
+          },
+          "studentSha": "bcd67e89cb2a648130821faed3527f5802a2c80efb9f1008b574d239c38dd168",
+          "studentEncoder": "roger-public-v2",
+          "teacherSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+          "engineVersion": "Opai20261130v6.20",
+          "deckTextSha256": "2a5da90f81964be37374d0bcb9186f1a3e7599a3e39fc78e1097c49082f6f5d5",
+          "catalogSha256": "0cbd7231b6a38325a494af9bec3f1abff77d7bc78edd00b4d7a47e1124e3d8ef",
+          "maxBranches": 2,
+          "visibility": "standard",
+          "labels": "chosen=branch-preferred or teacher; teacherChosen=teacher; played=student; outcome=actual student's terminal result",
+          "dimension": 200,
+          "menuRevision": 4,
+          "moves": 16773,
+          "decisions": 6850,
+          "disagreements": 1531,
+          "branches": 263,
+          "branchOverrides": 11,
+          "studentWins": 61,
+          "verifiedRescues": 34,
+          "dataSha256": "5a56e8a3c08728a577f95314b68295636551c86429e050e9020a87843a61cb65",
+          "ledgerSha256": "bdb92956efa6795d7049eb3cb0435b76cb0ec28c34e3417a629d2661b4a2d2c9",
+          "replayVerification": {
+            "verified": true,
+            "games": 144,
+            "matchedDeals": 72,
+            "independentDeals": 72,
+            "actions": 16773,
+            "decisions": 6850,
+            "studentWins": 61,
+            "disagreements": 1531,
+            "branches": 263,
+            "branchOverrides": 11
+          }
+        },
+        "bestEpoch": 3,
+        "confirmationP": 0.11328125
+      }
+    ],
+    "status": "budget_complete",
+    "originalDevelopmentWins": 3,
+    "best": ".cache\\neural-hour-v1\\live\\round-010",
+    "interruptedStage": ".cache\\neural-hour-v1\\live\\round-011",
+    "final": {
+      "menuRevision": 4,
+      "seedSet": "nov30-hour-final",
+      "pairScores": {
+        "sweeps": 8,
+        "splits": 30,
+        "losses": 10,
+        "incomplete": 0
+      },
+      "modelSha256": "fa89d831e2314fe38c3598ce752f5f07aeb5072162f77640862e21d166efb2c9",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 48,
+      "modelWins": 46,
+      "engineWins": 50,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/nov30-hour-final/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 154
+        },
+        {
+          "seed": "neural/nov30-hour-final/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 149
+        },
+        {
+          "seed": "neural/nov30-hour-final/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 83
+        },
+        {
+          "seed": "neural/nov30-hour-final/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-hour-final/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 80
+        },
+        {
+          "seed": "neural/nov30-hour-final/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 99
+        },
+        {
+          "seed": "neural/nov30-hour-final/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 95
+        },
+        {
+          "seed": "neural/nov30-hour-final/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 89
+        },
+        {
+          "seed": "neural/nov30-hour-final/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 74
+        },
+        {
+          "seed": "neural/nov30-hour-final/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 97
+        },
+        {
+          "seed": "neural/nov30-hour-final/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 151
+        },
+        {
+          "seed": "neural/nov30-hour-final/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-hour-final/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 102
+        },
+        {
+          "seed": "neural/nov30-hour-final/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 64
+        },
+        {
+          "seed": "neural/nov30-hour-final/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 108
+        },
+        {
+          "seed": "neural/nov30-hour-final/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-hour-final/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 126
+        },
+        {
+          "seed": "neural/nov30-hour-final/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 133
+        },
+        {
+          "seed": "neural/nov30-hour-final/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 109
+        },
+        {
+          "seed": "neural/nov30-hour-final/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 93
+        },
+        {
+          "seed": "neural/nov30-hour-final/10",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 100
+        },
+        {
+          "seed": "neural/nov30-hour-final/10",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-hour-final/11",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 114
+        },
+        {
+          "seed": "neural/nov30-hour-final/11",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 122
+        },
+        {
+          "seed": "neural/nov30-hour-final/12",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-hour-final/12",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 124
+        },
+        {
+          "seed": "neural/nov30-hour-final/13",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-hour-final/13",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-hour-final/14",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-hour-final/14",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-hour-final/15",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 84
+        },
+        {
+          "seed": "neural/nov30-hour-final/15",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 76
+        },
+        {
+          "seed": "neural/nov30-hour-final/16",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-hour-final/16",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 137
+        },
+        {
+          "seed": "neural/nov30-hour-final/17",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 114
+        },
+        {
+          "seed": "neural/nov30-hour-final/17",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 98
+        },
+        {
+          "seed": "neural/nov30-hour-final/18",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-hour-final/18",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 129
+        },
+        {
+          "seed": "neural/nov30-hour-final/19",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 82
+        },
+        {
+          "seed": "neural/nov30-hour-final/19",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 80
+        },
+        {
+          "seed": "neural/nov30-hour-final/20",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 146
+        },
+        {
+          "seed": "neural/nov30-hour-final/20",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 165
+        },
+        {
+          "seed": "neural/nov30-hour-final/21",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 137
+        },
+        {
+          "seed": "neural/nov30-hour-final/21",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-hour-final/22",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-hour-final/22",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 114
+        },
+        {
+          "seed": "neural/nov30-hour-final/23",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 92
+        },
+        {
+          "seed": "neural/nov30-hour-final/23",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-hour-final/24",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 131
+        },
+        {
+          "seed": "neural/nov30-hour-final/24",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 98
+        },
+        {
+          "seed": "neural/nov30-hour-final/25",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 136
+        },
+        {
+          "seed": "neural/nov30-hour-final/25",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-hour-final/26",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-hour-final/26",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-hour-final/27",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-hour-final/27",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 120
+        },
+        {
+          "seed": "neural/nov30-hour-final/28",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 72
+        },
+        {
+          "seed": "neural/nov30-hour-final/28",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 86
+        },
+        {
+          "seed": "neural/nov30-hour-final/29",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 81
+        },
+        {
+          "seed": "neural/nov30-hour-final/29",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 77
+        },
+        {
+          "seed": "neural/nov30-hour-final/30",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 149
+        },
+        {
+          "seed": "neural/nov30-hour-final/30",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 108
+        },
+        {
+          "seed": "neural/nov30-hour-final/31",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 80
+        },
+        {
+          "seed": "neural/nov30-hour-final/31",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 89
+        },
+        {
+          "seed": "neural/nov30-hour-final/32",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 86
+        },
+        {
+          "seed": "neural/nov30-hour-final/32",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 85
+        },
+        {
+          "seed": "neural/nov30-hour-final/33",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 111
+        },
+        {
+          "seed": "neural/nov30-hour-final/33",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 117
+        },
+        {
+          "seed": "neural/nov30-hour-final/34",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 112
+        },
+        {
+          "seed": "neural/nov30-hour-final/34",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 115
+        },
+        {
+          "seed": "neural/nov30-hour-final/35",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 107
+        },
+        {
+          "seed": "neural/nov30-hour-final/35",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 119
+        },
+        {
+          "seed": "neural/nov30-hour-final/36",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 121
+        },
+        {
+          "seed": "neural/nov30-hour-final/36",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 104
+        },
+        {
+          "seed": "neural/nov30-hour-final/37",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-hour-final/37",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 138
+        },
+        {
+          "seed": "neural/nov30-hour-final/38",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 54
+        },
+        {
+          "seed": "neural/nov30-hour-final/38",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 110
+        },
+        {
+          "seed": "neural/nov30-hour-final/39",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 130
+        },
+        {
+          "seed": "neural/nov30-hour-final/39",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 164
+        },
+        {
+          "seed": "neural/nov30-hour-final/40",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 132
+        },
+        {
+          "seed": "neural/nov30-hour-final/40",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 137
+        },
+        {
+          "seed": "neural/nov30-hour-final/41",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 150
+        },
+        {
+          "seed": "neural/nov30-hour-final/41",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 128
+        },
+        {
+          "seed": "neural/nov30-hour-final/42",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 78
+        },
+        {
+          "seed": "neural/nov30-hour-final/42",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 105
+        },
+        {
+          "seed": "neural/nov30-hour-final/43",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 106
+        },
+        {
+          "seed": "neural/nov30-hour-final/43",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 123
+        },
+        {
+          "seed": "neural/nov30-hour-final/44",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-hour-final/44",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 141
+        },
+        {
+          "seed": "neural/nov30-hour-final/45",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 145
+        },
+        {
+          "seed": "neural/nov30-hour-final/45",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 139
+        },
+        {
+          "seed": "neural/nov30-hour-final/46",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 67
+        },
+        {
+          "seed": "neural/nov30-hour-final/46",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 118
+        },
+        {
+          "seed": "neural/nov30-hour-final/47",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 116
+        },
+        {
+          "seed": "neural/nov30-hour-final/47",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 97
+        }
+      ]
+    },
+    "finalPairedP": 0.7596588134765625,
+    "ended": 1796090358.8231497
+  },
+  "independentReplication": {
+    "menuRevision": 4,
+    "seedSet": "nov30-replication-fixed",
+    "pairScores": {
+      "sweeps": 22,
+      "splits": 57,
+      "losses": 17,
+      "incomplete": 0
+    },
+    "modelSha256": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b",
+    "candidate": "localopaimodelv0",
+    "baseline": "localopaienginev0",
+    "engineVersion": "Opai20261130v6.20",
+    "pairs": 96,
+    "modelWins": 101,
+    "engineWins": 91,
+    "unfinished": 0,
+    "games": [
+      {
+        "seed": "neural/nov30-replication-fixed/0",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/0",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 86
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/1",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/1",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 92
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/2",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 97
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/2",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/3",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/3",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 97
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/4",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 131
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/4",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 141
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/5",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 112
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/5",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 141
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/6",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 91
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/6",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/7",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 145
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/7",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 178
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/8",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 129
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/8",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 130
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/9",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/9",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 126
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/10",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 129
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/10",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 125
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/11",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 77
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/11",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 77
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/12",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 105
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/12",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 109
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/13",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 131
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/13",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/14",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 85
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/14",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/15",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/15",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 141
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/16",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 132
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/16",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 140
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/17",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/17",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/18",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 127
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/18",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/19",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 161
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/19",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 128
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/20",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/20",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 109
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/21",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 125
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/21",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 118
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/22",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 139
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/22",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/23",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/23",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 101
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/24",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 113
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/24",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 109
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/25",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/25",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 127
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/26",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 99
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/26",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/27",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 167
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/27",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 154
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/28",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 144
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/28",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 152
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/29",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 93
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/29",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 90
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/30",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 118
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/30",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 89
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/31",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/31",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/32",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 156
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/32",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 116
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/33",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/33",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/34",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/34",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/35",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 81
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/35",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 109
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/36",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 144
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/36",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 123
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/37",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 112
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/37",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 108
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/38",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 96
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/38",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 92
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/39",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/39",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/40",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 118
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/40",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 106
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/41",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 123
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/41",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/42",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 143
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/42",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 118
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/43",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 108
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/43",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 125
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/44",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 129
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/44",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/45",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 147
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/45",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 151
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/46",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 143
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/46",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 153
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/47",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/47",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/48",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 128
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/48",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 99
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/49",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 139
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/49",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 117
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/50",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/50",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 116
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/51",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 83
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/51",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 73
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/52",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/52",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 135
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/53",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 116
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/53",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 135
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/54",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 151
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/54",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 138
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/55",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 125
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/55",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 105
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/56",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 120
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/56",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/57",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 98
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/57",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/58",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 154
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/58",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 158
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/59",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 103
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/59",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/60",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 105
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/60",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 142
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/61",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 146
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/61",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 141
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/62",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 98
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/62",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 117
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/63",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 103
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/63",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/64",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 123
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/64",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 106
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/65",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/65",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 117
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/66",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 146
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/66",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/67",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/67",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 142
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/68",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 136
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/68",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 128
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/69",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 144
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/69",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 185
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/70",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 95
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/70",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 100
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/71",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 114
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/71",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 147
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/72",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 111
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/72",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 86
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/73",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/73",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 136
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/74",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 157
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/74",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 144
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/75",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 130
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/75",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 109
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/76",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 102
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/76",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 114
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/77",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 93
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/77",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 113
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/78",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 155
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/78",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 153
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/79",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 112
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/79",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 130
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/80",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 123
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/80",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 141
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/81",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 141
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/81",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 147
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/82",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 110
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/82",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/83",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/83",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 120
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/84",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 125
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/84",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/85",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/85",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 124
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/86",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 79
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/86",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/87",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 122
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/87",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 106
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/88",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 127
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/88",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 119
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/89",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 92
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/89",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 94
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/90",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/90",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 146
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/91",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 121
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/91",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 150
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/92",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 133
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/92",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 132
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/93",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/93",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 134
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/94",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 137
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/94",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 114
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/95",
+        "seat": "p1",
+        "first": "p1",
+        "winner": "p2",
+        "steps": 115
+      },
+      {
+        "seed": "neural/nov30-replication-fixed/95",
+        "seat": "p2",
+        "first": "p1",
+        "winner": "p1",
+        "steps": 103
+      }
+    ],
+    "pairedOneSidedP": 0.26119869024842046
+  },
+  "provenance": {
+    "encoder": "roger-public-v2",
+    "enginePolicy": "Opai20261130v6.20",
+    "liveInference": "neural network only, standard visibility",
+    "recipe": "aggregated correction data plus a learned immediate terminal-risk head folded into the neural weights",
+    "datasetArchive": "runtime/training/nov30-hour/index.json"
+  },
+  "sourceSelection": {
+    "protocol": {
+      "experiment": "single-frozen-terminal-risk-transfer",
+      "registeredLocal": "2026-11-30 17:31 America/Los_Angeles",
+      "selectionLocal": "2026-11-30 17:50 America/Los_Angeles",
+      "headPath": "terminal-risk/model.json",
+      "headBasePath": "live/round-002/model.json",
+      "frozenHeadSha256": "4d511ab70d7026e57bf1d28041b6420e82819274fe86a64fc8c951db526e5b2f",
+      "permittedPrefixes": [
+        "aggregate",
+        "league",
+        "demos-large",
+        "large-demo",
+        "pooled"
+      ],
+      "benchmark": "nov30-hour-dev",
+      "baselineVersion": "Opai20261130v6.20",
+      "eligibility": "Completed 16-pair dev evaluations with matching model hashes, v2 encoder and exact auxiliary-column normalization; no previous auxiliary layer.",
+      "rank": "Most dev wins then fewest pair losses then lexicographically smallest SHA256; deduplicate identical checkpoints.",
+      "attempts": 1,
+      "acceptance": "Keep as challenger only if dev wins exceed its own original base; untouched fresh paired confirmation is required for promotion.",
+      "parameters": "Copy all head weights, clipping thresholds and penalty gain exactly; zero optimizer steps."
+    },
+    "selected": {
+      "path": "aggregate\\round-006\\model.json",
+      "sha256": "f1b65681df863a1f7008f11eda406907ed0e79933c0ca161900735fe5f6ed607",
+      "devWins": 16,
+      "pairLosses": 3
+    },
+    "ranking": [
+      {
+        "path": "aggregate\\round-006\\model.json",
+        "sha256": "f1b65681df863a1f7008f11eda406907ed0e79933c0ca161900735fe5f6ed607",
+        "devWins": 16,
+        "pairLosses": 3
+      },
+      {
+        "path": "demos-large\\model.json",
+        "sha256": "e89a9f6a02b946e1b9c71738d9644393171ab5da54b63625dd6b3b74e2043947",
+        "devWins": 14,
+        "pairLosses": 3
+      },
+      {
+        "path": "league-2\\model.json",
+        "sha256": "9f4575f94631770ad48a6c4e0f65fd087af7c67a46931bda56a91f7aa5f73b11",
+        "devWins": 13,
+        "pairLosses": 7
+      },
+      {
+        "path": "aggregate\\round-003\\model.json",
+        "sha256": "870adc3853db9d872b5d799298a28071f15d5fe202541903a4f31a55d87bfe83",
+        "devWins": 11,
+        "pairLosses": 6
+      }
+    ],
+    "penaltyError": 3.552713678800501e-15,
+    "modelSha256": "77fd3d16579d5600e56e984369fcbe98320ddbb19fde692f2885961e1775bd1b"
+  },
+  "dataCounts": {
+    "engineDemonstrations": {
+      "games": 1728,
+      "decisions": 153484
+    },
+    "onPolicyCorrections": {
+      "games": 1440,
+      "decisions": 66427
+    },
+    "ppoRollouts": {
+      "games": 3040,
+      "decisions": 144791
+    }
+  }
+}

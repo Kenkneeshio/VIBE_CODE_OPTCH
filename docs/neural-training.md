@@ -66,3 +66,9 @@ The diagnostic command `node scripts/neural-diagnostics.mjs PATH_TO_CORRECTIONS_
 
 To keep completed captures outside the cache, run `python scripts/neural-archive.py SOURCE_DIR runtime/training/RUN_ID`. Each ZIP includes its dataset, manifest and full action ledger when one exists. The archiver verifies the available hashes and reads back each new ZIP before indexing it. The archive stays local. `scripts/neural-compare.py` compares two evaluations against the same engine on the same deals, grouping the two seats together.
 The timed runner now bootstraps from local engine demonstrations and runs a mixed self-play PPO generation every third round. Set `--league-every 0` for correction-only training. All stages run locally, including rule checks, replay validation, checkpoint selection, and the final benchmark.
+
+### Current Roger checkpoint
+
+The hour-run release uses the v2 encoder and a learned terminal-defense adjustment. At inference the local server scores the legal menu with the exported neural weights. The fixed programmed engine remains available separately.
+
+Across the same 48 fresh seat-swapped deals, the original neural model won 10 of 96 and the replacement won 51 of 96. A separate replication of the replacement finished 101–91. The improvement over the original model was statistically clear. Neither individual benchmark establishes superiority over the programmed engine at the 5% significance level. The original checkpoint, full scorecards, per-deal comparison and training provenance are under `data/neural/localopaimodelv0/`. The release checkpoint SHA starts with `77fd3d16579d`.
