@@ -140,6 +140,38 @@ def tournament_groups(meta, seed):
     return groups,set(pods[:max(1,round(len(pods)*.2))])
 
 
+def validate_pods(meta,groups,train_deals,held_deals):
+    field=meta.get("entrantsPerTournament",0)
+    if field<4 or field%2 or not groups or train_deals&held_deals or train_deals|held_deals!=set(groups):
+        raise ValueError("Incomplete tournament split")
+    if {groups[g] for g in train_deals}&{groups[g] for g in held_deals}:
+        raise ValueError("Tournament split across training and validation")
+    results=meta.get("results",[])
+    if len(results)!=len(groups) or {r["game"] for r in results}!=set(range(len(groups))) or any(r["winner"] not in ("p1","p2") for r in results):
+        raise ValueError("Missing tournament outcomes")
+    events={}
+    for e in meta["tournaments"]:
+        events.setdefault(e["pod"],[]).append(e)
+    for pod in events.values():
+        if len(pod)!=field*6:raise ValueError("Partial tournament")
+        previous_pairs=set()
+        for stage in range(1,4):
+            first_meeting=None
+            for meeting in range(1,5):
+                tables=[tuple(e["seats"]) for e in pod if e["stage"]==stage and e["meeting"]==meeting]
+                seats=[seat for table in tables for seat in table]
+                if any(len(table)!=2 for table in tables):raise ValueError("Invalid tournament table")
+                if sorted(seats)!=list(range(field)):raise ValueError("Missing tournament pairing")
+                first_seats={table if meeting%2 else table[::-1] for table in tables}
+                if first_meeting is None:
+                    first_meeting=first_seats
+                    pairs={tuple(sorted(table)) for table in tables}
+                    if pairs & previous_pairs:raise ValueError("Repeated opponent across stages")
+                    previous_pairs.update(pairs)
+                elif first_seats!=first_meeting:
+                    raise ValueError("Tournament rematch seat or opponent changed")
+
+
 def use_simulator_prior(rows, train_size, values, weights, device):
     """Gate a pre-trained frozen outcome predictor on out-of-fold training deals only."""
     if not weights or any(len(r)<8 or r[7] is None for r in rows):
@@ -168,7 +200,7 @@ def use_simulator_prior(rows, train_size, values, weights, device):
         "outOfFoldDealBrier":baseline,"blendedOutOfFoldDealBrier":candidate,"datasetVersion":prior["datasetVersion"]}
 
 
-def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_prior=None, tournament_deals=None):
+def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_prior=None, tournament_deals=None, whole_tournaments=False):
     """Estimate state value on different training deals than each scored trajectory."""
     train_size=len(train)
     rows=train+valid
@@ -188,9 +220,16 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_pr
         critic=nn.Sequential(nn.Linear(75,64),nn.ReLU(),nn.Linear(64,1)).to(device)
         optimizer=torch.optim.AdamW(critic.parameters(),lr=.001)
         fit_ids=torch.as_tensor(np.flatnonzero(folds!=fold),device=device)
+        if whole_tournaments:
+            critic_pods={}
+            for j in np.flatnonzero(folds!=fold):
+                critic_pods.setdefault(tournament_deals[train[j][5]],[]).append(j)
+            critic_groups=[torch.tensor(ids,device=device) for ids in critic_pods.values()]
         held_ids=np.flatnonzero(folds==fold)
         for _ in range(4):
-            for ids in fit_ids[torch.randperm(len(fit_ids),device=device)].split(256):
+            groups=([critic_groups[i] for i in torch.randperm(len(critic_groups)).tolist()] if whole_tournaments
+                    else fit_ids[torch.randperm(len(fit_ids),device=device)].split(256))
+            for ids in groups:
                 batch_started=time.monotonic()
                 loss=nn.functional.binary_cross_entropy_with_logits(critic(states[ids]).flatten(),returns[ids])
                 optimizer.zero_grad(set_to_none=True)
@@ -215,6 +254,16 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_pr
     enriched=[(*row[:6],float(a),row[6] if len(row)>6 else None) for row,a in zip(rows,advantages)]
     brier=np.mean((values[train_size:]-np.array([r[3] for r in valid]))**2)
     return enriched[:train_size],enriched[train_size:],{"validationBrier":float(brier),"folds":3,"lambda":trace_decay,"simulatorPrior":transfer}
+
+
+def scale_advantages(train, valid):
+    """Scale the policy-gradient signal against its training-set RMS, preserving its sign."""
+    rms=float(np.sqrt(np.mean([row[6]**2 for row in train])))
+    if not math.isfinite(rms):raise ValueError("Non-finite training advantages")
+    scale=max(rms,1e-4)
+    def scaled(rows):
+        return [(*row[:6],row[6]/scale,*row[7:]) for row in rows]
+    return scaled(train),scaled(valid),rms
 
 
 def historical_preferences(rollouts, meta, model, seed, device):
@@ -305,19 +354,32 @@ def stage_menus(dataset,reference,temperature):
     return packed,logits,torch.tensor(offsets,device="cuda"),torch.tensor(lengths,device="cuda")
 
 
-def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer=None, staged=None):
-    order = list(range(len(dataset)))
-    if optimizer:
-        rng.shuffle(order)
+def epoch_batches(dataset, args, rng, training):
+    groups=getattr(args,"pod_by_game",None) if training else None
+    pods={}
+    for i,row in enumerate(dataset):
+        pods.setdefault(groups[row[5]] if groups else None,[]).append(i)
+    ordered=list(pods.values())
+    if training:rng.shuffle(ordered)
     batches = []
-    for i in range(0, len(order), args.batch_size * 8):
-        bucket = sorted(order[i:i+args.batch_size*8], key=lambda j: len(dataset[j][0]))
-        batches.extend(bucket[j:j+args.batch_size] for j in range(0, len(bucket), args.batch_size))
-    if optimizer:
-        rng.shuffle(batches)
+    for order in ordered:
+        if training:rng.shuffle(order)
+        chunks=[]
+        for i in range(0,len(order),args.batch_size*8):
+            bucket=sorted(order[i:i+args.batch_size*8],key=lambda j:len(dataset[j][0]))
+            chunks.extend(bucket[j:j+args.batch_size] for j in range(0,len(bucket),args.batch_size))
+        if training:rng.shuffle(chunks)
+        for i,chunk in enumerate(chunks):
+            batches.append((chunk,i==0 or not groups,i==len(chunks)-1 or not groups,len(order) if groups else len(chunk)))
+    return batches
+
+
+def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer=None, staged=None):
+    batches=epoch_batches(dataset,args,rng,optimizer is not None)
     means = {"loss": 0., "kl": 0., "surrogate": 0., "clipFraction": 0.}
     max_error = 0.
-    for ids in batches:
+    steps=0
+    for ids,begin_step,end_step,denominator in batches:
         batch_started=time.monotonic()
         rows = [dataset[i] for i in ids]
         lengths = [len(r[0]) for r in rows]
@@ -355,15 +417,17 @@ def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer
                 raise ValueError(f"Recorded behavior log probability does not match action and model ({current_error:.6f})")
             max_error = max(max_error, current_error)
             if optimizer:
-                optimizer.zero_grad(set_to_none=True)
-                loss.backward()
-                nn.utils.clip_grad_norm_(policy.parameters(), .5)
-                optimizer.step()
+                if begin_step:optimizer.zero_grad(set_to_none=True)
+                (loss*(len(ids)/denominator)).backward()
+                if end_step:
+                    nn.utils.clip_grad_norm_(policy.parameters(), .5)
+                    optimizer.step()
+                    steps+=1
         for key, number in (("loss", loss.item()), ("kl", kl.mean().item()), ("surrogate", surrogate.mean().item()),
                             ("clipFraction", ((ratio-1).abs() > args.clip).float().mean().item())):
             means[key] += len(rows) * number
         if device=="cuda":pacer.finish(batch_started,torch.cuda.synchronize)
-    return {**{k: v/len(dataset) for k,v in means.items()}, "maxBehaviorLogPError": max_error}
+    return {**{k: v/len(dataset) for k,v in means.items()}, "maxBehaviorLogPError": max_error,"optimizerSteps":steps}
 
 
 def main():
@@ -377,6 +441,9 @@ def main():
     parser.add_argument("--gpu-cache",choices=("auto","off"),default="auto")
     parser.add_argument("--step-size",choices=("auto","fixed"),default="auto")
     parser.add_argument("--batch-size", type=int, default=96)
+    parser.add_argument("--whole-tournaments",action="store_true")
+    parser.add_argument("--normalize-advantages",action=argparse.BooleanOptionalAction,default=None,
+                        help="Scale policy gradients by training-only advantage RMS (default for whole tournaments)")
     parser.add_argument("--lr", type=float, default=.00006)
     parser.add_argument("--clip", type=float, default=.15)
     parser.add_argument("--kl", type=float, default=.25)
@@ -385,6 +452,7 @@ def main():
     parser.add_argument("--seed", type=int, default=620)
     parser.add_argument("--simulator-prior", type=Path, help="Frozen public-board outcome predictor from completed simulator matches")
     args = parser.parse_args()
+    if args.normalize_advantages is None:args.normalize_advantages=args.whole_tournaments
     if (min(args.epochs, args.batch_size, args.lr, args.max_kl) <= 0 or not 0 < args.clip < 1 or args.kl < 0):
         parser.error("Invalid PPO hyperparameters")
     torch.set_num_threads(2)
@@ -413,21 +481,31 @@ def main():
     value_stats=None
     if meta.get("valueBaseline")=="deal-crossfit-v1":
         groups,held_pods=tournament_groups(meta,args.seed)
-        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device,simulator_prior=args.simulator_prior,tournament_deals=groups)
+        if args.whole_tournaments:
+            validate_pods(meta,groups,{r[5] for r in train},{r[5] for r in valid})
+            args.pod_by_game=groups
+        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device,simulator_prior=args.simulator_prior,tournament_deals=groups,whole_tournaments=args.whole_tournaments)
+        if args.normalize_advantages:
+            train,valid,value_stats["trainingAdvantageRms"]=scale_advantages(train,valid)
         if groups:value_stats["tournamentSplit"]={"training":len(set(groups.values())-held_pods),"validation":len(held_pods)}
+    elif args.whole_tournaments:
+        raise ValueError("Whole-tournament fitting requires completed tournament captures")
     timings["creditAssignment"]=time.perf_counter()-began-sum(timings.values())
     policy = network(model, args.device)
     reference = network(model, args.device).requires_grad_(False)
-    replay=historical_preferences(args.rollouts,meta,model,args.seed,args.device)
+    replay=None if args.whole_tournaments else historical_preferences(args.rollouts,meta,model,args.seed,args.device)
     optimizer = torch.optim.Adam(policy.parameters(), lr=args.lr)
     args.output.mkdir(parents=True, exist_ok=True)
     result = {"algorithm":"on-policy PPO with clipped policy ratios and exact KL anchor", "sourceSha256":meta["modelSha"],
               "collection":meta, "trainDeals":len({r[5] for r in train}), "validationDeals":len({r[5] for r in valid}),
               "trainDecisions":len(train), "validationDecisions":len(valid), "winBaselineBySeat":baseline,
-              "settings":{k:getattr(args,k) for k in ("lr","clip","kl","max_kl","temperature","seed","device","batch_size")},
+              "settings":{k:getattr(args,k) for k in ("lr","clip","kl","max_kl","temperature","seed","device","batch_size","normalize_advantages")},
               "diskBackedFeatures":pacer.spilled,"valueBaseline":value_stats,"historicalPreferenceRows":0 if replay is None else len(replay[0]),
               "preferenceSources":[] if replay is None else replay[1], "epochs":[]}
     cached_train=cached_valid=None
+    if args.whole_tournaments:
+        result["optimizerBatch"]={"unit":"complete tournament","gamesPerStep":6*meta["entrantsPerTournament"],
+            "decisionMicrobatch":args.batch_size,"trainingTournaments":len({groups[r[5]] for r in train})}
     if guarded and args.device=="cuda" and args.gpu_cache=="auto":
         try:
             cached_train=stage_menus(train,reference,args.temperature)

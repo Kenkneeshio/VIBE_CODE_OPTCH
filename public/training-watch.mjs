@@ -109,12 +109,29 @@ function renderEvidence(s){
     stat("vs Astra 6.2 Low","Untested","Selected neural checkpoint · no recorded head-to-head in this run"),
     stat("vs Astra 6.2 Medium",medium?result(medium.wins,medium.games):"Untested","Selected neural checkpoint · three-deck mirror benchmark")];
   if(h)bench.push(stat("Earlier programmed OPAI vs Astra",result(h.wins,h.games),"Archived mirror series · programmed OPAI wins"));
+  if(s.replayLessons){
+    const {before,after}=s.replayLessons;
+    const final=s.comparison?.replayFinal;
+    const percent=model=>(100*model.gameWeightedAccuracy).toFixed(1)+"%";
+    bench.push(stat("Agreement with Astra’s recorded moves",[before,after,...(final?[final]:[])].map(percent).join(" → "),
+      after.heldGames+" held-out games weighted equally · starting model → replay-trained"+(final?" → final model":"")));
+    bench.push(stat("Engine development games",s.initialDevWins+" → "+s.replayLessons.developmentWins+" / 96",
+      "Starting model → replay-trained model, before self-play"));
+    const proxy=s.comparison?.offlineOpponent;
+    if(proxy)bench.push(stat("Archived deals vs imitation opponent",result(proxy.wins,proxy.games.length),
+      "Final model · frozen local opponent takes over at the first changed move"));
+    bench.push(stat("Live Astra win-rate goals","25% → 50%","Each milestone requires fresh games against Astra Medium."));
+  }
   el("benchmarks").replaceChildren(...bench);
   const c=s.comparison;
   el("benchmark-note").textContent=c?.interval?"95% deal-bootstrap interval "+c.interval.map(x=>(100*x).toFixed(1)+"%").join("–")+" · Paired improvement p = "+c.pairedP.toFixed(3)+(c.promotion?" · Promoted":" · Promotion threshold not reached"):
     "Engine holdout results appear after checkpoint selection.";
   const rows=s.rounds,kept=rows.filter(x=>x.epoch>0),lastKept=kept.at(-1)?.round??0;
   el("training-story").textContent="Round "+rows.length+" · "+kept.length+" accepted updates · "+(rows.length-lastKept)+" consecutive rounds with unchanged weights.";
+  if(s.wholeTournamentBatches){
+    const b=rows.at(-1)?.optimizerBatch;
+    el("training-story").textContent+=" Each optimizer step uses one entire "+(b?b.gamesPerStep+"-game ":"")+"tournament.";
+  }
   el("recovery").textContent=s.stopReason??(s.trainingPlan?s.trainingPlan.name+" · "+s.trainingPlan.roundsSinceDevPeak+" rounds since the development peak":s.phase==="finished"?"Finished on the original time budget.":"Collecting initial evidence.");
   const ranks=s.rankings;
   if(!ranks)return;

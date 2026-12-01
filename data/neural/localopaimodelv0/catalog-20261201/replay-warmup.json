@@ -1,0 +1,179 @@
+{
+  "run": "catalog-astra-six-hour-20261201-083628",
+  "student": "localopaimodelv0",
+  "warmup": "Archived legal actions from Astra 6.2 Low and Medium, grouped by complete game; independent audit games were excluded from imitation.",
+  "training": {
+    "games": 52,
+    "choices": 2786,
+    "byEffort": {
+      "medium": 2,
+      "low": 50
+    },
+    "folds": 10,
+    "selectedEpoch": 90
+  },
+  "auditByEffort": {
+    "medium": 1,
+    "low": 9
+  },
+  "before": {
+    "modelSha256": "bc79bcc78348867db5d1cf455b98ab5b3d110747171422efceaa8ea738e67819",
+    "heldGames": 10,
+    "heldChoices": 713,
+    "correct": 381,
+    "gameWeightedAccuracy": 0.5382984328712532,
+    "gameWeightedLogLoss": 2.2837112341293326,
+    "drills": [
+      {
+        "leader": "Gol D. Roger",
+        "revision": 105,
+        "selected": "Douglas Bullet attacks Gol.D.Roger",
+        "outcome": "win",
+        "nodes": 2,
+        "heldOutFromImitation": false
+      },
+      {
+        "leader": "Franky",
+        "revision": 177,
+        "selected": "The Franky Family attacks Franky",
+        "outcome": "win",
+        "nodes": 8,
+        "heldOutFromImitation": true
+      },
+      {
+        "leader": "Nami",
+        "revision": 185,
+        "selected": "Mr.0 & Ms. All Sunday attacks Nami",
+        "outcome": "unresolved",
+        "nodes": 2026,
+        "heldOutFromImitation": false
+      }
+    ]
+  },
+  "after": {
+    "modelSha256": "90cffe10b8179881899c3b173eae3e3142d6710139d0bef3c1fc15d470444867",
+    "heldGames": 10,
+    "heldChoices": 713,
+    "correct": 392,
+    "gameWeightedAccuracy": 0.560088603648429,
+    "gameWeightedLogLoss": 1.3881902019155188,
+    "drills": [
+      {
+        "leader": "Gol D. Roger",
+        "revision": 105,
+        "selected": "Douglas Bullet attacks Gol.D.Roger",
+        "outcome": "win",
+        "nodes": 2,
+        "heldOutFromImitation": false
+      },
+      {
+        "leader": "Franky",
+        "revision": 177,
+        "selected": "The Franky Family attacks Franky",
+        "outcome": "win",
+        "nodes": 8,
+        "heldOutFromImitation": true
+      },
+      {
+        "leader": "Nami",
+        "revision": 185,
+        "selected": "Mr.0 & Ms. All Sunday attacks Nami",
+        "outcome": "unresolved",
+        "nodes": 2026,
+        "heldOutFromImitation": false
+      }
+    ]
+  },
+  "developmentVsEngine": {
+    "playedPerModel": 96,
+    "baselineWins": 62,
+    "afterWarmupWins": 53
+  },
+  "offlineRematches": {
+    "baseline": {
+      "kind": "archived prefix, frozen imitation policy after divergence",
+      "candidate": "bc79bcc78348867db5d1cf455b98ab5b3d110747171422efceaa8ea738e67819",
+      "proxy": "90cffe10b8179881899c3b173eae3e3142d6710139d0bef3c1fc15d470444867",
+      "paidCalls": 0,
+      "wins": 0,
+      "games": [
+        {
+          "leader": "Gol D. Roger",
+          "won": false,
+          "turn": 6,
+          "firstDifference": null,
+          "recordedChoices": 41,
+          "proxyChoices": 0
+        },
+        {
+          "leader": "Franky",
+          "won": false,
+          "turn": 6,
+          "firstDifference": null,
+          "recordedChoices": 97,
+          "proxyChoices": 0
+        },
+        {
+          "leader": "Nami",
+          "won": false,
+          "turn": 6,
+          "firstDifference": null,
+          "recordedChoices": 98,
+          "proxyChoices": 0
+        }
+      ]
+    },
+    "afterWarmup": {
+      "kind": "archived prefix, frozen imitation policy after divergence",
+      "candidate": "90cffe10b8179881899c3b173eae3e3142d6710139d0bef3c1fc15d470444867",
+      "proxy": "90cffe10b8179881899c3b173eae3e3142d6710139d0bef3c1fc15d470444867",
+      "paidCalls": 0,
+      "wins": 2,
+      "games": [
+        {
+          "leader": "Gol D. Roger",
+          "won": false,
+          "turn": 6,
+          "firstDifference": {
+            "revision": 33,
+            "turn": 3
+          },
+          "recordedChoices": 13,
+          "proxyChoices": 28
+        },
+        {
+          "leader": "Franky",
+          "won": true,
+          "turn": 6,
+          "firstDifference": {
+            "revision": 24,
+            "turn": 2
+          },
+          "recordedChoices": 15,
+          "proxyChoices": 79
+        },
+        {
+          "leader": "Nami",
+          "won": true,
+          "turn": 7,
+          "firstDifference": {
+            "revision": 35,
+            "turn": 3
+          },
+          "recordedChoices": 18,
+          "proxyChoices": 101
+        }
+      ]
+    }
+  },
+  "liveAstraMedium": {
+    "lastBenchmarkLocalWins": 0,
+    "lastBenchmarkGames": 3,
+    "testedCheckpoint": "bc79bcc78348867db5d1cf455b98ab5b3d110747171422efceaa8ea738e67819",
+    "freshGames": 0,
+    "targets": [
+      0.25,
+      0.5
+    ]
+  }
+}

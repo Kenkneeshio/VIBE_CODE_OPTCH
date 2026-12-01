@@ -1,0 +1,38 @@
+{
+  "run": "catalog-astra-six-hour-20261201-083628",
+  "purpose": "Offline calibration against the programmed engine. The separate final engine holdout and live Astra milestones are excluded.",
+  "replayedTournaments": [
+    {
+      "round": 4,
+      "trainingTournaments": 13,
+      "gamesPerStep": 24,
+      "validationTournaments": 3,
+      "unscaledSelectedEpoch": 0,
+      "scaledSelectedEpoch": 0,
+      "trainingAdvantageRms": 0.15113984302360103,
+      "source": "90cffe10b8179881899c3b173eae3e3142d6710139d0bef3c1fc15d470444867"
+    },
+    {
+      "round": 9,
+      "trainingTournaments": 13,
+      "gamesPerStep": 24,
+      "validationTournaments": 3,
+      "unscaledSelectedEpoch": 0,
+      "scaledSelectedEpoch": 1,
+      "trainingAdvantageRms": 0.15558686878424746,
+      "source": "bc79bcc78348867db5d1cf455b98ab5b3d110747171422efceaa8ea738e67819"
+    }
+  ],
+  "round9EngineDevelopment": {
+    "dealSet": "astra-course-calibration-20261201",
+    "candidateSha256": "4c51bd00ad179e8bbfe8164f348f4716625d6d464a1d0efdc4c9e7b3f6a8fabf",
+    "gamesPerCheckpoint": 192,
+    "pairs": 96,
+    "beforeWins": 112,
+    "afterWins": 116,
+    "betterDeals": 7,
+    "worseDeals": 4,
+    "tiedDeals": 85,
+    "oneSidedSignP": 0.2744140625
+  }
+}

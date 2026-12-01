@@ -4,6 +4,8 @@ import unittest
 import tempfile
 import json
 import hashlib
+import random
+from types import SimpleNamespace
 
 import torch
 import numpy as np
@@ -14,6 +16,55 @@ spec.loader.exec_module(ppo)
 
 
 class PolicyTests(unittest.TestCase):
+    def test_advantage_scale_is_fitted_only_on_training_and_keeps_preference_labels(self):
+        def row(value):
+            return (None,0,-.5,0,"p1","game",value,[1,0])
+        train,valid,rms=ppo.scale_advantages([row(-.25),row(.25)],[row(2.)])
+        self.assertEqual(rms,.25)
+        self.assertEqual([r[6] for r in train],[-1,1])
+        self.assertEqual(valid[0][6:],(8.,[1,0]))
+        self.assertEqual(ppo.scale_advantages([row(0.)],[row(0.)])[1][0][6],0.)
+
+    def test_full_tournament_gradient_matches_single_pod_step_for_unequal_microbatches(self):
+        torch.set_num_threads(1)
+        rows=[]
+        for i in range(11):
+            x=np.array([[.25*i],[1+i/10]],dtype=np.float32)
+            rows.append((x,i%2,-np.log(2.),float(i%2),"p1","g"+str(i),None))
+        reference=torch.nn.Linear(1,1,bias=False)
+        with torch.no_grad():reference.weight.zero_()
+        config=dict(pod_by_game={r[5]:("pA" if j<5 else "pB") for j,r in enumerate(rows)},
+                    temperature=1.,clip=.15,kl=.25)
+        weights=[]
+        for size in (2,16):
+            model=torch.nn.Linear(1,1,bias=False)
+            model.load_state_dict(reference.state_dict())
+            optimizer=torch.optim.SGD(model.parameters(),lr=.001)
+            metrics=ppo.run_epoch(model,reference,rows,SimpleNamespace(batch_size=size,**config),
+                random.Random(42),{"p1":.5},"cpu",optimizer)
+            self.assertEqual(metrics["optimizerSteps"],2)
+            weights.append(model.weight.detach().clone())
+        torch.testing.assert_close(*weights)
+
+    def test_incomplete_tournament_or_shared_validation_tournament_rejected(self):
+        opponents=[[(0,1),(2,3)],[(0,2),(1,3)],[(0,3),(1,2)]]
+        tables=[{"stage":stage,"meeting":mt,"seats":pair if mt%2 else pair[::-1],"pod":0}
+                for stage,pairs in enumerate(opponents,1) for mt in range(1,5) for pair in pairs]
+        groups={str(i):"pod" for i in range(24)}
+        meta={"entrantsPerTournament":4,"tournaments":tables,"results":[{"game":i,"winner":"p1"} for i in range(24)]}
+        ppo.validate_pods(meta,groups,set(groups),set())
+        with self.assertRaisesRegex(ValueError,"split across"):
+            ppo.validate_pods(meta,groups,set(groups)-{"0"},{"0"})
+        meta["tournaments"]=tables[:-1]
+        with self.assertRaisesRegex(ValueError,"Partial"):
+            ppo.validate_pods(meta,groups,set(groups),set())
+        meta["tournaments"]=[{**e,"seats":e["seats"][::-1]} if e["stage"]==1 and e["meeting"]==2 else e for e in tables]
+        with self.assertRaisesRegex(ValueError,"rematch seat"):
+            ppo.validate_pods(meta,groups,set(groups),set())
+        meta["tournaments"]=[{**e,"stage":2} for e in tables[:8]]+tables[:8]+tables[16:]
+        with self.assertRaisesRegex(ValueError,"Repeated opponent"):
+            ppo.validate_pods(meta,groups,set(groups),set())
+
     def test_simulator_transfer_gate_uses_training_only_and_rejects_shared_deals(self):
         rows=[(None,0,0,label,"p1",str(i),None,np.ones(47,np.float32)) for i,label in enumerate([1,1,0])]
         old=np.full(3,.5)

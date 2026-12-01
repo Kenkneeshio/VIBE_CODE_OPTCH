@@ -34,8 +34,13 @@ def main():
     p.add_argument("--pairs", type=int, default=256)
     p.add_argument("--stale-rounds", type=int, default=4)
     p.add_argument("--resume",action="store_true")
+    p.add_argument("--replay-warm-start",action="store_true",help="Use the catalog baseline and replay-trained candidate in this run's lessons folder")
+    p.add_argument("--whole-tournaments",action="store_true")
+    p.add_argument("--full-duration",action="store_true",help="Restart plateaued learning blocks from the best checkpoint until the requested time")
     p.add_argument("--no-publish",action="store_true",help="Keep an isolated benchmark off the shared training dashboard")
     a = p.parse_args()
+    if a.whole_tournaments and (a.format!="tournament" or a.games<96 or a.games%24):
+        p.error("Whole-tournament training needs complete tournament groups")
     if (a.stale_rounds<1 or a.seconds<1 or a.workers<1 or a.workers>min(a.games,os.cpu_count() or 1) or a.games<12
             or a.epochs<1 or a.minibatch<1 or a.patience<0 or not 0<a.learning_rate<1 or a.pairs<1):
         p.error("Invalid time, worker count, deal count, or PPO settings")
@@ -56,14 +61,17 @@ def main():
         w.extend([0]*72)
     champion=Path("runtime/training/catalog-champion.json.gz")
     if not a.resume:
-        if champion.exists():
+        if a.replay_warm_start:
+            (start/"model.json").write_bytes((root/"lessons"/"baseline.json").read_bytes())
+        elif champion.exists():
             selected=gzip.decompress(champion.read_bytes())
             if json.loads(selected)["encoderVersion"]!="catalog-public-v1":raise ValueError("Incompatible catalog champion")
             (start/"model.json").write_bytes(selected)
         else:save(start/"model.json",base)
     env = {**os.environ,"OPAI_DECK_POOL":str(pool),"OPAI_SCHEDULE_SEED":root.name,
            "OPAI_COLLECT_DEVICE":"cpu","OPAI_RESOURCE_CONTROL":str(root/"control.json")}
-    save(root/"scoring.json",dict(mode=a.scoring,python=sys.executable,tournament=a.format=="tournament"))
+    save(root/"scoring.json",dict(mode=a.scoring,python=sys.executable,tournament=a.format=="tournament",
+                                  **({"entrants":4} if a.whole_tournaments else {})))
     limits = targets(95,95,95,95)
     save(root/"targets.json", limits)
     save(root/"control.json",dict(workers=a.workers,inFlight=1,gpuShare=0,ramHeadroomMiB=2048))
@@ -83,6 +91,7 @@ def main():
         s["downtimeSeconds"]=s.get("downtimeSeconds",0)+time.time()-s.pop("trainingStopped")
         s["workers"]=a.workers
         s["resumedAt"]=time.time()
+    s.update(wholeTournamentBatches=a.whole_tournaments,fullDuration=a.full_duration)
     end=s["started"]+a.seconds+s.get("downtimeSeconds",0)
     def record():
         s["updated"]=time.time()
@@ -132,15 +141,34 @@ def main():
         else:
             score=evaluate(start,dev,48)
             s["initialDevWins"]=s["bestDevWins"]=score
+            if a.replay_warm_start:
+                current=root/"lessons"
+                before=read(current/"exam-baseline.json");after=read(current/"exam-model.json")
+                assert before["modelSha256"]==infra["digest"](start/"model.json") and after["modelSha256"]==infra["digest"](current/"model.json")
+                warm_score=evaluate(current,dev,48)
+                s["replayLessons"]={"before":before,"after":after,"developmentWins":warm_score}
+                if warm_score>=score:
+                    best,score=current,warm_score
+                s.update(latest=current.name,best=best.name,bestDevWins=score)
+                record()
         for i in range(len(s["rounds"])+1,10000):
-            plan=next_plan(s["rounds"],s["initialDevWins"],a.stale_rounds)
+            offset=s.get("blockOffset",0)
+            recent_rounds=[{**r,"round":j+1} for j,r in enumerate(s["rounds"][offset:])]
+            plan=next_plan(recent_rounds,s.get("blockInitialWins",s["initialDevWins"]),a.stale_rounds)
             s["trainingPlan"]=plan
             if plan["stop"]:
-                s["stopReason"]="No sustained improvement after two recovery trials"
-                break
+                if not a.full_duration:
+                    s["stopReason"]="No sustained improvement after two recovery trials"
+                    break
+                current=best
+                s.setdefault("completedBlocks",[]).append({"throughRound":i-1,"retained":best.name,"devWins":score})
+                s.update(blockOffset=i-1,blockInitialWins=score)
+                plan=next_plan([],score,a.stale_rounds)
+                s["trainingPlan"]=plan
             if plan["restart"]:
                 current=best
-            temperature=plan["temperature"]
+            block=len(s.get("completedBlocks",[]))
+            temperature=plan["temperature"]*([1.,.9,1.12][block%3])
             remaining=end-time.time()
             estimate=statistics.median(r["seconds"] for r in s["rounds"][-3:]) if s["rounds"] else 85
             if remaining<16:break
@@ -169,7 +197,8 @@ def main():
                 buffer.start(current/"model.json",i+1,count,s["games"]+count,a.workers,env,jobs,temperature)
             run(folder,"fit",[sys.executable,"scripts/neural-ppo.py",current/"model.json",data,folder,"--device","cuda",
                               "--epochs",a.epochs,"--batch-size",a.minibatch*plan["batchFactor"],"--step-size","fixed",
-                              "--lr",a.learning_rate*plan["lrFactor"],"--patience",a.patience,*prior],end)
+                              "--lr",a.learning_rate*plan["lrFactor"]*([1.,1.5,.75][block%3]),"--patience",a.patience,
+                              *(["--whole-tournaments"] if a.whole_tournaments else []),*prior],end)
             fit=read(folder/"ppo-metrics.json")
             for pair in m["deckSchedule"]:covered.update(pair)
             s["games"]+=count;s["decisions"]+=m["decisions"];s["moves"]+=m["moves"];s["distinctDecks"]=len(covered)
@@ -177,6 +206,10 @@ def main():
             s["rounds"].append(row)
             row["prefetched"]=reused
             row.update(planLevel=plan["level"],trainingPlan=plan["name"],behaviorCheckpoint=fit["sourceSha256"])
+            if a.whole_tournaments:
+                batch=fit["optimizerBatch"]
+                assert all(epoch["training"]["optimizerSteps"]==batch["trainingTournaments"] for epoch in fit["epochs"])
+                row["optimizerBatch"]=batch
             s["pipeline"]={"used":buffer.used,"discardedAfterChange":buffer.missed}
             current=folder
             s["latest"]=folder.name;record()
@@ -195,11 +228,19 @@ def main():
         s["trainingStopped"]=time.time();record()
         stop.set();monitor.join()
         s.update(hardware=infra["summary"](samples),monitorErrors=errors);record()
+    current_wins=None
     if current!=start and best!=current:
-        wins=evaluate(current,dev,48)
-        if wins>score:best,score=current,wins
-    # If the starting policy won development, still measure a trained challenger.
+        current_wins=evaluate(current,dev,48)
+        if current_wins>score:best,score=current,current_wins
     candidate=best if best!=start else current
+    if a.replay_warm_start and best==start:
+        # Choose the strongest distinct challenger on development before opening the holdout.
+        scored=[(root/"lessons",s["replayLessons"]["developmentWins"])]
+        scored.extend((root/f"r{r['round']:03d}",r["devWins"]) for r in s["rounds"] if "devWins" in r)
+        if current_wins is not None:scored.append((current,current_wins))
+        baseline_sha=infra["digest"](start/"model.json")
+        distinct=[(f,w) for f,w in scored if infra["digest"](f/"model.json")!=baseline_sha]
+        candidate=max(distinct,key=lambda row:row[1])[0] if distinct else start
     label=root.name+"-holdout"
     if reference is not None:reference.wait()
     s["referenceWins"]=evaluate(start,label,a.pairs)

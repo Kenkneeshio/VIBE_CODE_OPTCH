@@ -6,6 +6,7 @@ import math
 import hashlib
 import random
 import runpy
+import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -84,6 +85,20 @@ def report(root):
                     result["promotedForFutureTraining"]=gzip.decompress(champion.read_bytes())==model
                 finally:f.close();lock.unlink(missing_ok=True)
         except FileExistsError:pass
+    if state.get("wholeTournamentBatches"):
+        result["policyBatchUnit"]="one complete tournament"
+        result["gamesPerOptimizerStep"]=sorted({r["optimizerBatch"]["gamesPerStep"] for r in state["rounds"]})
+        result["recoveryBlocks"]=state.get("completedBlocks",[])
+        result["roundsUsingTrainingAdvantageScale"]=[r["round"] for r in state["rounds"]
+            if read(root/f"r{r['round']:03d}"/"ppo-metrics.json").get("valueBaseline",{}).get("trainingAdvantageRms") is not None]
+    if state.get("replayLessons"):
+        lessons=root/"lessons"
+        subprocess.run(["node","scripts/neural-replay-exam.mjs",lessons,folder/"model.json",lessons/"exam-final.json"],check=True,stdout=subprocess.DEVNULL)
+        for tag,model in [("baseline",root/"start"/"model.json"),("warm",lessons/"model.json"),("final",folder/"model.json")]:
+            subprocess.run(["node","scripts/neural-replay-opponent.mjs",model,lessons/"model.json",lessons/("opponent-"+tag+".json")],check=True,stdout=subprocess.DEVNULL)
+        result["replayLessons"]={**state["replayLessons"],"final":read(lessons/"exam-final.json"),
+            "offlineOpponent":{tag:read(lessons/("opponent-"+tag+".json")) for tag in ("baseline","warm","final")}}
+        result["liveAstraMilestones"]={"targets":[.25,.5],"freshGames":0,"verified":[]}
     (root/"summary.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     return result
 

@@ -106,4 +106,6 @@ class RunInspector:
                              "cpuProfile":profile if spec and profile.get("sha256")==spec["sha"] else None,
                              "released":self.released},"legacyAstra":self.historical,
                 "comparison":{"astraMedium":medium,"interval":held.get("winRate95PctDealBootstrap"),"pairedP":held.get("pairedChange",{}).get("oneSidedSignP"),
+                    "replayFinal":summary.get("replayLessons",{}).get("final"),
+                    "offlineOpponent":summary.get("replayLessons",{}).get("offlineOpponent",{}).get("final"),
                     "promotion":summary.get("promotedForFutureTraining")}}
