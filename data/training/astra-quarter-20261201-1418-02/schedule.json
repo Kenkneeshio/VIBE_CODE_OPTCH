@@ -1,0 +1,30 @@
+{
+  "gameCount": 1,
+  "model": "gpt-6.2-astra",
+  "reasoning": "medium",
+  "version": "localopaimodelv0",
+  "neuralCheckpoint": "data/training/astra-quarter-20261201-1418-02/model.json",
+  "policySha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "first": "p1",
+  "optionsVersion": 4,
+  "identicalOrder": true,
+  "trainingRun": "catalog-astra-six-hour-20261201-083628",
+  "checkpointRound": "r120",
+  "scheduledSlot": 2,
+  "scheduledUtc": "2026-12-01T22:33:25.678282+00:00",
+  "startedUtc": "2026-12-01T22:33:28.371873+00:00",
+  "decks": [
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    }
+  ],
+  "games": [
+    {
+      "seed": "astra-quarter-20261201-1418/02",
+      "leader": "OP18-021",
+      "astraSeat": "p1"
+    }
+  ]
+}

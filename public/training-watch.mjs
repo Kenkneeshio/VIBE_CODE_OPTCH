@@ -104,10 +104,14 @@ function renderEvidence(s){
   }
   const n=s.holdoutGames,h=s.legacyAstra;
   const medium=s.comparison?.astraMedium;
+  const checks=s.astraChecks?.run===s.storage?.path?.replaceAll("\\","/").split("/").at(-1)?s.astraChecks:null;
+  const selectedLive=(checks?.games??[]).filter(g=>g.state==="verified" && g.sha===sel?.sha);
+  const mediumGames=(medium?.games??0)+selectedLive.length;
+  const mediumWins=(medium?.wins??0)+selectedLive.filter(g=>g.winner==="OPAI").length;
   const bench=[stat("vs localopaienginev0",result(s.candidateWins,n),"Selected checkpoint · held-out deals · search level 0"),
     stat("Starting model vs engine",result(s.referenceWins,n),"Same decks, deals and seat swaps"),
     stat("vs Astra 6.2 Low","Untested","Selected neural checkpoint · no recorded head-to-head in this run"),
-    stat("vs Astra 6.2 Medium",medium?result(medium.wins,medium.games):"Untested","Selected neural checkpoint · three-deck mirror benchmark")];
+    stat("vs Astra 6.2 Medium",mediumGames?result(mediumWins,mediumGames):"Untested","Verified live mirrors with these exact weights")];
   if(h)bench.push(stat("Earlier programmed OPAI vs Astra",result(h.wins,h.games),"Archived mirror series · programmed OPAI wins"));
   if(s.replayLessons){
     const {before,after}=s.replayLessons;
@@ -122,11 +126,12 @@ function renderEvidence(s){
       "Final model · frozen local opponent takes over at the first changed move"));
     bench.push(stat("Live Astra win-rate goals","25% → 50%","Each milestone requires fresh games against Astra Medium."));
   }
-  const checks=s.astraChecks;
-  if(checks && s.storage?.path?.replaceAll("\\","/").split("/").at(-1)===checks.run){
+  if(checks){
     const finished=checks.games.filter(g=>g.state==="verified");
+    const next=checks.games.find(g=>g.state==="scheduled");
+    const nextTime=next?new Date(next.due*1000).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):null;
     bench.push(stat("Live Astra Medium checks",finished.length?result(finished.filter(g=>g.winner==="OPAI").length,finished.length):"In progress",
-      "One mirror every 15 minutes · best development checkpoint frozen at each start"));
+      "One mirror every 15 minutes · best development checkpoint frozen at each start"+(nextTime?" · Next game "+nextTime:"")));
     for(const g of checks.games.filter(g=>g.state!=="scheduled")){
       const detail=g.state==="verified"?g.winner+" won · "+g.actions+" actions":g.state==="playing"?"Turn "+(g.turn??1):g.state;
       const note=[g.checkpoint,g.first?g.first+" went first":null,g.reason].filter(Boolean).join(" · ");

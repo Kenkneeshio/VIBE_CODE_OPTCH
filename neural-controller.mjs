@@ -75,14 +75,18 @@ export function neuralScores(model,features){
 }
 
 export function neuralChoice(match,model,view=match.observe()){
+  const offeredCount=view.legalActions.length;
   if(match.policyView)view=match.policyView(view);
   if(!view.legalActions.length)throw Error("No available game action.");
-  if(view.legalActions.length===1)return {actionId:view.legalActions[0].actionId,reason:"Only legal action."};
+  const filtered=offeredCount!==view.legalActions.length;
+  if(view.legalActions.length===1)return {actionId:view.legalActions[0].actionId,
+    reason:filtered?"Only remaining choice after excluding a redundant Smoker activation.":"Only legal action."};
   const features=encodeDecision(view,publicBattle(match),model.encoderVersion??legacyEncoderVersion);
   const values=neuralScores(model,features);
   let best=0;
   for(let i=1;i<values.length;i++)if(values[i]>values[best])best=i;
-  return {actionId:view.legalActions[best].actionId,reason:"Highest neural score among "+values.length+" legal choices using standard player visibility."};
+  return {actionId:view.legalActions[best].actionId,reason:"Highest neural score among "+values.length+" legal choices using standard player visibility."+
+    (filtered?" Excluded redundant Smoker activations.":"")};
 }
 
 export function isRogerMirror(lobby,reference,menuVersion){
