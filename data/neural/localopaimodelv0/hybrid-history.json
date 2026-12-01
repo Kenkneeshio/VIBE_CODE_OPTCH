@@ -1,0 +1,474 @@
+[
+  {
+    "id": "20261201T044925Z-f5bb1a",
+    "status": "complete",
+    "started": 1796100565.7860024,
+    "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+    "deck": "OP13-003 Roger mirror",
+    "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+    "commit": "9be88f695a87c7cc05119ab30e7f3a38a0f813d8",
+    "settings": {
+      "games": 128,
+      "pairs": 64,
+      "epochs": 4,
+      "target": 90,
+      "rounds": 1,
+      "history": false
+    },
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "paidCalls": 0,
+    "promoted": false,
+    "workers": [
+      14,
+      14
+    ],
+    "seatSwappedPairs": 64,
+    "wins": {
+      "parent": 75,
+      "local": 76,
+      "coached": 74
+    },
+    "hashes": {
+      "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+      "local": "b2a09abe0957ef7347afe3716104e12c9c0d1d1c148b565c1fc1d6a8a1b29fa2",
+      "coached": "4c319987627b59e524a2893ba5936e5c41f6330b5394d909f613d5c63ed85adf"
+    },
+    "localGain": {
+      "pairs": 64,
+      "beforeWins": 75,
+      "afterWins": 76,
+      "betterDeals": 2,
+      "worseDeals": 1,
+      "tiedDeals": 61,
+      "oneSidedSignP": 0.5
+    },
+    "coachedGain": {
+      "pairs": 64,
+      "beforeWins": 75,
+      "afterWins": 74,
+      "betterDeals": 3,
+      "worseDeals": 4,
+      "tiedDeals": 57,
+      "oneSidedSignP": 0.7734375
+    },
+    "coachingVsLocal": {
+      "pairs": 64,
+      "beforeWins": 76,
+      "afterWins": 74,
+      "betterDeals": 4,
+      "worseDeals": 6,
+      "tiedDeals": 54,
+      "oneSidedSignP": 0.828125
+    },
+    "coachQuestions": 5,
+    "teacherGames": 10,
+    "teacherLabels": 500,
+    "teacherEpoch": 12,
+    "teacherHeldAccuracy": [
+      0.6145888984203338,
+      0.6432335853576661
+    ],
+    "captures": {
+      "engine": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T044925Z-f5bb1a/engine",
+        "games": 128,
+        "workers": 14,
+        "learningSeats": "student",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "frozen-engine",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 15011,
+        "decisions": 6278,
+        "studentWins": 67,
+        "branches": 148,
+        "contrasts": 15,
+        "dataSha256": "ee2aab88d0362e421d02faac4fee00fb681107b72e66d7adeb91ad70c7fe3740"
+      },
+      "self": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T044925Z-f5bb1a/self",
+        "games": 128,
+        "workers": 14,
+        "learningSeats": "both",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "same-neural-checkpoint",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 16052,
+        "decisions": 13293,
+        "studentWins": 59,
+        "branches": 155,
+        "contrasts": 23,
+        "dataSha256": "88d29701bc6c7845b5888cde8d44f695a2fabf3774d29e0feeca27e45fad16b4"
+      }
+    },
+    "ended": 1796100656.4043603,
+    "hardware": {
+      "samples": 107,
+      "cpu": 75.5,
+      "gpu": 2.2,
+      "peakCpu": 100.0,
+      "peakGpu": 47,
+      "peakVramMiB": 2457,
+      "peakTempC": 33
+    },
+    "hardwareErrors": [],
+    "overlappingHardware": {
+      "samples": 61,
+      "cpu": 85.8,
+      "gpu": 1.5,
+      "peakCpu": 100.0,
+      "peakGpu": 43,
+      "peakVramMiB": 2457,
+      "peakTempC": 33
+    },
+    "bothAtTargetSamples": 0,
+    "reviewScreenAfterRun": {
+      "eligible": 13,
+      "screened": 5,
+      "resolvedLocally": 2,
+      "questions": 3
+    }
+  },
+  {
+    "id": "20261201T045138Z-3ad463",
+    "status": "complete",
+    "started": 1796100698.890611,
+    "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+    "deck": "OP13-003 Roger mirror",
+    "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+    "commit": "9be88f695a87c7cc05119ab30e7f3a38a0f813d8",
+    "settings": {
+      "games": 160,
+      "pairs": 96,
+      "epochs": 4,
+      "target": 90,
+      "rounds": 1,
+      "history": false
+    },
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "paidCalls": 0,
+    "promoted": false,
+    "workers": [
+      14,
+      15
+    ],
+    "seatSwappedPairs": 96,
+    "wins": {
+      "parent": 120,
+      "local": 119,
+      "control": 119,
+      "coached": 116
+    },
+    "hashes": {
+      "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+      "local": "066bca7bad577f25a1e62759bed7ed50f8900e49de15794dae044aedc3905fb4",
+      "control": "a402078fd5a27a4b17686f1fc64f8748fd37879147a4af85d5b522603e094df9",
+      "coached": "30838f5e41ba6dd40b1fe621eb7f3994663b1c4f113845d7d19f8e962827cfc3"
+    },
+    "localGain": {
+      "pairs": 96,
+      "beforeWins": 120,
+      "afterWins": 119,
+      "betterDeals": 4,
+      "worseDeals": 5,
+      "tiedDeals": 87,
+      "oneSidedSignP": 0.74609375
+    },
+    "coachedGain": {
+      "pairs": 96,
+      "beforeWins": 120,
+      "afterWins": 116,
+      "betterDeals": 8,
+      "worseDeals": 12,
+      "tiedDeals": 76,
+      "oneSidedSignP": 0.8684120178222656
+    },
+    "coachingVsLocal": {
+      "pairs": 96,
+      "beforeWins": 119,
+      "afterWins": 116,
+      "betterDeals": 9,
+      "worseDeals": 12,
+      "tiedDeals": 75,
+      "oneSidedSignP": 0.808344841003418
+    },
+    "teacherAblation": {
+      "pairs": 96,
+      "beforeWins": 119,
+      "afterWins": 116,
+      "betterDeals": 8,
+      "worseDeals": 11,
+      "tiedDeals": 77,
+      "oneSidedSignP": 0.8203582763671875
+    },
+    "coachQuestions": 5,
+    "teacherGames": 10,
+    "teacherLabels": 500,
+    "teacherEpoch": 12,
+    "teacherHeldAccuracy": [
+      0.6145888984203338,
+      0.6432335853576661
+    ],
+    "captures": {
+      "engine": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T045138Z-3ad463/engine",
+        "games": 160,
+        "workers": 14,
+        "learningSeats": "student",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "frozen-engine",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 19554,
+        "decisions": 8158,
+        "studentWins": 84,
+        "branches": 191,
+        "contrasts": 32,
+        "dataSha256": "5a1f2b461c0a0e6955a2f897e0483817ee9c7bc9e2701d198925ecf847250b7c"
+      },
+      "self": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T045138Z-3ad463/self",
+        "games": 160,
+        "workers": 15,
+        "learningSeats": "both",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "same-neural-checkpoint",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 20161,
+        "decisions": 16769,
+        "studentWins": 77,
+        "branches": 191,
+        "contrasts": 27,
+        "dataSha256": "9f070a7e9f28d2294ce0c1e68bd9d930d35ff8f39cb1ae006ec78bf3540ee208"
+      }
+    },
+    "ended": 1796100828.1709025,
+    "hardware": {
+      "samples": 152,
+      "cpu": 81.0,
+      "gpu": 2.1,
+      "peakCpu": 100.0,
+      "peakGpu": 48,
+      "peakVramMiB": 2456,
+      "peakTempC": 34
+    },
+    "hardwareErrors": [],
+    "overlappingHardware": {
+      "samples": 59,
+      "cpu": 93.2,
+      "gpu": 2.6,
+      "peakCpu": 100.0,
+      "peakGpu": 30,
+      "peakVramMiB": 2456,
+      "peakTempC": 34
+    },
+    "bothAtTargetSamples": 0,
+    "reviewScreenAfterRun": {
+      "eligible": 15,
+      "screened": 8,
+      "resolvedLocally": 2,
+      "questions": 5
+    }
+  },
+  {
+    "id": "20261201T045627Z-75f5a2",
+    "status": "complete",
+    "started": 1796100987.6575892,
+    "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+    "deck": "OP13-003 Roger mirror",
+    "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+    "commit": "9be88f695a87c7cc05119ab30e7f3a38a0f813d8",
+    "settings": {
+      "games": 32,
+      "pairs": 8,
+      "epochs": 4,
+      "target": 90,
+      "rounds": 1,
+      "history": false
+    },
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "paidCalls": 0,
+    "promoted": false,
+    "workers": [
+      14,
+      15
+    ],
+    "seatSwappedPairs": 8,
+    "wins": {
+      "parent": 9,
+      "local": 8,
+      "control": 8,
+      "coached": 10
+    },
+    "hashes": {
+      "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+      "local": "bd59a9a7d5403bbd27f3df8c75428c0d3a0fca54892157a6d21c6a41dd08dec1",
+      "control": "c2366cd2dd7627c2f1b2942ace088cd3da5a31dc65c472136388d78dd3310bc0",
+      "coached": "878dfaa6458c3460db5ee752b317835eebc91f8c99cf4ab14332a9ee0660c78e"
+    },
+    "localGain": {
+      "pairs": 8,
+      "beforeWins": 9,
+      "afterWins": 8,
+      "betterDeals": 0,
+      "worseDeals": 1,
+      "tiedDeals": 7,
+      "oneSidedSignP": 1.0
+    },
+    "coachedGain": {
+      "pairs": 8,
+      "beforeWins": 9,
+      "afterWins": 10,
+      "betterDeals": 1,
+      "worseDeals": 0,
+      "tiedDeals": 7,
+      "oneSidedSignP": 0.5
+    },
+    "coachingVsLocal": {
+      "pairs": 8,
+      "beforeWins": 8,
+      "afterWins": 10,
+      "betterDeals": 1,
+      "worseDeals": 0,
+      "tiedDeals": 7,
+      "oneSidedSignP": 0.5
+    },
+    "teacherAblation": {
+      "pairs": 8,
+      "beforeWins": 8,
+      "afterWins": 10,
+      "betterDeals": 1,
+      "worseDeals": 0,
+      "tiedDeals": 7,
+      "oneSidedSignP": 0.5
+    },
+    "coachQuestions": 1,
+    "screenedQuestions": 2,
+    "locallyResolved": 0,
+    "teacherGames": 10,
+    "teacherLabels": 500,
+    "teacherEpoch": 12,
+    "teacherHeldAccuracy": [
+      0.6145889282226562,
+      0.6432336091995239
+    ],
+    "captures": {
+      "engine": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T045627Z-75f5a2/engine",
+        "games": 32,
+        "workers": 14,
+        "learningSeats": "student",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "frozen-engine",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 3785,
+        "decisions": 1560,
+        "studentWins": 17,
+        "branches": 38,
+        "contrasts": 2,
+        "dataSha256": "1aa5e7675042d95d2f5df3c547e06e45304d9586e1209a185655f0798bf2a438"
+      },
+      "self": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T045627Z-75f5a2/self",
+        "games": 32,
+        "workers": 15,
+        "learningSeats": "both",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "same-neural-checkpoint",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 3798,
+        "decisions": 3134,
+        "studentWins": 17,
+        "branches": 39,
+        "contrasts": 3,
+        "dataSha256": "5e3ede082abe4692dc5ecbd867b219dc1d6fdda61f8109b52f8df52a1e2bd061"
+      }
+    },
+    "ended": 1796101024.6356907,
+    "hardware": {
+      "samples": 45,
+      "cpu": 48.7,
+      "gpu": 0.9,
+      "peakCpu": 100.0,
+      "peakGpu": 24,
+      "peakVramMiB": 2330,
+      "peakTempC": 34
+    },
+    "hardwareErrors": [],
+    "overlappingHardware": {
+      "samples": 17,
+      "cpu": 62.5,
+      "gpu": 0.9,
+      "peakCpu": 100.0,
+      "peakGpu": 13,
+      "peakVramMiB": 2316,
+      "peakTempC": 33
+    },
+    "bothAtTargetSamples": 0,
+    "purpose": "End-to-end setup verification, 8 deals"
+  }
+]

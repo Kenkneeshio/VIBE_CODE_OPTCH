@@ -11,7 +11,7 @@ import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.m
 import {runCollection} from "./neural-pool.mjs";
 
 const digest=data=>createHash("sha256").update(data).digest("hex");
-function seeded(seed){
+export function seeded(seed){
   let state=createHash("sha256").update(seed).digest().readUInt32LE();
   return ()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/2**32;};
 }

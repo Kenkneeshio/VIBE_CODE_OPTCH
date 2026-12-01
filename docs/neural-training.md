@@ -1,5 +1,37 @@
 # Local neural training
 
+## CPU and CUDA training with archived Astra coaching
+
+On the training PC, run these PowerShell commands from the repository root.
+
+```powershell
+.\scripts\neural-hybrid.ps1 -Target 90 -Games 160 -Pairs 64
+.\scripts\neural-hybrid.ps1 -History
+```
+
+Each run collects the requested number of Roger mirror games in each of two lanes, self-play and play against the frozen engine. The CPU runs the rules and legal moves. CUDA fits both PPO candidates and trains on saved Astra decisions while CPU work continues. The runner starts 14 game workers on a 16-thread host at the default target and adjusts the next collection by one worker based on measured system load. CUDA batches independent training folds within a fraction of available GPU memory. The target expresses a resource budget. Utilization varies by phase. Per-sample CPU usage, GPU activity, VRAM, temperature and active tasks are in `hardware.jsonl`. On Windows, use `-Python` to override the CUDA interpreter. It needs PyTorch, NumPy and psutil, with Node and nvidia-smi on PATH.
+
+The GPU learns the expert's chosen legal action from completed Roger replays. Up to ten folds hold out whole games, and games carry equal weight. A separate network fits all examples using the epoch selected by the folds. Compare four checkpoints on fresh identical seeds with independent shuffles and swapped player seats. They are the incumbent, local PPO, a half-sized PPO update, and that same half-sized update combined with half of the expert update. Compare the latter two to estimate the contribution of coaching. The game benchmark runs against the frozen engine. Cross-validation agreement measures imitation. Playing strength is measured separately.
+
+Every run gets a UTC ID under `runtime/training/hybrid` with its checkpoints, dataset hashes, traces, benchmark games, paired improvement statistics and sampled hardware usage. Failures keep their logs. Repeated rounds start independent experiments from the deployed model. The runner makes zero Astra requests and leaves promotion to a separate confirmation on fresh seeds.
+
+### Getting more from an Astra review
+
+1. Start with previously paid decisions. The runner reconstructs the legal menus of the archived matches and trains from those choices.
+2. For new positions, inspect `coach-queue.json`. At most five distinct phase and action-type combinations are selected per run. OPAI preferred an action whose initial continuation lost while the alternative won. Smaller score margins rank first. The runner then plays eight additional pairs of continuations on the same deal with seeded variation. It drops decisions where fewer than two pairs change outcome and files strongly one-sided comparisons under `resolvedLocally`. The shortlist contains the remaining decisions where an expert review could resolve a tactical trade-off. These repeated continuations share the original hidden deal.
+3. If commissioning a review, send only the public `question` and its key. Batch several positions and share card text once. Ask for two legal indices and a short tactical reason. Keep rollout outcomes and OPAI's ranking private while the teacher answers.
+4. Save replies with the format below and import them once. The importer checks legal indices and rejects conflicting answers. The next hybrid run includes cached choices in the expert dataset. Queue generation skips those exact questions. The best action supplies the training label. The runner-up and explanation remain available for diagnostics.
+
+```json
+{"teacher":"gpt-6.2-astra","effort":"low","reviews":[{"key":"<question key>","best":0,"runnerUp":1,"reason":"<one tactical reason>"}]}
+```
+
+```powershell
+node scripts/neural-coach-cache.mjs runtime/training/hybrid/RUN_ID/coach-queue.json answers.json
+```
+
+Use a small, fixed review budget. Track better and worse seat-swapped deals per reviewed position, and record actual cost or quota separately when available. Reserve full Astra games for independent evaluation after a candidate improves locally.
+
 `localopaimodelv0` is the experimental neural player for the preloaded Roger mirror. `localopaienginev0` is the programmed player. Its existing dated policy versions still identify the specific strategy used in a match.
 
 From the repository root on the training PC, run:
