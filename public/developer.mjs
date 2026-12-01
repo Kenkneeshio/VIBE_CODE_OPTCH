@@ -13,8 +13,8 @@ function seat(index){
   box.append(title);
   const field=(name,control)=>{const label=document.createElement("label");label.append(name+" ",control);box.append(label);return control;};
   const query=field("Find deck",document.createElement("input")),deck=field("Deck",document.createElement("select"));
-  const ver=field("OPAI engine",document.createElement("select"));
-  for(const v of versions)ver.add(new Option(v==="gpt-6.2-astra"?"Astra AI · 6.2 low (uses Codex)":v,v));
+  const ver=field("Controller version",document.createElement("select"));
+  for(const v of versions)ver.add(new Option(v==="gpt-6.2-astra"?"Astra AI · 6.2 low (uses Codex)":"localopaienginev0 · "+v,v));
   const level=field("Search difficulty",document.createElement("select"));
   for(let n=0;n<=10;n++)level.add(new Option(n===0?"0 - Off":String(n),String(n)));
   level.setAttribute("aria-label","Search difficulty");level.value="5";

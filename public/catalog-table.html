@@ -65,6 +65,7 @@
             <label>OPPP deck list<textarea id="four" rows="5" aria-label="Team B · Player 2 OPPP list" spellcheck="false"></textarea></label></div>
           </section>
         </div>
+        <button id="load-neural" type="button" disabled>Set up Roger mirror vs neural AI</button>
         <button id="deal" disabled>Deal match</button>
         <button id="resume" hidden>Resume saved match</button>
       </section>
@@ -77,7 +78,8 @@
         </select></label
       >
       <label>AI for presets<select id="ai-model">
-        <option value="">OPAI</option>
+        <option value="">localopaienginev0</option>
+        <option value="localopaimodelv0" disabled>localopaimodelv0 · Roger mirror</option>
         <option value="gpt-6.2-astra">Astra AI</option>
         <option value="gpt-6-astra">Codex · GPT-6 Astra · Low</option>
       </select></label>

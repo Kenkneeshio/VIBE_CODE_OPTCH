@@ -38,7 +38,7 @@ export async function runRound(config,round,record,{prepare=prepareCodex,choose=
   const labels=team?["A1","B1","A2","B2"]:["p1","p2"];
   const first=config.first==="alternate"?(round%2?"p1":"p2"):config.first;
   const match=team?createTeamMatch(...seats.map(s=>s.deck),seed,round,true):
-    createCatalogMatch(seats[0].deck,seats[1].deck,seed,first,3,config.identicalOrder===true);
+    createCatalogMatch(seats[0].deck,seats[1].deck,seed,first,undefined,config.identicalOrder===true);
   const lobby=lobbyFor(seats.map(s=>s.deck));
   for(const [i,s] of seats.entries()){
     if(stopped())throw Error("Batch stopped.");

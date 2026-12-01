@@ -1,0 +1,1452 @@
+{
+  "model": "localopaimodelv0",
+  "engine": "localopaienginev0",
+  "enginePolicy": "Opai20261130v6.20",
+  "collectedWithMenuRevision": 3,
+  "evaluatedWithMenuRevision": 4,
+  "selectedObjective": "imitation",
+  "selection": "Most wins on 16 shared development seed pairs. First-listed objective wins a tie.",
+  "pilot": {
+    "metrics": {
+      "model": "localopaimodelv0",
+      "objective": "winner_action_imitation",
+      "seed": 620,
+      "device": "NVIDIA GeForce RTX 3090",
+      "dataset": {
+        "sha256": "23742f3fc64c453e2815487529b27516cda895beb05674bbc03343b429ea7172",
+        "sourceDecisions": 11206,
+        "groups": 128,
+        "trainingGroups": 102,
+        "validationGroups": 26,
+        "trainingDecisions": 4424,
+        "validationDecisions": 1119,
+        "features": 103
+      },
+      "epochs": [
+        {
+          "epoch": 1,
+          "train": {
+            "loss": 1.830256872539279,
+            "top1": 0.4825949367088608,
+            "uniformLoss": 2.1199954678884128,
+            "uniformTop1": 0.17820446675969098
+          },
+          "valid": {
+            "loss": 1.5654350317834849,
+            "top1": 0.5478105451295799,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 2,
+          "train": {
+            "loss": 1.3430122247009553,
+            "top1": 0.5671338155515371,
+            "uniformLoss": 2.1199954678884128,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 1.1997552832074203,
+            "top1": 0.5915996425379804,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 3,
+          "train": {
+            "loss": 1.1134340836385275,
+            "top1": 0.6279385171790235,
+            "uniformLoss": 2.1199954678884128,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 1.0837542997927831,
+            "top1": 0.6514745308310992,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 4,
+          "train": {
+            "loss": 1.0124752017084988,
+            "top1": 0.6595840867992767,
+            "uniformLoss": 2.119995467888412,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 0.983347062877079,
+            "top1": 0.6675603217158177,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 5,
+          "train": {
+            "loss": 0.9442938160939415,
+            "top1": 0.6772151898734177,
+            "uniformLoss": 2.1199954678884123,
+            "uniformTop1": 0.17820446675969098
+          },
+          "valid": {
+            "loss": 0.9442582527796427,
+            "top1": 0.675603217158177,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 6,
+          "train": {
+            "loss": 0.9178499757273503,
+            "top1": 0.6934900542495479,
+            "uniformLoss": 2.1199954678884123,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 0.9383060927898145,
+            "top1": 0.6684539767649688,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 7,
+          "train": {
+            "loss": 0.8794095365306999,
+            "top1": 0.6968806509945751,
+            "uniformLoss": 2.119995467888412,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 0.9194834133255577,
+            "top1": 0.6845397676496873,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 8,
+          "train": {
+            "loss": 0.8562588555903374,
+            "top1": 0.7020795660036167,
+            "uniformLoss": 2.1199954678884123,
+            "uniformTop1": 0.17820446675969093
+          },
+          "valid": {
+            "loss": 0.9080509123150209,
+            "top1": 0.6809651474530831,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 9,
+          "train": {
+            "loss": 0.8316236286008121,
+            "top1": 0.7061482820976492,
+            "uniformLoss": 2.1199954678884123,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 0.8810913117470968,
+            "top1": 0.6863270777479893,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 10,
+          "train": {
+            "loss": 0.8201030719129345,
+            "top1": 0.7066003616636528,
+            "uniformLoss": 2.1199954678884123,
+            "uniformTop1": 0.17820446675969098
+          },
+          "valid": {
+            "loss": 0.8954316237017552,
+            "top1": 0.6818588025022342,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 11,
+          "train": {
+            "loss": 0.7986503074225206,
+            "top1": 0.7099909584086799,
+            "uniformLoss": 2.1199954678884123,
+            "uniformTop1": 0.17820446675969095
+          },
+          "valid": {
+            "loss": 0.8539075193072772,
+            "top1": 0.707774798927614,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        },
+        {
+          "epoch": 12,
+          "train": {
+            "loss": 0.7878473016280162,
+            "top1": 0.7210669077757685,
+            "uniformLoss": 2.1199954678884114,
+            "uniformTop1": 0.17820446675969098
+          },
+          "valid": {
+            "loss": 0.9150663830532998,
+            "top1": 0.7024128686327078,
+            "uniformLoss": 2.1369215507531156,
+            "uniformTop1": 0.17676022503460564
+          }
+        }
+      ],
+      "bestEpoch": 11
+    },
+    "initialMatch": {
+      "pairScores": {
+        "sweeps": 0,
+        "splits": 3,
+        "losses": 7,
+        "incomplete": 0
+      },
+      "modelSha256": "330a8f77ceac196f93412abb352132a1340b3a52c5411b25fe88dee71a564e11",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 10,
+      "modelWins": 3,
+      "engineWins": 17,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/roger-holdout-v0/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 78
+        },
+        {
+          "seed": "neural/roger-holdout-v0/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 88
+        },
+        {
+          "seed": "neural/roger-holdout-v0/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 89
+        },
+        {
+          "seed": "neural/roger-holdout-v0/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 102
+        },
+        {
+          "seed": "neural/roger-holdout-v0/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 74
+        },
+        {
+          "seed": "neural/roger-holdout-v0/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 80
+        },
+        {
+          "seed": "neural/roger-holdout-v0/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 75
+        },
+        {
+          "seed": "neural/roger-holdout-v0/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 59
+        },
+        {
+          "seed": "neural/roger-holdout-v0/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 60
+        },
+        {
+          "seed": "neural/roger-holdout-v0/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 73
+        },
+        {
+          "seed": "neural/roger-holdout-v0/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 72
+        },
+        {
+          "seed": "neural/roger-holdout-v0/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 57
+        },
+        {
+          "seed": "neural/roger-holdout-v0/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 77
+        },
+        {
+          "seed": "neural/roger-holdout-v0/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 82
+        },
+        {
+          "seed": "neural/roger-holdout-v0/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 80
+        },
+        {
+          "seed": "neural/roger-holdout-v0/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 83
+        },
+        {
+          "seed": "neural/roger-holdout-v0/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 87
+        },
+        {
+          "seed": "neural/roger-holdout-v0/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 97
+        },
+        {
+          "seed": "neural/roger-holdout-v0/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 85
+        },
+        {
+          "seed": "neural/roger-holdout-v0/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 74
+        }
+      ]
+    },
+    "development": {
+      "menuRevision": 4,
+      "seedSet": "roger-development-v0",
+      "pairScores": {
+        "sweeps": 0,
+        "splits": 1,
+        "losses": 15,
+        "incomplete": 0
+      },
+      "modelSha256": "330a8f77ceac196f93412abb352132a1340b3a52c5411b25fe88dee71a564e11",
+      "candidate": "localopaimodelv0",
+      "baseline": "localopaienginev0",
+      "engineVersion": "Opai20261130v6.20",
+      "pairs": 16,
+      "modelWins": 1,
+      "engineWins": 31,
+      "unfinished": 0,
+      "games": [
+        {
+          "seed": "neural/roger-development-v0/0",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 81
+        },
+        {
+          "seed": "neural/roger-development-v0/0",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 74
+        },
+        {
+          "seed": "neural/roger-development-v0/1",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 94
+        },
+        {
+          "seed": "neural/roger-development-v0/1",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 59
+        },
+        {
+          "seed": "neural/roger-development-v0/2",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 73
+        },
+        {
+          "seed": "neural/roger-development-v0/2",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 80
+        },
+        {
+          "seed": "neural/roger-development-v0/3",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 76
+        },
+        {
+          "seed": "neural/roger-development-v0/3",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 93
+        },
+        {
+          "seed": "neural/roger-development-v0/4",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 77
+        },
+        {
+          "seed": "neural/roger-development-v0/4",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 99
+        },
+        {
+          "seed": "neural/roger-development-v0/5",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 68
+        },
+        {
+          "seed": "neural/roger-development-v0/5",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 92
+        },
+        {
+          "seed": "neural/roger-development-v0/6",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 75
+        },
+        {
+          "seed": "neural/roger-development-v0/6",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 65
+        },
+        {
+          "seed": "neural/roger-development-v0/7",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 94
+        },
+        {
+          "seed": "neural/roger-development-v0/7",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 85
+        },
+        {
+          "seed": "neural/roger-development-v0/8",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 83
+        },
+        {
+          "seed": "neural/roger-development-v0/8",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 101
+        },
+        {
+          "seed": "neural/roger-development-v0/9",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 70
+        },
+        {
+          "seed": "neural/roger-development-v0/9",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 80
+        },
+        {
+          "seed": "neural/roger-development-v0/10",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 67
+        },
+        {
+          "seed": "neural/roger-development-v0/10",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 55
+        },
+        {
+          "seed": "neural/roger-development-v0/11",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 90
+        },
+        {
+          "seed": "neural/roger-development-v0/11",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 92
+        },
+        {
+          "seed": "neural/roger-development-v0/12",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 88
+        },
+        {
+          "seed": "neural/roger-development-v0/12",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 93
+        },
+        {
+          "seed": "neural/roger-development-v0/13",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 81
+        },
+        {
+          "seed": "neural/roger-development-v0/13",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 60
+        },
+        {
+          "seed": "neural/roger-development-v0/14",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 110
+        },
+        {
+          "seed": "neural/roger-development-v0/14",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 64
+        },
+        {
+          "seed": "neural/roger-development-v0/15",
+          "seat": "p1",
+          "first": "p1",
+          "winner": "p2",
+          "steps": 85
+        },
+        {
+          "seed": "neural/roger-development-v0/15",
+          "seat": "p2",
+          "first": "p1",
+          "winner": "p1",
+          "steps": 69
+        }
+      ]
+    }
+  },
+  "candidates": {
+    "imitation": {
+      "metrics": {
+        "model": "localopaimodelv0",
+        "objective": "winner_action_imitation",
+        "seed": 620,
+        "device": "NVIDIA GeForce RTX 3090",
+        "dataset": {
+          "sha256": "a5257ea59f7b83f3d1b7f3ffe34d7c3434f12ebf08290819251c6b73582cd7b3",
+          "sourceDecisions": 180531,
+          "groups": 2048,
+          "trainingGroups": 1638,
+          "validationGroups": 410,
+          "trainingDecisions": 71637,
+          "validationDecisions": 17999,
+          "features": 103
+        },
+        "collection": {
+          "encoderVersion": "roger-public-v1",
+          "seed": "neural/large-v0",
+          "games": 2048,
+          "workers": 4,
+          "moves": 234233,
+          "decisions": 180531,
+          "explored": 12045,
+          "dimension": 103
+        },
+        "epochs": [
+          {
+            "epoch": 1,
+            "train": {
+              "loss": 1.3098583589661905,
+              "top1": 0.5892346133981043,
+              "uniformLoss": 2.137447444802926,
+              "uniformTop1": 0.17656073639686812
+            },
+            "valid": {
+              "loss": 0.9505366352281476,
+              "top1": 0.6797599866659259,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 2,
+            "train": {
+              "loss": 0.8900952764875847,
+              "top1": 0.6908301576001229,
+              "uniformLoss": 2.137447444802926,
+              "uniformTop1": 0.17656073639686792
+            },
+            "valid": {
+              "loss": 0.854841679167407,
+              "top1": 0.7116506472581811,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 3,
+            "train": {
+              "loss": 0.8050584276129503,
+              "top1": 0.7169339866270223,
+              "uniformLoss": 2.1374474448029246,
+              "uniformTop1": 0.176560736396868
+            },
+            "valid": {
+              "loss": 0.7813528272614054,
+              "top1": 0.7235401966775932,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 4,
+            "train": {
+              "loss": 0.77151825224759,
+              "top1": 0.7248628502031074,
+              "uniformLoss": 2.1374474448029246,
+              "uniformTop1": 0.17656073639686798
+            },
+            "valid": {
+              "loss": 0.7535054765083279,
+              "top1": 0.7301516750930607,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 5,
+            "train": {
+              "loss": 0.7510991184209937,
+              "top1": 0.7297346343370046,
+              "uniformLoss": 2.1374474448029255,
+              "uniformTop1": 0.17656073639686798
+            },
+            "valid": {
+              "loss": 0.7355041970305393,
+              "top1": 0.7359853325184732,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 6,
+            "train": {
+              "loss": 0.7408391649633159,
+              "top1": 0.7336711475913285,
+              "uniformLoss": 2.1374474448029246,
+              "uniformTop1": 0.1765607363968679
+            },
+            "valid": {
+              "loss": 0.7539174010657067,
+              "top1": 0.7277070948386022,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 7,
+            "train": {
+              "loss": 0.7177657296909603,
+              "top1": 0.7426050783812834,
+              "uniformLoss": 2.1374474448029255,
+              "uniformTop1": 0.1765607363968679
+            },
+            "valid": {
+              "loss": 0.7061462619118017,
+              "top1": 0.7500416689816101,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          },
+          {
+            "epoch": 8,
+            "train": {
+              "loss": 0.6988537824954153,
+              "top1": 0.7471557993774167,
+              "uniformLoss": 2.1374474448029255,
+              "uniformTop1": 0.17656073639686792
+            },
+            "valid": {
+              "loss": 0.7016376700624637,
+              "top1": 0.7391521751208401,
+              "uniformLoss": 2.135040259102759,
+              "uniformTop1": 0.17714110928741436
+            }
+          }
+        ],
+        "bestEpoch": 8
+      },
+      "development": {
+        "menuRevision": 4,
+        "seedSet": "roger-development-v0",
+        "pairScores": {
+          "sweeps": 0,
+          "splits": 2,
+          "losses": 14,
+          "incomplete": 0
+        },
+        "modelSha256": "cafc18a58dc58023a5c553ad114aded931834ae6b22ee2026221338ae131acdf",
+        "candidate": "localopaimodelv0",
+        "baseline": "localopaienginev0",
+        "engineVersion": "Opai20261130v6.20",
+        "pairs": 16,
+        "modelWins": 2,
+        "engineWins": 30,
+        "unfinished": 0,
+        "games": [
+          {
+            "seed": "neural/roger-development-v0/0",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 94
+          },
+          {
+            "seed": "neural/roger-development-v0/0",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 93
+          },
+          {
+            "seed": "neural/roger-development-v0/1",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 66
+          },
+          {
+            "seed": "neural/roger-development-v0/1",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 68
+          },
+          {
+            "seed": "neural/roger-development-v0/2",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 96
+          },
+          {
+            "seed": "neural/roger-development-v0/2",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 80
+          },
+          {
+            "seed": "neural/roger-development-v0/3",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 64
+          },
+          {
+            "seed": "neural/roger-development-v0/3",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 95
+          },
+          {
+            "seed": "neural/roger-development-v0/4",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 102
+          },
+          {
+            "seed": "neural/roger-development-v0/4",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 101
+          },
+          {
+            "seed": "neural/roger-development-v0/5",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 73
+          },
+          {
+            "seed": "neural/roger-development-v0/5",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 125
+          },
+          {
+            "seed": "neural/roger-development-v0/6",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 54
+          },
+          {
+            "seed": "neural/roger-development-v0/6",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 64
+          },
+          {
+            "seed": "neural/roger-development-v0/7",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 95
+          },
+          {
+            "seed": "neural/roger-development-v0/7",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 112
+          },
+          {
+            "seed": "neural/roger-development-v0/8",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 93
+          },
+          {
+            "seed": "neural/roger-development-v0/8",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 80
+          },
+          {
+            "seed": "neural/roger-development-v0/9",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 68
+          },
+          {
+            "seed": "neural/roger-development-v0/9",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 84
+          },
+          {
+            "seed": "neural/roger-development-v0/10",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 63
+          },
+          {
+            "seed": "neural/roger-development-v0/10",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 83
+          },
+          {
+            "seed": "neural/roger-development-v0/11",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 89
+          },
+          {
+            "seed": "neural/roger-development-v0/11",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 104
+          },
+          {
+            "seed": "neural/roger-development-v0/12",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 110
+          },
+          {
+            "seed": "neural/roger-development-v0/12",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 93
+          },
+          {
+            "seed": "neural/roger-development-v0/13",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 60
+          },
+          {
+            "seed": "neural/roger-development-v0/13",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 61
+          },
+          {
+            "seed": "neural/roger-development-v0/14",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 99
+          },
+          {
+            "seed": "neural/roger-development-v0/14",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 88
+          },
+          {
+            "seed": "neural/roger-development-v0/15",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 90
+          },
+          {
+            "seed": "neural/roger-development-v0/15",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 83
+          }
+        ]
+      }
+    },
+    "outcome": {
+      "metrics": {
+        "model": "localopaimodelv0",
+        "objective": "terminal_outcome_prediction",
+        "seed": 620,
+        "device": "NVIDIA GeForce RTX 3090",
+        "dataset": {
+          "sha256": "a5257ea59f7b83f3d1b7f3ffe34d7c3434f12ebf08290819251c6b73582cd7b3",
+          "sourceDecisions": 180531,
+          "groups": 2048,
+          "trainingGroups": 1638,
+          "validationGroups": 410,
+          "trainingDecisions": 144449,
+          "validationDecisions": 36082,
+          "features": 103
+        },
+        "collection": {
+          "encoderVersion": "roger-public-v1",
+          "seed": "neural/large-v0",
+          "games": 2048,
+          "workers": 4,
+          "moves": 234233,
+          "decisions": 180531,
+          "explored": 12045,
+          "dimension": 103
+        },
+        "epochs": [
+          {
+            "epoch": 1,
+            "train": {
+              "loss": 0.6266608323049621,
+              "auc": 0.6891891052121508,
+              "brier": 0.21980373240327414,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.4970256273494739,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6253379353675549,
+              "auc": 0.6974940455192652,
+              "brier": 0.21900655751239553,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.4697291145434052,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 2,
+            "train": {
+              "loss": 0.593865393469094,
+              "auc": 0.7354599205126238,
+              "brier": 0.20576173427841174,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.496045319736432,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6121320041549767,
+              "auc": 0.7148626615382255,
+              "brier": 0.2130978122583579,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.4964166696094954,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 3,
+            "train": {
+              "loss": 0.5879052268637546,
+              "auc": 0.7428676012972064,
+              "brier": 0.20329809104231972,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.4964751753956009,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6109739955120067,
+              "auc": 0.7166831834039549,
+              "brier": 0.21263301178874144,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.5101075001715744,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 4,
+            "train": {
+              "loss": 0.5838380711441052,
+              "auc": 0.7475046822362299,
+              "brier": 0.20166892046684437,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.4958244562417744,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6104991000425881,
+              "auc": 0.716180316684826,
+              "brier": 0.21248417573724535,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.497090244922719,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 5,
+            "train": {
+              "loss": 0.5810840150719223,
+              "auc": 0.7508932133385468,
+              "brier": 0.20049864963871236,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.49636754498914143,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6083521468333702,
+              "auc": 0.7189463463322926,
+              "brier": 0.21161714136424242,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.5002507899635322,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 6,
+            "train": {
+              "loss": 0.5790888068807196,
+              "auc": 0.7530937427224391,
+              "brier": 0.19970833298395219,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.49572609074199,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6096109615369486,
+              "auc": 0.7189946540558653,
+              "brier": 0.2118772575157886,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.511258445511155,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 7,
+            "train": {
+              "loss": 0.5770732904962879,
+              "auc": 0.7551468658382486,
+              "brier": 0.19890500601017364,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.4962942657465342,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.608057706015158,
+              "auc": 0.7200573993950716,
+              "brier": 0.21148039500055765,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.4871927353326438,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          },
+          {
+            "epoch": 8,
+            "train": {
+              "loss": 0.5759724634819477,
+              "auc": 0.7563876083052906,
+              "brier": 0.19846567761422923,
+              "outcomeFrequency": 0.49593281745910645,
+              "meanPrediction": 0.49613462171066425,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            },
+            "valid": {
+              "loss": 0.6083660180807496,
+              "auc": 0.7219567458363984,
+              "brier": 0.2115612124548439,
+              "outcomeFrequency": 0.4988359808921814,
+              "meanPrediction": 0.4721832704855594,
+              "balancedCoinBrier": 0.25,
+              "balancedCoinLoss": 0.6931471805599453
+            }
+          }
+        ],
+        "bestEpoch": 7
+      },
+      "development": {
+        "menuRevision": 4,
+        "seedSet": "roger-development-v0",
+        "pairScores": {
+          "sweeps": 0,
+          "splits": 1,
+          "losses": 15,
+          "incomplete": 0
+        },
+        "modelSha256": "48d22bbab4265845bbe1bc10bfefbb0864a727348e3dccf1bf9640d96938da2c",
+        "candidate": "localopaimodelv0",
+        "baseline": "localopaienginev0",
+        "engineVersion": "Opai20261130v6.20",
+        "pairs": 16,
+        "modelWins": 1,
+        "engineWins": 31,
+        "unfinished": 0,
+        "games": [
+          {
+            "seed": "neural/roger-development-v0/0",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 111
+          },
+          {
+            "seed": "neural/roger-development-v0/0",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 100
+          },
+          {
+            "seed": "neural/roger-development-v0/1",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 66
+          },
+          {
+            "seed": "neural/roger-development-v0/1",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 96
+          },
+          {
+            "seed": "neural/roger-development-v0/2",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 103
+          },
+          {
+            "seed": "neural/roger-development-v0/2",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 101
+          },
+          {
+            "seed": "neural/roger-development-v0/3",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 82
+          },
+          {
+            "seed": "neural/roger-development-v0/3",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 94
+          },
+          {
+            "seed": "neural/roger-development-v0/4",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 110
+          },
+          {
+            "seed": "neural/roger-development-v0/4",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 139
+          },
+          {
+            "seed": "neural/roger-development-v0/5",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 94
+          },
+          {
+            "seed": "neural/roger-development-v0/5",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 98
+          },
+          {
+            "seed": "neural/roger-development-v0/6",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 58
+          },
+          {
+            "seed": "neural/roger-development-v0/6",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 109
+          },
+          {
+            "seed": "neural/roger-development-v0/7",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 117
+          },
+          {
+            "seed": "neural/roger-development-v0/7",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 107
+          },
+          {
+            "seed": "neural/roger-development-v0/8",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 151
+          },
+          {
+            "seed": "neural/roger-development-v0/8",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 92
+          },
+          {
+            "seed": "neural/roger-development-v0/9",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 90
+          },
+          {
+            "seed": "neural/roger-development-v0/9",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 126
+          },
+          {
+            "seed": "neural/roger-development-v0/10",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 73
+          },
+          {
+            "seed": "neural/roger-development-v0/10",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 61
+          },
+          {
+            "seed": "neural/roger-development-v0/11",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 108
+          },
+          {
+            "seed": "neural/roger-development-v0/11",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 137
+          },
+          {
+            "seed": "neural/roger-development-v0/12",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 125
+          },
+          {
+            "seed": "neural/roger-development-v0/12",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 110
+          },
+          {
+            "seed": "neural/roger-development-v0/13",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 62
+          },
+          {
+            "seed": "neural/roger-development-v0/13",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 79
+          },
+          {
+            "seed": "neural/roger-development-v0/14",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 81
+          },
+          {
+            "seed": "neural/roger-development-v0/14",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 71
+          },
+          {
+            "seed": "neural/roger-development-v0/15",
+            "seat": "p1",
+            "first": "p1",
+            "winner": "p2",
+            "steps": 102
+          },
+          {
+            "seed": "neural/roger-development-v0/15",
+            "seat": "p2",
+            "first": "p1",
+            "winner": "p1",
+            "steps": 91
+          }
+        ]
+      }
+    }
+  }
+}

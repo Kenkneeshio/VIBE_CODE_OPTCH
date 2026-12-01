@@ -16,7 +16,7 @@ import {checkPlayerCommand} from "./player-command-rules.mjs";
 import {attackBeforeReplacement,planPressure} from "./opai-pressure-plan.mjs";
 import {planCounters} from "./opai-counter-plan.mjs";
 import {promptPreference} from "./opai-prompt-policy.mjs";
-import {expandTargets,subsets,slotSelections} from "./opai-prompt-options.mjs";
+import {expandSearchOrders,expandTargets,subsets,slotSelections} from "./opai-prompt-options.mjs";
 import {attackBudget} from "./opai-attack-budget.mjs";
 import {cardGoalMove,planOpening,leaderPartners,waterSevenLine} from "./opai-card-goals.mjs";
 import {strategicMove} from "./opai-strategy.mjs";
@@ -187,7 +187,7 @@ export function catalogDeck(parsed) {
   }
   return { leader: parsed.leader, cards };
 }
-export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 3, identicalOrder=false) {
+export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 4, identicalOrder=false) {
   const payload = {
     gameId: seed,
     player1: player(a, "p1"),
@@ -297,7 +297,7 @@ function promptMoves(o, optionsVersion) {
           if(selections.length>=256)break;
         }
       }
-      return destinations.flatMap(destination => selections.map(kept => [
+      const defaults=destinations.flatMap(destination => selections.map(kept => [
         {
           type: "ARRANGE_TOP_CARDS",
           keptCardInstanceId: kept[0] ?? "",
@@ -308,6 +308,7 @@ function promptMoves(o, optionsVersion) {
         (kept.length ? "Keep " + kept.map(id => o.cards.find(c => c.instanceId === id)?.cardId).join(", ") : "Keep none") +
           (destinations.length > 1 ? " · Return to " + destination : ""),
       ]));
+      return optionsVersion>=4 ? expandSearchOrders(o,defaults) : defaults;
     }
     case "REDISTRIBUTE_DON":
       return [
@@ -388,7 +389,7 @@ export function hydrate(snapshot, preparedDb) {
     const prompt = state.pendingPrompt;
     if (prompt) {
       const options=publicPrompt();
-      const proposed=promptMoves(options,optionsVersion).map(([cmd,label])=>[{...cmd,promptId:prompt.promptId},label]);
+      const proposed=promptMoves(options,optionsVersion).map(([cmd,label,orderVariant])=>[{...cmd,promptId:prompt.promptId},label,orderVariant]);
       if(optionsVersion<2 || options.promptType!=="SELECT_TARGET" || !(options.aggregateConstraint || options.uniquenessConstraint ||
           options.namedDistribution || options.dualTargets))return proposed;
       // Complex restrictions are defined by the resolving card. Ask that same engine
@@ -604,8 +605,9 @@ export function hydrate(snapshot, preparedDb) {
       opponent: view(state.players[1 - seat()]),
       prompt: publicPrompt(),
       promptId: state.pendingPrompt?.promptId,
-      legalActions: available.map(([command, summary], i) => ({
+      legalActions: available.map(([command, summary, orderVariant], i) => ({
         actionId: revision + ":" + i,
+        ...(orderVariant?{orderVariant:true}:{}),
         command,
         summary,
       })),

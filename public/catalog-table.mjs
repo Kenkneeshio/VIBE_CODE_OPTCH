@@ -43,11 +43,16 @@ model.value = localStorage.getItem("table-ai-model") || "";
 const seatNumber = {p1:1,p2:2,A1:1,B1:2,A2:3,B2:4};
 const controllers = Array.from({length:4},(_,i)=>el("controller"+(i+1)));
 const controller = seat => controllers[seatNumber[seat]-1];
-const modelFor = seat => controller(seat).value.startsWith("gpt-") ? controller(seat).value : "";
+const neuralName="localopaimodelv0";
+let neuralSetup;
+const modelFor = seat => {
+  const value=controller(seat).value;
+  return value.startsWith("gpt-") || value===neuralName ? value : "";
+};
 const computerSeat = seat => !["human","external"].includes(controller(seat).value);
 const driver = el("driver");
 driver.value = localStorage.getItem("catalog-seat-control") || "all";
-const options = [["human","Human"],["builtin","OPAI · hands, decks and Life"],["coached","OPAI + Astra observer (uses Codex)"],["fair-local","OPAI · standard visibility"],["life-only","OPAI · both Life piles"],["open-hand","OPAI · opposing hand"],["deck-order","OPAI · both deck orders"],["external","External API"],
+const options = [["human","Human"],["builtin","localopaienginev0 · hands, decks and Life"],["coached","localopaienginev0 + Astra observer (uses Codex)"],["fair-local","localopaienginev0 · standard visibility"],["life-only","localopaienginev0 · both Life piles"],["open-hand","localopaienginev0 · opposing hand"],["deck-order","localopaienginev0 · both deck orders"],["external","External API"],
   ...Array.from(model.options).filter(o=>o.value).map(o=>[o.value,o.text])];
 function presetSeat(index) {
   if(driver.value==="all" || (driver.value==="first" && index===0)) return "human";
@@ -75,7 +80,36 @@ controllers.forEach((select,i)=>{
   select.onchange=()=>{driver.value="custom";changed();};
 });
 updateLevels();
-fetch("/api/setup").then(r=>r.json()).then(({localAIVersion})=>{
+function deckComposition(text){
+  const counts=new Map();
+  for(const line of text.trim().split(/\r?\n/)){
+    if(!line.trim())continue;
+    const match=line.trim().toUpperCase().match(/^(\d+)\s*X\s*([A-Z0-9]+-\d{3})(?:AA\d*)?$/);
+    if(!match){
+      if(/^\d+\s*X\s*(?:DON-|BACK-)/i.test(line.trim()))continue;
+      return "";
+    }
+    counts.set(match[2],(counts.get(match[2])??0)+Number(match[1]));
+  }
+  return JSON.stringify([...counts].sort(([a],[b])=>a.localeCompare(b)));
+}
+function neuralOptions(eligible,reset=false){
+  const enabled=Boolean(neuralSetup?.available && eligible);
+  for(const select of [model,...controllers]){
+    select.querySelector('option[value="'+neuralName+'"]').disabled=!enabled;
+    if(reset && neuralSetup && !enabled && select.value===neuralName)select.value=select===model?"":"fair-local";
+  }
+}
+function draftNeural(){
+  const standard=neuralSetup && deckComposition(neuralSetup.deckText);
+  neuralOptions(el("format").value==="1v1" && standard &&
+    [el("one"),el("two")].every(input=>deckComposition(input.value)===standard));
+}
+neuralOptions(false);
+fetch("/api/setup").then(r=>r.json()).then(({localAIVersion,neuralOpponent})=>{
+  neuralSetup=neuralOpponent;
+  el("load-neural").disabled=!neuralSetup?.available;
+  if(obs)neuralOptions(obs.neuralEligible,true);else draftNeural();
   if(!localAIVersion)return;
   const label=localAIVersion+" · hands, decks and Life";
   for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=label;
@@ -132,6 +166,7 @@ function renderLobby() {
   },startsAt?Math.max(50,startsAt-Date.now()+40):800);
 }
 function render() {
+  neuralOptions(obs.neuralEligible,true);
   clearTimeout(aiTimer);
   document.querySelector(".catalog-table").classList.add("match-started");
   el("waiting-room").hidden = !obs.lobby;
@@ -210,7 +245,7 @@ function render() {
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
-    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":"OPAI","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
+    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":"localopaienginev0","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
     if(e.strategyChecks?.length)li.append(document.createTextNode(" | "+e.strategyChecks.map(c=>c.category+" "+(c.met?"met":"review")).join(", ")));
     if(e.observerNote)li.append(document.createTextNode(" | Astra note: "+e.observerNote.suggestion+" - "+e.observerNote.note));
     return li;
@@ -279,7 +314,7 @@ function render() {
     }),
   );
   el("actions").replaceChildren(
-    ...(computer ? [] : obs.legalActions).map((a) => {
+    ...(computer ? [] : obs.legalActions.filter(a=>!a.orderVariant)).map((a) => {
       const b = document.createElement("button");
       b.textContent = a.command?.choiceId==="REDRAW" ? "Mulligan · redraw five" : a.summary;
       b.onclick = () => move("act", { actionId: a.actionId });
@@ -566,14 +601,34 @@ el("auto").onclick = async () => {
   }
 };
 function configure() {
+  draftNeural();
   const team = el("format").value === "2v2";
   for (const id of ["seat3", "seat4", "round-label"]) el(id).hidden = !team;
   el("seat1").textContent = team ? "Team A · Player 1" : "Player 1 deck";
   el("seat2").textContent = team ? "Team B · Player 1" : "Player 2 deck";
 }
 el("format").onchange = configure;
+el("load-neural").onclick=()=>{
+  el("format").value="1v1";
+  for(const [index,id] of ["one","two"].entries()){
+    const select=el("deck"+(index+1));
+    const option=Array.from(select.options).find(o=>o.text.startsWith("Gol D. Roger · OP13-003"));
+    if(option){select.value=option.value;select.onchange();}
+    else {el(id).value=neuralSetup.deckText;el(id).oninput();}
+  }
+  configure();
+  driver.value="custom";controllers[0].value="human";controllers[1].value=neuralName;
+  updateLevels();
+  localStorage.setItem("catalog-seat-control","custom");
+  controllers.forEach((c,i)=>localStorage.setItem("table-controller-"+i,c.value));
+};
 el("deal").onclick = () => {
   const format = el("format").value;
+  draftNeural();
+  if(controllers.slice(0,format==="1v1"?2:4).some(c=>c.value===neuralName && c.selectedOptions[0].disabled)){
+    el("status").textContent="Select the premade Gol D. Roger deck for both players, or change the neural controller.";
+    return;
+  }
   if (obs && !obs.winner && !confirm("Replace the current saved match?"))
     return;
   const team =
@@ -632,10 +687,12 @@ try {
       el(id).value = deck.text;
       portrait.src = "/thumbnails/" + deck.leader + ".webp";
       portrait.hidden = false;
+      draftNeural();
     };
     el(id).oninput = () => {
       select.selectedIndex = -1;
       portrait.hidden = true;
+      draftNeural();
     };
     select.onchange();
   }

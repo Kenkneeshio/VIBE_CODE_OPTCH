@@ -53,3 +53,27 @@ export function* slotSelections(prompt){
   }
   yield* visit(0);
 }
+
+// Five-card bottom searches with at most one keep have at most 5! + 5 * 4! commands.
+// Preserve the original action indices. The human table already has a free order editor.
+export function expandSearchOrders(prompt, defaults){
+  if(prompt.cards.length>5 || prompt.maxKeep!==1 || !/bottom of (?:your|the) deck in any order/i.test(prompt.effectDescription??"") ||
+     defaults.some(([command])=>command.destination!=="bottom"))return defaults;
+  const names=new Map(prompt.cards.map(c=>[c.instanceId,c.cardId]));
+  const all=[...defaults];
+  function* permutations(ids){
+    if(ids.length<2){yield ids;return;}
+    for(const [i,id] of ids.entries()){
+      const remaining=[...ids.slice(0,i),...ids.slice(i+1)];
+      for(const tail of permutations(remaining))yield [id,...tail];
+    }
+  }
+  for(const [command,label] of defaults){
+    const orders=permutations(command.orderedInstanceIds);
+    orders.next(); // The unchanged reveal order is already indexed above.
+    for(const orderedInstanceIds of orders){
+      all.push([{...command,orderedInstanceIds},label+" · Bottom order: "+orderedInstanceIds.map(id=>names.get(id)).join(", "),true]);
+    }
+  }
+  return all;
+}

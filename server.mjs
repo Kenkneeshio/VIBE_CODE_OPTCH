@@ -1,3 +1,4 @@
+import {loadNeuralPolicy,neuralChoice,neuralName,isRogerMirror} from "./neural-controller.mjs";
 import {searchBudget} from "./opai-search.mjs";
 import {observedPosition} from "./astra-observer.mjs";
 import {developerRuns,engineVersions} from "./developer-runs.mjs";
@@ -272,7 +273,13 @@ const deckOptions = cachedJSON({
   names: Object.fromEntries(Object.values(cards).map((c) => [c.id, c.name])),
   printCodes: prints,
 });
+const neuralPath=join(root,"data/neural/localopaimodelv0/model.json");
+const neuralPolicy=existsSync(neuralPath) || existsSync(neuralPath+".gz") ? loadNeuralPolicy(neuralPath) : null;
+const rogerList=JSON.parse(readFileSync(join(root,"public/preloaded-decks.json"),"utf8")).find(d=>d.name==="Gol D. Roger");
+const rogerDeck=catalogDeck(inspectDeck(rogerList.text));
+const canUseNeural=(lobby,version)=>Boolean(neuralPolicy) && isRogerMirror(lobby,rogerDeck,version);
 const setup = cachedJSON({
+  neuralOpponent:{name:neuralName,available:Boolean(neuralPolicy),deckText:rogerList.text},
   localAIVersion,
   decks,
   practiceArt,
@@ -389,7 +396,7 @@ async function catalogMatchApi(req, res, path, a) {
       try { return send(res,briefing(saved.lobby,new URL(req.url,"http://localhost").searchParams.get("seat"))); }
       catch(e) { fail(400,e.message); }
     }
-    return send(res,waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved)));
+    return send(res,{...(waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved))),neuralEligible:canUseNeural(saved.lobby,saved.optionsVersion)});
   }
   if (req.method !== "POST" || !["start", "act", "bot","ready"].includes(action))
     fail(404, "Unknown catalog match action");
@@ -397,9 +404,12 @@ async function catalogMatchApi(req, res, path, a) {
     try{searchBudget(a.searchDifficulty);}catch(e){fail(400,e.message);}
   }
   let modelAction,observerNote,observedCommand, plan=a.plan ?? "";
+  const neural=["bot","ready"].includes(action) && a.model===neuralName;
+  if(neural && (a.openHand || a.deckOrder || a.knownLife || a.observer || a.searchDifficulty))
+    fail(400,"The neural opponent uses standard player visibility and its own move scorer.");
   const externalModel=action==="act" && caller(req)==="api-client" && a.controller==="gpt-6.2-astra";
   if(externalModel && (typeof a.reason!=="string" || !a.reason.trim()))fail(400,"Include the tactical reason for the Astra choice.");
-  if (["bot","ready"].includes(action) && a.model) {
+  if (["bot","ready"].includes(action) && a.model && !neural) {
     const owner = (await session(req))?.owner;
     const row = owner && await db.one("SELECT revision,state FROM catalog_matches WHERE owner=?", owner);
     if (!row || row.revision !== a.revision) fail(409, "Reload the saved match.");
@@ -471,8 +481,13 @@ async function catalogMatchApi(req, res, path, a) {
         previousReady=lobby?.ready?.includes(a.seat);
         m=restoreMatch(saved);
         seat=action==="ready" ? a.seat : m.observe().activePlayer;
+        if(neural && !canUseNeural(lobby,saved.optionsVersion))fail(400,"Choose the premade Gol D. Roger deck for both players in a new 1v1 match.");
         if(action==="ready") accept(lobby,a.seat,plan);
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
+        else if(neural){
+          modelAction=neuralChoice(m,neuralPolicy.model);
+          m.act(a.revision,modelAction.actionId);
+        }
         else if (modelAction) m.act(a.revision, modelAction.actionId);
         else if (action === "bot") m.bot(true,undefined,true,a.openHand!==false,a.deckOrder!==false,a.knownLife!==false,a.searchDifficulty);
         else if (a.command) m.command(a.revision, a.command,true);
@@ -497,7 +512,7 @@ async function catalogMatchApi(req, res, path, a) {
         if(observerNote && JSON.stringify(entry.command)!==JSON.stringify(observedCommand))fail(409,"OPAI choice changed. Reload the position.");
         Object.assign(trace.at(-1),{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{})});
       }
-      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{}),...(controller==="local-ai"?{version:(entry?.table?snap.tables[entry.table-1]:snap).policyVersion??localAIVersion}:{}),...(model?{reasoning:"low"}:{}),
+      await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{}),...(controller==="local-ai"?{version:(entry?.table?snap.tables[entry.table-1]:snap).policyVersion??localAIVersion}:{}),...(neural?{modelSha256:neuralPolicy.sha256}:model?{reasoning:"low"}:{}),
         source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
     }
     const encoded = JSON.stringify(snap);
@@ -509,7 +524,7 @@ async function catalogMatchApi(req, res, path, a) {
     if (!saved) fail(409, "The match changed. Reload the table.");
     const view = waiting(lobby) ? lobbyView(lobby,snap.revision) : loggedView(m);
 
-    return { token: s.token, view };
+    return { token: s.token, view: {...view,neuralEligible:canUseNeural(lobby,snap.optionsVersion)} };
   });
   if (result.token) setCookie(res, result.token);
   return send(res, result.view);

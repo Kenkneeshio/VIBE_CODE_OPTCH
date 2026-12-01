@@ -74,6 +74,32 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     assert.equal(entries.at(-1).entry.command.type,started.body.legalActions[0].command.type);
     assert.equal((await api("recordings/"+history[0].id,undefined,"")).code,401);
   });
+  await t.test("neural API supports the premade Roger mirror and enforces standard visibility",async()=>{
+    const model="localopaimodelv0";
+    const setup=(await api("setup")).body.neuralOpponent;
+    assert.equal(setup.name,model);
+    assert.equal(setup.available,true);
+    const previous=(await api("catalog-match/state")).body;
+    assert.equal(previous.neuralEligible,false);
+    assert.equal((await api("catalog-match/bot",{revision:previous.revision,model})).code,400);
+    const opened=await api("catalog-match/start",{revision:previous.revision,one:setup.deckText,two:setup.deckText});
+    assert.equal(opened.body.neuralEligible,true);
+    const ready=await readyAll(opened);
+    assert.equal(ready.neuralEligible,true);
+    for(const extra of [{openHand:true},{knownLife:true},{deckOrder:true},{observer:"gpt-6.2-astra"}]){
+      assert.equal((await api("catalog-match/bot",{revision:ready.revision,model,...extra})).code,400);
+    }
+    const played=await api("catalog-match/bot",{revision:ready.revision,model});
+    assert.equal(played.code,200);
+    assert.equal(played.body.revision,ready.revision+1);
+    assert.equal(played.body.log.at(-1).controller,model);
+    const entries=(await api("recordings")).body;
+    const recording=(await api("recordings/"+entries[0].id)).body;
+    const last=recording.at(-1);
+    assert.equal(last.controller,model);
+    assert.match(last.modelSha256,/^[a-f0-9]{64}$/);
+    assert.ok(ready.legalActions.some(a=>JSON.stringify(a.command)===JSON.stringify(last.entry.command)));
+  });
   for (const seats of [3, 4]) assert.equal((await api("new", {leader:"ST01-001",seats,revision:0})).code,400);
   await t.test("team API validates four decks, rejects stale decisions, and preserves both tables", async () => {
     const lists = await (await fetch(url + "/preloaded-decks.json")).json();

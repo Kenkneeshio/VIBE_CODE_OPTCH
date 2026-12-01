@@ -1,0 +1,468 @@
+{
+  "menuRevision": 4,
+  "seedSet": "roger-final-v0",
+  "pairScores": {
+    "sweeps": 0,
+    "splits": 2,
+    "losses": 30,
+    "incomplete": 0
+  },
+  "modelSha256": "cafc18a58dc58023a5c553ad114aded931834ae6b22ee2026221338ae131acdf",
+  "candidate": "localopaimodelv0",
+  "baseline": "localopaienginev0",
+  "engineVersion": "Opai20261130v6.20",
+  "pairs": 32,
+  "modelWins": 2,
+  "engineWins": 62,
+  "unfinished": 0,
+  "games": [
+    {
+      "seed": "neural/roger-final-v0/0",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 90
+    },
+    {
+      "seed": "neural/roger-final-v0/0",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 80
+    },
+    {
+      "seed": "neural/roger-final-v0/1",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 114
+    },
+    {
+      "seed": "neural/roger-final-v0/1",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 99
+    },
+    {
+      "seed": "neural/roger-final-v0/2",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 92
+    },
+    {
+      "seed": "neural/roger-final-v0/2",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 86
+    },
+    {
+      "seed": "neural/roger-final-v0/3",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 115
+    },
+    {
+      "seed": "neural/roger-final-v0/3",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 82
+    },
+    {
+      "seed": "neural/roger-final-v0/4",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 102
+    },
+    {
+      "seed": "neural/roger-final-v0/4",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 92
+    },
+    {
+      "seed": "neural/roger-final-v0/5",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 77
+    },
+    {
+      "seed": "neural/roger-final-v0/5",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 83
+    },
+    {
+      "seed": "neural/roger-final-v0/6",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 103
+    },
+    {
+      "seed": "neural/roger-final-v0/6",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 83
+    },
+    {
+      "seed": "neural/roger-final-v0/7",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 89
+    },
+    {
+      "seed": "neural/roger-final-v0/7",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 77
+    },
+    {
+      "seed": "neural/roger-final-v0/8",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 88
+    },
+    {
+      "seed": "neural/roger-final-v0/8",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 86
+    },
+    {
+      "seed": "neural/roger-final-v0/9",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 107
+    },
+    {
+      "seed": "neural/roger-final-v0/9",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 100
+    },
+    {
+      "seed": "neural/roger-final-v0/10",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 53
+    },
+    {
+      "seed": "neural/roger-final-v0/10",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 103
+    },
+    {
+      "seed": "neural/roger-final-v0/11",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 75
+    },
+    {
+      "seed": "neural/roger-final-v0/11",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 65
+    },
+    {
+      "seed": "neural/roger-final-v0/12",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 70
+    },
+    {
+      "seed": "neural/roger-final-v0/12",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 79
+    },
+    {
+      "seed": "neural/roger-final-v0/13",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 78
+    },
+    {
+      "seed": "neural/roger-final-v0/13",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 90
+    },
+    {
+      "seed": "neural/roger-final-v0/14",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 74
+    },
+    {
+      "seed": "neural/roger-final-v0/14",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 90
+    },
+    {
+      "seed": "neural/roger-final-v0/15",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 62
+    },
+    {
+      "seed": "neural/roger-final-v0/15",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 76
+    },
+    {
+      "seed": "neural/roger-final-v0/16",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 98
+    },
+    {
+      "seed": "neural/roger-final-v0/16",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 81
+    },
+    {
+      "seed": "neural/roger-final-v0/17",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 69
+    },
+    {
+      "seed": "neural/roger-final-v0/17",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 92
+    },
+    {
+      "seed": "neural/roger-final-v0/18",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 105
+    },
+    {
+      "seed": "neural/roger-final-v0/18",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 81
+    },
+    {
+      "seed": "neural/roger-final-v0/19",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 62
+    },
+    {
+      "seed": "neural/roger-final-v0/19",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 72
+    },
+    {
+      "seed": "neural/roger-final-v0/20",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 97
+    },
+    {
+      "seed": "neural/roger-final-v0/20",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 79
+    },
+    {
+      "seed": "neural/roger-final-v0/21",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 99
+    },
+    {
+      "seed": "neural/roger-final-v0/21",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 88
+    },
+    {
+      "seed": "neural/roger-final-v0/22",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 92
+    },
+    {
+      "seed": "neural/roger-final-v0/22",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 76
+    },
+    {
+      "seed": "neural/roger-final-v0/23",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 94
+    },
+    {
+      "seed": "neural/roger-final-v0/23",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 89
+    },
+    {
+      "seed": "neural/roger-final-v0/24",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 95
+    },
+    {
+      "seed": "neural/roger-final-v0/24",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 85
+    },
+    {
+      "seed": "neural/roger-final-v0/25",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 97
+    },
+    {
+      "seed": "neural/roger-final-v0/25",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 117
+    },
+    {
+      "seed": "neural/roger-final-v0/26",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 60
+    },
+    {
+      "seed": "neural/roger-final-v0/26",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 89
+    },
+    {
+      "seed": "neural/roger-final-v0/27",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 87
+    },
+    {
+      "seed": "neural/roger-final-v0/27",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 122
+    },
+    {
+      "seed": "neural/roger-final-v0/28",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 99
+    },
+    {
+      "seed": "neural/roger-final-v0/28",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 93
+    },
+    {
+      "seed": "neural/roger-final-v0/29",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 104
+    },
+    {
+      "seed": "neural/roger-final-v0/29",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 110
+    },
+    {
+      "seed": "neural/roger-final-v0/30",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 82
+    },
+    {
+      "seed": "neural/roger-final-v0/30",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 106
+    },
+    {
+      "seed": "neural/roger-final-v0/31",
+      "seat": "p1",
+      "first": "p1",
+      "winner": "p2",
+      "steps": 122
+    },
+    {
+      "seed": "neural/roger-final-v0/31",
+      "seat": "p2",
+      "first": "p1",
+      "winner": "p1",
+      "steps": 118
+    }
+  ]
+}
