@@ -60,5 +60,25 @@ if (existsSync(cache)) {
   }
 }
 mkdirSync(dirname(output), {recursive:true});
+// Off-policy demonstrations stay separate from PPO's known behavior probabilities.
+// Only validated catalog Roger mirrors can contribute to this specific action encoder.
+const live=join(process.env.GAME_DATA_DIR||"runtime","training","live-games","matches");
+if(existsSync(live)){
+  const historicalDeals=new Set([...groups].map(g=>createHash("sha256").update("deal/"+g).digest("hex")));
+  const rank=s=>createHash("sha256").update(output+"/"+s).digest("hex");
+  let added=0;
+  for(const file of readdirSync(live).filter(s=>s.endsWith(".json.gz")).sort((a,b)=>rank(a).localeCompare(rank(b)))){
+    const capture=JSON.parse(gunzipSync(readFileSync(join(live,file))));
+    if(capture.format!=="catalog-1v1"||!capture.expert?.length)continue;
+    const group="live/"+capture.group;
+    if(groups.has(group)||historicalDeals.has(capture.group))continue;
+    const examples=[...capture.expert].sort((a,b)=>rank(file+"/"+a.revision).localeCompare(rank(file+"/"+b.revision))).slice(0,32);
+    for(const e of examples)rows.push({group,revision:e.revision,choice:e.choice,features:e.features});
+    groups.add(group);
+    sources.push({group,source:capture.source,decisions:examples.length,capture:capture.id,
+      controllers:[...new Set(examples.map(e=>e.controller))]});
+    if(++added>=8)break;
+  }
+}
 writeFileSync(output, JSON.stringify({encoderVersion,sources,rows}), {flag:"wx"});
 console.log(JSON.stringify({games:groups.size,decisions:rows.length}));

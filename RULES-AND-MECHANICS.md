@@ -1,6 +1,6 @@
 # How to play OP Sim Game
 
-[1v1 duel](#duel) · [2v2 team round](#team) · [Official references](#sources)
+[1v1 duel](#duel) · [2v2 Buddy Battle](#team) · [Store 2-on-2](#store) · [Official references](#sources)
 
 <a id="duel"></a>
 
@@ -64,7 +64,21 @@ For the exact keyword definitions and card-specific exceptions, consult [Compreh
 
 <a id="team"></a>
 
-## 2v2 team round
+## 2v2 Buddy Battle
+
+Four players play one match. A1 and A2 are partners, as are B1 and B2. In the lobby, choose a Buddy preset for each seat and accept ready. The winner of the coin flip chooses first or second. Each player gets a five-card hand and one mulligan. Each Leader starts two Life below its printed value. [Open Buddy Battle](/catalog-table.html?format=2v2)
+
+**Turns.** If A starts, seats act A1, B1, A2, B2 in order. If B starts, reverse the team letters. The first seat on each team skips its first draw and receives one DON!!. The remaining seats draw and receive two. Everyone waits until their own second turn to attack.
+
+**Attacks and defense.** Attack an eligible target on either opposing field. Both defenders can respond. Pass priority to let your partner block or counter. One Blocker redirects the attack. Counter Events use the paying player's DON!!. Each player controls their own attackers, hand and DON!!. Partners may inspect each other's hands. Okiku can attack one opponent and rest a Character belonging to the other. [Bandai Buddy Battle rules](https://en.onepiece-cardgame.com/pdf/rule_buddy_event.pdf) · [Official Q&A](https://en.onepiece-cardgame.com/pdf/qa_buddy_event.pdf?20230602=)
+
+**Victory.** Both teammates stay in the game at zero personal Life. Damage to either Leader when the defending pair are already both at zero wins the match. A team also loses if both main decks are empty. Conceding ends the team match.
+
+**Playable decks.** The four starter lists use Roger, Franky, Zoro and Luffy. Custom lists can use these Leaders with supported Characters and effects. The server identifies unsupported cards before dealing. The Buddy bot uses the active seat's legal actions. The Roger neural opponent is trained for 1v1. [Buddy deck lists](/buddy-decks.json)
+
+<a id="store"></a>
+
+## Store 2-on-2
 
 Choose four decks. Player A1 faces B1 at Table 1, while A2 faces B2 at Table 2. Both tables use the 1v1 rules above, including normal starting Life and the first-turn attack restriction. The simulator initializes both duels together, chooses the first seat separately at each table using the match seed, and displays one decision at a time. Each table keeps its own turns, targets, hands and DON!!. A Blocker or Counter defends only its own table. [Bandai Store 2-on-2 Battle](https://en.onepiece-cardgame.com/events/2025/store_2on2/)
 
@@ -83,9 +97,9 @@ A loss earns zero. For example, if A1 wins Table 1 and B2 wins Table 2 in round 
 
 ### Play at the team table
 
-Select **2v2 team round**, choose the round number and four decks, then **Deal match**. The scoreboard shows the priority table and each result. Choose **Play first seat against AI** to play A1 while the simulator handles B1, A2 and B2. Choose **Control every decision** to direct both tables yourself. **Watch AI play** runs the whole round. Reload to resume. [Open a 2v2 team round](/catalog-table.html?format=2v2)
+Select **2v2 · Store 2-on-2 (two tables)**, choose the round number and four decks, then **Deal match**. The scoreboard shows the priority table and each result. Choose **Play first seat against AI** to play A1 while the simulator handles B1, A2 and B2. Choose **Control every decision** to direct both tables yourself. **Watch AI play** runs the whole round. Reload to resume. [Open Store 2-on-2](/catalog-table.html?format=store)
 
-Bandai also published a shared-field Buddy Battle with partner defense and reduced starting Life. OP Sim Game uses the Store 2-on-2 regulations for its team mode. [Buddy Battle rules](https://en.onepiece-cardgame.com/pdf/rule_buddy_event.pdf)
+Earlier Store 2-on-2 saves resume under their original rules.
 
 <a id="sources"></a>
 

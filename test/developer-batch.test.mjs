@@ -18,7 +18,7 @@ test("developer rounds reproduce all actions and report the correct seat, versio
 });
 test("developer team rounds validate team colors and record both tables",async()=>{
   const seats=[seat(0,0),seat(0,1),seat(1,1),seat(1,0)];
-  const cfg=batchConfig({...input,format:"2v2",first:"coin",seats}),actions=[];
+  const cfg=batchConfig({...input,format:"2v2",ruleset:"store",first:"coin",seats}),actions=[];
   const r=await runRound(cfg,1,e=>actions.push(e));
   assert.equal(r.tables.length,2);assert.ok(r.score.A+r.score.B===5);
   assert.deepEqual(new Set(actions.map(e=>e.actor)),new Set(["A1","B1","A2","B2"]));

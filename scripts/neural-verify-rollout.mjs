@@ -5,6 +5,7 @@ import {createInterface} from "node:readline";
 import {catalogDeck,createCatalogMatch} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 import {encodeDecision,publicBattle} from "../neural-features.mjs";
+import {beforeDecision,boardEncoder} from "../game-training.mjs";
 import {loadNeuralPolicy,neuralChoice} from "../neural-controller.mjs";
 
 const [data,source,limitArg]=process.argv.slice(2);
@@ -45,6 +46,7 @@ for await(const line of createInterface({input:createReadStream(data),crlfDelay:
         assert.equal(r.seat,a.seat);
         assert.equal(r.outcome,Number(replay.winner===a.seat));
         assert.deepEqual(encodeDecision(view,publicBattle(match),model.encoderVersion),r.features);
+        if(meta.boardEncoder){assert.equal(meta.boardEncoder,boardEncoder);assert.deepEqual(beforeDecision(view),r.publicBoard);}
         rows.delete(ply);verifiedDecisions++;
       }
       const option=view.legalActions[index];

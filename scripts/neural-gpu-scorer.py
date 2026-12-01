@@ -5,6 +5,9 @@ import hashlib
 import json
 import struct
 import sys
+import time
+
+from neural_resources import CudaPacer
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +27,7 @@ def serve(path, expected_sha):
     shared = 94 if model.get("encoderVersion")=="roger-public-v2" else 31
     first, bias = layers[0]
     stream = sys.stdin.buffer
+    pacer=CudaPacer()
     with torch.inference_mode():
         while header := stream.read(12):
             worker, rows, menus = struct.unpack("<III",header)
@@ -35,6 +39,7 @@ def serve(path, expected_sha):
             buf = stream.read(size)
             if len(buf) != size:
                 raise ValueError("Incomplete scoring request")
+            work_started=time.monotonic()
             packed = torch.from_numpy(np.frombuffer(bytearray(buf),dtype="<f8")).to(mean.device)
             prefix = ((packed[:prefix_size].view(menus,-1)-mean[:shared])/scale[:shared]).clamp_(-8,8)
             suffix = ((packed[prefix_size:].view(rows,-1)-mean[shared:])/scale[shared:]).clamp_(-8,8)
@@ -43,7 +48,9 @@ def serve(path, expected_sha):
             x = torch.addmm(base[owners],suffix,first[shared:])
             for weight,layer_bias in layers[1:]:
                 x = torch.addmm(layer_bias,x.relu_(),weight)
-            print(json.dumps([worker,x.flatten().cpu().tolist()],allow_nan=False),flush=True)
+            scores=x.flatten().cpu().tolist()
+            pacer.finish(work_started,torch.cuda.synchronize)
+            print(json.dumps([worker,scores],allow_nan=False),flush=True)
 
 
 if __name__ == "__main__":

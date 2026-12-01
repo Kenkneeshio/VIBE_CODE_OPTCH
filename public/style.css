@@ -1091,6 +1091,10 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 .catalog-table #status:not(:empty) { padding:.7rem 1rem; border-left:3px solid var(--gold); background:#182936; }
 .catalog-table #board section:first-child { border-top:3px solid #73c7bd; }
 .catalog-table #board section:nth-child(2) { border-top:3px solid #dc916d; }
+.catalog-table #board.buddy-board {grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalog-table #board.buddy-board section[data-team="A"] {border-top:3px solid #73c7bd}
+.catalog-table #board.buddy-board section[data-team="B"] {border-top:3px solid #dc916d}
+@media (max-width:600px){.catalog-table #board.buddy-board {grid-template-columns:minmax(0,1fr)}}
 .catalog-table #board h2 { font-size:1.05rem; }
 .catalog-table #board figure img { border-radius:4px; }
 .catalog-table #actions button:hover { border-color:var(--gold); }

@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 import tempfile
 import json
+import hashlib
 
 import torch
 import numpy as np
@@ -13,6 +14,26 @@ spec.loader.exec_module(ppo)
 
 
 class PolicyTests(unittest.TestCase):
+    def test_simulator_transfer_gate_uses_training_only_and_rejects_shared_deals(self):
+        rows=[(None,0,0,label,"p1",str(i),None,np.ones(47,np.float32)) for i,label in enumerate([1,1,0])]
+        old=np.full(3,.5)
+        prior={"encoder":"opai-board-value-v1","datasetVersion":"test","corpusGroups":[],
+               "layers":[{"weight":[[0.]*47],"bias":[3.]}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"prior.json"
+            path.write_text(json.dumps(prior))
+            adjusted,stats=ppo.use_simulator_prior(rows,2,old,path,"cpu")
+            self.assertEqual(stats["status"],"used")
+            self.assertGreater(adjusted[-1],old[-1])
+            prior["layers"][0]["bias"]=[-3.]
+            path.write_text(json.dumps(prior))
+            adjusted,stats=ppo.use_simulator_prior(rows,2,old,path,"cpu")
+            self.assertEqual(stats["status"],"retained-crossfit")
+            np.testing.assert_array_equal(adjusted,old)
+            prior["corpusGroups"]=[hashlib.sha256(b"deal/2").hexdigest()]
+            path.write_text(json.dumps(prior))
+            self.assertEqual(ppo.use_simulator_prior(rows,2,old,path,"cpu")[1]["status"],"overlapping-deal")
+
     def test_value_predictions_hold_out_the_entire_scored_game(self):
         torch.set_num_threads(1)
         def rows(groups, flipped):

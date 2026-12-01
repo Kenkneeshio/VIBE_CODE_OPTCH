@@ -1,8 +1,13 @@
 import { createHash } from "node:crypto";
 import { createCatalogMatch, hydrate, leaderColors } from "./catalog-game.mjs";
+import {createBuddyMatch,restoreBuddy} from "./buddy-match.mjs";
+
+export function createTeamMatch(a1,b1,a2,b2,seed){
+  return createBuddyMatch([a1,b1,a2,b2],seed);
+}
 
 // Table 1 pairs A1 with B1, table 2 pairs A2 with B2.
-export function createTeamMatch(a1, b1, a2, b2, seed, round = 1, chooseOrder = false) {
+export function createStoreMatch(a1, b1, a2, b2, seed, round = 1, chooseOrder = false) {
   if (!Number.isSafeInteger(round) || round < 1)
     throw Error("Round must be a positive integer.");
   for (const [team, one, two] of [
@@ -33,6 +38,7 @@ export function createTeamMatch(a1, b1, a2, b2, seed, round = 1, chooseOrder = f
 }
 
 export function restoreMatch(saved) {
+  if(saved.ruleset==="buddy")return restoreBuddy(saved);
   return saved.format === "2v2"
     ? teamController(
         saved,

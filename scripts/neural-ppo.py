@@ -5,6 +5,9 @@ import importlib.util
 import json
 import math
 import random
+import runpy
+import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +17,9 @@ from torch import nn
 spec = importlib.util.spec_from_file_location("neural_train", Path(__file__).with_name("neural-train.py"))
 common = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(common)
+
+
+pacer=runpy.run_path(str(Path(__file__).with_name("neural_resources.py")))["CudaPacer"]()
 
 
 def network(model, device):
@@ -36,7 +42,15 @@ def read_data(path, model, meta, seed):
     scale = np.asarray(model["scale"], dtype=np.float32)
     rows, completed, deal_result, last_ply = [], {}, {}, {}
     digest = hashlib.sha256()
-    with path.open("rb") as stream:
+    # Spill actual feature tensors, keeping small game metadata in RAM. A mapped
+    # temporary file is private to this process and released with the last array.
+    capture_mib=2*path.stat().st_size/2**20
+    spill=False
+    def store_features(array):
+        offset=backing.tell()//4
+        backing.write(memoryview(array).cast("B"))
+        return (offset,array.shape)
+    with tempfile.TemporaryFile() as backing, path.open("rb") as stream:
         for line in stream:
             digest.update(line)
             row = json.loads(line)
@@ -71,7 +85,25 @@ def read_data(path, model, meta, seed):
                     or any(w not in (0,1) for w in wins) or any(not 0<=i<len(x) for i in choices)):
                     raise ValueError("Invalid paired action branch")
                 if wins[0]!=wins[1]:pref=choices if wins[0] else choices[::-1]
-            rows.append((x, index, row["oldLogP"], outcome, seat, group, pref))
+            control=pacer.read()
+            board=None
+            if meta.get("boardEncoder")=="opai-board-value-v1":
+                board=np.asarray(row.get("publicBoard"),dtype=np.float32)
+                if board.shape!=(47,) or not np.isfinite(board).all():
+                    raise ValueError("Missing or invalid actor-relative public board")
+            if not spill and (control.get("memoryPressure") or capture_mib>control.get("ramHeadroomMiB",float("inf"))):
+                spill=True
+                for j,previous in enumerate(rows):
+                    rows[j]=(store_features(previous[0]),*previous[1:])
+            entry=(store_features(x) if spill else x,index,row["oldLogP"],outcome,seat,group,pref)
+            rows.append((*entry,board) if board is not None and meta.get("valueBaseline")=="deal-crossfit-v1" else entry)
+        if spill and rows:
+            backing.flush()
+            mapping=np.memmap(backing,mode="r",dtype=np.float32)
+            for j,(where,*tail) in enumerate(rows):
+                offset,shape=where
+                rows[j]=(mapping[offset:offset+shape[0]*shape[1]].reshape(shape),*tail)
+    pacer.spilled=spill
     if meta.get("dataSha256") and digest.hexdigest() != meta["dataSha256"]:
         raise ValueError("Rollout SHA differs from collection manifest")
     if (len(rows) != meta["decisions"] or len(completed) != meta["games"] or set(completed) != {g for g,_ in deal_result}
@@ -90,7 +122,35 @@ def read_data(path, model, meta, seed):
     return train, valid, baseline
 
 
-def crossfit_advantages(train, valid, seed, device, trace_decay=.9):
+def use_simulator_prior(rows, train_size, values, weights, device):
+    """Gate a pre-trained frozen outcome predictor on out-of-fold training deals only."""
+    if not weights or any(len(r)<8 or r[7] is None for r in rows):
+        return values, {"status":"unavailable"}
+    prior=json.loads(Path(weights).read_bytes())
+    if prior["encoder"]!="opai-board-value-v1":
+        raise ValueError("Incompatible simulator value encoder")
+    deal_keys={hashlib.sha256(("deal/"+r[5]).encode()).hexdigest() for r in rows}
+    if deal_keys.intersection(prior["corpusGroups"]):
+        return values, {"status":"overlapping-deal","datasetVersion":prior["datasetVersion"]}
+    model=network(prior,device).eval()
+    with torch.inference_mode():
+        pred=np.concatenate([model(torch.tensor(np.stack([r[7] for r in rows[i:i+1024]]),device=device)).flatten().sigmoid().cpu().numpy()
+                             for i in range(0,len(rows),1024)])
+    blend=.75*values+.25*pred
+    # Weight every deal equally, independent of its length or acting seat.
+    deals={}
+    for i,r in enumerate(rows[:train_size]):
+        deals.setdefault(r[5],[]).append(i)
+    actual=np.array([r[3] for r in rows])
+    def score(x):
+        return float(np.mean([np.mean((x[ids]-actual[ids])**2) for ids in deals.values()]))
+    baseline,candidate=score(values),score(blend)
+    accepted=candidate<baseline
+    return (blend if accepted else values), {"status":"used" if accepted else "retained-crossfit","priorWeight":.25 if accepted else 0,
+        "outOfFoldDealBrier":baseline,"blendedOutOfFoldDealBrier":candidate,"datasetVersion":prior["datasetVersion"]}
+
+
+def crossfit_advantages(train, valid, seed, device, trace_decay=.9, simulator_prior=None):
     """Estimate state value on different training deals than each scored trajectory."""
     train_size=len(train)
     rows=train+valid
@@ -109,13 +169,16 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9):
         held_ids=np.flatnonzero(folds==fold)
         for _ in range(4):
             for ids in fit_ids[torch.randperm(len(fit_ids),device=device)].split(256):
+                batch_started=time.monotonic()
                 loss=nn.functional.binary_cross_entropy_with_logits(critic(states[ids]).flatten(),returns[ids])
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 optimizer.step()
+                if device=="cuda":pacer.finish(batch_started,torch.cuda.synchronize)
         with torch.no_grad():
             values[held_ids]=critic(states[held_ids]).flatten().sigmoid().cpu().numpy()
             values[train_size:]+=critic(states[train_size:]).flatten().sigmoid().cpu().numpy()/3
+    values,transfer=use_simulator_prior(rows,train_size,values,simulator_prior,device)
     by_game={}
     for i,row in enumerate(rows):
         by_game.setdefault((row[5],row[4]),[]).append(i)
@@ -129,7 +192,7 @@ def crossfit_advantages(train, valid, seed, device, trace_decay=.9):
             next_value=values[i]
     enriched=[(*row[:6],float(a),row[6] if len(row)>6 else None) for row,a in zip(rows,advantages)]
     brier=np.mean((values[train_size:]-np.array([r[3] for r in valid]))**2)
-    return enriched[:train_size],enriched[train_size:],{"validationBrier":float(brier),"folds":3,"lambda":trace_decay}
+    return enriched[:train_size],enriched[train_size:],{"validationBrier":float(brier),"folds":3,"lambda":trace_decay,"simulatorPrior":transfer}
 
 
 def historical_preferences(rollouts, meta, model, seed, device):
@@ -214,6 +277,7 @@ def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer
     means = {"loss": 0., "kl": 0., "surrogate": 0., "clipFraction": 0.}
     max_error = 0.
     for ids in batches:
+        batch_started=time.monotonic()
         rows = [dataset[i] for i in ids]
         lengths = [len(r[0]) for r in rows]
         x = np.zeros((len(rows), max(lengths), rows[0][0].shape[1]), dtype=np.float32)
@@ -248,6 +312,7 @@ def run_epoch(policy, reference, dataset, args, rng, baseline, device, optimizer
         for key, number in (("loss", loss.item()), ("kl", kl.mean().item()), ("surrogate", surrogate.mean().item()),
                             ("clipFraction", ((ratio-1).abs() > args.clip).float().mean().item())):
             means[key] += len(rows) * number
+        if device=="cuda":pacer.finish(batch_started,torch.cuda.synchronize)
     return {**{k: v/len(dataset) for k,v in means.items()}, "maxBehaviorLogPError": max_error}
 
 
@@ -264,6 +329,7 @@ def main():
     parser.add_argument("--max-kl", type=float, default=.025)
     parser.add_argument("--device", choices=["cpu","cuda"], default="cpu")
     parser.add_argument("--seed", type=int, default=620)
+    parser.add_argument("--simulator-prior", type=Path, help="Frozen public-board outcome predictor from completed simulator matches")
     args = parser.parse_args()
     if (min(args.epochs, args.batch_size, args.lr, args.max_kl) <= 0 or not 0 < args.clip < 1 or args.kl < 0):
         parser.error("Invalid PPO hyperparameters")
@@ -281,7 +347,7 @@ def main():
     train, valid, baseline = read_data(args.rollouts, model, meta, args.seed)
     value_stats=None
     if meta.get("valueBaseline")=="deal-crossfit-v1":
-        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device)
+        train,valid,value_stats=crossfit_advantages(train,valid,args.seed,args.device,simulator_prior=args.simulator_prior)
     policy = network(model, args.device)
     reference = network(model, args.device).requires_grad_(False)
     replay=historical_preferences(args.rollouts,meta,model,args.seed,args.device)
@@ -291,7 +357,7 @@ def main():
               "collection":meta, "trainDeals":len({r[5] for r in train}), "validationDeals":len({r[5] for r in valid}),
               "trainDecisions":len(train), "validationDecisions":len(valid), "winBaselineBySeat":baseline,
               "settings":{k:getattr(args,k) for k in ("lr","clip","kl","max_kl","temperature","seed","device","batch_size")},
-              "valueBaseline":value_stats,"historicalPreferenceRows":0 if replay is None else len(replay[0]),
+              "diskBackedFeatures":pacer.spilled,"valueBaseline":value_stats,"historicalPreferenceRows":0 if replay is None else len(replay[0]),
               "preferenceSources":[] if replay is None else replay[1], "epochs":[]}
     initial = run_epoch(policy, reference, valid, args, rng, baseline, args.device)
     # The match benchmark protects the incumbent. Allow a bounded challenger to be

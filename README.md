@@ -36,7 +36,7 @@ Open **My decks** to generate a 50-card list for a Leader, paste an existing OPP
 - Choose a starter duel or open the catalog match table for 1v1 or 2v2. Each seat has a Leader, a 50-card deck and ten DON!!.
 - Keep your opening hand or redraw once. Select a card in hand to inspect it and pay its cost. Select a friendly card to attach DON!! or declare an attack. Defenders can use active Blockers and discard character counters.
 - Luffy can assign a rested DON!! once per turn. Zoro with an attached DON!! gives all friendly Characters +1000 power during his turn. The curated decks also support unconditional Rush and Blocker.
-- 2v2 uses Bandai’s Store 2-on-2 team rules. The two tables play separate duels. The priority table is worth three points, the other two. Finish both to settle the round.
+- Buddy Battle is the default 2v2 format. Partners defend each other on one shared battlefield. Store 2-on-2 is separately available for two-table scoring.
 - Open **Card library** to search the full catalog by name, number, color, and card kind. The current playable decks contain 21 distinct card numbers. Broader effect support follows the [rules-engine plan](docs/rules-engine.md).
 
 ## Card data and artwork

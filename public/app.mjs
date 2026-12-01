@@ -1,4 +1,7 @@
-import {aiName, createGame, stepBots, view} from "./engine.mjs";
+import {actor, aiName, createGame, stepBots, view} from "./engine.mjs";
+import {saveExhibition,syncRecordings} from "./browser-recordings.mjs";
+window.addEventListener("online",syncRecordings);
+void syncRecordings();
 import { openDeckBox } from "./decks.mjs";
 const $ = (s) => document.querySelector(s);
 const screen = $("#screen"),
@@ -78,19 +81,24 @@ function pauseExhibition() {
 let frames = [], frame = 0;
 function prepareExhibition() {
   pauseExhibition();
-  const game = createGame(seats, leader, setup.cards, setup.decks, null, opponents.slice(0,seats-1));
+  const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+  const game = createGame(seats, leader, setup.cards, setup.decks, null, opponents.slice(0,seats-1),seed);
+  const moves=[];
   game.players.forEach((p,i) => p.name = aiName(card(p.leader.card).name,i+1));
   const complete = [view(game, setup.cards)];
   // view includes nested arrays owned by the engine. Freeze each moment by copying it.
   complete[0] = structuredClone(complete[0]);
   while (game.phase !== "finished" && complete.length < 2500) {
-    stepBots(game, setup.cards);
+    const seat="p"+(actor(game)+1);
+    moves.push({seat,action:stepBots(game, setup.cards).type});
     complete.push(structuredClone(view(game, setup.cards)));
   }
   if (game.phase !== "finished") {
     notice("This simulation did not finish. Start another match.");
     return false;
   }
+  void saveExhibition({format:"starter-exhibition",game:crypto.getRandomValues(new Uint32Array(4)).join("-"),
+    seed,p1:leader,p2:opponents[0],winner:"p"+(game.winner+1),moves}).catch(()=>notice("Could not save exhibition recording on this device."));
   frames = complete;
   frame = 0;
   exhibition = frames[0];
@@ -155,7 +163,7 @@ function lobby() {
   const d = setup.decks[leader],
     c = card(leader),
     resume = state.game && state.game.phase !== "finished";
-  screen.innerHTML = `<section class="hero chart"><div class="hero-copy"><div class="eyebrow gold">One Piece Card Game</div><h1>Practice table<span>.</span></h1><p>Play a starter duel against AI or pick four decks for a 2v2 team round.</p></div>
+  screen.innerHTML = `<section class="hero chart"><div class="hero-copy"><div class="eyebrow gold">One Piece Card Game</div><h1>Practice table<span>.</span></h1><p>Play a starter duel against AI or team up in four-player Buddy Battle.</p></div>
     <div class="fan" aria-hidden="true">${img("OP01-001")}${img("ST01-001")}${img("OP01-025")}</div></section>
     <div class="lobby-grid"><section><div class="section-title"><h2>Choose your Leader</h2></div>
     <div class="captains">${Object.values(setup.decks)
@@ -168,7 +176,7 @@ function lobby() {
       .join("")}</div>
     <div class="ability"><span class="eyebrow">Leader effect</span><p>${esc(c.effect)}</p></div></section>
     <section class="config"><div class="eyebrow">Match setup</div><h2>1v1 starter duel</h2>
-    <p><a href="/catalog-table.html?format=1v1">1v1 with any deck</a> · <a href="/catalog-table.html?format=2v2">Set up 2v2 teams</a></p>
+    <p><a href="/catalog-table.html?format=1v1">1v1 with any deck</a> · <a href="/catalog-table.html?format=2v2">Set up Buddy Battle</a></p>
     <p><a href="/formats.html#duel">1v1 manual</a> · <a href="/formats.html#team">2v2 manual</a></p>
     ${state.retiredFormat ? "<p>Your previous free-for-all used a retired format. Choose a new match to play.</p>" : ""}
     <div class="ai-options">${opponents.slice(0,seats-1).map((choice,i)=>`<label>AI seat ${i+2}<select data-opponent="${i}">${[["random","Random deck"],...Object.entries(setup.decks).map(([id,d])=>[id,card(id).name+" · "+d.name])].map(([id,label])=>`<option value="${esc(id)}" ${id===choice?"selected":""}>${esc(label)}</option>`).join("")}</select></label>`).join("")}</div>

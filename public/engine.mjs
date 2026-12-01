@@ -11,9 +11,9 @@ export const aiName = (leader, number) => leader + " AI #" + number;
 export function need(condition, message) {
   if (!condition) throw new Error(message);
 }
-function shuffle(list) {
+function shuffle(list, pick = randomInt) {
   for (let i = list.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
+    const j = pick(i + 1);
     [list[i], list[j]] = [list[j], list[i]];
   }
   return list;
@@ -45,13 +45,18 @@ function power(g, p, u, cards) {
     (boost ? ability.amount : 0)
   );
 }
-export function createGame(seats, leader, cards, decks, saved = null, opponents) {
+export function createGame(seats, leader, cards, decks, saved = null, opponents, exhibitionSeed) {
   need(
     seats === 2,
     "Starter practice is 1v1. Choose the 2v2 catalog table for a team round.",
   );
   need(Object.hasOwn(decks, leader), "Choose a practice deck.");
   const ids = Object.keys(decks);
+  let rng = exhibitionSeed;
+  const pick = exhibitionSeed === undefined ? randomInt : max => {
+    rng = (Math.imul(rng,1664525) + 1013904223) >>> 0;
+    return Math.floor((rng / 2**32) * max);
+  };
   if (opponents !== undefined)
     need(Array.isArray(opponents) && opponents.length === seats - 1 &&
       opponents.every(id => id === "random" || ids.includes(id)), "Choose a supported deck for each AI.");
@@ -67,12 +72,12 @@ export function createGame(seats, leader, cards, decks, saved = null, opponents)
   };
   for (let i = 0; i < seats; i++) {
     const choice = i > 0 && opponents?.[i - 1];
-    const id = choice === "random" ? ids[Math.floor(Math.random()*ids.length)] :
+    const id = choice === "random" ? ids[pick(ids.length)] :
       choice || ids[(ids.indexOf(leader) + i) % ids.length];
     const deck = shuffle(
       Object.entries(
         i === 0 && saved ? saved.mainCards : decks[id].cards,
-      ).flatMap(([c, n]) => Array(n).fill(c)),
+      ).flatMap(([c, n]) => Array(n).fill(c)), pick,
     );
     g.players.push({
       name: i ? aiName(cards[id].name, i) : "You",
@@ -360,7 +365,9 @@ function botAction(g, cards) {
 export function stepBots(g, cards) {
   need(g.players.length === 2, "This free-for-all save is retired. Start a 1v1 duel or a 2v2 team round.");
   need(g.phase !== "finished", "The match has ended.");
-  action(g, g.phase === "opening" ? {type:"keep"} : botAction(g, cards), cards);
+  const command=g.phase === "opening" ? {type:"keep"} : botAction(g, cards);
+  action(g,command,cards);
+  return command;
 }
 export function move(g, a, cards, record = () => {}) {
   need(g.players.length === 2, "This free-for-all save is retired. Start a 1v1 duel or a 2v2 team round.");

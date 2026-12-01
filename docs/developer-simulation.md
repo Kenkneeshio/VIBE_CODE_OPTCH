@@ -36,8 +36,12 @@ The 619 IDs in `data/catalog-expansion.json` comprise 524 cards with authored ef
 In the pinned upstream checkout, we ran the worker test files selected by references to these card IDs, including counter windows, replacement effects, duration and replay fidelity. 3,017 checks passed and six were skipped. Read fixture files as the Git blob bytes: Windows line-ending conversion changes the expected replay hashes. These runs supplement the in-repo tests for the adapter, persistence and specific card interactions.
 
 
+## Buddy Battle
+
+The catalog API and MCP tool `start_team` default to Buddy Battle for four seats. Use the OPPP lists in `public/buddy-decks.json`. One revision covers the entire shared match. Observations include the active seat, four public fields, both allied hands and the legal choices. Developer batches support four-seat simulations using the local `buddy-v1` policy or enabled Astra seats. Earlier Store matches resume under their original rules.
+
 ## Store 2-on-2
 
-Start a team round with MCP tool `start_team`. Supply the four OPPP lists as `a1`, `b1`, `a2`, `b2`, a seed, and a positive round number. The existing observe, act, catalog_command, step, finish and trace tools apply to the active table. The HTTP equivalent uses POST `/api/catalog-match/start` with `format="2v2"`, `round`, and lists `one`, `two`, `three`, `four` in the same order. Omitting format starts a 1v1 duel for earlier clients. The state and move endpoints preserve both duels under one account or guest session. Use the current round revision and offered action ID.
+Start a Store team round with MCP tool `start_team` and `ruleset="store"`. Supply the four OPPP lists as `a1`, `b1`, `a2`, `b2`, a seed, and a positive round number. The existing observe, act, catalog_command, step, finish and trace tools apply to the active table. The HTTP equivalent uses POST `/api/catalog-match/start` with `format="2v2"`, `ruleset="store"`, `round`, and lists `one`, `two`, `three`, `four` in the same order. Omitting format starts a 1v1 duel for earlier clients. The state and move endpoints preserve both duels under one account or guest session. Use the current round revision and offered action ID.
 
 `npm run sim:formats` rebuilds `public/format-results.json` with deterministic seeds. The 1v1 suite pairs every preloaded deck against every other deck with both starting positions. The team suite exercises each eligible partnership in both priority assignments against a four-distinct-Leader lineup. The recorded duel wins and team wins measure different outcomes. The team report counts each deck’s appearances and gives its individual table record as well as its team’s round record.

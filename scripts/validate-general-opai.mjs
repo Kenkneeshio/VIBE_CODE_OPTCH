@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from "node:fs";
 import {createCatalogMatch,catalogDeck,leaderColors} from "../catalog-game.mjs";
-import {createTeamMatch} from "../team-match.mjs";
+import {createStoreMatch} from "../team-match.mjs";
 import {readDeck} from "../deck-box.mjs";
 import {describeDeck} from "../public/general-play.mjs";
 import {profileFor} from "../opai-open-hand.mjs";
@@ -28,6 +28,6 @@ for(let i=offset;i<decks.length;i+=jobs){
  const a=decks[i],b=decks[(i+1)%decks.length];
  duels.push({list:lists[i].name,leader:a.leader,...finish(createCatalogMatch(a,b,"general-v620/"+i))});
  const ally=decks.find((d,j)=>j!==i && leaderColors(d.leader)!==leaderColors(a.leader));
- teams.push({list:lists[i].name,...finish(createTeamMatch(a,a,ally,ally,"general-v620-team/"+i))});
+ teams.push({list:lists[i].name,...finish(createStoreMatch(a,a,ally,ally,"general-v620-team/"+i))});
 }
 writeFileSync(".cache/general-validation-"+offset+".json",JSON.stringify({profiles,duels,teams,checks}));

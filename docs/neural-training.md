@@ -1,5 +1,7 @@
 # Local neural training
 
+Each hybrid training round refreshes completed simulator recordings before fitting the model. [Sources, data splits, privacy and policy transfer](simulator-training-data.md)
+
 ## CPU and CUDA training with archived Astra coaching
 
 On the training PC, run these PowerShell commands from the repository root.
@@ -9,15 +11,33 @@ On the training PC, run these PowerShell commands from the repository root.
 .\scripts\neural-hybrid.ps1 -History
 ```
 
-Add `-EvalDevice cuda` to send legal-move scoring during evaluation matches to the GPU as well. CPU workers run the rules and gather positions from up to 32 independent games per worker. The scorer receives the shared board features once per menu, batches the legal options on CUDA, and sends the scores back. CPU scoring resolves near ties. The run history records GPU-scored menu and option counts. Training already uses CUDA with either evaluation setting. CPU evaluation is the default for this small Roger network.
+The default feedback controller targets **90% each for system CPU use, system RAM occupancy and GPU compute activity**. Override them independently when starting or while a job is running.
+
+```powershell
+.\scripts\neural-hybrid.ps1 -CpuTarget 85 -RamTarget 75 -GpuTarget 90
+.\scripts\neural-hybrid.ps1 -StatusRun latest
+.\scripts\neural-hybrid.ps1 -UpdateRun latest -RamTarget 65
+.\scripts\neural-hybrid.ps1 -UpdateRun latest -Target 90
+```
+
+Run the update command in a second terminal. Use a run ID in place of `latest` to select a particular job. Omitted settings retain their current values. The controller samples roughly once per second, also picking up valid changes to the run's `targets.json`. Percentages are system-wide and include other applications.
+
+- **CPU** adjusts the number of active simulator workers during collection and evaluation. Workers park between legal actions as pressure rises and resume from the same state. The full requested set of deals is completed.
+- **RAM** governs new workers and the number of resident matches per worker. PPO moves feature tensors into a mapped temporary file when the capture exceeds memory headroom. RAM is a capacity budget: small datasets use only the storage they need.
+- **GPU** routes useful policy scoring to CUDA during collection and evaluation. The scorer batches decisions from several live games. When the GPU is busy, adaptive workers score a share on the CPU. CUDA learners and scoring requests also pace their next unit of work under GPU pressure. Game rules, file writes, and audits still use CPU. A small network can finish its matrix work while the next game state is being prepared.
+- **Measurements** in `hardware.jsonl` include requested targets, active worker and batch limits, system use, training-process memory and CPU, GPU power, active stages and VRAM. `result.json` summarizes observed usage, controller adjustments and simultaneous target attainment. GPU board watt-hours are a device-only measurement. A utility bill requires whole-system energy and a local rate.
+
+Use `-CollectDevice cpu -EvalDevice cpu` to keep game scoring on CPU while CUDA fits the models. Use `-EvalDevice cuda` to force CUDA evaluation. The default `adaptive` choice routes work using live headroom. These options do not change the number of games, epochs, validation splits or optimizer batch sizes.
 
 In the [RTX 3090 benchmark](../data/neural/localopaimodelv0/gpu-evaluation-benchmark.json), eight workers played 96 seat-swapped deals. Median wall time including startup was 15.35 seconds using CPU scoring and 18.54 seconds using CUDA scoring. Both paths produced identical complete action traces.
+
+In a complete workstation run with 320 training games and 512 evaluation games, adaptive scheduling sent 24,141 training decisions to CUDA and adjusted controls 82 times. Mean system CPU, RAM and GPU use were 53.9%, 63.2% and 7.1%. The GPU peaked at 53%. The run took 163.4 seconds and used 2.27 Wh at the GPU board. An earlier CPU-scoring run of the same size took 131 seconds and measured 1.07 GPU-board Wh. Deal seeds and pipeline revisions differed. For this small network, the adaptive run increased measured GPU activity and took longer. [Run history](../data/neural/localopaimodelv0/hybrid-history.json)
 
 ### How matches enter the training data
 
 Split by deal before shuffling decisions. Keep both players' actions, branches from the same position and the terminal result on the same side of the training/validation split. This prevents a nearly identical board from appearing in both sets. While computing the value of an earlier move, PPO follows each player's decisions in turn order through the end of the match. Once those targets are computed, a gradient update can combine moves from many training games. In evaluation, compare a seat-swapped pair as one deal. The match history and per-move records are both useful.
 
-Each run collects the requested number of Roger mirror games in each of two lanes, self-play and play against the frozen engine. The CPU runs the rules and legal moves. CUDA fits both PPO candidates and trains on saved Astra decisions while CPU work continues. The runner starts 14 game workers on a 16-thread host at the default target and adjusts the next collection by one worker based on measured system load. CUDA batches independent training folds within a fraction of available GPU memory. The target expresses a resource budget. Utilization varies by phase. Per-sample CPU usage, GPU activity, VRAM, temperature and active tasks are in `hardware.jsonl`. On Windows, use `-Python` to override the CUDA interpreter. It needs PyTorch, NumPy and psutil, with Node and nvidia-smi on PATH.
+Each run collects the requested number of Roger mirror games in each of two lanes, self-play and play against the frozen engine. The CPU runs the rules and legal moves. CUDA fits both PPO candidates and trains on saved Astra decisions while CPU work continues. CUDA batches independent training folds within available GPU memory. Training targets guide admission and do not guarantee exact utilization between samples. On Windows, use `-Python` to override the CUDA interpreter. It needs PyTorch, NumPy and psutil, with Node and nvidia-smi on PATH.
 
 The GPU learns the expert's chosen legal action from completed Roger replays. Up to ten folds hold out whole games, and games carry equal weight. A separate network fits all examples using the epoch selected by the folds. Compare four checkpoints on fresh identical seeds with independent shuffles and swapped player seats. They are the incumbent, local PPO, a half-sized PPO update, and that same half-sized update combined with half of the expert update. Compare the latter two to estimate the contribution of coaching. The game benchmark runs against the frozen engine. Cross-validation agreement measures imitation. Playing strength is measured separately.
 

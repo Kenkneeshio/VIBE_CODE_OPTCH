@@ -8,14 +8,16 @@ import os
 from pathlib import Path
 import runpy
 import shutil
-import statistics
 import subprocess
+import tempfile
 import sys
 import threading
 import time
 import uuid
 
 import psutil
+
+from neural_resources import ResourceController, targets
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT/"runtime/training/hybrid"
@@ -29,38 +31,113 @@ def read(path):
 
 
 def save(path, obj):
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj,allow_nan=False,indent=2),encoding="utf8")
-    tmp.replace(path)
+    with tempfile.NamedTemporaryFile(mode="w",dir=path.parent,delete=False,encoding="utf8") as out:
+        tmp=Path(out.name)
+        try: json.dump(obj,out,allow_nan=False,indent=2)
+        except BaseException:
+            out.close()
+            tmp.unlink(missing_ok=True)
+            raise
+    try:
+        for attempt in range(4):
+            try:
+                tmp.replace(path)
+                break
+            except PermissionError:
+                if attempt==3:raise
+                time.sleep(.015)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def monitor(stop, samples, path, jobs, errors):
+def monitor(stop, samples, folder, jobs, errors, controller, limits):
     psutil.cpu_percent()
-    try:
-        with path.open("w") as f:
-            while not stop.wait(.75):
-                result = subprocess.check_output(["nvidia-smi","-i","0",
-                    "--query-gpu=utilization.gpu,memory.used,temperature.gpu","--format=csv,noheader,nounits"],
-                    text=True,timeout=8)
-                gpu,mem,temp = map(int,result.strip().split(","))
-                row = dict(at=time.time(),cpu=psutil.cpu_percent(),gpu=gpu,vramMiB=mem,tempC=temp,
-                           phases=[name for name,proc in jobs.copy() if proc.poll() is None])
-                samples.append(row)
-                f.write(json.dumps(row)+"\n")
-                f.flush()
-    except Exception as exc:
-        errors.append(str(exc))
+    host=psutil.Process()
+    target_path=folder/"targets.json"
+    previous_cpu={}
+    previous_sample=time.monotonic()
+    def error(message):
+        if message not in errors:
+            errors.append(message)
+    with (folder/"hardware.jsonl").open("w") as f:
+        while not stop.wait(.75):
+            try:
+                limits=targets(**read(target_path))
+            except (OSError,ValueError,TypeError) as exc:
+                error("Invalid live targets: "+str(exc))
+            memory=psutil.virtual_memory()
+            cpu=psutil.cpu_percent()
+            try:
+                result=subprocess.check_output(["nvidia-smi","-i","0",
+                    "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw",
+                    "--format=csv,noheader,nounits"],text=True,timeout=4)
+                gpu,used,total,temp,watts=result.strip().split(",")
+                gpu,used,total,temp=map(int,(gpu,used,total,temp))
+                try: watts=float(watts)
+                except ValueError: watts=None
+                gpu_memory_percent=100*used/total
+            except (OSError,ValueError,subprocess.SubprocessError) as exc:
+                error("Missing GPU sample: "+str(exc))
+                gpu=used=temp=watts=None
+                gpu_memory_percent=100
+            private=rss=cpu_seconds=0
+            now=time.monotonic()
+            dt=now-previous_sample
+            current_cpu={}
+            for process in [host,*host.children(recursive=True)]:
+                try:
+                    m=process.memory_info()
+                    private+=getattr(m,"private",m.rss)
+                    rss+=m.rss
+                    stamp=process.create_time()
+                    key=(process.pid,stamp)
+                    t=process.cpu_times()
+                    current_cpu[key]=t.user+t.system
+                    # Ignore CPU accrued before this run or sample interval.
+                    base=previous_cpu.get(key,0 if stamp>=time.time()-dt else current_cpu[key])
+                    cpu_seconds+=max(0,current_cpu[key]-base)
+                except (psutil.NoSuchProcess,psutil.AccessDenied):
+                    continue
+            previous_sample=now
+            previous_cpu=current_cpu
+            ram=100*(1-memory.available/memory.total)
+            decision=controller.sample(limits,cpu,ram,gpu if gpu is not None else 100,
+                                       gpu_memory_percent,memory.available/2**20)
+            # All workers see one coherent decision even as the user edits their targets.
+            try: save(folder/"control.json",decision)
+            except OSError as exc: error("Control update: "+str(exc))
+            row=dict(at=time.time(),cpu=cpu,ram=round(ram,2),ramAvailableMiB=round(memory.available/2**20),
+                     trainingPrivateMiB=round(private/2**20),trainingRssMiB=round(rss/2**20),seconds=dt,
+                     trainingCpuPercent=round(min(100,cpu_seconds*100/(dt*controller.slots)),1),gpu=gpu,vramMiB=used,tempC=temp,gpuWatts=watts,
+                     targets=limits,control=decision,phases=[name for name,proc in jobs.copy() if proc.poll() is None])
+            samples.append(row)
+            f.write(json.dumps(row)+"\n")
+            f.flush()
 
 
 def summary(rows):
     if not rows:
         return {"samples":0}
-    return {"samples":len(rows),**{k:round(statistics.mean(r[k] for r in rows),1) for k in ("cpu","gpu")},
-            **{"peak"+k[0].upper()+k[1:]:max(r[k] for r in rows) for k in ("cpu","gpu","vramMiB","tempC")}}
+    result={"samples":len(rows)}
+    for key in ("cpu","ram","gpu","vramMiB","tempC","trainingPrivateMiB","trainingRssMiB","trainingCpuPercent","gpuWatts"):
+        values=[r[key] for r in rows if r[key] is not None]
+        if not values: continue
+        result[key]=round(sum(r[key]*r["seconds"] for r in rows if r[key] is not None)/sum(r["seconds"] for r in rows if r[key] is not None),1)
+        result["peak"+key[0].upper()+key[1:]]=max(values)
+    result["minAvailableMiB"]=min(r["ramAvailableMiB"] for r in rows)
+    result["sampledGpuWh"]=round(sum(r["seconds"]*r["gpuWatts"]/3600 for r in rows if r["gpuWatts"] is not None),3)
+    result["workerRange"]=[min(r["control"]["workers"] for r in rows),max(r["control"]["workers"] for r in rows)]
+    controls=("workers","gpuShare","gpuDuty","inFlight","memoryPressure")
+    result["adjustments"]=sum(any(a["control"][k]!=b["control"][k] for k in controls) for a,b in zip(rows,rows[1:]))
+    result["withinFivePoints"]={key:sum(r[key] is not None and abs(r[key]-r["targets"][key])<=5 for r in rows)
+                                for key in ("cpu","ram","gpu")}
+    result["allThreeWithinFivePoints"]=sum(all(r[k] is not None and abs(r[k]-r["targets"][k])<=5
+                                             for k in ("cpu","ram","gpu")) for r in rows)
+    return result
 
 
 def run(args):
@@ -78,26 +155,32 @@ def run(args):
     parent = folder/"parent/model.json"
     parent.write_bytes(gzip.decompress((PACK/"model.json.gz").read_bytes()))
     cpu_count = os.cpu_count() or 1
-    workers = min(args.games,max(1,round(cpu_count*args.target/100)))
+    limits=targets(*(value if value is not None else args.target for value in (args.cpu_target,args.ram_target,args.gpu_target)))
+    workers=min(args.games,cpu_count)
+    controller=ResourceController(limits,cpu_count)
+    memory=psutil.virtual_memory()
+    save(folder/"targets.json",limits)
+    save(folder/"control.json",controller.sample(limits,psutil.cpu_percent(.1),memory.percent,0,0,memory.available/2**20))
     jobs, samples, monitor_errors = [], [], []
     stop = threading.Event()
     started = time.time()
     engine_file=ROOT/"data/local-action-policy.json"
     record=dict(id=rid,status="running",started=started,parent=digest(parent),deck="OP13-003 Roger mirror",
                 engineSha=digest(engine_file),commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
-                settings=vars(args),gpu=torch.cuda.get_device_name(0),paidCalls=0,promoted=False)
+                supervisorPid=os.getpid(),supervisorCreated=psutil.Process().create_time(),settings=vars(args),initialTargets=limits,gpu=torch.cuda.get_device_name(0),paidCalls=0,promoted=False)
     record["scriptHashes"]={name:digest(ROOT/"scripts"/name) for name in
-        ("neural-hybrid.py","neural-astra-replay.mjs","neural-teacher-fit.py","neural-rl-collect.mjs",
-         "neural-ppo.py","neural-evaluate.mjs","neural-gpu-scorer.py","neural-coach-queue.mjs","neural-blend-tracks.py")}
+        ("neural-hybrid.py","neural-astra-replay.mjs","neural-game-corpus.mjs","neural-game-value.py","neural-game-archives.mjs","neural-teacher-fit.py","neural-rl-collect.mjs",
+         "neural-ppo.py","neural-evaluate.mjs","neural-gpu-scorer.py","neural-score-service.mjs","neural_resources.py","neural-resource-pool.mjs","neural-coach-queue.mjs","neural-blend-tracks.py")}
     save(folder/"result.json",record)
-    watcher = threading.Thread(target=monitor,args=(stop,samples,folder/"hardware.jsonl",jobs,monitor_errors),daemon=True)
+    watcher = threading.Thread(target=monitor,args=(stop,samples,folder,jobs,monitor_errors,controller,limits),daemon=True)
     watcher.start()
 
     def start(name, cmd):
         stream=(folder/(name+".log")).open("w")
         try:
             priority=getattr(subprocess,"BELOW_NORMAL_PRIORITY_CLASS",0) if cmd[0]=="node" else 0
-            env={**os.environ,"OPAI_EVAL_PYTHON":sys.executable}
+            env={**os.environ,"OPAI_EVAL_PYTHON":sys.executable,"OPAI_RESOURCE_CONTROL":str(folder/"control.json"),
+                 "OPAI_COLLECT_DEVICE":args.collect_device}
             proc=subprocess.Popen([str(x) for x in cmd],stdout=stream,stderr=subprocess.STDOUT,creationflags=priority,env=env)
         finally:
             stream.close()
@@ -120,7 +203,7 @@ def run(args):
 
     def fit(lane):
         return start("fit-"+lane,[sys.executable,"scripts/neural-ppo.py",parent,folder/lane/"games.jsonl",folder/lane,
-            "--device","cuda","--epochs",args.epochs])
+            "--device","cuda","--epochs",args.epochs]+prior_args)
 
     bench="hybrid-"+rid
     def evaluate(name):
@@ -129,12 +212,20 @@ def run(args):
     try:
         first=collect("engine",workers)
         archive=folder/"teacher.json"
+        corpus_root=Path(os.getenv("GAME_DATA_DIR","runtime"))
+        launch("game-corpus",["node","scripts/neural-game-corpus.mjs",corpus_root,folder/"game-corpus.json"])
+        launch("game-value",[sys.executable,"scripts/neural-game-value.py","--root",corpus_root,"--report",folder/"game-value.json"])
+        corpus_summary=read(folder/"game-corpus.json")
+        value_summary=read(folder/"game-value.json")
+        record["simulatorTraining"]={"import":corpus_summary,"value":value_summary}
+        prior_args=[]
+        if value_summary["status"]=="trained":
+            prior=corpus_root/"training"/"live-games"/"value-history"/value_summary["datasetVersion"]/"model.json"
+            prior_args=["--simulator-prior",prior]
         launch("replay",["node","scripts/neural-astra-replay.mjs",archive])
-        teacher=start("expert-cuda",[sys.executable,"scripts/neural-teacher-fit.py",parent,archive,folder/"expert","--target",args.target])
+        teacher=start("expert-cuda",[sys.executable,"scripts/neural-teacher-fit.py",parent,archive,folder/"expert","--target",min(95,limits["gpu"])])
         wait("collect-engine",first)
-        load=summary(samples)
-        next_workers=min(cpu_count,args.games,max(1,workers+(1 if load.get("cpu",0)<args.target-3 else -1 if load.get("cpu",0)>args.target+3 else 0)))
-        second=collect("self",next_workers)
+        second=collect("self",workers)
         wait("expert-cuda",teacher)
         train=fit("engine")
         wait("collect-self",second)
@@ -163,7 +254,7 @@ def run(args):
                 raise RuntimeError("Incomplete or mismatched evaluation")
         teacher=read(folder/"expert/teacher-metrics.json")
         queue=read(folder/"coach-queue.json")
-        record.update(status="complete",workers=[workers,next_workers],seatSwappedPairs=args.pairs,
+        record.update(status="complete",maxWorkers=workers,seatSwappedPairs=args.pairs,
             wins={k:r["modelWins"] for k,r in results.items()},hashes={k:r["modelSha256"] for k,r in results.items()},
             gpuScoring={k:r["gpuScoring"] for k,r in results.items() if "gpuScoring" in r},
             localGain=compare(results["parent"],results["local"]),coachedGain=compare(results["parent"],results["coached"]),
@@ -183,11 +274,12 @@ def run(args):
         record.update(ended=time.time(),hardware=summary(samples),hardwareErrors=monitor_errors,
             overlappingHardware=summary([r for r in samples if any(p.startswith(("fit-","expert-cuda")) for p in r["phases"])
                                         and any(p.startswith(("collect-","bench-")) for p in r["phases"])]),
-            bothAtTargetSamples=sum(r["cpu"]>=args.target and r["gpu"]>=args.target for r in samples))
+            finalTargets=samples[-1]["targets"] if samples else limits)
         if record["status"]!="complete":
             record.update(status="failed",error=str(sys.exc_info()[1]))
         save(folder/"result.json",record)
     print(json.dumps({k:record[k] for k in ("id","wins","hardware","overlappingHardware","coachQuestions")}),flush=True)
+    return record["finalTargets"]
 
 
 if __name__=="__main__":
@@ -195,12 +287,56 @@ if __name__=="__main__":
     parser.add_argument("--games",type=int,default=160,help="Training games for each of two lanes per run")
     parser.add_argument("--pairs",type=int,default=64)
     parser.add_argument("--epochs",type=int,default=4)
-    parser.add_argument("--target",type=int,default=90)
-    parser.add_argument("--eval-device",choices=("cpu","cuda"),default="cpu",help="Device for scoring legal moves during match evaluation")
+    parser.add_argument("--target",type=int,help="Default target percentage for total machine CPU, usable RAM and GPU activity")
+    for resource in ("cpu","ram","gpu"):
+        parser.add_argument("--"+resource+"-target",type=int,choices=range(1,101),metavar="1..100")
+    parser.add_argument("--collect-device",choices=("cpu","adaptive"),default="adaptive")
+    parser.add_argument("--eval-device",choices=("cpu","cuda","adaptive"),default="adaptive",help="Device for scoring legal moves during match evaluation")
     parser.add_argument("--rounds",type=int,default=1,help="Independent experiments from the deployed incumbent")
     parser.add_argument("--history",action="store_true")
+    operation=parser.add_mutually_exclusive_group()
+    operation.add_argument("--update-run",help="Set targets of a running experiment by ID or latest")
+    operation.add_argument("--status-run",help="Show the latest measured resource usage and current targets")
     opts=parser.parse_args()
-    if opts.history:
+    operation_run=opts.update_run or opts.status_run
+    if operation_run:
+        candidates=sorted(STORE.glob("*/result.json"),reverse=True)
+        selected=None
+        for path in candidates:
+            info=read(path)
+            if info["status"]!="running" or operation_run not in ("latest",info["id"]):
+                continue
+            try:
+                if psutil.Process(info["supervisorPid"]).create_time()!=info["supervisorCreated"]:continue
+            except (psutil.NoSuchProcess,KeyError):
+                continue
+            selected=path.parent
+            break
+        if selected is None:parser.error("No matching active adaptive training run")
+        current=read(selected/"targets.json")
+        if opts.status_run:
+            row={}
+            try:
+                with (selected/"hardware.jsonl").open("rb") as stream:
+                    stream.seek(max(0,stream.seek(0,os.SEEK_END)-8192))
+                    for line in reversed(stream.read().splitlines()):
+                        try: row=json.loads(line); break
+                        except ValueError: continue
+            except FileNotFoundError:pass
+            print(json.dumps(dict(run=selected.name,targets=current,
+                  measured={k:row.get(k) for k in ("at","cpu","ram","gpu","trainingPrivateMiB","vramMiB","phases")},
+                  control=read(selected/"control.json")),indent=2))
+            sys.exit(0)
+        if opts.target is not None:
+            current={k:opts.target for k in ("cpu","ram","gpu")}
+        for k in ("cpu","ram","gpu"):
+            value=getattr(opts,k+"_target")
+            if value is not None:current[k]=value
+        try:current=targets(**current)
+        except ValueError as exc:parser.error(str(exc))
+        save(selected/"targets.json",current)
+        print(json.dumps({"run":selected.name,"targets":current}))
+    elif opts.history:
         previous=PACK/"20261130-independent/results.json"
         if previous.exists():
             past=read(previous)["engineReplication"]
@@ -218,8 +354,10 @@ if __name__=="__main__":
             w=r.get("wins",{})
             print(r["id"],*(str(w.get(k,"-")).rjust(6) for k in ("parent","local","control","coached")),str(2*r["settings"]["pairs"]).rjust(16),r["status"])
     else:
-        if not (24<=opts.games<=20000 and 1<=opts.pairs<=512 and 1<=opts.target<=95 and 1<=opts.epochs<=32 and opts.rounds>=1):
+        if opts.target is None:opts.target=90
+        if not (24<=opts.games<=20000 and 1<=opts.pairs<=512 and 1<=opts.target<=100 and 1<=opts.epochs<=32 and opts.rounds>=1):
             parser.error("Invalid run settings")
         STORE.mkdir(exist_ok=True,parents=True)
         for _ in range(opts.rounds):
-            run(opts)
+            effective=run(opts)
+            opts.cpu_target,opts.ram_target,opts.gpu_target=(effective[k] for k in ("cpu","ram","gpu"))

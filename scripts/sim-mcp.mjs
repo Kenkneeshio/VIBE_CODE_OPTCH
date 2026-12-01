@@ -1,6 +1,6 @@
 import { lobbyFor, briefing, accept, waiting, lobbyView } from "../match-lobby.mjs";
 import { createCatalogMatch, coverage, catalogDeck } from "../catalog-game.mjs";
-import { createTeamMatch } from "../team-match.mjs";
+import { createTeamMatch,createStoreMatch } from "../team-match.mjs";
 import { createInterface } from "node:readline";
 import { game, decks, audit } from "./sim-engine.mjs";
 import { randomUUID } from "node:crypto";
@@ -17,13 +17,14 @@ const definitions = [
   ["ready","Accept ready for your seat after researching. Supply your strategy and source URLs as plan.",{seat:string,plan:string}],
   [
     "start_team",
-    "Start a Store 2v2 round with OPPP lists for A1, B1, A2 and B2",
+    "Start a shared Buddy Battle with compatible OPPP lists for A1, B1, A2 and B2. Use ruleset store for Store 2-on-2.",
     {
       a1: string,
       b1: string,
       a2: string,
       b2: string,
       round: integer,
+      ruleset:{type:"string",enum:["buddy","store"]},
       seed: string,
     },
   ],
@@ -71,11 +72,11 @@ function openRecording(name,p){
   recording=join(dir,randomUUID()+".jsonl");
   archive({type:"start",seat:"host",controller:"mcp-client",name,setup:p,initial:match.snapshot?.() ?? match.observe()});
 }
-function tracked(run,p,local=false){
+async function tracked(run,p,local=false){
   const before=match.observe();
   const controller=local?"local-ai":p.controller || "mcp-client";
   if(controller==="gpt-6.2-astra" && !p.reason?.trim())throw Error("Supply a short tactical reason.");
-  const result=run();
+  const result=await run();
   archive({type:"move",controller,seat:before.activePlayer,revision:before.revision,entry:match.trace.at(-1),
     ...(controller==="gpt-6.2-astra"?{reasoning:"low",reason:p.reason}:{}),winner:match.observe().winner});
   return result;
@@ -90,9 +91,11 @@ async function call(name, p) {
       preloadEngineMissing: missing,
       missingCatalog: checked.filter((c) => c.errors.length).map((c) => c.id),
       catalogExpansion: checked.length,
+      buddyDecks:JSON.parse(readFileSync(new URL("../public/buddy-decks.json",import.meta.url))),
     };
   }
   if (name === "start_catalog" || name === "start_team") {
+    if(name==="start_team" && p.ruleset!==undefined && !["buddy","store"].includes(p.ruleset))throw Error("Unknown team ruleset.");
     const { readDeck } = await import("../deck-box.mjs");
     const catalog = JSON.parse(
       readFileSync(new URL("../data/cards.json", import.meta.url)),
@@ -107,20 +110,21 @@ async function call(name, p) {
     lobby=lobbyFor((name==="start_team"?[p.a1,p.b1,p.a2,p.b2]:[p.one,p.two]).map(toDeck));
     match =
       name === "start_team"
-        ? createTeamMatch(
+        ? (p.ruleset==="store"?createStoreMatch:createTeamMatch)(
             ...[p.a1, p.b1, p.a2, p.b2].map(toDeck),
             p.seed,
             p.round, true,
           )
         : createCatalogMatch(toDeck(p.one), toDeck(p.two), p.seed, "coin");
     errors = [];
+    if(name==="start_team")lobby.ruleset=p.ruleset??"buddy";
     openRecording(name,p);
     return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
   if (name === "catalog_command") {
     if (!match?.command) throw Error("Start a catalog match first");
     if(waiting(lobby)) throw Error("Waiting for all seats and the countdown.");
-    tracked(()=>match.command(p.revision,p.command),p);
+    await tracked(()=>match.command(p.revision,p.command),p);
     return match.observe();
   }
   if (name === "statistics") return statistics;
@@ -141,7 +145,7 @@ async function call(name, p) {
       ["p1", "p2"],
     );
     errors = [];
-    openRecording(name,p);
+    openRecording(name,{...p,lists:[(name==="start_variant"?tuned(decks[p.p1],statistics[p.p1]):decks[p.p1]).cards,decks[p.p2].cards]});
     return {...lobbyView(lobby,match.observe().revision), briefing:briefing(lobby,lobby.seats[0])};
   }
   if (!match) throw Error("Start a match first");
@@ -199,7 +203,7 @@ for await (const line of createInterface({
           inputSchema: {
             type: "object",
             properties: ["act","catalog_command","ready"].includes(name)?{...properties,controller:string,reason:string}:properties,
-            required: Object.keys(properties),
+            required: Object.keys(properties).filter(key=>name!=="start_team"||!["ruleset","round"].includes(key)),
           },
         })),
       };

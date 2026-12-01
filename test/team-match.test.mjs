@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createTeamMatch, restoreMatch } from "../team-match.mjs";
+import { createStoreMatch, restoreMatch } from "../team-match.mjs";
 import { decks } from "../scripts/sim-engine.mjs";
 const [gunko, franky, spandam, luffy] = Object.values(decks);
 
@@ -8,19 +8,19 @@ test("team formation compares the complete color combination across printings an
   const karoo = decks["OP18-001"],
     vivi = decks["EB03-001"];
   assert.throws(
-    () => createTeamMatch(karoo, gunko, vivi, spandam, "colors"),
+    () => createStoreMatch(karoo, gunko, vivi, spandam, "colors"),
     /Team A/,
   );
   assert.throws(
-    () => createTeamMatch(gunko, karoo, franky, karoo, "colors"),
+    () => createStoreMatch(gunko, karoo, franky, karoo, "colors"),
     /Team B/,
   );
   assert.throws(
-    () => createTeamMatch(gunko, gunko, franky, franky, "round", 0),
+    () => createStoreMatch(gunko, gunko, franky, franky, "round", 0),
     /Round/,
   );
   assert.equal(
-    createTeamMatch(gunko, gunko, franky, franky, "mirror").observe().tables
+    createStoreMatch(gunko, gunko, franky, franky, "mirror").observe().tables
       .length,
     2,
   );
@@ -28,7 +28,7 @@ test("team formation compares the complete color combination across printings an
 
 test("table-scoped actions, resumable decisions, score and alternating priority", () => {
   for (const round of [1, 2]) {
-    const m = createTeamMatch(
+    const m = createStoreMatch(
       gunko,
       franky,
       spandam,

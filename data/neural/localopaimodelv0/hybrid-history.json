@@ -470,5 +470,276 @@
     },
     "bothAtTargetSamples": 0,
     "purpose": "End-to-end setup verification, 8 deals"
+  },
+  {
+    "id": "20261201T053652Z-1a7ca0",
+    "status": "complete",
+    "started": 1796103413.031413,
+    "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+    "deck": "OP13-003 Roger mirror",
+    "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+    "commit": "9073d2990e282ddda642a2e743c2cbd9884d6cc9",
+    "settings": {
+      "games": 160,
+      "pairs": 64,
+      "epochs": 4,
+      "target": 90,
+      "cpu_target": 90,
+      "ram_target": 90,
+      "gpu_target": 90,
+      "collect_device": "adaptive",
+      "eval_device": "adaptive",
+      "rounds": 1,
+      "history": false,
+      "update_run": null
+    },
+    "initialTargets": {
+      "cpu": 90,
+      "ram": 90,
+      "gpu": 90
+    },
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "paidCalls": 0,
+    "promoted": false,
+    "scriptHashes": {
+      "neural-hybrid.py": "e21e8fb41a9f1ec8cba6b8a00739379ba71468776386ba6fd2260ca9add5cf2c",
+      "neural-astra-replay.mjs": "b8a60ba00b87fa6769d30fe05460f2ea8ac1c27f2d6b4ec068095ef5ea68e969",
+      "neural-teacher-fit.py": "96da56b9a2b0f4d84bd7244a6caa9903b042be31634a05fe46496bcb35b76306",
+      "neural-rl-collect.mjs": "b5075ac5dd9c59d7c679dd432573677b5d8030d1c76e07aeec6b21f3cd83f71a",
+      "neural-ppo.py": "db96f45789ffba3dd71b227fcba0517b4bd398698b7932fa6cc945109bb308cd",
+      "neural-evaluate.mjs": "2ba8a168c887eeef82527ccdc2ae729cd47693ee393c15dbbfb8525cc8330781",
+      "neural-gpu-scorer.py": "ff729b89535821cc274e75b9bcd36afb843fda16709efd68e59c163a4405a384",
+      "neural-score-service.mjs": "ebac555fb736758460bb4f7c51459e3023fb8196fe893f726774553ccc73928f",
+      "neural_resources.py": "70578378439755b66685054e569e79256a513a1bd86ce21ef4745c84a20bd4c8",
+      "neural-resource-pool.mjs": "b39f0865592e864dabb9a83db2c30ba1676bba1bcc1b86bfbcef4ff4b87ba14c",
+      "neural-coach-queue.mjs": "c81cc5fbcbd4c4bf0779dc4bf8a5ab62c7e7a573783293a169e511886665cdc2",
+      "neural-blend-tracks.py": "ed6d6829d35c9ed96e9c33875602bda2abee622e944d7f23c0b66d72a43747c1"
+    },
+    "maxWorkers": 16,
+    "seatSwappedPairs": 64,
+    "wins": {
+      "parent": 71,
+      "local": 71,
+      "control": 71,
+      "coached": 76
+    },
+    "hashes": {
+      "parent": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+      "local": "7c799f37e9e3fc5efdba7b6d2deb09f549e7bdc548b385f3b65288cdf86362f9",
+      "control": "a737db6aa90d91ca969f316911cd33a3d7fe941f181515ae78c50f2c3d77d4cb",
+      "coached": "f711fca8be1a48b24f93fcfe0698a3d0e59f1c06332ab752aa0360d012083b91"
+    },
+    "gpuScoring": {
+      "parent": {
+        "batches": 992,
+        "menus": 6380,
+        "options": 100121,
+        "tieChecks": 501,
+        "cpuMenus": 0
+      },
+      "local": {
+        "batches": 1009,
+        "menus": 6401,
+        "options": 98824,
+        "tieChecks": 490,
+        "cpuMenus": 0
+      },
+      "control": {
+        "batches": 1003,
+        "menus": 6397,
+        "options": 100274,
+        "tieChecks": 502,
+        "cpuMenus": 0
+      },
+      "coached": {
+        "batches": 984,
+        "menus": 6440,
+        "options": 104819,
+        "tieChecks": 491,
+        "cpuMenus": 0
+      }
+    },
+    "localGain": {
+      "pairs": 64,
+      "beforeWins": 71,
+      "afterWins": 71,
+      "betterDeals": 4,
+      "worseDeals": 4,
+      "tiedDeals": 56,
+      "oneSidedSignP": 0.63671875
+    },
+    "coachedGain": {
+      "pairs": 64,
+      "beforeWins": 71,
+      "afterWins": 76,
+      "betterDeals": 8,
+      "worseDeals": 3,
+      "tiedDeals": 53,
+      "oneSidedSignP": 0.11328125
+    },
+    "coachingVsLocal": {
+      "pairs": 64,
+      "beforeWins": 71,
+      "afterWins": 76,
+      "betterDeals": 8,
+      "worseDeals": 4,
+      "tiedDeals": 52,
+      "oneSidedSignP": 0.19384765625
+    },
+    "teacherAblation": {
+      "pairs": 64,
+      "beforeWins": 71,
+      "afterWins": 76,
+      "betterDeals": 8,
+      "worseDeals": 3,
+      "tiedDeals": 53,
+      "oneSidedSignP": 0.11328125
+    },
+    "coachQuestions": 3,
+    "screenedQuestions": 8,
+    "locallyResolved": 3,
+    "teacherGames": 10,
+    "teacherLabels": 500,
+    "teacherEpoch": 12,
+    "teacherHeldAccuracy": [
+      0.6145889282226562,
+      0.6432336091995239
+    ],
+    "captures": {
+      "engine": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T053652Z-1a7ca0/engine",
+        "games": 160,
+        "workers": 16,
+        "learningSeats": "student",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "frozen-engine",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 18939,
+        "decisions": 7897,
+        "studentWins": 74,
+        "branches": 190,
+        "contrasts": 29,
+        "gpuMenus": 7897,
+        "cpuMenus": 0,
+        "dataSha256": "fd376f4671765798439e8d2f44c790ca444b591ef8fe752f4fba285f2a645262"
+      },
+      "self": {
+        "encoderVersion": "roger-public-v2",
+        "seed": "20261201T053652Z-1a7ca0/self",
+        "games": 160,
+        "workers": 16,
+        "learningSeats": "both",
+        "boundedUpdate": true,
+        "valueBaseline": "deal-crossfit-v1",
+        "trainingOpponent": "same-neural-checkpoint",
+        "independentDrawOrders": true,
+        "frozenOpponentPool": [],
+        "behavior": "stochastic_neural_softmax",
+        "visibility": "standard",
+        "temperature": 0.8,
+        "modelSha": "2706a65983cd2c7d348086e5418b93a9ff1e3402044b197b9459609c0fe87ea4",
+        "engineSha": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+        "engineVersion": "Opai20261130v6.20",
+        "dimension": 200,
+        "menuRevision": 4,
+        "moves": 19646,
+        "decisions": 16244,
+        "studentWins": 88,
+        "branches": 193,
+        "contrasts": 28,
+        "gpuMenus": 16244,
+        "cpuMenus": 0,
+        "dataSha256": "87bfa9346fd9d036d26f1a5ddfe615eff3470e144734a37264e09a708bb5547b"
+      }
+    },
+    "ended": 1796103576.471468,
+    "hardware": {
+      "samples": 197,
+      "cpu": 53.9,
+      "peakCpu": 100.0,
+      "ram": 63.2,
+      "peakRam": 71.36,
+      "gpu": 7.1,
+      "peakGpu": 53,
+      "vramMiB": 2176.1,
+      "peakVramMiB": 2742,
+      "tempC": 34.3,
+      "peakTempC": 37,
+      "trainingPrivateMiB": 5043.4,
+      "peakTrainingPrivateMiB": 9317,
+      "gpuWatts": 49.6,
+      "peakGpuWatts": 102.51,
+      "minAvailableMiB": 9155,
+      "sampledGpuWh": 2.267,
+      "workerRange": [
+        6,
+        16
+      ],
+      "adjustments": 82,
+      "withinFivePoints": {
+        "cpu": 33,
+        "ram": 0,
+        "gpu": 0
+      },
+      "allThreeWithinFivePoints": 0
+    },
+    "hardwareErrors": [
+      "A Windows file-sharing violation skipped one control-file update. Later samples continued."
+    ],
+    "overlappingHardware": {
+      "samples": 43,
+      "cpu": 73.7,
+      "peakCpu": 100.0,
+      "ram": 65.8,
+      "peakRam": 71.36,
+      "gpu": 4.7,
+      "peakGpu": 53,
+      "vramMiB": 2341.6,
+      "peakVramMiB": 2742,
+      "tempC": 34.9,
+      "peakTempC": 36,
+      "trainingPrivateMiB": 6982.3,
+      "peakTrainingPrivateMiB": 9317,
+      "gpuWatts": 79.7,
+      "peakGpuWatts": 102.51,
+      "minAvailableMiB": 9155,
+      "sampledGpuWh": 1.597,
+      "workerRange": [
+        6,
+        16
+      ],
+      "adjustments": 30,
+      "withinFivePoints": {
+        "cpu": 9,
+        "ram": 0,
+        "gpu": 0
+      },
+      "allThreeWithinFivePoints": 0
+    },
+    "finalTargets": {
+      "cpu": 90,
+      "ram": 90,
+      "gpu": 90
+    },
+    "purpose": "RTX 3090 adaptive utilization benchmark",
+    "comparison": {
+      "priorRun": "20261201T052730Z-ede47e",
+      "wallSeconds": 131,
+      "meanSystemCpuPercent": 68.47,
+      "meanGpuPercent": 1.85,
+      "gpuBoardWh": 1.07,
+      "note": "Prior CPU scoring profile. Equal game counts with different seeds and pipeline revisions."
+    }
   }
 ]

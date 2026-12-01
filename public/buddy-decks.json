@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Gol D. Roger",
+    "leader": "OP13-003",
+    "folder": "Buddy Battle",
+    "text": "1xOP13-003\n4xST01-003\n4xST01-006\n4xST01-008\n4xST01-009\n4xOP04-007\n4xOP01-023\n4xOP01-025\n4xOP03-010\n4xOP01-018\n4xOP02-006\n4xOP02-007\n2xOP02-020\n4xOP01-029"
+  },
+  {
+    "name": "Roronoa Zoro",
+    "leader": "OP01-001",
+    "folder": "Buddy Battle",
+    "text": "1xOP01-001\n4xST01-006\n4xOP01-010\n4xOP01-012\n4xOP02-012\n4xOP03-010\n4xOP01-025\n4xOP03-007\n4xOP01-023\n4xST01-008\n4xOP02-003\n4xOP03-006\n4xOP02-006\n2xOP02-007"
+  },
+  {
+    "name": "Franky",
+    "leader": "OP18-021",
+    "folder": "Buddy Battle",
+    "text": "1xOP18-021\n4xOP01-035\n4xOP06-041\n4xOP01-036\n4xOP01-053\n4xOP01-043\n4xOP02-033\n4xOP01-045\n4xOP02-039\n4xEB03-019\n4xOP03-031\n4xOP04-023\n4xEB01-018\n2xOP02-028"
+  },
+  {
+    "name": "Monkey D. Luffy",
+    "leader": "ST01-001",
+    "folder": "Buddy Battle",
+    "text": "1xST01-001\n4xST01-003\n4xST01-006\n4xST01-008\n4xST01-009\n4xOP04-007\n4xOP01-023\n4xOP01-025\n4xOP03-010\n4xOP01-018\n4xOP02-006\n4xOP02-007\n2xOP02-020\n4xST01-014"
+  }
+]

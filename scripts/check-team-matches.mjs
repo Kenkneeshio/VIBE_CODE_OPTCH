@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createTeamMatch } from "../team-match.mjs";
+import { createStoreMatch } from "../team-match.mjs";
 import { catalogDeck, leaderColors } from "../catalog-game.mjs";
 import { readDeck } from "../deck-box.mjs";
 import { decks } from "./sim-engine.mjs";
@@ -37,7 +37,7 @@ for (const [i, team] of pairs.entries()) {
   for (const round of [1, 2]) {
     const [a, b] = round === 1 ? [team, rival] : [rival, team];
     const seed = "paired/" + i + "/" + j + "/" + round;
-    const m = createTeamMatch(a[0], b[0], a[1], b[1], seed, round);
+    const m = createStoreMatch(a[0], b[0], a[1], b[1], seed, round);
     let o = m.observe();
     for (let n = 0; o.phase !== "finished" && n < 1800; n++) o = m.bot();
     assert.equal(o.phase, "finished", seed);

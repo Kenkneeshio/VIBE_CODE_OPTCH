@@ -65,7 +65,7 @@ const searchLevels=controllers.map((_,i)=>{
   select.onchange=()=>localStorage.setItem("opai-search-level-"+i,select.value);
   return select;
 });
-function updateLevels(){controllers.forEach((c,i)=>{searchLevels[i].disabled=!["builtin","coached"].includes(c.value);});}
+function updateLevels(){controllers.forEach((c,i)=>{searchLevels[i].disabled=el("format").value==="2v2"||!["builtin","coached"].includes(c.value);});}
 function changed() {
   updateLevels();
   localStorage.setItem("catalog-seat-control",driver.value);
@@ -112,8 +112,8 @@ fetch("/api/setup").then(r=>r.json()).then(({localAIVersion,neuralOpponent})=>{
   if(obs)neuralOptions(obs.neuralEligible,true);else draftNeural();
   if(!localAIVersion)return;
   const label=localAIVersion+" · hands, decks and Life";
-  for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=label;
-  model.querySelector('option[value=""]').textContent=label;
+  for(const select of controllers)select.querySelector('option[value="builtin"]').textContent=el("format").value==="2v2"?"Buddy Battle AI":label;
+  model.querySelector('option[value=""]').textContent=el("format").value==="2v2"?"Buddy Battle AI":label;
 }).catch(()=>{});
 driver.onchange=()=>{
   if(driver.value==="codex" && !model.value) model.value="gpt-6-astra";
@@ -177,7 +177,12 @@ function render() {
   el("driver-label").hidden = !!obs.winner;
   el("resume").hidden = true;
   el("scoreboard").hidden = !team;
-  if (team) {
+  const buddy=obs.ruleset==="buddy";
+  if(buddy){
+    const title=document.createElement("h2");
+    title.textContent="Buddy Battle · "+["A","B"].map(t=>"Team "+t+" Life "+obs.players.filter(p=>p.seat[0]===t).map(p=>p.lifeCount).join(" + ")).join("  /  ");
+    el("scoreboard").replaceChildren(title);
+  }else if (team) {
     const title = document.createElement("h2");
     title.textContent =
       "Round " +
@@ -220,11 +225,11 @@ function render() {
     "Current phase - "+pretty(obs.turnPhase)+(obs.battleStep?" / "+pretty(obs.battleStep):"");
   el("status").textContent = obs.winner
     ? "Winner · " + obs.winner
-    : (team ? "Table " + obs.activeTable + " · " : "") +
+    : (team && !buddy ? "Table " + obs.activeTable + " · " : "") +
       "Turn " +
       obs.turn +
       " · " +
-      (obs.turnPlayer === obs.activePlayer ? obs.self : obs.opponent).leader.name +
+      (buddy?obs.players.find(p=>p.seat===obs.turnPlayer):obs.turnPlayer === obs.activePlayer ? obs.self : obs.opponent).leader.name +
       " (" + obs.turnPlayer + ")" +
       (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
   const promptKind=obs.prompt?.effectDescription;
@@ -245,20 +250,22 @@ function render() {
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
-    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":"localopaienginev0","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
+    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":buddy?"Buddy Battle AI":"localopaienginev0","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
     if(e.strategyChecks?.length)li.append(document.createTextNode(" | "+e.strategyChecks.map(c=>c.category+" "+(c.met?"met":"review")).join(", ")));
     if(e.observerNote)li.append(document.createTextNode(" | Astra note: "+e.observerNote.suggestion+" - "+e.observerNote.note));
     return li;
   });
   el("match-events").replaceChildren(...(events.length ? events : ["Match dealt."]));
+  el("board").classList.toggle("buddy-board",buddy);
   el("board").replaceChildren(
-    ...[obs.self, obs.opponent].map((p) => {
+    ...(buddy?["A1","A2","B1","B2"].map(s=>obs.players.find(p=>p.seat===s)):[obs.self, obs.opponent]).map((p) => {
       const row = document.createElement("section"),
         title = document.createElement("h2");
-      row.classList.toggle("turn-owner", !obs.winner && (p === obs.self) === (obs.activePlayer === obs.turnPlayer));
+      row.classList.toggle("turn-owner", !obs.winner && (buddy?p.seat===obs.turnPlayer:(p === obs.self) === (obs.activePlayer === obs.turnPlayer)));
       const leftSeat = ["p1","A1","A2"].includes(obs.activePlayer) === (p === obs.self);
-      const number = (team ? 2*(obs.activeTable-1) : 0) + (leftSeat ? 1 : 2);
-      title.textContent = "Player #" + number + ": " + p.leader.name;
+      const number = buddy?seatNumber[p.seat]:(team ? 2*(obs.activeTable-1) : 0) + (leftSeat ? 1 : 2);
+      if(buddy)row.dataset.team=p.seat[0];
+      title.textContent = "Player #" + number + ": " + p.leader.name+(buddy?" · "+p.seat:"");
       const costArea = document.createElement("div");
       costArea.className = "cost-summary";
       costArea.textContent = "Cost Area · " + p.activeDon + " active DON!! · " + p.restedDon + " rested";
@@ -314,7 +321,7 @@ function render() {
     }),
   );
   el("actions").replaceChildren(
-    ...(computer ? [] : obs.legalActions.filter(a=>!a.orderVariant)).map((a) => {
+    ...(computer ? [] : obs.legalActions.filter(a=>!a.orderVariant && !(buddy&&a.command.type==="ATTACH_DON"&&a.command.count>1))).map((a) => {
       const b = document.createElement("button");
       b.textContent = a.command?.choiceId==="REDRAW" ? "Mulligan · redraw five" : a.summary;
       b.onclick = () => move("act", { actionId: a.actionId });
@@ -360,7 +367,7 @@ function selection() {
       submit.onclick=()=>move("act",{command:{type:"PLAY_CARD",cardInstanceId:card.value,position:Number(slot.value)}});
       label.append(card,slot,submit);area.append(label);
     }
-    const attach=obs.legalActions.filter(a=>a.command.type==="ATTACH_DON");
+    const attach=obs.legalActions.filter(a=>a.command.type==="ATTACH_DON"&&a.command.count===1);
     if(attach.length && obs.self.activeDon>1){
       const recipient=document.createElement("select"),amount=document.createElement("select"),submit=document.createElement("button");
       recipient.setAttribute("aria-label","DON!! recipient");amount.setAttribute("aria-label","DON!! quantity");
@@ -540,6 +547,7 @@ async function move(action, payload, auto = false) {
     if(action==="bot"){
       const mode=controller(obs.activePlayer).value;
       payload={...payload,...(["builtin","coached"].includes(mode)?{searchDifficulty:Number(searchLevels[seatNumber[obs.activePlayer]-1].value)}:{}),openHand:["open-hand","builtin","coached"].includes(mode),deckOrder:["deck-order","builtin","coached"].includes(mode),knownLife:["life-only","builtin","coached"].includes(mode),...(mode==="coached"?{observer:"gpt-6.2-astra"}:{})};
+      if(obs.ruleset==="buddy")payload={...(mode==="coached"?{observer:"gpt-6.2-astra"}:{})};
     }
     if (action === "bot" && modelFor(obs.activePlayer)) {
       payload = {...payload, model:modelFor(obs.activePlayer)};
@@ -580,7 +588,7 @@ el("pause-ai").onclick = () => {
 el("step").onclick = () => move("bot", {});
 el("forfeit").onclick = () => {
   pause();
-  if (!busy && confirm("Concede this duel for " + obs.activePlayer + "?"))
+  if (!busy && confirm(obs.ruleset==="buddy"?"Concede Buddy Battle for Team "+obs.activePlayer[0]+"?":"Concede this duel for " + obs.activePlayer + "?"))
     move("act", { command: { type: "CONCEDE" } });
 };
 el("send").onclick = () => {
@@ -600,10 +608,28 @@ el("auto").onclick = async () => {
     if (running) await new Promise((r) => setTimeout(r, 500));
   }
 };
+const refreshDeckMenus=[];
+let previousDeckMode;
 function configure() {
   draftNeural();
-  const team = el("format").value === "2v2";
-  for (const id of ["seat3", "seat4", "round-label"]) el(id).hidden = !team;
+  const mode=el("format").value,team=mode!=="1v1";
+  model.querySelector('option[value=""]').textContent=mode==="2v2"?"Buddy Battle AI":"localopaienginev0";
+  for(const c of controllers){
+    for(const [value,label] of options){
+      const opt=Array.from(c.options).find(o=>o.value===value);
+      if(["fair-local","open-hand","deck-order","life-only"].includes(value)){
+        opt.disabled=mode==="2v2";if(opt.disabled&&opt.selected)c.value="builtin";
+      }
+      if(value==="builtin"||value==="coached")opt.textContent=mode==="2v2"?(value==="builtin"?"Buddy Battle AI":"Buddy Battle AI + Astra observer (uses Codex)"):label;
+    }
+  }
+  updateLevels();
+  for (const id of ["seat3", "seat4"]) el(id).hidden = !team;
+  el("round-label").hidden=mode!=="store";
+  if(previousDeckMode!==mode){
+    refreshDeckMenus.forEach(refresh=>refresh());
+    previousDeckMode=mode;
+  }
   el("seat1").textContent = team ? "Team A · Player 1" : "Player 1 deck";
   el("seat2").textContent = team ? "Team B · Player 1" : "Player 2 deck";
 }
@@ -632,15 +658,16 @@ el("deal").onclick = () => {
   if (obs && !obs.winner && !confirm("Replace the current saved match?"))
     return;
   const team =
-    format === "2v2"
+    format !== "1v1"
       ? {
           three: el("three").value,
           four: el("four").value,
-          round: el("round").valueAsNumber,
+          ruleset:format==="store"?"store":"buddy",
+          ...(format==="store"?{round:el("round").valueAsNumber}:{}),
         }
       : {};
   move("start", {
-    format,
+    format:format==="store"?"2v2":format,
     one: el("one").value,
     two: el("two").value,
     ...team,
@@ -651,7 +678,7 @@ el("resume").onclick = () => {
   render();
 };
 try {
-  const presets = (await Promise.all(["/preloaded-decks.json","/archive-decks.json","/tournament-decks.json"].map(url=>fetch(url).then(r=>r.json())))).flat();
+  const presets = (await Promise.all(["/preloaded-decks.json","/archive-decks.json","/tournament-decks.json","/buddy-decks.json"].map(url=>fetch(url).then(r=>r.json())))).flat();
   for (const [idx, id] of ["one", "two", "three", "four"].entries()) {
     const select = el("deck" + (idx + 1));
     const filter=document.createElement("input");
@@ -666,6 +693,7 @@ try {
       select.replaceChildren();
       more.hidden=true;
       for(const [index,p] of presets.entries()) {
+        if((el("format").value==="2v2") !== (p.folder==="Buddy Battle"))continue;
         if(!terms.every(t=>(p.name+" "+p.folder+" "+p.leader).toLowerCase().includes(t))) continue;
         if(select.length===limit){more.hidden=false;break;}
         select.add(new Option(p.name+" · "+p.leader,String(index)));
@@ -695,14 +723,15 @@ try {
       draftNeural();
     };
     select.onchange();
+    refreshDeckMenus.push(()=>{filter.value="";limit=100;fill("");select.selectedIndex=Math.min(idx,select.length-1);select.onchange();});
   }
   const transferred = sessionStorage.getItem("catalog-player-one");
   const requested = new URLSearchParams(location.search).get("format");
   obs = await request("state");
   const mode =
-    requested === "2v2" || requested === "1v1"
+    ["2v2","store","1v1"].includes(requested)
       ? requested
-      : obs?.format || "1v1";
+      : obs?.format==="2v2" && obs.ruleset!=="buddy"?"store":obs?.format || "1v1";
   el("format").value = mode;
   el("round").value = obs?.round || 1;
   configure();
@@ -712,7 +741,7 @@ try {
     el("one").oninput();
 
     sessionStorage.removeItem("catalog-player-one");
-  } else if (obs && mode === (obs.format || "1v1")) {
+  } else if (obs && mode === (obs.format==="2v2" && obs.ruleset!=="buddy"?"store":obs.format || "1v1")) {
 
     render();
   }

@@ -2,11 +2,16 @@
 import argparse
 import hashlib
 import json
+import time
+import runpy
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
+
+
+pacer=runpy.run_path(str(Path(__file__).with_name("neural_resources.py")))["CudaPacer"]()
 
 
 def fit(source, capture, output, epochs, gpu_target):
@@ -39,8 +44,13 @@ def fit(source, capture, output, epochs, gpu_target):
     per_fold = len(x) * largest * 4 * 10
     capacity = max(1, min(n+1, int(free * gpu_target / 100 / per_fold)))
     losses, correct, exported = [], [], []
-    for start in range(0,n+1,capacity):
-        folds = torch.arange(start,min(n+1,start+capacity),device=device)
+    start=0
+    while start<n+1:
+        control=pacer.read()
+        width=min(capacity, max(1,round(capacity*control.get("gpuDuty",100)/100)))
+        if control.get("memoryPressure"):width=1
+        folds = torch.arange(start,min(n+1,start+width),device=device)
+        start+=len(folds)
         train = group.remainder(n) != folds[:,None]
         held = ~train
         params = nn.ParameterList()
@@ -52,6 +62,7 @@ def fit(source, capture, output, epochs, gpu_target):
         weight = weight / weight.sum(dim=1,keepdim=True)
         batch_losses, batch_correct = [], []
         for epoch in range(epochs+1):
+            epoch_started=time.monotonic()
             h = x.expand(len(folds),-1,-1)
             for i in range(0,len(params),2):
                 h = torch.baddbmm(params[i+1],h,params[i])
@@ -77,6 +88,7 @@ def fit(source, capture, output, epochs, gpu_target):
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             optimizer.step()
+            pacer.finish(epoch_started,torch.cuda.synchronize)
         losses.extend(np.array(batch_losses).T.tolist())
         correct.extend(np.array(batch_correct).T.tolist())
     fold_games = np.bincount(np.arange(len(groups)) % n)

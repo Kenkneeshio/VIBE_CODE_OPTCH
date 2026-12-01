@@ -4,7 +4,7 @@ import {promisify} from "node:util";
 import {fileURLToPath} from "node:url";
 import {availableParallelism} from "node:os";
 import {catalogDeck,createCatalogMatch,leaderColors} from "../catalog-game.mjs";
-import {createTeamMatch} from "../team-match.mjs";
+import {createStoreMatch} from "../team-match.mjs";
 import {readDeck} from "../deck-box.mjs";
 const load=p=>JSON.parse(readFileSync(new URL("../"+p,import.meta.url)));
 const builds=load("public/tournament-decks.json"),cards=load("data/cards.json"),prints=load("data/oppp-print-codes.json");
@@ -33,7 +33,7 @@ if(process.argv[2]!==undefined){
   for(let i=Number(process.argv[2]);i<jobs.length;i+=workers){
     const {format,seats}=jobs[i],ds=seats.map(i=>valid[i].deck),seed="tournament-check/"+i;
     try{
-      const m=format==="1v1"?createCatalogMatch(...ds,seed,"coin"):createTeamMatch(...ds,seed,1+i%2,true);
+      const m=format==="1v1"?createCatalogMatch(...ds,seed,"coin"):createStoreMatch(...ds,seed,1+i%2,true);
       let v=m.observe();
       for(let k=0;!v.winner && k<(format==="1v1"?1200:2400);k++)v=m.bot();
       if(!v.winner || (v.score && v.score.A+v.score.B!==5))throw Error("No valid outcome: "+JSON.stringify(m.trace.slice(-2)));

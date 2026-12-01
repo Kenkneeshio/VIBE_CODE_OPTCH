@@ -10,7 +10,7 @@
   <body>
     <main>
       <a href="/developer.html">Developer simulations</a> · <a href="/#table">← Practice table</a>
-      <h1>Deck simulation</h1><p><a href="/catalog-table.html?format=1v1">1v1 catalog duel</a> · <a href="/#decks">Tournament deck lists</a> · <a href="/catalog-table.html?format=2v2">2v2 team round</a></p><p><a href="/formats.html#duel">1v1 manual</a> · <a href="/formats.html#team">2v2 manual</a></p><h2>1v1 preload benchmark</h2>
+      <h1>Deck simulation</h1><p><a href="/catalog-table.html?format=1v1">1v1 catalog duel</a> · <a href="/#decks">Tournament deck lists</a> · <a href="/catalog-table.html?format=2v2">2v2 Buddy Battle</a></p><p><a href="/formats.html#duel">1v1 manual</a> · <a href="/formats.html#team">2v2 manual</a></p><h2>1v1 preload benchmark</h2>
       <label>Your deck<select id="one"></select></label
       ><label>Opponent<select id="two"></select></label>
       <label
@@ -20,13 +20,14 @@
       <p id="results"></p>
       <button id="start" disabled>Deal match</button>
       <button id="auto" disabled>Watch AI play</button>
+      <small>Completed matches supply training data for the local OPAI model.</small>
       <div class="live-strip"><p id="status" role="status">Loading rules…</p><aside><strong>Match log</strong><pre id="log">Waiting for a match.</pre></aside></div>
       <section id="field"></section>
       <div id="moves"></div>
       <details id="format-records"><summary>All-deck simulation results</summary>
         <p>Each deck played 100 benchmark games before and after tuning, with the same opponents and seeds and 50 starts in each seat.</p>
         <p id="format-totals"></p>
-        <div class="benchmark-table"><table><thead><tr><th>Leader</th><th>Before (100)</th><th>After (100)</th><th>1v1 W–L</th><th>2v2 table W–L</th><th>Team round W–L</th></tr></thead><tbody id="format-rows"></tbody></table></div>
+        <div class="benchmark-table"><table><thead><tr><th>Leader</th><th>Before (100)</th><th>After (100)</th><th>1v1 W–L</th><th>Store 2-on-2 table W–L</th><th>Team round W–L</th></tr></thead><tbody id="format-rows"></tbody></table></div>
       </details>
 
     </main>

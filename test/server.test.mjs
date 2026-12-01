@@ -55,6 +55,20 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     await new Promise(resolve=>setTimeout(resolve,2050));
     return (await api("catalog-match/state")).body;
   }
+  await t.test("browser uploads deduplicate, reject conflicts and expose actions to their owner",async()=>{
+    const replay={game:"1-2-3-4",seed:"starter",p1:"ST01-001",p2:"ST01-001",winner:"p1",useVariant:false,
+      moves:[{revision:0,seat:"p1",controller:"human-browser",actionId:"fixture"}]};
+    assert.equal((await api("preload-recording",replay)).code,200);
+    assert.equal((await api("preload-recording",replay)).code,200);
+    assert.equal((await api("preload-recording",{...replay,winner:"p2"})).code,409);
+    assert.equal((await api("preload-recording",{...replay,moves:[]})).code,400);
+    const list=(await api("recordings")).body;
+    assert.equal(list.length,1);
+    const route="recordings/"+list[0].id;
+    assert.equal((await api(route)).body[0].controller,"human");
+    assert.equal((await api(route,undefined,"")).code,401);
+    cookie="";
+  });
   await t.test("catalog match persists across requests and rejects stale or foreign moves", async () => {
     const a=(await api("decks/generate",{leader:"OP01-031"})).body;
     const b=(await api("decks/generate",{leader:"ST01-001"})).body;
@@ -107,8 +121,8 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     for (const input of [{format:"ffa",one,two},{format:"2v2",one,two,three},
       {format:"1v1",one,two,three},{format:"2v2",one,two,three:one,four},
       {format:"2v2",one,two,three,four,round:0}])
-      assert.equal((await api("catalog-match/start",input)).code,400);
-    const opened = await api("catalog-match/start",{format:"2v2",one,two,three,four,round:2});
+      assert.equal((await api("catalog-match/start",{...input,ruleset:"store"})).code,400);
+    const opened = await api("catalog-match/start",{format:"2v2",ruleset:"store",one,two,three,four,round:2});
     assert.equal(opened.code,200);
     opened.body=await readyAll(opened);
     assert.equal(opened.body.tables[1].points,3);
@@ -120,6 +134,19 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     assert.equal((await api("catalog-match/act",action)).code,409);
     assert.deepEqual((await api("catalog-match/state")).body,did.body);
     assert.equal((await api("catalog-match/state",null,"")).body,null);
+  });
+  await t.test("2v2 defaults to one saved Buddy Battle for all four seats",async()=>{
+    const ds=await (await fetch(url+"/buddy-decks.json")).json();
+    const [one,two,three,four]=ds.map(d=>d.text);
+    const start=await api("catalog-match/start",{format:"2v2",one,two,three,four});
+    assert.equal(start.code,200);assert.equal(start.body.ruleset,"buddy");
+    const v=await readyAll(start);assert.equal(v.players.length,4);assert.equal(v.tables,undefined);
+    const move={revision:v.revision,actionId:v.legalActions[0].actionId};
+    const did=await api("catalog-match/act",move);assert.equal(did.code,200);
+    assert.deepEqual((await api("catalog-match/state")).body,did.body);
+    assert.equal((await api("catalog-match/act",move)).code,409);
+    const final=await api("catalog-match/act",{revision:did.body.revision,command:{type:"CONCEDE"}});
+    assert.match(final.body.winner,/^Team [AB]$/);
   });
   await t.test("retired free-for-all saves stay intact until replaced",async()=>{
     const other = (await api("new",{seats:2,leader:"ST01-001",revision:0},"")).body;

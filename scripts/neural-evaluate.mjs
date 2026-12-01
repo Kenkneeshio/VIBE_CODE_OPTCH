@@ -1,13 +1,12 @@
 import {availableParallelism} from "node:os";
-import {Worker,isMainThread,parentPort,workerData} from "node:worker_threads";
+import {isMainThread,parentPort,workerData} from "node:worker_threads";
 import {readFileSync, writeFileSync} from "node:fs";
 import {createCatalogMatch,catalogDeck} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.mjs";
-import {encodeDecision,encoderVersion,legacyEncoderVersion,publicBattle} from "../neural-features.mjs";
-import {spawn} from "node:child_process";
-import {createInterface} from "node:readline";
-import {once} from "node:events";
+import {encodeDecision,legacyEncoderVersion,publicBattle} from "../neural-features.mjs";
+import {runShards,admission,gpuShare,inFlight} from "./neural-resource-pool.mjs";
+import {scoringService,scoreMenus} from "./neural-score-service.mjs";
 import {createHash} from "node:crypto";
 
 const read=path=>JSON.parse(readFileSync(path,"utf8"));
@@ -27,9 +26,10 @@ const engine=read("data/local-action-policy.json");
 const count=Number(process.argv[6]??(pairs>=64?Math.min(4,availableParallelism()):1));
 if(!Number.isSafeInteger(count)||count<1 || count>availableParallelism())throw Error("Invalid evaluation worker count");
 const jobs=Math.min(count,pairs);
-const gpu=process.argv[7]==="cuda";
+const adaptive=process.argv[7]==="adaptive";
+const gpu=adaptive || process.argv[7]==="cuda";
 const audit=process.argv.includes("--audit-actions");
-const stats={batches:0,menus:0,options:0,tieChecks:0};
+const stats={batches:0,menus:0,options:0,tieChecks:0,cpuMenus:0};
 const games=[];
 function result(seed,seat,match,view,steps){
   const row={seed,seat,first:"p1",winner:view.winner,steps};
@@ -42,12 +42,17 @@ function result(seed,seat,match,view,steps){
 async function gpuGames(){
   const deals=[];
   for(let n=workerData.shard;n<pairs;n+=jobs)for(const seat of ["p1","p2"])deals.push({seed:"neural/"+seedSet+"/"+n,seat});
-  for(let start=0;start<deals.length;start+=32){
-    const group=deals.slice(start,start+32).map(({seed,seat})=>{
+  let wave=0;
+  for(let start=0;start<deals.length;){
+    admission();
+    const size=adaptive?inFlight(32)*4:32;
+    const group=deals.slice(start,start+size).map(({seed,seat})=>{
       const match=createCatalogMatch(deck,deck,seed,"p1",menuRevision,layout==="matched");
       return {seed,seat,match,view:match.observe(),steps:0};
     });
+    start+=size;
     while(true){
+      admission();
       const pending=[];
       for(const game of group){
         const {match,seat}=game;
@@ -63,26 +68,19 @@ async function gpuGames(){
       }
       if(!pending.length)break;
       const options=pending.reduce((n,p)=>n+p.menu.length,0);
-      const shared=model.encoderVersion===encoderVersion?94:31;
-      const lengths=Uint32Array.from(pending,p=>p.menu.length);
-      const features=new Float64Array(shared*pending.length+(model.mean.length-shared)*options);
+      const useGpu=!adaptive || (wave++*37+workerData.shard*17)%100<gpuShare();
+      const menus=pending.map(p=>p.menu);
+      const scores=useGpu?await scoreMenus(model,menus):menus.flatMap(menu=>neuralScores(model,menu));
+      if(useGpu){stats.batches++;stats.options+=options;stats.menus+=pending.length;}
+      else stats.cpuMenus+=pending.length;
       let offset=0;
-      for(const {menu} of pending)for(let k=0;k<shared;k++)features[offset++]=menu[0][k];
-      for(const {menu} of pending)for(const vector of menu){
-        for(let k=shared;k<vector.length;k++)features[offset++]=vector[k];
-      }
-      const response=once(parentPort,"message");
-      parentPort.postMessage({features,lengths,options},[features.buffer,lengths.buffer]);
-      const [scores]=await response;
-      if(scores.length!==options)throw Error("Incomplete legal menu scores");
-      offset=0;stats.batches++;stats.options+=options;stats.menus+=pending.length;
       for(const {game,menu} of pending){
         let best=0,second=-Infinity;
         for(let i=1;i<menu.length;i++){
           if(scores[offset+i]>scores[offset+best]){second=scores[offset+best];best=i;}
           else second=Math.max(second,scores[offset+i]);
         }
-        if(scores[offset+best]-second<=1e-9*Math.max(1,Math.abs(second))){
+        if(useGpu && scores[offset+best]-second<=1e-9*Math.max(1,Math.abs(second))){
           const exact=neuralScores(model,menu);
           best=exact.indexOf(Math.max(...exact));stats.tieChecks++;
         }
@@ -95,52 +93,25 @@ async function gpuGames(){
 }
 
 if(isMainThread && (jobs>1 || gpu)){
-  const workers=[];
-  let service,reader,serviceError,stopping=false;
-  const failed=new Promise((_,reject)=>{serviceError=reject;});
+  const scorer=gpu?scoringService(directory+"/model.json",modelSha256,model.encoderVersion==="roger-public-v2"?94:31):null;
+  const shards=[];
   try{
-    if(gpu){
-      service=spawn(process.env.OPAI_EVAL_PYTHON??"python",["scripts/neural-gpu-scorer.py",directory+"/model.json",modelSha256],
-        {stdio:["pipe","pipe","inherit"],windowsHide:true});
-      service.once("error",serviceError);
-      service.stdin.on("error",serviceError);
-      service.once("exit",code=>{if(!stopping)serviceError(Error("CUDA scorer exited: "+code));});
-      reader=createInterface({input:service.stdout});
-      reader.on("line",line=>{
-        try{
-          const [shard,scores]=JSON.parse(line);
-          workers[shard].postMessage(scores);
-        }catch(error){serviceError(error);}
-      });
-    }
-    const pending=Promise.all(Array.from({length:jobs},(_,shard)=>new Promise((done,fail)=>{
-      const w=new Worker(new URL(import.meta.url),{argv:process.argv.slice(2),workerData:{shard}});
-      workers.push(w);w.once("error",fail);let result;
-      w.on("message",message=>{
-        if(message.features){
-          const header=Buffer.alloc(12);
-          header.writeUInt32LE(shard);header.writeUInt32LE(message.options,4);header.writeUInt32LE(message.lengths.length,8);
-          service.stdin.write(header);service.stdin.write(Buffer.from(message.lengths.buffer));service.stdin.write(Buffer.from(message.features.buffer));
-        }else{
-          result=message.games;
-          for(const k of Object.keys(stats))stats[k]+=message.stats[k];
-        }
-      });
-      w.once("exit",code=>code===0 && result?done(result):fail(Error("Evaluation worker failed")));
-    })));
-    const shards=await Promise.race([pending,failed]);
+    await runShards(new URL(import.meta.url),jobs,shard=>({shard}),(shard,message,worker)=>{
+      if(message.features){scorer.send(message,worker);return;}
+      shards[shard]=message.games;
+      for(const k of Object.keys(stats))stats[k]+=message.stats[k];
+    },process.argv.slice(2),scorer?.failure);
+    if(shards.filter(Array.isArray).length!==jobs)throw Error("Missing evaluation shard");
     games.push(...shards.flat());
     games.sort((a,b)=>Number(a.seed.split("/").at(-1))-Number(b.seed.split("/").at(-1)) || a.seat.localeCompare(b.seat));
-  }finally{
-    stopping=true;reader?.close();service?.stdin.end();service?.kill();
-    await Promise.all(workers.map(w=>w.terminate()));
-  }
+  }finally{scorer?.close();}
 }else if(gpu){await gpuGames();}
 else for(let n=workerData?.shard??0;n<pairs;n+=jobs){
   for(const seat of ["p1","p2"]){
     const seed="neural/"+seedSet+"/"+n, match=createCatalogMatch(deck,deck,seed,"p1",menuRevision,layout==="matched");
     let view=match.observe(),steps=0;
     while(!view.winner && steps++<1500){
+      if(steps%16===1)admission();
       if(view.activePlayer!==seat){
         view=match.bot(true,engine,false,false,false,false,0);
         continue;

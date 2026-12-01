@@ -1,3 +1,4 @@
+import {browserCapture,practicePosition,boardEncoder} from "./game-training.mjs";
 import {loadNeuralPolicy,neuralChoice,neuralName,isRogerMirror} from "./neural-controller.mjs";
 import {searchBudget} from "./opai-search.mjs";
 import {observedPosition} from "./astra-observer.mjs";
@@ -5,7 +6,7 @@ import {developerRuns,engineVersions} from "./developer-runs.mjs";
 import { lobbyFor, briefing, waiting, accept, lobbyView } from "./match-lobby.mjs";
 import { codexModels, chooseCodexMove, prepareCodex, observeCodexMove } from "./codex-opponent.mjs";
 import { createCatalogMatch, catalogDeck, coverage, localAIVersion } from "./catalog-game.mjs";
-import { createTeamMatch, restoreMatch } from "./team-match.mjs";
+import { createTeamMatch, createStoreMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
 import { marked } from "marked";
 import { Admission } from "./admission.mjs";
@@ -348,7 +349,7 @@ async function api(req, res, path, url) {
     return sendCached(req, res, setup);
   if (req.method !== "GET" && req.method !== "POST")
     fail(405, "Unsupported method.");
-  const data = req.method === "POST" ? await body(req, path === "/api/catalog-match/start" ? 48 * 1024 : 8192) : null;
+  const data = req.method === "POST" ? await body(req, path === "/api/preload-recording" ? 2*1024*1024 : path === "/api/catalog-match/start" ? 48 * 1024 : 8192) : null;
   const turn =
     req.method === "POST" &&
     ["/api/move", "/api/catalog-match/act", "/api/catalog-match/bot"].includes(path) &&
@@ -470,7 +471,10 @@ async function catalogMatchApi(req, res, path, a) {
         const lists = (mode === "2v2" ? [a.one, a.two, a.three, a.four] : [a.one, a.two]).map(text=>catalogDeck(inspectDeck(text)));
         lobby=lobbyFor(lists);
         const seed = randomBytes(16).toString("hex");
-        m = mode === "2v2" ? createTeamMatch(...lists, seed, a.round, true) : createCatalogMatch(...lists, seed,"coin");
+        if(a.ruleset!==undefined && (mode!=="2v2"||!["buddy","store"].includes(a.ruleset)))throw Error("Unknown team ruleset.");
+        if(mode==="2v2")lobby.ruleset=a.ruleset??"buddy";
+        m = mode === "1v1" ? createCatalogMatch(...lists,seed,"coin") : lobby.ruleset==="store"
+          ? createStoreMatch(...lists,seed,a.round,true) : createTeamMatch(...lists,seed);
         const initial = m.snapshot();
         initial.revision = (row?.revision ?? -1) + 1;
         m = restoreMatch(initial);
@@ -530,6 +534,23 @@ async function catalogMatchApi(req, res, path, a) {
   return send(res, result.view);
 }
 async function handleApi(req, res, path, url, a) {
+  if(req.method==="POST" && path==="/api/preload-recording"){
+    let replay;
+    try{replay=browserCapture(a);}catch(e){fail(400,e.message);}
+    // One immutable replay, retried safely when a browser missed the acknowledgement.
+    const id=createHash("sha256").update("browser/"+replay.game).digest("hex");
+    const initial=JSON.stringify(replay);
+    const token=await db.transaction(async tx=>{
+      const existing=await tx.one("SELECT initial FROM recordings WHERE id=?",id);
+      if(existing){if(existing.initial!==initial)fail(409,"Conflicting browser recording.");return null;}
+      const s=await session(req,tx,true)||await makeSession(tx);
+      await tx.all("INSERT INTO recordings(id,owner,format,started,initial) VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING",id,s.owner,replay.format==="starter-exhibition"?"browser-exhibition":"browser-preload",Date.now(),initial);
+      if((await tx.one("SELECT initial FROM recordings WHERE id=?",id)).initial!==initial)fail(409,"Conflicting browser recording.");
+      return s.token;
+    });
+    if(token)setCookie(res,token);
+    return send(res,{saved:true});
+  }
   if (path.startsWith("/api/catalog-match/")) return catalogMatchApi(req,res,path,a);
   if (req.method === "GET") {
     if(path==="/api/recordings" || path.startsWith("/api/recordings/")){
@@ -537,7 +558,13 @@ async function handleApi(req, res, path, url, a) {
       if(!owner) fail(401,"Start a session first.");
       if(path==="/api/recordings")return send(res,await db.all("SELECT id,format,started FROM recordings WHERE owner=? ORDER BY started DESC",owner));
       const id=path.slice("/api/recordings/".length);
-      if(!await db.one("SELECT id FROM recordings WHERE owner=? AND id=?",owner,id))fail(404,"Unknown recording.");
+      const record=await db.one("SELECT format FROM recordings WHERE owner=? AND id=?",owner,id);
+      if(!record)fail(404,"Unknown recording.");
+      if(["browser-preload","browser-exhibition"].includes(record.format)){
+        const replay=JSON.parse((await db.one("SELECT initial FROM recordings WHERE id=?",id)).initial);
+        return send(res,replay.moves.map((m,i)=>({...m,seq:i+1,
+          controller:m.controller??"programmed",...(i===replay.moves.length-1?{winner:replay.winner}:{})})));
+      }
       return send(res,(await db.all("SELECT seq,at_ms,event FROM recorded_actions WHERE recording=? ORDER BY seq",id)).map(r=>({...JSON.parse(r.event),seq:r.seq,at:r.at_ms})));
     }
     if (path === "/api/state")
@@ -741,7 +768,8 @@ async function changeMatch(tx, s, path, a, source) {
       if (!row) fail(404, "No saved match.");
       game = JSON.parse(row.state);
       game.recording ??= await beginRecording(tx,s.owner,"practice",game);
-      move(game,a,gameCards,(seat,command)=>events.push({seat:"p"+(seat+1),controller:seat===0?source:"local-ai",command}));
+      move(game,a,gameCards,(seat,command)=>events.push({seat:"p"+(seat+1),controller:seat===0?source:"local-ai",
+        command,encoder:boardEncoder,features:practicePosition(game,seat,gameCards)}));
     }
   } catch (e) {
     fail(e instanceof Failure ? e.code : 400, e.message);
@@ -751,7 +779,8 @@ async function changeMatch(tx, s, path, a, source) {
     game.recording=await beginRecording(tx,s.owner,"practice",game);
     events.push({seat:"host",controller:source,command:{type:"start"}});
   }
-  for(const event of events)await recordAction(tx,game.recording,{...event,revision:revision+1});
+  for(const [i,event] of events.entries())await recordAction(tx,game.recording,{...event,revision:revision+1,
+    ...(i===events.length-1 && game.winner!==null?{winner:"p"+(game.winner+1)}:{})});
   const state = JSON.stringify(game);
   const changed =
     revision === 0

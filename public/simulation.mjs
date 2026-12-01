@@ -1,4 +1,6 @@
-import {saveEvent,readRecording} from "./browser-recordings.mjs";
+import {saveEvent,readRecording,syncRecordings} from "./browser-recordings.mjs";
+void syncRecordings();
+window.addEventListener("online",syncRecordings);
 let recording, sequence;
 function journal(event){
   const saved=saveEvent(recording,sequence++,event);
@@ -138,9 +140,11 @@ try {
   showResults();
   const api = {
     start(p1, p2, seed = matchSeed(), useVariant = false) {
+      if(busy)throw Error("Wait for the current decision to finish.");
       stop();
+      const firstDeck=useVariant?tuned(decks[p1],results[p1]):decks[p1];
       match = game(
-        useVariant ? tuned(decks[p1], results[p1]) : decks[p1],
+        firstDeck,
         decks[p2],
         seed,
         "p1",
@@ -148,7 +152,7 @@ try {
         ["p1", "p2"],
       );
       recording=matchSeed();sequence=0;
-      journal({controller:"host",type:"start",p1,p2,seed,useVariant});
+      journal({controller:"host",type:"start",p1,p2,seed,useVariant,lists:[firstDeck.cards,decks[p2].cards]});
       render();
       return match.observe();
     },
@@ -157,6 +161,7 @@ try {
     audit(){const details=audit();return {...details,preloadEngineMissing:details.missingCatalog,missingCatalog:catalogGaps.map(row=>row.id)};},
     recording:()=>readRecording(recording),
     act(revision, id, controller="browser-api", reason) {
+      if(busy)throw Error("Wait for the current decision to finish.");
       stop();
       try {
         if(controller==="gpt-6.2-astra" && !reason?.trim())throw Error("Supply the tactical reason.");

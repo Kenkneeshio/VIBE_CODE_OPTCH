@@ -9,12 +9,13 @@ const stored=id=>localStorage.getItem(id);
 el("seed").value="opai-"+Date.now().toString(36);
 function seat(index){
   const box=document.createElement("fieldset"),title=document.createElement("legend");
-  title.textContent=el("format").value==="2v2"?["Team A · table 1","Team B · table 1","Team A · table 2","Team B · table 2"][index]:"Player "+(index+1);
+  const buddy=el("format").value==="2v2";
+  title.textContent=el("format").value!=="1v1"?["Team A · A1","Team B · B1","Team A · A2","Team B · B2"][index]:"Player "+(index+1);
   box.append(title);
   const field=(name,control)=>{const label=document.createElement("label");label.append(name+" ",control);box.append(label);return control;};
   const query=field("Find deck",document.createElement("input")),deck=field("Deck",document.createElement("select"));
   const ver=field("Controller version",document.createElement("select"));
-  for(const v of versions)ver.add(new Option(v==="gpt-6.2-astra"?"Astra AI · 6.2 low (uses Codex)":"localopaienginev0 · "+v,v));
+  for(const v of buddy?["buddy-v1",...versions.filter(v=>v==="gpt-6.2-astra")]:versions)ver.add(new Option(v==="gpt-6.2-astra"?"Astra AI · 6.2 low (uses Codex)":v==="buddy-v1"?"Buddy Battle AI":"localopaienginev0 · "+v,v));
   const level=field("Search difficulty",document.createElement("select"));
   for(let n=0;n<=10;n++)level.add(new Option(n===0?"0 - Off":String(n),String(n)));
   level.setAttribute("aria-label","Search difficulty");level.value="5";
@@ -25,15 +26,17 @@ function seat(index){
   const coach=field("Astra observer notes (uses Codex)",document.createElement("input"));
   coach.type="checkbox";coach.disabled=!observerAvailable;coach.onchange=labelStart;
   for(const checkbox of [reveal,order,life])checkbox.onchange=syncLevel;
-  ver.onchange=()=>{const local=ver.value!=="gpt-6.2-astra";coach.disabled=!local || !observerAvailable;if(!local)coach.checked=false;life.disabled=order.disabled=reveal.disabled=!local;life.checked=order.checked=reveal.checked=local;syncLevel();labelStart();};
+  ver.onchange=()=>{const local=ver.value!=="gpt-6.2-astra";coach.disabled=!local || !observerAvailable;if(!local)coach.checked=false;life.disabled=order.disabled=reveal.disabled=!local||buddy;life.checked=order.checked=reveal.checked=local&&!buddy;syncLevel();labelStart();};
   const refresh=()=>{
     deck.replaceChildren();
     for(const [i,d] of decks.entries()){
+      if(buddy !== (d.folder==="Buddy Battle"))continue;
       if((d.name+" "+d.folder+" "+d.leader).toLowerCase().includes(query.value.toLowerCase()))deck.add(new Option(d.name+" · "+d.folder,String(i)));
       if(deck.length===100)break;
     }
   };
   query.oninput=refresh;refresh();deck.selectedIndex=Math.min(index,deck.length-1);
+  if(buddy){for(const checkbox of [reveal,order,life]){checkbox.checked=false;checkbox.disabled=true;}level.disabled=true;}
   box.config=()=>{const d=decks[deck.value];if(!d)throw Error("Choose a deck for "+title.textContent);return {name:d.name,text:d.text,version:ver.value,...(!level.disabled?{searchDifficulty:Number(level.value)}:{}),...(coach.checked?{observer:"gpt-6.2-astra"}:{}),openHand:!reveal.disabled && reveal.checked,deckOrder:!order.disabled && order.checked,knownLife:!life.disabled && life.checked};};
   return box;
 }
@@ -43,7 +46,7 @@ function labelStart(){
   el("start").textContent=paid || coached?"Run batch using Astra AI":"Run local simulations";
 }
 function seats(){
-  const team=el("format").value==="2v2";el("identical-order").disabled=team;if(team)el("identical-order").checked=false;el("first").disabled=team;if(team)el("first").value="coin";
+  const team=el("format").value!=="1v1";el("identical-order").disabled=team;if(team)el("identical-order").checked=false;el("first").disabled=team;if(team)el("first").value="coin";
   el("seats").replaceChildren(...Array.from({length:team?4:2},(_,i)=>seat(i)));labelStart();
 }
 function setupRogerMirror(){
@@ -89,6 +92,7 @@ el("batch").onsubmit=async e=>{
   try{
     const cfg={identicalOrder:el("identical-order").checked,format:el("format").value,rounds:Number(el("rounds").value),seed:el("seed").value,first:el("first").value,
       seats:[...el("seats").children].map(box=>box.config())};
+    if(cfg.format==="store"){cfg.format="2v2";cfg.ruleset="store";}
     const run=await json("/api/developer/runs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(cfg)});
     localStorage.setItem("opai-developer-last",run.id);
     const history=JSON.parse(stored("opai-developer-history")||"[]");
@@ -105,7 +109,7 @@ try{
   showHistory();
   const [opts,pre,archive,tournament,saved]=await Promise.all([json("/api/developer/options"),json("/preloaded-decks.json"),
     json("/archive-decks.json"),json("/tournament-decks.json"),json("/api/decks").catch(()=>[])]);
-  decks=[...pre,...archive,...saved,...tournament];observerAvailable=opts.observerAvailable;versions=opts.astraAvailable?[...opts.versions,"gpt-6.2-astra"]:opts.versions;seats();el("format").onchange=seats;
+  decks=[...pre,...archive,...saved,...tournament,...await json("/buddy-decks.json")];observerAvailable=opts.observerAvailable;versions=opts.astraAvailable?[...opts.versions,"gpt-6.2-astra"]:opts.versions;seats();el("format").onchange=seats;
   el("rogerPreset").disabled=false;el("rogerPreset").onclick=setupRogerMirror;
   if(new URLSearchParams(location.search).get("preset")==="roger-mirror")setupRogerMirror();
   const last=stored("opai-developer-last");

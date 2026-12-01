@@ -8,7 +8,7 @@ import {
   catalogDeck,
   leaderColors,
 } from "../catalog-game.mjs";
-import { createTeamMatch } from "../team-match.mjs";
+import { createStoreMatch } from "../team-match.mjs";
 import { readDeck } from "../deck-box.mjs";
 const file = (p) => new URL("../" + p, import.meta.url);
 const json = (p) => JSON.parse(readFileSync(file(p)));
@@ -67,7 +67,7 @@ if (process.argv[2] === "worker") {
       const m =
         job.type === "duel"
           ? createCatalogMatch(...d, job.seed, job.first)
-          : createTeamMatch(...d, job.seed, job.round);
+          : createStoreMatch(...d, job.seed, job.round);
       let o = m.observe();
       for (let k = 0; !o.winner && k < (job.type === "duel" ? 1000 : 2000); k++)
         o = m.bot();

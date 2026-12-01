@@ -5,7 +5,8 @@ import {mkdir,mkdtemp,link,rm,writeFile,unlink} from "node:fs/promises";
 import {dirname,join} from "node:path";
 import {finished} from "node:stream/promises";
 import {once} from "node:events";
-import {Worker} from "node:worker_threads";
+import {runShards} from "./neural-resource-pool.mjs";
+import {scoringService} from "./neural-score-service.mjs";
 import {encoderVersion} from "../neural-features.mjs";
 
 export async function runCollection(entry,{games,workers,seed,output,options={},metadata={},totals,ledger=false}){
@@ -14,21 +15,17 @@ export async function runCollection(entry,{games,workers,seed,output,options={},
   const outputs=[output,output+".meta.json",...(ledger?[output+".ledger.jsonl"]:[])];
   if(outputs.some(file=>existsSync(file)))throw Error("Refusing to replace an existing capture: "+output);
   const directory=await mkdtemp(join(dirname(output),".rollout-"));
-  const pool=[];
+  const scorer=options.adaptiveScoring?scoringService(options.modelFile,options.modelSha,94):null;
   try {
     const counts=Array(workers).fill(0);
     let nextReport=0.1;
-    const jobs=Array.from({length:workers},(_,shard)=>{
-      const worker=new Worker(entry,{workerData:{shard,workers,games,seed,directory,...options}});
-      pool.push(worker);
-      worker.on("message",({completed})=>{
-        counts[shard]=completed;
+    await runShards(entry,workers,shard=>({shard,workers,games,seed,directory,...options}),
+      (shard,message,worker)=>{
+        if(message.features){scorer.send(message,worker);return;}
+        counts[shard]=message.completed;
         const total=counts.reduce((a,b)=>a+b,0);
         if(total/games>=nextReport || total===games){console.error("Collected "+total+"/"+games+" games");nextReport=total/games+.1;}
-      });
-      return new Promise((done,fail)=>{worker.once("error",fail);worker.once("exit",code=>code?fail(Error("Worker exit "+code)):done());});
-    });
-    await Promise.all(jobs);
+      },[],scorer?.failure);
 
     const result={encoderVersion,seed,games,workers,...metadata};
     for(let i=0;i<workers;i++){
@@ -66,7 +63,7 @@ export async function runCollection(entry,{games,workers,seed,output,options={},
     }
     console.log(JSON.stringify(result));
   } finally {
-    await Promise.all(pool.map(worker=>worker.terminate()));
+    scorer?.close();
     await rm(directory,{recursive:true,force:true});
   }
 }

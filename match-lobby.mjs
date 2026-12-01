@@ -14,9 +14,9 @@ export function lobbyFor(decks) {
 export function briefing(lobby,seat) {
   if (!lobby?.seats.includes(seat)) throw Error("Choose a seat in this match.");
   const ids = new Set(Object.values(lobby.decks).flatMap(d=>[d.leader,...Object.keys(d.cards)]));
-  return {seat,decks:lobby.decks,strategies:strategies(lobby),cards:Object.fromEntries([...ids].map(id=>{
+  return {seat,...(lobby.ruleset?{ruleset:lobby.ruleset}:{}),decks:lobby.decks,strategies:strategies(lobby),cards:Object.fromEntries([...ids].map(id=>{
     const {printings, ...card}=catalog[id]; return [id,{...card, classification:cardClassification(id)}];
-  })), instructions:preparation, plan:lobby.plans[seat] || ""};
+  })), instructions:preparation+(lobby.ruleset==="buddy"?" This is one four-player Buddy Battle. Seats with the same letter are partners. Consider both opponents and partner defensive responses.":""), plan:lobby.plans[seat] || ""};
 }
 export function accept(lobby,seat,plan) {
   if (!lobby?.seats.includes(seat)) throw Error("Unknown seat.");
@@ -31,7 +31,7 @@ export function waiting(lobby) {
 }
 export function lobbyView(lobby,revision) {
   const {seats,ready,startsAt,decks}=lobby;
-  return {format:seats.length===4?"2v2":"1v1",phase:"preparing",revision,legalActions:[],
+  return {format:seats.length===4?"2v2":"1v1",...(lobby.ruleset?{ruleset:lobby.ruleset}:{}),phase:"preparing",revision,legalActions:[],
     briefingEndpoint:"/api/catalog-match/briefing?seat="+seats[0], instructions:preparation,
     lobby:{seats,ready,startsAt,strategies:strategies(lobby),leaders:Object.fromEntries(seats.map(s=>[s,catalog[decks[s].leader].name]))}};
 }

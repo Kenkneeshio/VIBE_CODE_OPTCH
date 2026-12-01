@@ -1,7 +1,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { catalogDeck, createCatalogMatch, leaderColors } from "../catalog-game.mjs";
-import { createTeamMatch } from "../team-match.mjs";
+import { createStoreMatch } from "../team-match.mjs";
 import { readDeck } from "../deck-box.mjs";
 import { briefing, lobbyFor } from "../match-lobby.mjs";
 import { chooseCodexMove, prepareCodex, codexModels } from "../codex-opponent.mjs";
@@ -72,7 +72,7 @@ for(let i=0;i<100;i++){
   const players=team ? teamLineup(pair,i%2) : i%2?[b,a]:[a,b];
   const seed=(team?"astra-training-team-v1/":"astra-training-v1/")+pair;
   const lists=players.map(j=>decks[j]);
-  const match=team?createTeamMatch(...lists,seed,1+i%2,true):createCatalogMatch(...lists,seed);
+  const match=team?createStoreMatch(...lists,seed,1+i%2,true):createCatalogMatch(...lists,seed);
   const path=join(dir,i+".jsonl");
   const rows=existsSync(path)?readFileSync(path,"utf8").trim().split("\n").filter(Boolean).map(JSON.parse):[];
   const record=row=>appendFileSync(path,JSON.stringify(row)+"\n");
@@ -133,7 +133,7 @@ if(team) {
     const players=teamLineup(pair,flip), side=flip?"B":"A";
     const row={players:players.map(j=>builds[j].name),side};
     for(const variant of ["baseline","candidate"]){
-      const match=createTeamMatch(...players.map(j=>decks[j]),"team-heldout/"+pair,flip?2:1,true);
+      const match=createStoreMatch(...players.map(j=>decks[j]),"team-heldout/"+pair,flip?2:1,true);
       let view=match.observe();
       for(let k=0;!view.winner && k<2400;k++)
         view=variant==="candidate" && view.activePlayer.startsWith(side) ? candidateStep(match,view,counts) : match.bot();

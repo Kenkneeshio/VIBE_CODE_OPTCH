@@ -24,7 +24,8 @@
         <label
           >Format<select id="format">
             <option value="1v1">1v1 duel</option>
-            <option value="2v2">2v2 team round</option>
+            <option value="2v2">2v2 · Buddy Battle</option>
+            <option value="store">2v2 · Store 2-on-2 (two tables)</option>
           </select></label
         >
         <label id="round-label" hidden
@@ -68,6 +69,7 @@
         <button id="load-neural" type="button" disabled>Set up Roger mirror vs neural AI</button>
         <button id="deal" disabled>Deal match</button>
         <button id="resume" hidden>Resume saved match</button>
+        <small>Completed matches supply training data for the local OPAI model.</small>
       </section>
       <label id="driver-label"
         >Controller preset<select id="driver">
