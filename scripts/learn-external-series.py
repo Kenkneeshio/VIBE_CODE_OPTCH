@@ -83,7 +83,16 @@ def main(follow):
                 if not path.exists():run("node","scripts/neural-replay-exam.mjs",OUT,weights,path,file)
                 m=read(path);report[teacher][tag]={k:m[k] for k in ("modelSha256","heldGames","heldChoices","gameWeightedAccuracy","gameWeightedLogLoss")}
         status.update(phase="Candidate evaluated",exams=report,selectedEpoch=read(OUT/"teacher-metrics.json")["selectedEpoch"])
-        publish_bytes(BASE/"training-result.json",json.dumps(status,indent=2).encode())
+        candidate=(OUT/"model.json").read_bytes()
+        candidate_sha=hashlib.sha256(candidate).hexdigest()
+        assert candidate_sha==report["deepseek"]["after"]["modelSha256"]==report["astra"]["after"]["modelSha256"]
+        weights=ROOT/"data/neural/localopaimodelv0/deepseek-flash-20261201/candidate/model.json.gz"
+        weights.parent.mkdir(parents=True,exist_ok=True)
+        if not publish_bytes(weights,gzip.compress(candidate,mtime=0)):
+            raise OSError("Could not archive candidate weights")
+        status.update(candidateSha256=candidate_sha,weights=weights.relative_to(ROOT).as_posix(),promotedForPlay=False)
+        if not publish_bytes(BASE/"training-result.json",json.dumps(status,indent=2).encode()):
+            raise OSError("Could not archive candidate evaluation")
         run(sys.executable,"scripts/plot-astra-progress.py")
         publish(status)
 
