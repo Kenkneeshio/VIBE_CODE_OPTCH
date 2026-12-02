@@ -1,0 +1,89 @@
+{
+  "updated": "2026-12-02T08:15:22.742432-08:00",
+  "baseline": {
+    "round": "r392",
+    "devWins": 71
+  },
+  "policies": {
+    "baseline": "71a3ddcbfd61c56445c9df7cda8381f5d2e7c04f8c041630d5d72122d38bfca7",
+    "challenger": "e6da2c51a00eec1712f8d1129160c5cd94ad2b7f350c82b92d5d84c971aa0a43"
+  },
+  "selfPlay": {
+    "phase": "finished",
+    "games": 178433,
+    "decisions": 17636133,
+    "moves": 21338846,
+    "best": "r392",
+    "bestDevWins": 71,
+    "referenceWins": 275,
+    "candidateWins": 371,
+    "holdoutGames": 512
+  },
+  "batches": 930,
+  "unchangedEpochs": 759,
+  "paidHistory": {
+    "games": 50,
+    "wins": 14
+  },
+  "newPaidCalls": 0,
+  "reviewed": {
+    "unresolved": 83,
+    "local": 10,
+    "paid": 7
+  },
+  "splits": {
+    "validation": 17,
+    "fit": 63,
+    "audit": 20
+  },
+  "arena": {
+    "Karoo": {
+      "gamesPerPolicy": 200,
+      "challengerWins": 124,
+      "baselineWins": 76,
+      "challengerFirstWins": 67,
+      "paired": {
+        "better": 30,
+        "tied": 64,
+        "worse": 6,
+        "signTestP": 6.960169412195683e-05
+      }
+    },
+    "Yamato": {
+      "gamesPerPolicy": 24,
+      "challengerWins": 22,
+      "baselineWins": 18,
+      "challengerFirstWins": 10,
+      "paired": {
+        "better": 3,
+        "tied": 9,
+        "worse": 0,
+        "signTestP": 0.25
+      }
+    },
+    "Nami": {
+      "gamesPerPolicy": 24,
+      "challengerWins": 13,
+      "baselineWins": 13,
+      "challengerFirstWins": 7,
+      "paired": {
+        "better": 2,
+        "tied": 7,
+        "worse": 3,
+        "signTestP": 1
+      }
+    },
+    "Franky": {
+      "gamesPerPolicy": 24,
+      "challengerWins": 23,
+      "baselineWins": 21,
+      "challengerFirstWins": 12,
+      "paired": {
+        "better": 2,
+        "tied": 10,
+        "worse": 0,
+        "signTestP": 0.5
+      }
+    }
+  }
+}
