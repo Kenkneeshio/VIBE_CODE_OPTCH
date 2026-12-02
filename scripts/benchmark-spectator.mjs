@@ -13,8 +13,10 @@ const schedule=read(join(archive,"schedule.json")),cards=read("data/cards.json")
 mkdirSync(dest,{recursive:true});
 const tables=schedule.games.map((g,i)=>{
   const deck=catalogDeck(readDeck(schedule.decks[i].text,cards,prints,ids));
-  return {index:i+1,match:createCatalogMatch(deck,deck,g.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder),
-    offset:0,log:[],opponent:g.opponentSeat??g.astraSeat,deck:schedule.decks[i].name};
+  const table = {index:i+1,match:createCatalogMatch(deck,deck,g.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder),
+    offset:0,log:[],frames:[],boards:[],boardIds:new Map(),opponent:g.opponentSeat??g.astraSeat,deck:schedule.decks[i].name};
+  capture(table,table.match.observe(),null);
+  return table;
 });
 function card(c){return {id:c.cardNumber,name:c.name,power:c.power,cost:c.cost,rested:c.rested,don:c.don};}
 function board(p){return {leader:card(p.leader),characters:p.board.map(card),stage:p.stage?card(p.stage):null,life:p.lifeCount,hand:p.handCount,
@@ -33,23 +35,43 @@ function describe(cmd,v,after){
   // Search, Life order and mulligan commands can contain hidden card identities.
   return cmd.type.toLowerCase().replaceAll("_"," ");
 }
+function capture(table,view,action){
+  const other=view.activePlayer==="p1"?"p2":"p1";
+  const players={[view.activePlayer]:board(view.self),[other]:board(view.opponent)};
+  function boardId(player){
+    const key=JSON.stringify(player);
+    if(!table.boardIds.has(key)){
+      table.boardIds.set(key,table.boards.length);
+      table.boards.push(player);
+    }
+    return table.boardIds.get(key);
+  }
+  const state={revision:view.revision,turn:view.turn,phase:view.turnPhase,step:view.battleStep??view.phase,
+    turnPlayer:view.turnPlayer,acting:view.activePlayer,winner:view.winner};
+  table.frames.push({...state,p1:boardId(players.p1),p2:boardId(players.p2),action});
+  table.current={...state,players};
+}
 function apply(t,raw){
   for(const line of raw.toString("utf8").trimEnd().split("\n")){
     if(!line)continue;
     const row=JSON.parse(line),v=t.match.observe();
     assert.equal(row.revision,v.revision);assert.equal(row.seat,v.activePlayer);
     t.match.command(v.revision,row.command);
-    t.log.push({revision:v.revision+1,turn:v.turn,seat:row.seat,action:describe(row.command,v,t.match.observe())});
+    const after=t.match.observe();
+    const action={revision:after.revision,turn:v.turn,seat:row.seat,action:describe(row.command,v,after)};
+    t.log.push(action);
     if(t.log.length>14)t.log.shift();
+    capture(t,after,action);
   }
 }
 function publish(t){
-  const v=t.match.observe(),other=v.activePlayer==="p1"?"p2":"p1";
-  const frame={game:t.index,deck:t.deck,revision:v.revision,turn:v.turn,phase:v.turnPhase,step:v.battleStep??v.phase,
-    turnPlayer:v.turnPlayer,acting:v.activePlayer,winner:v.winner,opponent:t.opponent,opponentName:schedule.opponentName??"Astra",
-    players:{[v.activePlayer]:board(v.self),[other]:board(v.opponent)},log:t.log};
-  const path=join(dest,t.index+".json"),tmp=path+"."+process.pid+".tmp";
-  writeFileSync(tmp,JSON.stringify(frame));renameSync(tmp,path);
+  const info={game:t.index,deck:t.deck,opponent:t.opponent,opponentName:schedule.opponentName??"Astra"};
+  function write(suffix,data){
+    const path=join(dest,t.index+suffix+".json"),tmp=path+"."+process.pid+".tmp";
+    writeFileSync(tmp,JSON.stringify(data));renameSync(tmp,path);
+  }
+  if(t.current.winner)write(".replay",{...info,frames:t.frames,boards:t.boards});
+  write("",{...info,...t.current,log:t.log,replayAvailable:Boolean(t.current.winner)});
 }
 function update(t){
   if(t.match.observe().winner)return;

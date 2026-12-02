@@ -1,50 +1,168 @@
-const dialog=document.createElement("dialog");
-dialog.className="opai-spectator";dialog.setAttribute("aria-labelledby","opai-spectator-title");
-dialog.innerHTML='<header><div><small>OPAI · Live tables</small><h2 id="opai-spectator-title">Watch a match</h2></div><button type="button" data-close aria-label="Close spectator">Close</button></header><label>Table <select aria-label="Watch table"></select></label><p data-phase aria-live="polite"></p><div data-boards></div><h3>Recent moves</h3><ol data-actions></ol>';
+const dialog = document.createElement("dialog");
+dialog.className = "opai-spectator";
+dialog.setAttribute("aria-labelledby", "opai-spectator-title");
+dialog.innerHTML = `
+  <header><div><small>OPAI · Live tables</small><h2 id="opai-spectator-title">Watch a match</h2></div><button type="button" data-close aria-label="Close spectator">Close</button></header>
+  <label>Table <select aria-label="Watch table"></select></label>
+  <p data-phase role="status"></p>
+  <div data-replay hidden><button type="button" data-play>Replay game</button><input data-seek type="range" min="0" value="0" aria-label="Replay move"><span data-position></span></div>
+  <div data-boards></div><h3>Recent moves</h3><ol data-actions></ol>`;
 document.body.append(dialog);
-const find=s=>dialog.querySelector(s),pick=find("select"),series="deepseek-flash-30-20261201";
-let selected=0,request=0,timer,lastFrame="";
-function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
-function player(seat,data,frame){
-  const box=element("section"),owner=seat===frame.opponent?frame.opponentName:"OPAI";
-  box.append(element("h3",owner+" · "+data.leader.name),element("p","Life "+data.life+" · Hand "+data.hand+" · Deck "+data.deck+" · Trash "+data.trash),
-    element("p","DON!! "+data.activeDon+" active / "+data.restedDon+" rested"));
-  const field=element("div",undefined,"opai-field");
-  for(const c of [data.leader,...data.characters,...(data.stage?[data.stage]:[])]){
-    const tile=element("div",undefined,"opai-unit"),img=element("img");img.alt="";img.loading="lazy";img.src="/thumbnails/"+encodeURIComponent(c.id)+".webp";
-    img.addEventListener("error",()=>img.hidden=true,{once:true});
-    tile.append(img,element("b",c.name),element("span",[c.power==null?null:c.power+" power",c.rested?"rested":"active",c.don?c.don+" DON!!":null].filter(Boolean).join(" · ")));
+
+const find = selector => dialog.querySelector(selector);
+const pick = find("select");
+const phase = find("[data-phase]");
+const playback = find("[data-replay]");
+const playButton = find("[data-play]");
+const seek = find("[data-seek]");
+const seriesPath = "/benchmark-tables/deepseek-flash-30-20261201/";
+let selected = 0, generation = 0, pollTimer, playTimer, lastFrame = "", replay, position = 0, downloading;
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function owner(frame, seat) {
+  return seat === frame.opponent ? frame.opponentName : "OPAI";
+}
+function player(seat, data, frame) {
+  const box = element("section");
+  box.append(element("h3", owner(frame, seat) + " · " + data.leader.name),
+    element("p", "Life " + data.life + " · Hand " + data.hand + " · Deck " + data.deck + " · Trash " + data.trash),
+    element("p", "DON!! " + data.activeDon + " active / " + data.restedDon + " rested"));
+  const field = element("div", undefined, "opai-field");
+  for (const c of [data.leader, ...data.characters, ...(data.stage ? [data.stage] : [])]) {
+    const tile = element("div", undefined, "opai-unit");
+    const img = element("img");
+    img.alt = ""; img.loading = "lazy"; img.src = "/thumbnails/" + encodeURIComponent(c.id) + ".webp";
+    img.addEventListener("error", () => { img.hidden = true; }, {once: true});
+    const labels = [c.power == null ? null : c.power + " power", c.rested ? "rested" : "active", c.don ? c.don + " DON!!" : null];
+    tile.append(img, element("b", c.name), element("span", labels.filter(Boolean).join(" · ")));
     field.append(tile);
   }
-  box.append(field);return box;
+  box.append(field);
+  return box;
 }
-async function json(path){const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error();return r.json();}
-async function refresh(){
-  const seq=++request;
-  try{
-    const status=await json("/deepseek-live.json");
-    if(seq!==request||!dialog.open)return;
-    const available=status.games.filter(g=>g.revision||g.winner);
-    if(!available.length){find("[data-phase]").textContent=status.state+" · Waiting for the first move.";return;}
-    if(!available.some(g=>g.match===selected))selected=(available.find(g=>!g.winner)??available[0]).match;
-    if(pick.options.length!==available.length||pick.dataset.completed!==String(available.filter(g=>g.winner).length)){
-      pick.replaceChildren(...available.map(g=>new Option("Game "+g.match+" · "+g.deck+" · "+(g.winner?"Finished":"Live"),g.match)));
-      pick.dataset.completed=String(available.filter(g=>g.winner).length);
+function render(frame) {
+  const who = seat => owner(frame, seat);
+  phase.textContent = frame.winner ? who(frame.winner) + " won · Turn " + frame.turn + " · " + frame.revision + " moves" :
+    "Turn " + frame.turn + " · " + who(frame.turnPlayer) + "’s turn · " +
+    [...new Set([frame.phase, frame.step].filter(Boolean))].join(" / ").replaceAll("_", " ") +
+    " · " + who(frame.acting) + " to act · Move " + frame.revision;
+  find("[data-boards]").replaceChildren(...["p1", "p2"].map(seat => player(seat, frame.players[seat], frame)));
+  find("[data-actions]").replaceChildren(...frame.log.slice().reverse().map(m => element("li", "#" + m.revision + " · " + who(m.seat) + " · " + m.action)));
+}
+async function getJson(path) {
+  const response = await fetch(path, {cache: "no-store", signal: AbortSignal.timeout(30000)});
+  if (!response.ok) throw Error("Table data unavailable");
+  return response.json();
+}
+function pause() {
+  clearInterval(playTimer);
+  playTimer = undefined;
+  playButton.textContent = replay && position < replay.frames.length - 1 ? "Play" : "Replay game";
+}
+function resetReplay() {
+  pause();
+  replay = undefined;
+  downloading = undefined;
+  playButton.disabled = false;
+  playButton.textContent = "Replay game";
+  playback.hidden = true;
+  lastFrame = "";
+}
+function drawMove(index) {
+  if (!replay) return;
+  position = Math.max(0, Math.min(index, replay.frames.length - 1));
+  const state = replay.frames[position];
+  const log = replay.frames.slice(Math.max(1, position - 13), position + 1).map(frame => frame.action);
+  render({...replay, ...state, players: {p1: replay.boards[state.p1], p2: replay.boards[state.p2]}, log});
+  seek.value = position;
+  find("[data-position]").textContent = position + " / " + (replay.frames.length - 1);
+  if (position === replay.frames.length - 1) pause();
+}
+async function loadReplay() {
+  if (replay) return replay;
+  const current = generation;
+  try {
+    playButton.disabled = true;
+    downloading ??= getJson(seriesPath + selected + ".replay.json");
+    const result = await downloading;
+    if (generation !== current || !dialog.open) return;
+    replay = result;
+    return replay;
+  } catch {
+    if (generation === current) {
+      downloading = undefined;
+      phase.textContent = "Couldn’t load the replay. Tap Replay game to try again.";
     }
-    pick.value=String(selected);
-    const f=await json("/benchmark-tables/"+series+"/"+selected+".json");
-    if(seq!==request||!dialog.open)return;
-    const frameKey=f.game+"/"+f.revision;
-    if(frameKey===lastFrame)return;lastFrame=frameKey;
-    const owner=s=>s===f.opponent?f.opponentName:"OPAI";
-    find("[data-phase]").textContent=f.winner?owner(f.winner)+" won · "+f.revision+" moves":
-      "Turn "+f.turn+" · "+owner(f.turnPlayer)+"’s turn · "+[...new Set([f.phase,f.step].filter(Boolean))].join(" / ").replaceAll("_"," ")+" · "+owner(f.acting)+" to act · Move "+f.revision;
-    find("[data-boards]").replaceChildren(...["p1","p2"].map(s=>player(s,f.players[s],f)));
-    find("[data-actions]").replaceChildren(...f.log.slice().reverse().map(m=>element("li","#"+m.revision+" · "+owner(m.seat)+" · "+m.action)));
-  }catch{lastFrame="";if(seq===request)find("[data-phase]").textContent="Waiting for the next public table update…";}
+  } finally {
+    if (generation === current) playButton.disabled = false;
+  }
 }
-const watch=n=>{selected=Number(n)||0;if(!dialog.open)dialog.showModal();refresh();clearInterval(timer);timer=setInterval(refresh,2000);};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-watch-game]");if(b)watch(b.dataset.watchGame);});
-find("[data-close]").onclick=()=>dialog.close();dialog.addEventListener("close",()=>{clearInterval(timer);request++;});
-pick.onchange=()=>{selected=Number(pick.value);refresh();};
-if(new URLSearchParams(location.search).has("watch"))watch(new URLSearchParams(location.search).get("watch"));
+playButton.onclick = async () => {
+  if (playTimer) { pause(); return; }
+  if (!await loadReplay()) return;
+  drawMove(position >= replay.frames.length - 1 ? 0 : position);
+  playButton.textContent = "Pause";
+  playTimer = setInterval(() => drawMove(position + 1), 850);
+};
+seek.oninput = async () => {
+  const target = Number(seek.value);
+  if (!await loadReplay()) return;
+  pause(); drawMove(target);
+};
+async function poll(current) {
+  try {
+    const status = await getJson("/deepseek-live.json");
+    if (current !== generation) return;
+    const available = status.games.filter(g => g.revision || g.winner);
+    if (!available.length) { phase.textContent = status.state + " · Waiting for the first move."; return; }
+    if (!available.some(g => g.match === selected)) selected = (available.find(g => !g.winner) ?? available[0]).match;
+    const tableState = available.map(g => g.match + "/" + Boolean(g.winner)).join(",");
+    if (pick.dataset.state !== tableState) {
+      pick.replaceChildren(...available.map(g => new Option("Game " + g.match + " · " + g.deck + " · " + (g.winner ? "Finished" : "Live"), g.match)));
+      pick.dataset.state = tableState;
+    }
+    pick.value = String(selected);
+    if (replay) return;
+    const frame = await getJson(seriesPath + selected + ".json");
+    if (current !== generation || replay) return;
+    const key = selected + "/" + frame.revision;
+    if (lastFrame === key) return;
+    lastFrame = key;
+    render(frame);
+    if (frame.replayAvailable) {
+      playback.hidden = false;
+      seek.max = position = frame.revision;
+      seek.value = position;
+      find("[data-position]").textContent = position + " / " + position;
+    }
+  } catch {
+    if (current === generation && !replay) {
+      lastFrame = "";
+      phase.textContent = "Reconnecting to the table…";
+    }
+  } finally {
+    // Schedule after the response so a slow mobile connection can finish each poll.
+    if (current === generation && dialog.open) pollTimer = setTimeout(() => poll(current), 2000);
+  }
+}
+function watch(number) {
+  generation++;
+  selected = Number(number) || 0;
+  clearTimeout(pollTimer);
+  resetReplay();
+  if (!dialog.open) dialog.showModal();
+  poll(generation);
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-watch-game]");
+  if (button) watch(button.dataset.watchGame);
+});
+find("[data-close]").onclick = () => dialog.close();
+dialog.addEventListener("close", () => { generation++; clearTimeout(pollTimer); resetReplay(); });
+pick.onchange = () => watch(pick.value);
+const query = new URLSearchParams(location.search);
+if (query.has("watch")) watch(query.get("watch"));

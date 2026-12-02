@@ -45,6 +45,20 @@ test("spectator replay shows the committed terminal board without hands, menus o
      assert.equal(typeof p.hand,"number");assert.equal(typeof p.life,"number");assert.equal(typeof p.deck,"number");
      assert(p.leader.name&&!p.handIds&&!p.drawOrder);
    }
-   const serialized=JSON.stringify(frame);for(const k of ["legalActions","shortTerm","longTerm","promptId","selectedInstanceIds"])assert(!serialized.includes('"'+k+'"'));
+   const replay=read(join(output,series,g.game+".replay.json"));
+   assert.equal(frame.replayAvailable,true);
+   assert.equal(replay.frames.length,g.actions+1);
+   assert.equal(replay.frames[0].action,null);
+   assert.equal(replay.frames.at(-1).winner,frame.winner);
+   for(const [index,state] of replay.frames.entries()){
+     assert.equal(state.revision,index);
+     if(index)assert.equal(state.action.revision,index);
+     for(const seat of ["p1","p2"]){
+       const board=replay.boards[state[seat]];
+       assert.equal(typeof board.hand,"number");assert.equal(typeof board.deck,"number");assert.equal(typeof board.life,"number");
+       if(index===g.actions)assert.deepEqual(board,frame.players[seat]);
+     }
+   }
+   const serialized=JSON.stringify([frame,replay]);for(const k of ["legalActions","shortTerm","longTerm","promptId","selectedInstanceIds"])assert(!serialized.includes('"'+k+'"'));
  }
 });
