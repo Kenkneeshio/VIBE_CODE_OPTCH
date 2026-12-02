@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 8,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-08",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 106,
+      "opponentChoices": 45,
+      "neuralChoices": 47,
+      "forced": 14,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 8,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 35,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 4,
+          "deck": 35,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 101,
+        "attackPower": 9000,
+        "defensePower": 7000
+      }
+    }
+  ]
+}

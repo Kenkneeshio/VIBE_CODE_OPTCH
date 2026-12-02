@@ -1,0 +1,98 @@
+{
+  "leader": "OP18-001",
+  "policySha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "verifiedGames": 100,
+  "cohorts": [
+    {
+      "arm": "engine",
+      "opponent": "OPAI Engine",
+      "effort": "default",
+      "overall": {
+        "wins": 16,
+        "games": 30
+      },
+      "goingFirst": {
+        "wins": 9,
+        "games": 15
+      },
+      "goingSecond": {
+        "wins": 7,
+        "games": 15
+      },
+      "actions": 3534,
+      "source": "karoo-mirror-20261201-engine/results.json",
+      "deals": {
+        "wonBoth": 4,
+        "split": 8,
+        "lostBoth": 3
+      }
+    },
+    {
+      "arm": "self",
+      "opponent": "Model B",
+      "effort": "greedy",
+      "overall": {
+        "wins": 14,
+        "games": 30
+      },
+      "goingFirst": {
+        "wins": 5,
+        "games": 15
+      },
+      "goingSecond": {
+        "wins": 9,
+        "games": 15
+      },
+      "actions": 3944,
+      "source": "karoo-mirror-20261201-self/results.json"
+    },
+    {
+      "arm": "deepseek",
+      "opponent": "DeepSeek Flash",
+      "effort": "low",
+      "overall": {
+        "wins": 4,
+        "games": 30
+      },
+      "goingFirst": {
+        "wins": 1,
+        "games": 15
+      },
+      "goingSecond": {
+        "wins": 3,
+        "games": 15
+      },
+      "actions": 3550,
+      "source": "karoo-mirror-20261201-deepseek/results.json",
+      "deals": {
+        "wonBoth": 0,
+        "split": 4,
+        "lostBoth": 11
+      }
+    },
+    {
+      "arm": "astra",
+      "opponent": "Astra",
+      "effort": "medium",
+      "overall": {
+        "wins": 0,
+        "games": 10
+      },
+      "goingFirst": {
+        "wins": 0,
+        "games": 5
+      },
+      "goingSecond": {
+        "wins": 0,
+        "games": 5
+      },
+      "actions": 1064,
+      "source": "karoo-mirror-20261201-astra/results.json",
+      "deals": {
+        "wonBoth": 0,
+        "split": 0,
+        "lostBoth": 5
+      }
+    }
+  ]
+}

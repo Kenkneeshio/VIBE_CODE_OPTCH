@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 20,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-05",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 108,
+      "opponentChoices": 43,
+      "neuralChoices": 46,
+      "forced": 19,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 5,
+          "characterAttacks": 3
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 32,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 2,
+          "hand": 1,
+          "deck": 34,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Tony Tony.Chopper",
+        "target": "Karoo",
+        "revision": 105,
+        "attackPower": 10000,
+        "defensePower": 5000
+      }
+    }
+  ]
+}
