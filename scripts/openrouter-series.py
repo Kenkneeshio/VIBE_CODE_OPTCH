@@ -1,0 +1,83 @@
+"""Run or attach to the frozen 30-game benchmark and publish a read-only LAN scoreboard."""
+import json
+import re
+import subprocess
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import psutil
+from filelock import FileLock
+from neural_publication import publish_bytes
+
+SERIES = "deepseek-flash-30-20261201"
+CACHE = Path(".cache") / SERIES
+ARCHIVE = Path("data/training") / SERIES
+LIVE = Path("public/deepseek-live.json")
+
+
+def load(path):
+    return json.loads(path.read_bytes())
+
+
+def worker_active():
+    for proc in psutil.process_iter(["name", "cmdline"], ad_value=None):
+        args = proc.info["cmdline"] or []
+        if (proc.info["name"] or "").lower() in ("node", "node.exe") and SERIES in args:
+            if any(arg.replace("\\", "/").endswith("scripts/random-rematch.mjs") for arg in args):
+                return True
+    return False
+
+
+def main():
+    schedule = load(ARCHIVE / "schedule.json")
+    assert schedule["provider"] == "openrouter" and schedule["gameCount"] == 30
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with FileLock(str(CACHE / "supervisor.lock"), timeout=0):
+        monitor(schedule)
+
+
+def monitor(schedule):
+    retries = 0
+    while True:
+        finished = (ARCHIVE / "results.json").is_file()
+        running = worker_active()
+        error_file = CACHE / "errors.log"
+        error = error_file.read_text(encoding="utf8", errors="replace")[-4000:] if error_file.exists() else ""
+        phase = "Verified" if finished else "Playing" if running else "Paused"
+        if not finished and not running:
+            recoverable = not error.strip() or re.search(r"transport failed \(timeout\)|\((429|502|503|504)\)", error)
+            if recoverable and retries < 3:
+                retries += 1
+                (CACHE / "running.lock").unlink(missing_ok=True)
+                with (CACHE / "match.log").open("ab") as out, error_file.open("wb") as err:
+                    subprocess.Popen(["node", "scripts/random-rematch.mjs", SERIES], stdout=out, stderr=err,
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                phase = "Starting"
+        status = CACHE / "status.json"
+        games = load(status) if status.exists() else []
+        receipt = CACHE / "provider-calls.jsonl"
+        calls = []
+        if receipt.exists():
+            for line in receipt.read_bytes().splitlines(keepends=True):
+                if line.endswith(b"\n"):
+                    calls.append(json.loads(line))
+        billed = [c["cost"] for c in calls if c.get("costSource") == "provider-billed" and c.get("cost") is not None]
+        state = {"updated": datetime.now(timezone.utc).isoformat(), "state": phase, "checkpoint": schedule["checkpointRound"],
+                 "model": schedule["model"], "gameCount": schedule["gameCount"], "games": games,
+                 "providerDecisionsReturned": sum(c.get("model") == schedule["model"] for c in calls),
+                 "billedUSD": round(sum(billed), 6), "billedReceipts": len(billed)}
+        publish_bytes(LIVE, json.dumps(state).encode())
+        if finished:
+            subprocess.run(["node", "scripts/verify-neural-astra.mjs", SERIES], stdout=subprocess.DEVNULL, check=True)
+            subprocess.run(["node", "scripts/neural-game-corpus.mjs"], check=True)
+            if receipt.exists():
+                publish_bytes(ARCHIVE / "provider-calls.jsonl", receipt.read_bytes())
+            return
+        if phase == "Paused":
+            return
+        time.sleep(5)
+
+
+if __name__ == "__main__":
+    main()

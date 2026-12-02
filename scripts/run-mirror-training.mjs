@@ -1,3 +1,4 @@
+import {retainJournals} from "./benchmark-journals.mjs";
 import { readFileSync,statSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
@@ -51,6 +52,7 @@ else{
    (d.source || "Use the supplied card text and leader restrictions.")]));
  write("plans.json",plans);
 }
+retainJournals("astra-mirror-30",schedule.games.map((_,i)=>i+".jsonl"));
 const games=schedule.games.map((g,i)=>{
  const deck=decks.get(g.leader),m=createCatalogMatch(deck,deck,g.seed,"coin",schedule.optionsVersion ?? 1),file=i+".jsonl";
  for(const r of rows(file)){

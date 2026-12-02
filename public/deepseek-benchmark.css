@@ -1,0 +1,5 @@
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#101820;color:#f0f4f8}
+body{margin:0 auto;max-width:850px;padding:1.25rem}h1{font-size:clamp(1.65rem,5vw,2.5rem);margin:0}
+p{color:#bcc9d6;margin:.5rem 0 1rem}strong{color:#fff}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.45rem .3rem;border-bottom:1px solid #34404b}th{color:#a9decd;font-size:.88rem}
+progress{width:100%;height:.7rem;accent-color:#6edcb6}img{width:100%;border-radius:.3rem}a{color:#9bdcca}

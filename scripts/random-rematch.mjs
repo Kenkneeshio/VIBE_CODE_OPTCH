@@ -1,3 +1,4 @@
+import {retainJournals} from "./benchmark-journals.mjs";
 import { readFileSync,existsSync,appendFileSync,writeFileSync,renameSync,mkdirSync,openSync,closeSync,unlinkSync } from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
@@ -5,6 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {execFileSync} from "node:child_process";
 import assert from "node:assert/strict";
+import { askOpenRouter } from "./openclaw-benchmark.mjs";
 import { askDesktop } from "../codex-app-server.mjs";
 import { createCatalogMatch,catalogDeck } from "../catalog-game.mjs";
 import { readDeck } from "../deck-box.mjs";
@@ -16,15 +18,19 @@ assert.match(series,/^[a-z0-9-]+$/);
 const load=p=>JSON.parse(readFileSync(p)),dir=".cache/"+series;
 mkdirSync(dir,{recursive:true});
 const schedule=load("data/training/"+series+"/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
+const openRouter=schedule.provider==="openrouter";
+const opponentName=openRouter?schedule.opponentName:"Astra AI";
+const opponentSeat=g=>g.opponentSeat??g.astraSeat;
 assert.equal(schedule.games.length,schedule.gameCount ?? 10);assert.equal(schedule.games.length,schedule.decks.length);if(schedule.paired){
-  assert.equal(new Set(schedule.games.map(g=>g.seed)).size,5);
-  for(let i=0;i<5;i++){
-    const a=schedule.games[i],b=schedule.games[i+5];
-    assert.equal(a.seed,b.seed);assert.notEqual(a.astraSeat,b.astraSeat);
-    assert.equal(schedule.decks[i].text,schedule.decks[i+5].text);
+  const pairs=schedule.games.length/2;
+  assert(Number.isInteger(pairs));assert.equal(new Set(schedule.games.map(g=>g.seed)).size,pairs);
+  for(let i=0;i<pairs;i++){
+    const a=schedule.games[i],b=schedule.games[i+pairs];
+    assert.equal(a.seed,b.seed);assert.notEqual(opponentSeat(a),opponentSeat(b));
+    assert.equal(schedule.decks[i].text,schedule.decks[i+pairs].text);
   }
 }else assert.equal(new Set(schedule.games.map(g=>g.seed)).size,schedule.games.length);
-assert.equal(schedule.model,"gpt-6.2-astra");
+assert.equal(schedule.model,openRouter?"deepseek/deepseek-v4.1-flash-1017":"gpt-6.2-astra");
 const pinned="data/training/"+series+"/policy.json";
 const archive=/^Opai\d{8}v\d+\.\d+$/.test(schedule.version) ? "data/policies/"+schedule.version+".json.gz" : null;
 const neural=schedule.neuralCheckpoint?loadNeuralPolicy(schedule.neuralCheckpoint):null;
@@ -48,13 +54,14 @@ function compact(v){
  options:v.legalActions.map(a=>[a.summary,a.command])};
 }
 const dbin=process.env.CODEX_APP_RUNTIME_CLI_PATH || process.env.GAME_CODEX_BIN;
-if(!dbin)throw Error("Desktop Codex executable required.");
-async function ask(prompt,research=false){
- const text=await askDesktop(dbin,schedule.model,prompt,tmpdir(),research,effort);
+if(!openRouter&&!dbin)throw Error("Desktop Codex executable required.");
+async function ask(prompt,research=false,requestContext=[]){
+ const text=openRouter?await askOpenRouter({prompt,model:schedule.model,effort,dir,context:requestContext}):await askDesktop(dbin,schedule.model,prompt,tmpdir(),research,effort);
  return JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,""));
 }
 const lock=join(dir,"running.lock");
 const fd=openSync(lock,"wx");closeSync(fd);process.on("exit",()=>{try{unlinkSync(lock)}catch{}});
+retainJournals(series,[...schedule.games.map((_,i)=>i+".jsonl"),"rejections.jsonl",...(openRouter?["provider-calls.jsonl"]:[])]);
 const games=schedule.games.map((g,i)=>{
  const deck=decks[i],m=createCatalogMatch(deck,deck,g.seed,schedule.first??"coin",schedule.optionsVersion ?? 1,schedule.identicalOrder===true),file=i+".jsonl";
  let first;
@@ -63,21 +70,22 @@ const games=schedule.games.map((g,i)=>{
   if(r.source===schedule.model){assert.deepEqual(JSON.parse(JSON.stringify(v.legalActions[r.index].command)),r.command);}
   m.command(r.revision,r.command);
  }
- return {...g,m,file,i,first,v:m.observe(),seen:new Set()};
+ return {...g,opponentSeat:opponentSeat(g),m,file,i,first,v:m.observe(),seen:new Set()};
 });
 function record(g,v,source,command,index,reason,shortTerm,longTerm,goalId){
  atomicLog(g.file,{revision:v.revision,turn:v.turn,phase:v.phase,seat:v.activePlayer,source,version:schedule.version,
-   ...(neural?{controller:v.activePlayer===g.astraSeat?schedule.model:"localopaimodelv0",...(v.activePlayer===g.astraSeat?{effort}:{checkpoint:neural.sha256})}:{}),
+   ...(neural?{controller:v.activePlayer===g.opponentSeat?schedule.model:"localopaimodelv0",...(v.activePlayer===g.opponentSeat?{effort}:{checkpoint:neural.sha256})}:{}),
    command,index,reason,shortTerm,longTerm,goalId,...(source==="local" && g.m.trace.at(-1)?.strategyChecks?{strategyChecks:g.m.trace.at(-1).strategyChecks}:{}),...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model||neural?{view:v}:{})});
  if(g.v.winner){
-  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.astraSeat?"Astra AI":"OPAI",winner:g.v.winner===g.astraSeat?"Astra AI":"OPAI",turn:g.v.turn}));
+  if(neural)execFileSync(process.execPath,["scripts/verify-neural-astra.mjs",series,"--capture",String(g.i+1)],{stdio:"ignore"});
+  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.opponentSeat?opponentName:"OPAI",winner:g.v.winner===g.opponentSeat?opponentName:"OPAI",turn:g.v.turn}));
  }
 }
 function prepare(g){
  while(!g.v.winner){
   const v=g.v;if(!g.first && !g.m.snapshot().state.pregame)g.first=v.turnPlayer;if(v.revision>=3000)throw Error("Game action limit "+g.i);
-  if(v.activePlayer===g.astraSeat && v.legalActions.length>1)return true;
-  if(v.activePlayer===g.astraSeat){
+  if(v.activePlayer===g.opponentSeat && v.legalActions.length>1)return true;
+  if(v.activePlayer===g.opponentSeat){
    const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0,"Only legal move.",a.summary,"Forced resolution; no strategic choice.");
   }else if(neural){
    const choice=neuralChoice(g.m,neural.model,v);
@@ -95,7 +103,7 @@ async function advanceBatch(input){
  if(!pending.length)return;
  const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
  const prompt="Play each independent One Piece TCG position as the active seat. Both seats have the listed deck. Select the strongest legal move now. Return only JSON keyed by game number. Each value has index (zero-based integer), reason (brief public tactical annotation), shortTerm and longTerm (compact goal labels). Do not use tools. "+JSON.stringify({context,plans:matchPlans,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:publicBattle(g.m),avoidInvalidIndices:[...g.seen]}))});
- const choices=await ask(prompt);
+ const choices=await ask(prompt,false,pending.map(g=>({game:g.i+1,revision:g.v.revision})));
  for(const g of pending){
   const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
   if(!["reason","shortTerm","longTerm"].every(k=>typeof answer?.[k]==="string" && answer[k].trim()) || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
@@ -109,15 +117,50 @@ async function advanceBatch(input){
 let matchPlans;
 if(neural && games.some(g=>!g.v.winner)){
  const file=join(dir,"matchup-plans.json");
- if(existsSync(file))matchPlans=load(file);
+ if(schedule.briefingSource){
+   const raw=readFileSync(schedule.briefingSource);
+   assert.equal(createHash("sha256").update(raw).digest("hex"),schedule.briefingSha256);
+   matchPlans=JSON.parse(raw);
+ }else if(existsSync(file))matchPlans=load(file);
  else{
    matchPlans=await ask("Prepare a short matchup brief for each One Piece TCG mirror below. Each list is used by both seats. Consult official Bandai card/rules resources using web search. Return only a JSON object keyed by leader card ID, each value with a one-sentence opening priority, win condition, and source URL. "+JSON.stringify(refs),true);
    write("matchup-plans.json",matchPlans);
  }
 }
-while(games.some(g=>!g.v.winner)){
- const outcomes=await Promise.allSettled([advanceBatch(games.slice(0,5)),advanceBatch(games.slice(5))]);
+function publishStatus(){
  write("status.json", games.map(g=>({match:g.i+1,deck:schedule.decks[g.i].name,revision:g.v.revision,turn:g.v.turn,
- first:g.first ? (g.first===g.astraSeat?"Astra AI":"OPAI") : null,winner:g.v.winner ? (g.v.winner===g.astraSeat?"Astra AI":"OPAI") : null})));
- for(const outcome of outcomes)if(outcome.status==="rejected")throw outcome.reason;
+ first:g.first ? (g.first===g.opponentSeat?opponentName:"OPAI") : null,winner:g.v.winner ? (g.v.winner===g.opponentSeat?opponentName:"OPAI") : null})));
+}
+if(openRouter){
+ // One position per inference keeps paired seats and hidden information isolated.
+ let next=0, failure;
+ async function play(){
+   while(!failure && next<games.length){
+     const g=games[next++];
+     try{
+       let invalid=0;
+       while(!g.v.winner&&!failure){
+         try{await advanceBatch([g]);invalid=0;}
+         catch(e){
+           if(!/Invalid model answer|JSON|repeated rejected move/i.test(e.message)||++invalid>=3)throw e;
+           atomicLog("rejections.jsonl",{game:g.i,revision:g.v.revision,error:"Invalid structured choice",attempt:invalid});
+         }
+         publishStatus();
+       }
+     }catch(e){failure=e;}
+   }
+ }
+ publishStatus();
+ await Promise.all(Array.from({length:4},play));
+ if(failure)throw failure;
+}else{
+ while(games.some(g=>!g.v.winner)){
+   const outcomes=await Promise.allSettled([advanceBatch(games.slice(0,5)),advanceBatch(games.slice(5))]);
+   publishStatus();
+   for(const outcome of outcomes)if(outcome.status==="rejected")throw outcome.reason;
+ }
+}
+if(neural){
+ execFileSync(process.execPath,["scripts/verify-neural-astra.mjs",series,"--capture"],{stdio:"inherit"});
+ execFileSync(process.execPath,["scripts/neural-game-corpus.mjs"],{stdio:"inherit"});
 }

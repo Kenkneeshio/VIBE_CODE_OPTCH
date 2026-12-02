@@ -12,8 +12,9 @@ const read=p=>JSON.parse(readFileSync(p));
 const cards=read("data/cards.json"),prints=read("data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
 const seen=new Set(),rows=[],sources=[],audit=[],skipped=[];
 const digest=s=>createHash("sha256").update(s).digest("hex");
+const originalAudit=new Map(read("data/training/catalog-astra-medium-three/schedule.json").games.map((game,i)=>[game.seed,i===1]));
 function capture(match,events,{seed,winner,id,effort="low"}){
-  if(seen.has(seed))return;
+  if(seen.has(id))return;
   const examples=[];
   for(const e of events){
     const v=match.observe();
@@ -27,13 +28,13 @@ function capture(match,events,{seed,winner,id,effort="low"}){
   }
   assert.equal(match.observe().winner,winner);
   if(!examples.length)return;
-  seen.add(seed);
-  const medium=id.startsWith("catalog-astra-medium-three/");
-  const hold=medium?id.endsWith("/2"):Number.parseInt(digest("catalog-lesson-audit/"+seed).slice(0,8),16)%5===0;
+  seen.add(id);
+  const hold=originalAudit.get(seed)??(Number.parseInt(digest("catalog-lesson-audit/"+seed).slice(0,8),16)%5===0);
   (hold?audit:rows).push(...examples);
   sources.push({group:seed,archive:id,effort,split:hold?"audit":"fit",decisions:examples.length});
 }
 await importHistoricalSeries(async (source,key,build)=>{
+  if(source!=="archived-astra")return;
   try{await build(key);}catch(e){skipped.push({archive:key,reason:e.message});}
 },capture,cards);
 for(const series of readdirSync("data/training").filter(s=>/^roger-adaptive-\d+$/.test(s)).sort()){

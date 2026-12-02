@@ -1,0 +1,321 @@
+{
+  "gameCount": 30,
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "reasoning": "low",
+  "version": "localopaimodelv0",
+  "neuralCheckpoint": "data/neural/localopaimodelv0/catalog-20261201/catalog-candidate.json",
+  "policySha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "first": "p1",
+  "optionsVersion": 4,
+  "identicalOrder": true,
+  "decks": [
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    },
+    {
+      "name": "Gol D. Roger",
+      "leader": "OP13-003",
+      "text": "1xOP13-003AA\n4xOP13-065AA\n4xOP13-072\n4xOP13-068\n4xOP13-071\n4xOP17-074\n3xOP13-063AA\n4xOP13-067\n4xST23-001AA\n4xEB04-007AA\n2xOP16-003AA\n4xP-107AA\n4xOP09-004AA\n1xOP13-076AA\n4xOP13-075"
+    },
+    {
+      "name": "Franky",
+      "leader": "OP18-021",
+      "text": "1xOP18-021AA\n4xEB02-017AA\n4xOP18-070\n4xOP18-061AA\n4xOP08-067AA\n2xOP18-031AA\n4xOP18-072\n4xOP18-034AA\n4xOP18-118AA\n2xOP17-022AA\n2xOP09-078AA\n4xOP18-075\n4xOP18-076\n4xOP18-077\n4xOP18-078"
+    },
+    {
+      "name": "Nami",
+      "leader": "OP11-041",
+      "text": "1xOP11-041\n4xOP14-102\n4xEB05-057\n4xOP17-109\n4xOP12-112\n4xOP14-110\n4xOP14-111\n2xOP16-056\n1xOP06-104\n1xOP15-113\n4xEB03-053\n4xEB04-058\n4xEB03-055\n4xOP14-104\n2xOP16-119\n4xOP18-046"
+    }
+  ],
+  "games": [
+    {
+      "seed": "deepseek-flash-30-20261201/01",
+      "leader": "OP13-003",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/02",
+      "leader": "OP18-021",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/03",
+      "leader": "OP11-041",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/04",
+      "leader": "OP13-003",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/05",
+      "leader": "OP18-021",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/06",
+      "leader": "OP11-041",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/07",
+      "leader": "OP13-003",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/08",
+      "leader": "OP18-021",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/09",
+      "leader": "OP11-041",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/10",
+      "leader": "OP13-003",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/11",
+      "leader": "OP18-021",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/12",
+      "leader": "OP11-041",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/13",
+      "leader": "OP13-003",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/14",
+      "leader": "OP18-021",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/15",
+      "leader": "OP11-041",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/01",
+      "leader": "OP13-003",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/02",
+      "leader": "OP18-021",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/03",
+      "leader": "OP11-041",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/04",
+      "leader": "OP13-003",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/05",
+      "leader": "OP18-021",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/06",
+      "leader": "OP11-041",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/07",
+      "leader": "OP13-003",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/08",
+      "leader": "OP18-021",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/09",
+      "leader": "OP11-041",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/10",
+      "leader": "OP13-003",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/11",
+      "leader": "OP18-021",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/12",
+      "leader": "OP11-041",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/13",
+      "leader": "OP13-003",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/14",
+      "leader": "OP18-021",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "deepseek-flash-30-20261201/15",
+      "leader": "OP11-041",
+      "opponentSeat": "p1"
+    }
+  ],
+  "provider": "openrouter",
+  "paired": true,
+  "opponentName": "DeepSeek Flash",
+  "checkpointRound": "r120",
+  "briefingSource": "data/training/catalog-astra-medium-three/matchup-plans.json",
+  "briefingSha256": "b0d840b61c0fdf423c7f3f7d82a1dc977093e824969b49b4238f51de5cf57f75"
+}

@@ -12,22 +12,30 @@ const unpack=file=>gunzipSync(readFileSync(file)).toString();
 // Read the large move logs only when a game from that series is missing.
 export async function importHistoricalSeries(add,replay,cards){
   const prints=read("data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
-  const periodic=readdirSync(root).filter(name=>/^astra-quarter-[a-z0-9-]+-\d{2}$/.test(name)).sort();
-  for(const cohort of ["catalog-astra-medium-three",...periodic]){
+  const cohorts=readdirSync(root).filter(name=>existsSync(root+name+"/schedule.json")).sort();
+  for(const cohort of cohorts){
     const base=root+cohort+"/";
-    if(!existsSync(base+"results.json"))continue;
-    const schedule=read(base+"schedule.json"),results=read(base+"results.json");
-    assert.equal(results.modelSha256,schedule.policySha256);
-    assert.equal(results.opponent,schedule.model);assert.equal(results.effort,schedule.reasoning);
+    const schedule=read(base+"schedule.json");
+    if(!schedule.neuralCheckpoint)continue;
+    const source=schedule.provider==="openrouter"?"archived-openrouter":"archived-astra";
+    assert(source==="archived-openrouter"||schedule.model==="gpt-6.2-astra");
+    const summary=existsSync(base+"results.json")?read(base+"results.json"):null;
     const reference=read("public/preloaded-decks.json").find(d=>d.name==="Gol D. Roger");
     const roger=catalogDeck(readDeck(reference.text,cards,prints,ids));
     for(const [i,g] of schedule.games.entries()){
-      await add("archived-astra",cohort+"/"+(i+1),id=>{
+      const file=base+"game-"+(i+1)+".result.json";
+      const results=summary??(existsSync(file)?read(file):null);
+      if(!results)continue;
+      assert.equal(results.modelSha256,schedule.policySha256);
+      assert.equal(results.opponent,schedule.model);assert.equal(results.effort,schedule.reasoning);
+      const game=summary?results.games[i]:results.games[0];
+      assert.equal(game.game,i+1);assert.equal(game.seed,g.seed);
+      await add(source,cohort+"/"+(i+1),id=>{
         const deck=catalogDeck(readDeck(schedule.decks[i].text,cards,prints,ids));
         const match=createCatalogMatch(deck,deck,g.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder);
         const events=unpack(base+"game-"+(i+1)+".jsonl.gz").trim().split("\n").map(JSON.parse);
         const rogerEligible=isRogerMirror({seats:["p1","p2"],decks:{p1:deck,p2:deck}},roger,schedule.optionsVersion);
-        return replay(match,events,{id,seed:g.seed,source:"archived-astra",winner:results.games[i].winnerSeat,
+        return replay(match,events,{id,seed:g.seed,source,winner:game.winnerSeat,
           format:"catalog-1v1",effort:schedule.reasoning,rogerEligible});
       });
     }

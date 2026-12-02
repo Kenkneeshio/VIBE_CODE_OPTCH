@@ -19,3 +19,5 @@ __pycache__/
 .env*
 node_modules/
 *.log
+
+public/deepseek-live.json
