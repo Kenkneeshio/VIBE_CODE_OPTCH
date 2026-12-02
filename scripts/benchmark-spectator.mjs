@@ -25,12 +25,22 @@ function describe(cmd,v,after){
   const units=[v.self.leader,...v.self.board,v.opponent.leader,...v.opponent.board];
   const name=id=>units.find(c=>c.instanceId===id)?.name;
   if(cmd.type==="DECLARE_ATTACK")return (name(cmd.attackerInstanceId)??"Attacker")+" attacks "+(name(cmd.targetInstanceId)??"the target");
-  if(cmd.type==="ATTACH_DON" && name(cmd.targetInstanceId))return "attaches DON!! to "+name(cmd.targetInstanceId);
+  if(cmd.type==="ATTACH_DON" && name(cmd.targetInstanceId))return "attaches "+(cmd.count??1)+" DON!! to "+name(cmd.targetInstanceId);
   if(cmd.type==="DECLARE_BLOCKER" && name(cmd.blockerInstanceId))return name(cmd.blockerInstanceId)+" blocks";
-  if(["PLAY_CARD","USE_COUNTER","ACTIVATE_EFFECT"].includes(cmd.type)){
+  if(["PLAY_CARD","USE_COUNTER","USE_COUNTER_EVENT"].includes(cmd.type)){
+    // A legal play or counter publicly declares this specific card from the acting hand.
+    const announced=v.self.hand.find(c=>c.instanceId===cmd.cardInstanceId);
+    if(announced)return (cmd.type==="PLAY_CARD"?"plays ":"counters with ")+announced.name;
+  }
+  if(cmd.type==="ADVANCE_PHASE")return "advances to "+String(after.turnPhase).replaceAll("_"," ").toLowerCase();
+  if(cmd.type==="SELECT_TARGET"){
+    const named=(cmd.selectedInstanceIds??[]).map(name);
+    if(named.length && named.every(Boolean))return "targets "+named.join(", ");
+  }
+  if(["PLAY_CARD","USE_COUNTER","USE_COUNTER_EVENT","ACTIVATE_EFFECT"].includes(cmd.type)){
     const pub=[...units, ...[after.self,after.opponent].flatMap(p=>[p.leader,...p.board,p.stage,...p.trash])].filter(Boolean);
     const source=pub.find(c=>c.instanceId===cmd.cardInstanceId);
-    if(source)return ({PLAY_CARD:"plays ",USE_COUNTER:"counters with ",ACTIVATE_EFFECT:"activates "})[cmd.type]+source.name;
+    if(source)return ({PLAY_CARD:"plays ",USE_COUNTER:"counters with ",USE_COUNTER_EVENT:"counters with ",ACTIVATE_EFFECT:"activates "})[cmd.type]+source.name;
   }
   // Search, Life order and mulligan commands can contain hidden card identities.
   return cmd.type.toLowerCase().replaceAll("_"," ");

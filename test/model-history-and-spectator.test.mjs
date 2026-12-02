@@ -50,6 +50,8 @@ test("spectator replay shows the committed terminal board without hands, menus o
    assert.equal(replay.frames.length,g.actions+1);
    assert.equal(replay.frames[0].action,null);
    assert.equal(replay.frames.at(-1).winner,frame.winner);
+   assert(replay.frames.some(f=>f.action?.action.startsWith("plays ")));
+   assert(replay.frames.some(f=>f.action?.action.startsWith("counters with ")));
    for(const [index,state] of replay.frames.entries()){
      assert.equal(state.revision,index);
      if(index)assert.equal(state.action.revision,index);
