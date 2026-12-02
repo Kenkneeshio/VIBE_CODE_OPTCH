@@ -13,7 +13,12 @@ def follow(root):
     base=Path("public/training-tournaments")/root.name;base.mkdir(parents=True,exist_ok=True)
     done=set();versions={};rounds=[]
     while True:
-        s=read(root/"status.json")
+        try:
+            s=read(root/"status.json")
+        except PermissionError as error:
+            if getattr(error,"winerror",None) not in (5,32,33):raise
+            time.sleep(.25)
+            continue
         folders=sorted(root.glob("r[0-9][0-9][0-9]"))
         for folder in folders:
             if folder in done:continue
