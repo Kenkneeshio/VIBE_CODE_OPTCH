@@ -34,7 +34,7 @@ function shuffle(list,seed){
     const j=Math.floor(n/4294967296*(i+1));[list[i],list[j]]=[list[j],list[i]];
   }
 }
-export function createBuddyMatch(decks,seed){
+export function createBuddyMatch(decks,seed,priorityWinner){
   if(decks.length!==4)throw Error("Buddy Battle requires four decks.");
   decks.forEach(checkBuddyDeck);
   const players=decks.map((d,i)=>{
@@ -44,7 +44,8 @@ export function createBuddyMatch(decks,seed){
     return {leader:unit(d.leader,buddySeats[i]+"-L"),deck,hand:deck.splice(0,5),characters:[],trash:[],life:[],
       stage:null,total:0,ready:0,turns:0,used:false};
   });
-  const toss=createHash("sha256").update(seed).digest()[0]%2;
+  if(priorityWinner!==undefined && !["A1","B1"].includes(priorityWinner))throw Error("Invalid Buddy captain");
+  const toss=priorityWinner ? buddySeats.indexOf(priorityWinner) : createHash("sha256").update(seed).digest()[0]%2;
   return restoreBuddy({format:"2v2",ruleset:"buddy",policyVersion:buddyVersion,revision:0,trace:[],seed,state:{
     players,turn:{number:0,index:toss},first:toss,opening:0,phase:"COIN",actor:toss,battle:null,winner:null}});
 }
@@ -265,10 +266,15 @@ export function restoreBuddy(saved){
     else enterDefense("BLOCK_STEP",locate(cmd.targetInstanceId).i);
   }
   function display(p,i){
-    const card=c=>({...c,name:name(c),effect:info(c).effect,trigger:info(c).trigger,cost:info(c).cost,
-      printedCost:info(c).kind==="LEADER"?null:info(c).cost,printedPower:info(c).power,
+    const card=c=>({...c,name:name(c),kind:info(c).kind,effect:info(c).effect,trigger:info(c).trigger,cost:info(c).cost,
+      printedCost:info(c).kind==="LEADER" || info(c).printedStats?.cost==="" ? null : info(c).cost,
+      printedPower:["LEADER","CHARACTER"].includes(info(c).kind) && info(c).printedStats?.power!=="" ? info(c).power : null,
+      ...(p.characters.includes(c) && c.played===s.turn.number ? {enteredThisTurn:true} : {}),
       power:power(i,c),counter:counter(p,c),
-      statuses:c.boost?[{duration:"This turn",effects:["+"+c.boost+" power"]}]:[]});
+      statuses:[
+        ...(c.boost?[{duration:"This turn",effects:[(c.boost>0?"+":"")+c.boost+" power"]}]:[]),
+        ...(s.battle?.bonuses?.[c.instanceId]?[{duration:"This battle",effects:["Counter +"+s.battle.bonuses[c.instanceId]]}]:[])
+      ]});
     return {seat:buddySeats[i],leader:card(p.leader),board:p.characters.map(card),stage:p.stage?card(p.stage):null,
       trash:p.trash.map(card),faceUpLife:[],deckCount:p.deck.length,lifeCount:p.life.length,handCount:p.hand.length,
       ...(allies(i,s.actor)?{hand:p.hand.map(card)}:{}),activeDon:p.ready,restedDon:rested(p),donDeckCount:10-p.total};

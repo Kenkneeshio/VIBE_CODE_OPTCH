@@ -3,3 +3,4 @@
 .opai-spectator header{position:static;background:transparent;color:inherit;border:0}.opai-spectator [data-close],.opai-spectator select{background:#233747;color:#f0f6fb;border:1px solid #577080}
 
 .opai-spectator [data-replay]:not([hidden]){display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.55rem 0}.opai-spectator [data-seek]{flex:1 1 6rem;min-width:0;accent-color:#9bd9c9}.opai-spectator [data-position]{font-variant-numeric:tabular-nums;font-size:.8rem}.opai-spectator [data-play]{background:#233747;color:#f0f6fb;border:1px solid #577080}
+.opai-cue-controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.35rem 0}.opai-cue-controls label{display:flex;align-items:center;gap:.45rem}.opai-cue-controls input{max-width:7rem}

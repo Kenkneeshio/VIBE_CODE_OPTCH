@@ -211,10 +211,12 @@ export async function openDeckBox({
   }
   function preview() {
     const code = printing.value;
-    const hasArt = Object.hasOwn(options.printCodes, code) || Object.hasOwn(options.names, code);
+    const back = {"BACK-DON":"don","BACK-LEAD":"leader","BACK-CARD":"regular"}[code];
+    const hasArt = back || Object.hasOwn(options.printCodes, code) || Object.hasOwn(options.names, code);
     const image = el("print-preview");
     image.hidden = !hasArt;
-    if (hasArt) image.src = "/art/" + encodeURIComponent(code) + ".webp";
+    if (back) image.src = "/benchmark-tables/move-assets/backs/"+back+".webp";
+    else if (hasArt) image.src = "/art/" + encodeURIComponent(code) + ".webp";
     else image.removeAttribute("src");
   }
   find.oninput = candidates;

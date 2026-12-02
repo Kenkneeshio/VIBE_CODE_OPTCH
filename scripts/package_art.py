@@ -1,4 +1,5 @@
 """Build the three downloadable asset packs with paths relative to the repository root."""
+import argparse
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -9,8 +10,34 @@ from sync_cards import ART, DATA, ROOT, OPPP
 
 CACHE = ROOT / ".cache"
 OUT = ROOT / "assets"
-UI_FILES = ("public/ui/compass.png", "public/ui/effects.css", "public/style.css",
-            "public/index.html", "public/app.mjs", "public/decks.mjs")
+UI_FILES = (
+    "public/ui/compass.png", "public/ui/effects.css", "public/style.css",
+    "public/index.html", "public/app.mjs", "public/decks.mjs", "public/engine.mjs",
+    "public/general-play.mjs", "public/practice-rules.mjs", "public/browser-recordings.mjs",
+    "public/catalog-table.html", "public/catalog-table.mjs", "public/field-card.mjs", "public/field-status.css",
+    "public/rps-opening.mjs", "public/table-request.mjs", "public/table-display.mjs", "public/deck-destinations.mjs",
+    "public/simulation.html", "public/simulation.mjs", "public/preload-engine.mjs",
+    "public/training-watch.html", "public/training-watch.mjs", "public/training-watch.css",
+    "public/benchmark-viewer.mjs", "public/benchmark-viewer.css",
+    "public/deepseek-benchmark.html", "public/deepseek-benchmark.mjs", "public/deepseek-benchmark.css",
+    "public/opai-history.html", "public/opai-history.mjs", "public/opai-history.css",
+    "public/benchmark-tables/move-assets/move-cues.mjs",
+    "public/benchmark-tables/move-assets/move-feedback.mjs",
+    "public/benchmark-tables/move-assets/move-sound.mjs",
+    "public/benchmark-tables/move-assets/move-visuals.mjs",
+    "public/benchmark-tables/move-assets/move-visuals.css",
+    "public/benchmark-tables/move-assets/move-icons.webp",
+    "public/benchmark-tables/move-assets/attached-don.webp",
+    "public/benchmark-tables/move-assets/card-status.mjs",
+    "public/benchmark-tables/move-assets/card-status.css",
+    "public/benchmark-tables/move-assets/index.html",
+    "public/benchmark-tables/move-assets/preview.css",
+    "public/benchmark-tables/move-assets/preview.mjs",
+    "public/benchmark-tables/move-assets/backs/regular.webp",
+    "public/benchmark-tables/move-assets/backs/don.webp",
+    "public/benchmark-tables/move-assets/backs/leader.webp",
+    "public/benchmark-tables/move-assets/backs/sources.json",
+)
 
 
 def put(archive, manifest, key, name, payload, **fields):
@@ -84,7 +111,8 @@ def build():
 
 def build_ui():
     OUT.mkdir(exist_ok=True)
-    ui = {"scope": "Game identity, interface artwork, browser UI and visual effects", "files": {}}
+    ui = {"scope": "Simulator interface updates, original move pictograms, animations and synthesized sound",
+          "files": {}}
     with ZipFile(OUT / "game-ui-effects.part", "w") as z:
         for name in UI_FILES:
             put(z, ui, name, name, (ROOT / name).read_bytes())
@@ -93,4 +121,10 @@ def build_ui():
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ui-only", action="store_true",
+                        help="Build the interface and move feedback ZIP independently of the card archives")
+    if parser.parse_args().ui_only:
+        build_ui()
+    else:
+        build()

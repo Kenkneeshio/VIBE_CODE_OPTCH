@@ -1,54 +1,77 @@
+import {createMoveFeedback} from "/benchmark-tables/move-assets/move-feedback.mjs";
+import {commandCue, observationCues} from "/benchmark-tables/move-assets/move-cues.mjs";
 const el=id=>document.getElementById(id);
+const feedback=createMoveFeedback(el("move-feedback"),el("move-sound"),el("move-volume"));
 const num=n=>(n??0).toLocaleString();
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const phases={collect:"Self-play",fit:"Learning",audit:"Replay audit",finished:"Finished",failed:"Stopped on error",corpus:"Loading games",value:"Fitting evaluator"};
 let state,deal,pending,index=0,playing=!matchMedia("(prefers-reduced-motion: reduce)").matches,timer,selected,followNewest=true;
 let frameVersion;
-const highlights=new Set(["PLAY_CARD","DECLARE_ATTACK","DECLARE_BLOCKER","USE_COUNTER","USE_COUNTER_EVENT","ATTACH_DON","ACTIVATE_EFFECT","REVEAL_TRIGGER"]);
-function card(c,f,leader){
+function card(c,f,leader,animate){
   const div=node("div",undefined,"card"+(leader?" leader":"")+(c.rested?" rested":"")+([f.source,f.target].includes(c.id)?" focus":""));
-  if(f.type==="DECLARE_ATTACK"&&c.id===f.source)div.classList.add("attack");
-  if(f.type==="DECLARE_ATTACK"&&c.id===f.target)div.classList.add("defend");
+  div.dataset.cueUnit=c.id;
+  if(leader)div.dataset.cueZone="leader";
+  if(animate&&f.type==="DECLARE_ATTACK"&&c.id===f.source)div.classList.add("attack");
+  if(animate&&f.type==="DECLARE_ATTACK"&&c.id===f.target)div.classList.add("defend");
   div.title=c.name+" · "+c.power+" power"+(c.rested?" · rested":"");const img=node("img");img.alt=c.name;img.src="/thumbnails/"+encodeURIComponent(c.code)+".webp";
   div.append(img,node("small",c.power?num(c.power):c.name));return div;
 }
-function seat(id,p,f){
+function seat(id,p,f,animate){
   const box=el(id),heading=node("div",undefined,"seat-head"),name=node("div");
+  box.dataset.cueSeat=id;
   name.append(node("div",id.toUpperCase()+(f.actor===id?" · ACTING":""),"side"),node("h3",p.leader.name));heading.append(name,node("b",p.life+" Life"));
-  const field=node("div",undefined,"field");field.append(card(p.leader,f,true),...p.board.map(c=>card(c,f,false)));if(p.stage)field.append(card(p.stage,f,false));
+  heading.lastChild.dataset.cueZone="life";
+  const field=node("div",undefined,"field");field.dataset.cueZone="characters";
+  field.append(card(p.leader,f,true,animate),...p.board.map(c=>card(c,f,false,animate)));
+  if(p.stage){const stageCard=card(p.stage,f,false,animate);stageCard.dataset.cueZone="stage";field.append(stageCard);}
   const previous=deal.frames[index-1]?.sides[id==="p1"?0:1];
-  if(previous && previous.life>p.life)heading.lastChild.classList.add("life-loss");
+  if(animate && previous && previous.life>p.life)heading.lastChild.classList.add("life-loss");
   const chips=node("div",undefined,"chips");
   for(const [k,v] of [["DON!!",p.don+" up"],["Hand",p.hand],["Deck",p.draw],["Trash",p.trash]]){
-    const tag=node("span",k+" ");tag.append(node("b",String(v)));chips.append(tag);
+    const tag=node("span",k+" ");tag.dataset.cueZone=k==="DON!!"?"cost":k.toLowerCase();tag.append(node("b",String(v)));chips.append(tag);
   }box.replaceChildren(heading,field,chips);
 }
-function show(){
+function snapshot(frame) {
+  const unit=card=>card && ({...card, instanceId:card.id, cardNumber:card.code});
+  const sides=frame.sides.map(side=>({
+    ...side,leader:unit(side.leader),stage:unit(side.stage),board:side.board.map(unit),
+    lifeCount:side.life, handCount:side.hand, deckCount:side.draw, activeDon:side.don,
+    trashCount:side.trash,total:side.don+side.restedDon+side.leader.don+side.board.reduce((sum,c)=>sum+(c.don??0),0)
+  }));
+  return {activePlayer:"p1", self:sides[0],opponent:sides[1],phase:frame.phase,winner:frame.winner};
+}
+function show(forward=false){
   if(!deal?.frames.length)return;
-  const f=deal.frames[index];seat("p1",f.sides[0],f);seat("p2",f.sides[1],f);
+  const f=deal.frames[index];
+  const animate=forward && !document.hidden && !document.querySelector(".opai-spectator[open]");
+  seat("p1",f.sides[0],f,animate);seat("p2",f.sides[1],f,animate);
+  if(animate && index>0){
+    const cue=commandCue({type:f.type},{actor:f.actor,phase:f.phase});
+    feedback.enqueue([{...cue,sourceId:f.source,targetId:f.target,detail:f.text},...observationCues(snapshot(deal.frames[index-1]),snapshot(f))]);
+  }
   el("turn").textContent="Turn "+f.turn+" · "+String(f.phase).replaceAll("_"," ");
   el("play").textContent=f.winner?f.sides[f.winner==="p1"?0:1].leader.name+" wins the match":f.text;
-  const action=el("play").parentNode;action.classList.remove("flash");requestAnimationFrame(()=>action.classList.add("flash"));
+  const action=el("play").parentNode;action.classList.remove("flash");if(animate)requestAnimationFrame(()=>action.classList.add("flash"));
   el("round").textContent="Self-play replay · Round "+deal.group.split("/").at(-2);
   el("match").textContent=f.sides[0].leader.name+" vs "+f.sides[1].leader.name;
   el("position").max=deal.frames.length-1;el("position").value=index;el("positionText").textContent="Move "+(index+1)+" / "+deal.frames.length;
   el("back").disabled=!index;el("next").disabled=index+1>=deal.frames.length;el("pause").textContent=playing?"Pause":"Play";
   el("latest").disabled=!pending;
 }
-function choose(d){deal=d;pending=null;index=0;show();tick();}
+function choose(d){feedback.clear();deal=d;pending=null;index=0;show();tick();}
 function tick(){
   clearTimeout(timer);if(!playing||!deal)return;
   timer=setTimeout(()=>{
     if(index+1<deal.frames.length){
-      do{index++;}while(index+1<deal.frames.length&&!highlights.has(deal.frames[index].type)&&!deal.frames[index].winner);
+      index++;show(true);
     }else if(pending){choose(pending);return;}
     else if(deal.frames[index].winner){playing=false;}
-    show();tick();
+    if(!playing)show();tick();
   },Number(el("speed").value));
 }
-function step(n){playing=false;clearTimeout(timer);index=Math.min(deal.frames.length-1,Math.max(0,n));show();}
-el("pause").onclick=()=>{if(!deal)return;if(!playing&&index===deal.frames.length-1&&deal.frames[index].winner)index=0;playing=!playing;show();tick();};
-el("back").onclick=()=>deal&&step(index-1);el("next").onclick=()=>deal&&step(index+1);
+function step(n,forward=false){playing=false;clearTimeout(timer);feedback.clear();index=Math.min(deal.frames.length-1,Math.max(0,n));show(forward);}
+el("pause").onclick=()=>{if(!deal)return;feedback.clear();if(!playing&&index===deal.frames.length-1&&deal.frames[index].winner)index=0;playing=!playing;show();tick();};
+el("back").onclick=()=>deal&&step(index-1);el("next").onclick=()=>deal&&step(index+1,true);
 el("position").oninput=e=>deal&&step(+e.target.value);el("speed").onchange=tick;el("latest").onclick=()=>pending&&choose(pending);
 function metric(name,value){const d=node("div",undefined,"metric");d.append(node("label",name),node("strong",value));return d;}
 function stat(title,value,note){

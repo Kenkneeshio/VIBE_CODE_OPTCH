@@ -1,0 +1,133 @@
+/* The current number sits over the matching card art. Modifiers use signed text. */
+.op-card-face {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  aspect-ratio: 63 / 88;
+  isolation: isolate;
+}
+.op-card-face > .op-card-image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+.op-stat {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 1px 3px;
+  max-inline-size: calc(100% - 2px);
+  padding: 2px 4px;
+  color: #f4f8fa;
+  background: #101d29f5;
+  border: 1px solid #96a6b4;
+  border-radius: 4px;
+  font: 750 12px/1.05 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.op-stat-cost { inset-block-start: 1px; inset-inline-start: 1px; }
+.op-stat-power { inset-block-end: 1px; inset-inline-end: 1px; }
+.op-stat-name { color: #c6d2db; font-size: .65em; letter-spacing: .035em; }
+.op-stat-value { white-space: nowrap; }
+.op-stat-change { font-size: .77em; }
+.op-stat-up { border-color: #81d5a3; color: #a1edbd; }
+.op-stat-down { border-color: #f0a388; color: #ffc1ab; }
+.op-card-caption { margin-block-start: 3px; }
+.op-board-name, .op-practice-caption { display: block; }
+.op-practice-caption, .op-zone-info { min-inline-size: 0; }
+.op-card-status, .field-card figcaption .op-card-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin-block: 2px;
+  color: #dbe5e9;
+  font: 600 11px/1.25 system-ui, sans-serif;
+}
+.op-card-status:empty, .op-status-effects:empty { display: none; }
+.op-state, .op-tag, .op-attached, .field-card figcaption .op-attached {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.op-tag { color: #d6d3e9; }
+.op-state::before {
+  content: "";
+  display: inline-block;
+  inline-size: 4px;
+  block-size: 7px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  margin-inline-end: 2px;
+}
+.op-active { color: #a9e2c3; }
+.op-rested { color: #ffce8b; }
+.op-rested::before { transform: rotate(90deg); }
+.op-attached {
+  white-space: nowrap;
+  color: #ffda96;
+  font-variant-numeric: tabular-nums;
+}
+.op-don-stack, .field-card figcaption .op-don-stack {
+  display: inline-flex;
+  align-items: center;
+  block-size: 13px;
+  margin-inline-end: 2px;
+}
+.op-don-stack i {
+  display: block;
+  inline-size: 9px;
+  block-size: 13px;
+  border: 1px solid #b99c69;
+  border-radius: 2px;
+  /* Face-up DON-001 accompanies attachments. The DON deck uses its own back. */
+  background: #32291d url("./attached-don.webp") center / cover no-repeat;
+}
+.op-don-stack i + i { margin-inline-start: -6px; }
+.op-status-effects { display: block; }
+.op-effect-tag {
+  display: block;
+  margin-block: 3px;
+  border-inline-start: 2px solid #ba9de5;
+  padding-inline-start: 4px;
+  color: #dbc9f4;
+  font: 500 11px/1.25 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.op-zone-entry {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  margin-block: 5px;
+}
+.op-zone-entry .op-card-image { margin: 0; }
+.op-zone-entry .op-stat { padding: 1px 2px; font-size: 10px; gap: 1px 2px; }
+.op-zone-meta, .op-zone-rules { display: block; font-size: .78rem; overflow-wrap: anywhere; }
+.op-zone-meta { color: #c3d0d6; }
+.match-table .unit .op-card-face { width: min(100%, 53px); }
+.match-table .unit .op-card-image, .match-table .handcard .op-card-image {
+  width: 100%;
+  height: 100%;
+}
+.match-table .handcard .op-card-face { width: min(100%, 66px); }
+.match-table .unit .op-stat, .match-table .handcard .op-stat {
+  font-size: 10px;
+  padding: 1px 2px;
+  gap: 1px;
+}
+.match-table .op-card-status { justify-content: center; }
+.match-table .op-effect-tag { font-size: 10px; }
+.match-table .unit .op-practice-caption { width: 100%; }
+@media (max-width: 540px) {
+  .catalog-table .op-zone-entry { grid-template-columns: 50px minmax(0, 1fr); }
+  .catalog-table .op-stat { gap: 1px 2px; padding: 1px 2px; font-size: 11px; }
+  .catalog-table .op-card-status { gap: 2px; }
+}

@@ -14,6 +14,8 @@ Pick two decks and deal. Choose **Play first seat against AI** to control Player
 
 Choose one Leader. Build a 50-card deck of eligible Characters, Events and Stages in the Leader’s colors, normally with at most four of a card number across its different illustrations. Supply ten DON!! separately. Determine who goes first, draw five each, then offer each player one whole-hand redraw, starting with the first player. After redraws, deal face-down Life according to each Leader’s Life value. [Manual, printed pages 6–7](https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623#page=8)
 
+In the interactive simulator, the opening method defaults to a coin flip. You can select **Rock, paper, scissors** before dealing a duel or Buddy Battle. After the ready countdown, both captains lock one throw each. The table reveals both hands together and repeats ties. The winner chooses which side plays first, followed by the normal mulligans. Store 2-on-2 uses a separate coin flip at each table.
+
 Your field has a Leader area, space for five Characters, one Stage slot and a cost area for DON!!. Your hand, deck, Life and trash serve different purposes. Effects identify both the starting area and the destination. For example, returning a Character to hand, placing it at the bottom of the deck, and knocking it out produce three different outcomes. [Manual, printed page 5](https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623#page=7)
 
 ## Taking a turn
@@ -66,7 +68,7 @@ For the exact keyword definitions and card-specific exceptions, consult [Compreh
 
 ## 2v2 Buddy Battle
 
-Four players play one match. A1 and A2 are partners, as are B1 and B2. In the lobby, choose a Buddy preset for each seat and accept ready. The winner of the coin flip chooses first or second. Each player gets a five-card hand and one mulligan. Each Leader starts two Life below its printed value. [Open Buddy Battle](/catalog-table.html?format=2v2)
+Four players play one match. A1 and A2 are partners, as are B1 and B2. In the lobby, choose a Buddy preset for each seat and accept ready. A1 and B1 represent their teams for the opening method. The winner chooses first or second. Each player gets a five-card hand and one mulligan. Each Leader starts two Life below its printed value. [Open Buddy Battle](/catalog-table.html?format=2v2)
 
 **Turns.** If A starts, seats act A1, B1, A2, B2 in order. If B starts, reverse the team letters. The first seat on each team skips its first draw and receives one DON!!. The remaining seats draw and receive two. Everyone waits until their own second turn to attack.
 

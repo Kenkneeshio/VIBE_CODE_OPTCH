@@ -1,0 +1,41 @@
+{
+  "don": {
+    "source": "https://oppp.online/print",
+    "sourceDimensions": [
+      3621,
+      5058
+    ],
+    "sha256": "6d8471afdbe4c7c4fed92130a2de85d8f7ac60ed54dc170cde8f906e4858e7b9",
+    "webDimensions": [
+      400,
+      559
+    ],
+    "exportCode": "BACK-DON"
+  },
+  "leader": {
+    "source": "https://oppp.online/print",
+    "sourceDimensions": [
+      3621,
+      5058
+    ],
+    "sha256": "1e58241503dc05226f0870704fb9511c72d420cf7e3809c91d105c25a2c334f5",
+    "webDimensions": [
+      400,
+      559
+    ],
+    "exportCode": "BACK-LEAD"
+  },
+  "regular": {
+    "source": "https://oppp.online/print",
+    "sourceDimensions": [
+      869,
+      1214
+    ],
+    "sha256": "a48ed0f738a7519de36400b46a0facdc92a930be1eafeef0a6a1158166d56be4",
+    "webDimensions": [
+      400,
+      559
+    ],
+    "exportCode": "BACK-CARD"
+  }
+}

@@ -100,6 +100,7 @@ export function game(
       revision,
       turn: obs.turn,
       player: obs.activePlayer,
+      type: action.type,
       action: action.summary,
       actionId,
     };

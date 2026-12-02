@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Deck simulation · OP Sim Game</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/benchmark-tables/move-assets/move-visuals.css" />
     <script type="module" src="/simulation.mjs"></script>
   </head>
   <body>
@@ -20,9 +21,12 @@
       <p id="results"></p>
       <button id="start" disabled>Deal match</button>
       <button id="auto" disabled>Watch AI play</button>
+      <button id="move-sound" type="button" aria-pressed="false">Sound off</button>
+      <label>Volume <input id="move-volume" type="range" min="0" max="100" value="35"></label>
       <small>Completed matches supply training data for the local OPAI model.</small>
       <div class="live-strip"><p id="status" role="status">Loading rules…</p><aside><strong>Match log</strong><pre id="log">Waiting for a match.</pre></aside></div>
       <section id="field"></section>
+      <div id="move-feedback" class="move-cue-host"></div>
       <div id="moves"></div>
       <details id="format-records"><summary>All-deck simulation results</summary>
         <p>Each deck played 100 benchmark games before and after tuning, with the same opponents and seeds and 50 starts in each seat.</p>

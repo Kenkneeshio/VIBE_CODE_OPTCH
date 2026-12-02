@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101d28"><title>Move effects · OP Sim Game</title><link rel="stylesheet" href="./move-visuals.css"><link rel="stylesheet" href="./card-status.css"><link rel="stylesheet" href="./preview.css"><script type="module" src="./preview.mjs"></script></head>
+<body><main><header><p>OP SIM GAME</p><h1>Move effects</h1><p>Tap a move to preview its table animation and sound.</p></header>
+<div class="preview-bar"><button id="sound" type="button">Enable sound</button><label>Volume <input id="volume" type="range" min="0" max="100" value="55"></label><div id="preview" class="move-cue-host" data-move-cues></div></div>
+<section aria-labelledby="sample-title"><h2 id="sample-title">Card status preview</h2>
+<div class="status-sample"><div id="sample-card"></div><div class="sample-copy">
+<p class="sample-base">Sai · Printed cost 2 · Printed power 4,000</p>
+<div class="sample-options" role="group" aria-label="Example position">
+<button type="button" data-sample="printed" aria-pressed="false">Printed card</button>
+<button type="button" data-sample="attached" aria-pressed="false">Attach 2 DON!!</button>
+<button type="button" data-sample="opponent" aria-pressed="true">Opponent’s effects</button></div>
+<p id="sample-note" role="status"></p></div></div></section>
+<section aria-label="Move library" id="groups"></section>
+<section><h2>Card backs</h2><div class="backs"><figure><img src="./backs/regular.webp" alt="Regular card back"><figcaption>Main deck &amp; Life</figcaption></figure><figure><img src="./backs/don.webp" alt="DON!! card back"><figcaption>DON!! deck</figcaption></figure><figure><img src="./backs/leader.webp" alt="Leader card back"><figcaption>Leader</figcaption></figure></div><a href="https://oppp.online/print">OPPP print source ↗</a></section></main></body></html>

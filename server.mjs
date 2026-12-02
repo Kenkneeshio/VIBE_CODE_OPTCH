@@ -3,7 +3,7 @@ import {loadNeuralPolicy,neuralChoice,neuralName,isRogerMirror} from "./neural-c
 import {searchBudget} from "./opai-search.mjs";
 import {observedPosition} from "./astra-observer.mjs";
 import {developerRuns,engineVersions} from "./developer-runs.mjs";
-import { lobbyFor, briefing, waiting, accept, lobbyView } from "./match-lobby.mjs";
+import { lobbyFor, briefing, waiting, accept, lobbyView, submitThrow, openingResult, applyOpeningWinner } from "./match-lobby.mjs";
 import { codexModels, chooseCodexMove, prepareCodex, observeCodexMove } from "./codex-opponent.mjs";
 import { createCatalogMatch, catalogDeck, coverage, localAIVersion } from "./catalog-game.mjs";
 import { createTeamMatch, createStoreMatch, restoreMatch } from "./team-match.mjs";
@@ -20,6 +20,7 @@ import { promisify } from "node:util";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGame, move, view } from "./engine.mjs";
+import { acceptedCues, engineEventCues, commandCue } from "./public/benchmark-tables/move-assets/move-cues.mjs";
 import { baseCode, readDeck, generateDeck } from "./deck-box.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -376,7 +377,9 @@ async function recordAction(tx,id,event) {
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
 function loggedView(match) {
   const view=match.observe(true);
-  const log = match.trace.slice(-60).map(({table, turn, player, action, controller, reason,shortTerm,longTerm,observerNote,strategyChecks}) => ({
+  const recent=match.trace.slice(-60);
+  const log = recent.map(({table, turn, player, action, cues, controller, reason,shortTerm,longTerm,observerNote,strategyChecks},index) => ({
+    moveNumber:view.revision-recent.length+index+1, ...(cues?{cues}:{}),
     controller,observerNote,strategyChecks:view.winner?strategyChecks:undefined,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
     table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
   }));
@@ -397,9 +400,9 @@ async function catalogMatchApi(req, res, path, a) {
       try { return send(res,briefing(saved.lobby,new URL(req.url,"http://localhost").searchParams.get("seat"))); }
       catch(e) { fail(400,e.message); }
     }
-    return send(res,{...(waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved))),neuralEligible:canUseNeural(saved.lobby,saved.optionsVersion)});
+    return send(res,{...(waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved))),...openingResult(saved.lobby),neuralEligible:canUseNeural(saved.lobby,saved.optionsVersion)});
   }
-  if (req.method !== "POST" || !["start", "act", "bot","ready"].includes(action))
+  if (req.method !== "POST" || !["start", "act", "bot","ready","rps"].includes(action))
     fail(404, "Unknown catalog match action");
   if(a.searchDifficulty!==undefined){
     try{searchBudget(a.searchDifficulty);}catch(e){fail(400,e.message);}
@@ -460,7 +463,7 @@ async function catalogMatchApi(req, res, path, a) {
       fail(409, "The match changed. Reload the table.");
     if (action !== "start" && (!row || a.revision !== row.revision))
       fail(409, "The match changed. Reload the table.");
-    let m, lobby, recording, seat, previousReady;
+    let m, lobby, recording, seat, previousReady, previousView, previousEventCount, throwAccepted, revealed;
     try {
       if (action === "start") {
         const mode = a.format ?? "1v1";
@@ -469,10 +472,12 @@ async function catalogMatchApi(req, res, path, a) {
         if (mode === "1v1" && (a.three !== undefined || a.four !== undefined))
           throw Error("A 1v1 duel takes exactly two decks.");
         const lists = (mode === "2v2" ? [a.one, a.two, a.three, a.four] : [a.one, a.two]).map(text=>catalogDeck(inspectDeck(text)));
-        lobby=lobbyFor(lists);
+        lobby=lobbyFor(lists,a.opener);
         const seed = randomBytes(16).toString("hex");
         if(a.ruleset!==undefined && (mode!=="2v2"||!["buddy","store"].includes(a.ruleset)))throw Error("Unknown team ruleset.");
         if(mode==="2v2")lobby.ruleset=a.ruleset??"buddy";
+        if(lobby.rps && lobby.ruleset==="store")throw Error("Store 2-on-2 uses an independent coin flip at each table.");
+        if(lobby.rps)lobby.rps.seed=seed;
         m = mode === "1v1" ? createCatalogMatch(...lists,seed,"coin") : lobby.ruleset==="store"
           ? createStoreMatch(...lists,seed,a.round,true) : createTeamMatch(...lists,seed);
         const initial = m.snapshot();
@@ -484,9 +489,20 @@ async function catalogMatchApi(req, res, path, a) {
         lobby=saved.lobby;
         previousReady=lobby?.ready?.includes(a.seat);
         m=restoreMatch(saved);
-        seat=action==="ready" ? a.seat : m.observe().activePlayer;
+        if(action!=="ready" && action!=="rps"){
+          previousView=m.observe();
+          const table=previousView.activeTable;
+          previousEventCount=(table?saved.tables[table-1]:saved).state?.eventLog?.length;
+        }
+        seat=action==="ready" || action==="rps" ? a.seat : previousView.activePlayer;
         if(neural && !canUseNeural(lobby,saved.optionsVersion))fail(400,"Choose the premade Gol D. Roger deck for both players in a new 1v1 match.");
         if(action==="ready") accept(lobby,a.seat,plan);
+        else if(action==="rps"){
+          if(!lobby?.rps || a.round!==lobby.rps.round || lobby.rps.winner)fail(409,"Reload the opening round.");
+          throwAccepted=submitThrow(lobby,a);
+          if(throwAccepted && lobby.rps.history.at(-1)?.round===a.round)revealed=lobby.rps.history.at(-1);
+          if(revealed?.winner)m=restoreMatch(applyOpeningWinner(lobby,saved));
+        }
         else if(waiting(lobby)) fail(409,"Waiting for all players and the countdown.");
         else if(neural){
           modelAction=neuralChoice(m,neuralPolicy.model);
@@ -504,20 +520,38 @@ async function catalogMatchApi(req, res, path, a) {
     if(lobby) snap.lobby=lobby;
     recording ??= await beginRecording(tx,s.owner,snap.format ?? "1v1",snap);
     snap.recording=recording;
-    if(action!=="ready" || !previousReady) {
+    if(revealed?.winner)await tx.all("UPDATE recordings SET initial=? WHERE id=?",JSON.stringify(snap),recording);
+    if((action!=="ready" || !previousReady) && (action!=="rps" || throwAccepted)) {
       const entry=["act","bot"].includes(action) ? m.trace.at(-1) : null;
       const model=(["ready","bot"].includes(action) && a.model) || (externalModel && "gpt-6.2-astra");
-      const controller=model || (action==="bot" || (action==="ready" && a.controller==="local-ai") ? "local-ai" : caller(req));
+      const controller=model || (action==="bot" || (action==="rps" && a.automatic) || (action==="ready" && a.controller==="local-ai") ? "local-ai" : caller(req));
       const reason=modelAction?.reason ?? (externalModel ? a.reason.trim().slice(0,600) : entry?.reason);
       const shortTerm=modelAction?.shortTerm ?? (externalModel && typeof a.shortTerm==="string" ? a.shortTerm.slice(0,600) : entry?.shortTerm);
       const longTerm=modelAction?.longTerm ?? (externalModel && typeof a.longTerm==="string" ? a.longTerm.slice(0,600) : entry?.longTerm);
       if(entry){
         const trace=entry.table ? snap.tables[entry.table-1].trace : snap.trace;
+        const nextView=m.observe();
+        const played=previousView.self?.hand?.find(c=>c.instanceId===entry.command.cardInstanceId);
+        const cues=acceptedCues(entry.command,previousView,nextView,seat,cards[played?.cardNumber]?.kind);
+        const events=(entry.table?snap.tables[entry.table-1]:snap).state?.eventLog;
+        if(events && previousEventCount!=null){
+          const seats=entry.table?["A"+entry.table,"B"+entry.table]:["p1","p2"];
+          const resolved=engineEventCues(events.slice(previousEventCount),seats);
+          // Authoritative events take precedence over equivalent board differences.
+          const families=new Set(resolved.map(c=>c.family));
+          const primary=cues[0];
+          const supplement=cues.slice(1).filter(c=>!families.has(c.family));
+          // An end-turn command can produce several different phase events for the same seat.
+          const distinct=resolved.filter(c=>c.family!==primary.family || c.actor!==primary.actor || c.label!==primary.label || c.repeat>1);
+          cues.splice(1,cues.length,...distinct,...supplement);
+        }
+        trace.at(-1).cues=cues;
         if(observerNote && JSON.stringify(entry.command)!==JSON.stringify(observedCommand))fail(409,"OPAI choice changed. Reload the position.");
         Object.assign(trace.at(-1),{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{})});
       }
       await recordAction(tx,recording,{controller,reason,shortTerm,longTerm,...(observerNote?{observerNote}:{}),...(controller==="local-ai"?{version:(entry?.table?snap.tables[entry.table-1]:snap).policyVersion??localAIVersion}:{}),...(neural?{modelSha256:neuralPolicy.sha256}:model?{reasoning:"low"}:{}),
-        source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner});
+        source:caller(req),seat:seat ?? "host",action,revision:snap.revision,entry,winner:m.observe().winner,
+        ...(action==="rps"?{round:a.round,...(revealed?{revealed}:{})}:{})});
     }
     const encoded = JSON.stringify(snap);
     const saved = row
@@ -528,7 +562,7 @@ async function catalogMatchApi(req, res, path, a) {
     if (!saved) fail(409, "The match changed. Reload the table.");
     const view = waiting(lobby) ? lobbyView(lobby,snap.revision) : loggedView(m);
 
-    return { token: s.token, view: {...view,neuralEligible:canUseNeural(lobby,snap.optionsVersion)} };
+    return { token: s.token, view: {...view,...openingResult(lobby),neuralEligible:canUseNeural(lobby,snap.optionsVersion)} };
   });
   if (result.token) setCookie(res, result.token);
   return send(res, result.view);
@@ -754,6 +788,7 @@ async function changeMatch(tx, s, path, a, source) {
   }
   let game;
   const events=[];
+  const moveCues=[];
   try {
     if (path === "/api/new") {
       game = createGame(
@@ -768,8 +803,18 @@ async function changeMatch(tx, s, path, a, source) {
       if (!row) fail(404, "No saved match.");
       game = JSON.parse(row.state);
       game.recording ??= await beginRecording(tx,s.owner,"practice",game);
-      move(game,a,gameCards,(seat,command)=>events.push({seat:"p"+(seat+1),controller:seat===0?source:"local-ai",
-        command,encoder:boardEncoder,features:practicePosition(game,seat,gameCards)}));
+      let last;
+      const flush=(after)=>{
+        if(last) moveCues.push(...acceptedCues(last.command,last.before,after,last.actor));
+      };
+      move(game,a,gameCards,(seat,command)=>{
+        const actor="p"+(seat+1);
+        const before=structuredClone(view(game,gameCards));
+        flush(before);
+        last={command,before,actor};
+        events.push({seat:actor,controller:seat===0?source:"local-ai",command,encoder:boardEncoder,features:practicePosition(game,seat,gameCards)});
+      });
+      flush(view(game,gameCards));
     }
   } catch (e) {
     fail(e instanceof Failure ? e.code : 400, e.message);
@@ -778,6 +823,7 @@ async function changeMatch(tx, s, path, a, source) {
   if(path==="/api/new") {
     game.recording=await beginRecording(tx,s.owner,"practice",game);
     events.push({seat:"host",controller:source,command:{type:"start"}});
+    moveCues.push(commandCue("start"));
   }
   for(const [i,event] of events.entries())await recordAction(tx,game.recording,{...event,revision:revision+1,
     ...(i===events.length-1 && game.winner!==null?{winner:"p"+(game.winner+1)}:{})});
@@ -797,7 +843,7 @@ async function changeMatch(tx, s, path, a, source) {
         );
   if (!changed)
     fail(409, "Your table changed. The latest position has been loaded.");
-  return { token: s.token, state: await publicState(s, tx) };
+  return { token: s.token, state: { ...await publicState(s, tx), moveCues } };
 }
 const pub = join(root, "public"),
   mime = {

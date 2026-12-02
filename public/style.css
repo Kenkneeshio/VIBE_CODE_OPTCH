@@ -1115,9 +1115,7 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 .live-strip li,.practice-history li {display:list-item;}
 .cost-summary,.match-table .mat-cost {background:#303020;border:1px solid var(--gold);border-radius:6px;color:#ffdf94;padding:.4rem .6rem;font-weight:700;}
 .catalog-table figure {position:relative;}
-.catalog-table .card-overlay {position:absolute;top:68px;left:0;background:#071019ee;color:white;padding:2px 3px;border-radius:3px;font-size:9px;}
 .match-table .unit {position:relative;}
-.unit-overlay {position:absolute;top:34px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-style:normal;color:white;background:#071019ea;border-radius:3px;padding:2px;}
 .benchmark-table { max-width: 100%; overflow-x: auto; }
 #waiting-room { margin: 1rem 0; padding: clamp(1rem, 4vw, 2.5rem); border: 1px solid #476079; border-radius: 12px; background: #132233; }
 #waiting-room h2 { margin-top: 0; }
@@ -1125,14 +1123,7 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 #ready-seats button:disabled { opacity: .85; }
 .field-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,6rem),1fr));gap:.45rem;align-items:start}
 .catalog-table .field-card {display:block;width:100%;max-width:10rem;margin:0;min-width:0}
-.field-face {position:relative;aspect-ratio:63/88}
-.field-face img {width:100%;height:100%;object-fit:contain;display:block}
-.field-stat {position:absolute;top:2%;background:#0e1828f5;color:#fff;border:1px solid #a3b7be;border-radius:5px;padding:.12em .32em;font:700 clamp(.68rem,1.2vw,.91rem)/1.1 system-ui}
-.field-stat.cost {left:1%}.field-stat.power {right:1%}
-.field-stat.increase {color:#8df5b0}.field-stat.decrease {color:#ffaaaa}.field-stat small {display:block;font-size:.7em}
 .field-card figcaption,.field-card details {font-size:.75rem;overflow-wrap:anywhere}
-.field-card figcaption span {display:block}.field-card .active {color:#9bd6bc}.field-card .rested {color:#ffca80}
-.effect-status {border-left:2px solid #f1c56f;padding-left:.3em}
 .zone-entry img {vertical-align:middle;margin-right:.5rem;object-fit:contain}
 #table-display {display:grid;place-items:center;min-height:100dvh;background:#08111a}
 #table-display:fullscreen,#table-display.expanded {width:100vw;height:100dvh;background:#08111a}
@@ -1163,3 +1154,13 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
   .top nav { overflow-x:auto; overflow-y:hidden; white-space:nowrap; }
   .top nav a { flex-shrink:0; }
 }
+/* Face-down piles remain readable in both the two- and four-seat layouts. */
+.card-piles{display:flex;flex-wrap:wrap;gap:.28rem .6rem;align-items:center;margin:.4rem 0}
+.card-piles>span{display:inline-flex;align-items:center;gap:.25rem;font:600 .77rem/1.2 system-ui,sans-serif}
+.card-piles img,.pile-back,#ready-seats button>img{display:inline-block;width:17px;height:24px;object-fit:contain;border-radius:2px;vertical-align:middle}
+#ready-seats button>img,.pile-back{margin-inline-end:.3rem}
+.move-volume{display:inline-flex;align-items:center;gap:.4rem;font:.8rem system-ui,sans-serif}
+.move-volume input{width:6rem;max-width:25vw;accent-color:#83dfcb}
+#practice-feedback{padding-inline:clamp(15px,3vw,36px);width:100%;max-width:1264px;margin:auto}
+body:not(:has(.match-table)) #practice-feedback{display:none}
+.match-tools{flex-wrap:wrap;gap:.5rem}

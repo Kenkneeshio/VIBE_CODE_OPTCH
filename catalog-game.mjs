@@ -187,7 +187,7 @@ export function catalogDeck(parsed) {
   }
   return { leader: parsed.leader, cards };
 }
-export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 4, identicalOrder=false) {
+export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 4, identicalOrder=false, priorityWinner) {
   const payload = {
     gameId: seed,
     player1: player(a, "p1"),
@@ -214,7 +214,9 @@ export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 4,
   }
   const pregame = startPregame(state, payload.pregameMode);
   // Map one seeded coin bit to the engine's two-sided priority comparison.
-  const heads = (createHash("sha256").update(String(seed)).digest()[0] & 1) === 0;
+  if(priorityWinner!==undefined && (first!=="coin" || !["p1","p2"].includes(priorityWinner)))
+    throw Error("Invalid opening priority seat");
+  const heads = priorityWinner ? priorityWinner === "p1" : (createHash("sha256").update(String(seed)).digest()[0] & 1) === 0;
   const start = first === "coin"
     ? advancePregame(pregame, cardDb, heads ? [2, 1] : [1, 2]).state
     : services(cardDb).drainPregame(pregame);
@@ -361,16 +363,36 @@ export function hydrate(snapshot, preparedDb) {
     if (!["LEADER","CHARACTER","STAGE"].includes(c.zone)) return [];
     return [...state.activeEffects,...state.prohibitions].filter(e=>e.appliesTo?.includes(c.instanceId)).map(e=>{
       const source = state.players.flatMap(p=>[p.leader,...p.characters,p.stage,...p.trash]).find(s=>s?.instanceId===e.sourceCardInstanceId);
+      const condition = e.conditions;
+      const comparator = {">=":"at least", "<=":"at most", "===":"exactly", "==":"exactly", ">":"more than", "<":"fewer than"}[condition?.operator];
+      const applies = condition?.type === "DON_FIELD_COUNT" && comparator && Number.isFinite(condition.value)
+        ? "while " + (condition.controller === "SELF" ? "its controller" : "the opponent") + " has " +
+          comparator + " " + condition.value + " DON!! in play"
+        : condition && "while its condition is met";
       return {source: source && cards[source.cardId]?.name, duration:e.duration?.type,
-        effects:e.modifiers?.map(m=>[m.type,m.keyword,m.value].filter(v=>typeof v==="string" || typeof v==="number").join(" ")) ?? [e.prohibitionType]};
+        ...(applies ? {condition:applies} : {}),
+        effects:e.modifiers?.map(m=>[m.type,m.params?.keyword ?? m.keyword,m.params?.amount ?? m.value]
+          .filter(v=>typeof v==="string" || typeof v==="number").join(" ")) ?? [e.prohibitionType]};
     });
   }
+  function printedCard(c) {
+    const definition = db.get(c.cardId), catalog = cards[c.cardId];
+    return {cardNumber: c.cardId, name: catalog?.name, kind: catalog?.kind,
+      printedCost: catalog?.kind === "LEADER" ? null : definition.cost,
+      printedPower: ["LEADER", "CHARACTER"].includes(catalog?.kind) ? definition.power : null};
+  }
+  function battleStats(c) {
+    const battle = state.turn.battle;
+    if (!battle) return {};
+    const power = c.instanceId === battle.attackerInstanceId ? battle.attackerPower :
+      c.instanceId === battle.targetInstanceId ? battle.defenderPower : undefined;
+    return Number.isFinite(power) ? {battlePower: power} : {};
+  }
   const card = (c) => ({
-    cardNumber: c.cardId,
-    name: cards[c.cardId]?.name,
+    ...printedCard(c),
     effect: cards[c.cardId]?.effect,
     trigger: cards[c.cardId]?.trigger,
-    printedCost: db.get(c.cardId).cost, printedPower: db.get(c.cardId).power,
+    ...battleStats(c),
     statuses: statuses(c),
     cost: getEffectiveCostForRead(c, db.get(c.cardId), state, db),
     counter:

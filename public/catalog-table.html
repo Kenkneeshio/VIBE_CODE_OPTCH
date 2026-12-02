@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Catalog table · OP Sim Game</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/benchmark-tables/move-assets/move-visuals.css" />
+    <link rel="stylesheet" href="/field-status.css" />
     <script type="module" src="/catalog-table.mjs"></script>
   </head>
   <body>
@@ -28,6 +30,7 @@
             <option value="store">2v2 · Store 2-on-2 (two tables)</option>
           </select></label
         >
+        <label>Opening method<select id="opening-method"><option value="coin">Coin flip</option><option value="rps">Rock, paper, scissors</option></select></label>
         <label id="round-label" hidden
           >Round number<input
             type="number"
@@ -85,7 +88,9 @@
         <option value="gpt-6.2-astra">Astra AI</option>
         <option value="gpt-6-astra">Codex · GPT-6 Astra · Low</option>
       </select></label>
-      <button id="sound" type="button" aria-pressed="false">Sound off</button>
+      <a href="/benchmark-tables/move-assets/index.html">Move effects</a> <button id="sound" type="button" aria-pressed="false">Enable sound</button>
+      <label class="move-volume">Volume <input id="move-volume" type="range" min="0" max="100" value="55"></label>
+      <div id="match-feedback" class="move-cue-host" data-move-cues></div>
       <p id="checkpoint" role="status" aria-live="polite"></p>
       <section id="waiting-room" hidden aria-label="Match preparation"><h2>Preparing the match</h2><p id="ready-message"></p><div id="ready-seats"></div></section>
       <section id="scoreboard" aria-label="Team standings" hidden></section>

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPAI · Training room</title><link rel="stylesheet" href="/training-watch.css?v=5"><script type="module" src="/training-watch.mjs?v=8"></script><link rel="stylesheet" href="/benchmark-viewer.css"><script type="module" src="/benchmark-viewer.mjs"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OPAI · Training room</title><link rel="stylesheet" href="/training-watch.css?v=5"><script type="module" src="/training-watch.mjs?v=8"></script><link rel="stylesheet" href="/benchmark-viewer.css"><script type="module" src="/benchmark-viewer.mjs"></script><link rel="stylesheet" href="/benchmark-tables/move-assets/move-visuals.css"></head>
 <body><main><header><strong>OP<span>AI</span></strong><div><b id="live">Connecting</b> <span id="clock"></span></div></header>
 <h1>Training monitor</h1><p><button type="button" data-watch-game="live">Watch live games</button> · <a href="/opai-history.html">Model performance</a> <a id="challenger-report" href="/benchmark-tables/karoo-counterfactual/index.html">Karoo challenger exam</a> · <a href="/benchmark-tables/karoo-gpu-lab/index.html">RTX 3090 experiment</a> · <a href="/benchmark-tables/opai-workflow/index.html">Inside OPAI</a></p><div class="bar"><i id="progress"></i></div>
 <div class="overview">
@@ -20,7 +20,9 @@
 <section class="arena"><div class="section"><h2>Match viewer</h2><span id="round">Recorded self-play</span></div>
 <p class="sub" id="match">Waiting for a recorded deal…</p>
 <div id="stage" class="stage"><div id="p2" class="seat rival"></div><div class="action"><span id="turn"></span><strong id="play" aria-live="off"></strong></div><div id="p1" class="seat home"></div></div>
+<div id="move-feedback" class="move-cue-host"></div>
 <div class="scrub"><label for="position" id="positionText">Move</label><input id="position" type="range" min="0" value="0" max="0"></div>
+<div class="controls"><button id="move-sound" type="button" aria-pressed="false">Sound off</button><label>Volume <input id="move-volume" type="range" min="0" max="100" value="35"></label></div>
 <div class="controls"><button id="back" aria-label="Previous move">‹</button><button id="pause">Pause</button><button id="next" aria-label="Next move">›</button><select id="speed" aria-label="Playback speed"><option value="3300">1×</option><option value="1650">2×</option><option value="800">4×</option></select><button id="latest" disabled>Latest deal</button></div></section>
 </div><section class="review"><div class="section"><h2>Checkpoint history</h2><select id="metric" aria-label="Chart metric"><option value="dev">Wins vs engine</option><option value="rate">Games per hour</option><option value="loss">Validation improvement</option></select></div>
 <canvas id="chart" role="img" aria-label="Checkpoint trend"></canvas>

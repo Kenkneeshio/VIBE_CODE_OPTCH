@@ -1,10 +1,13 @@
+import {createMoveFeedback} from "./benchmark-tables/move-assets/move-feedback.mjs";
+import {catalogTransitions} from "./benchmark-tables/move-assets/move-cues.mjs";
 import {deckDestinations} from "./deck-destinations.mjs";
-import { fieldCard, enableAudio, playCue } from "./field-card.mjs";
+import { faceUpEntry, fieldCard } from "./field-card.mjs";
 import { requestTable } from "./table-request.mjs";
+import {renderThrows, resultText} from "./rps-opening.mjs";
 const el = (id) => document.getElementById(id);
 let obs,
   aiPaused = false, aiTimer,
-  running = false,
+  running = false, watchGeneration = 0, renderGeneration = 0,
   busy = false;
 async function request(action, body) {
   const r = await requestTable(
@@ -32,12 +35,13 @@ async function request(action, body) {
   return v;
 }
 function pretty(value) { return String(value).toLowerCase().replaceAll("_"," ").replace(/^./, c=>c.toUpperCase()); }
-let soundOn=false,lastSoundRevision;
-el("sound").onclick=async()=>{
-  soundOn=!soundOn;
-  if(soundOn) { await enableAudio();playCue("call"); }
-  el("sound").setAttribute("aria-pressed",String(soundOn));el("sound").textContent=soundOn?"Sound on":"Sound off";
-};
+const feedback=createMoveFeedback(el("match-feedback"),el("sound"),el("move-volume"));
+let lastFeedbackView;
+function presentMoves() {
+  const cues=catalogTransitions(lastFeedbackView,obs);
+  lastFeedbackView=obs;
+  feedback.enqueue(cues);
+}
 const model = el("ai-model");
 model.value = localStorage.getItem("table-ai-model") || "";
 const seatNumber = {p1:1,p2:2,A1:1,B1:2,A2:3,B2:4};
@@ -135,6 +139,22 @@ function renderLobby() {
   for(const id of ["board","actions","selection"]) el(id).replaceChildren();
   el("status").textContent = "";
   el("checkpoint").textContent = "Lobby saved";
+  if(obs.lobby.rps?.open){
+    const rps=obs.lobby.rps;
+    el("current-phase").textContent="Opening priority · Round "+rps.round;
+    el("ready-message").textContent="Rock, paper, scissors · Throws are revealed together. The winner chooses who goes first.";
+    renderThrows(el("ready-seats"),rps,leaders,seat=>controller(seat).value,
+      (seat,hand)=>move("rps",{seat,round:rps.round,hand}));
+    const next=rps.captains.find(seat=>computer(seat) && !rps.locked.includes(seat));
+    el("pause-ai").hidden=!rps.captains.some(computer);
+    el("pause-ai").textContent=aiPaused?"Resume AI":"Pause AI";
+    aiTimer=setTimeout(async()=>{
+      if(busy)return;
+      if(next && !aiPaused)await move("rps",{seat:next,round:rps.round,automatic:true},true);
+      else try{obs=await request("state");render();}catch{el("status").textContent="Connection interrupted. Reopen the match to resume.";}
+    },700);
+    return;
+  }
   el("ready-message").textContent = startsAt ? "All players ready. Dealing shortly…" :
     "Confirm each seat to begin. AI seats prepare automatically.";
   el("ready-seats").replaceChildren(...seats.map((seat,i)=>{
@@ -142,6 +162,7 @@ function renderLobby() {
     button.textContent="Player #"+(i+1)+": "+leaders[seat]+" · "+(ready.includes(seat)?"Ready":controller(seat).value==="external"?"Waiting for API":computer(seat)?"AI preparing":"Accept ready");
     button.disabled=ready.includes(seat)||controller(seat).value!=="human";
     button.onclick=()=>move("ready",{seat});
+    const back=new Image(19,27);back.alt="";back.src="/benchmark-tables/move-assets/backs/leader.webp";button.prepend(back);
     const profile=obs.lobby.strategies?.[seat];
     if(!profile)return button;
     const section=document.createElement("div"),plan=document.createElement("p");
@@ -166,11 +187,12 @@ function renderLobby() {
   },startsAt?Math.max(50,startsAt-Date.now()+40):800);
 }
 function render() {
+  const generation=++renderGeneration;
   neuralOptions(obs.neuralEligible,true);
   clearTimeout(aiTimer);
   document.querySelector(".catalog-table").classList.add("match-started");
   el("waiting-room").hidden = !obs.lobby;
-  if(obs.lobby){el("current-phase").textContent="Match preparation";return renderLobby();}
+  if(obs.lobby){el("current-phase").textContent="Match preparation";renderLobby();presentMoves();return;}
   const team = obs.format === "2v2";
   const external = controller(obs.activePlayer).value==="external";
   const computer = external || computerSeat(obs.activePlayer);
@@ -234,16 +256,11 @@ function render() {
       (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
   const promptKind=obs.prompt?.effectDescription;
   if(promptKind==="PREGAME_FIRST_OR_SECOND")
-    el("status").textContent=(["p1","A1","A2"].includes(obs.activePlayer)?"Heads":"Tails")+" · "+obs.self.leader.name+" ("+obs.activePlayer+") won the coin flip. Choose who goes first.";
+    el("status").textContent=obs.opening?.method==="rps"?
+      resultText(obs.opening.history.at(-1))+". Choose who goes first.":
+      (["p1","A1","A2"].includes(obs.activePlayer)?"Heads":"Tails")+" · "+obs.self.leader.name+" ("+obs.activePlayer+") won the coin flip. Choose who goes first.";
   if(promptKind==="PREGAME_MULLIGAN")
     el("status").textContent=obs.self.leader.name+" ("+obs.activePlayer+") · Keep your opening hand or mulligan all five cards once.";
-  if(lastSoundRevision!==obs.revision && soundOn) {
-    const action=obs.log?.at(-1)?.action;
-    if(promptKind==="PREGAME_FIRST_OR_SECOND") playCue("coin");
-    else if(action==="DECLARE_ATTACK") playCue("attack");
-    else if(action==="PLAY_CARD" || promptKind==="PREGAME_MULLIGAN") playCue("deal");
-  }
-  lastSoundRevision=obs.revision;
   el("checkpoint").textContent = "Saved · Move " + obs.revision + (obs.winner ? " · Match complete" :
     computer ? " · " + (aiPaused ? "AI paused" : controller(obs.activePlayer).selectedOptions[0].text + " to act") :
     " · Choose an action for " + obs.activePlayer);
@@ -264,23 +281,28 @@ function render() {
       row.classList.toggle("turn-owner", !obs.winner && (buddy?p.seat===obs.turnPlayer:(p === obs.self) === (obs.activePlayer === obs.turnPlayer)));
       const leftSeat = ["p1","A1","A2"].includes(obs.activePlayer) === (p === obs.self);
       const number = buddy?seatNumber[p.seat]:(team ? 2*(obs.activeTable-1) : 0) + (leftSeat ? 1 : 2);
+      row.dataset.cueSeat=buddy?p.seat:(team?(leftSeat?"A":"B")+obs.activeTable:(leftSeat?"p1":"p2"));
+      if(team&&!buddy)row.dataset.cueTable=obs.activeTable;
       if(buddy)row.dataset.team=p.seat[0];
       title.textContent = "Player #" + number + ": " + p.leader.name+(buddy?" · "+p.seat:"");
       const costArea = document.createElement("div");
-      costArea.className = "cost-summary";
+      costArea.className = "cost-summary";costArea.dataset.cueZone="cost";
       costArea.textContent = "Cost Area · " + p.activeDon + " active DON!! · " + p.restedDon + " rested";
       row.append(title,costArea);
-      const zones = document.createElement("p");
-      zones.textContent = [
-        p.deckCount + " Deck",
-        p.handCount + " Hand",
-        p.trash.length + " Trash",
-        p.donDeckCount + " DON!! Deck",
-        p.lifeCount + " Life",
-      ].join(" · ");
+      const zones=document.createElement("div");
+      zones.className="card-piles";
+      for(const [key,label,n,back] of [
+        ["deck","Deck",p.deckCount,"regular"],["hand","Hand",p.handCount,"regular"],
+        ["trash","Trash",p.trash.length,null],["don","DON!! Deck",p.donDeckCount,"don"],
+        ["life","Life",p.lifeCount,(p.lifeCount>(p.faceUpLife?.length || 0))?"regular":null],
+      ]){
+        const pile=document.createElement("span");pile.dataset.cueZone=key;
+        if(n>0 && back){const icon=new Image(17,24);icon.alt="";icon.src="/benchmark-tables/move-assets/backs/"+back+".webp";pile.append(icon);}
+        pile.append(document.createTextNode(label+" "+n));zones.append(pile);
+      }
       row.append(zones);
       const field=document.createElement("div");
-      field.className="field-cards";
+      field.className="field-cards";field.dataset.cueZone="characters";
       field.append(fieldCard(p.leader,"Leader"),...p.board.map(c=>fieldCard(c,"Character")));
       if(p.stage) field.append(fieldCard(p.stage,"Stage"));
       row.append(field);
@@ -292,29 +314,10 @@ function render() {
         if (!cards?.length) continue;
         const zone = document.createElement("div"),
           heading = document.createElement("h3");
+        zone.dataset.cueZone = { Hand: "hand", Trash: "trash", "Face-up Life": "life" }[label];
         heading.textContent = label + " (" + cards.length + ")";
 
-        zone.append(
-          heading,
-          ...cards.map((c) => {
-            const entry = document.createElement("p");
-            const stats = c.position
-              ? " · Position " + c.position
-              : c.counter !== undefined
-                ? " · " + c.cost + " cost · +" + c.counter + " Counter"
-                : "";
-            entry.textContent =
-              c.name +
-              " · " +
-              c.cardNumber +
-              stats +
-              (c.effect ? " · " + c.effect : "") +
-              (c.trigger ? " · " + c.trigger : "");
-            const thumb=new Image(40,56);
-            thumb.src="/thumbnails/"+c.cardNumber+".webp";thumb.alt=c.name;thumb.loading="lazy";
-            entry.prepend(thumb);entry.className="zone-entry";return entry;
-          }),
-        );
+        zone.append(heading, ...cards.map(c => faceUpEntry(c, label)));
         row.append(zone);
       }
       return row;
@@ -342,13 +345,17 @@ function render() {
   el("pause-ai").textContent = aiPaused ? "Resume AI" : "Pause AI";
   if(driver.value==="custom") el("auto").hidden=true;
   if(external) el("step").hidden=true;
+  presentMoves();
   if (obs.winner) pause();
   else if(external) aiTimer=setTimeout(async()=>{
     try {obs=await request("state");render();}
     catch(e){el("status").textContent=e.message;}
   },1000);
   else if (computer && !aiPaused && !running)
-    aiTimer = setTimeout(() => move("bot", {}, true), 240);
+    aiTimer = setTimeout(async () => {
+      await feedback.whenIdle();
+      if (generation === renderGeneration && !aiPaused && !running && !busy) await move("bot", {}, true);
+    }, 240);
 }
 function selection() {
   const area = el("selection");
@@ -537,6 +544,7 @@ function selection() {
 }
 function pause() {
   running = false;
+  watchGeneration++;
   el("auto").textContent = "Watch AI play";
 }
 async function move(action, payload, auto = false) {
@@ -554,7 +562,7 @@ async function move(action, payload, auto = false) {
       el("checkpoint").textContent = "Saved · Move " + obs.revision + " · Waiting for " + controller(obs.activePlayer).selectedOptions[0].text;
     } else el("checkpoint").textContent = "Saving move…";
     obs = await request(action, { ...payload, revision: obs?.revision ?? null });
-    if (action === "start") { aiPaused=false;  }
+    if (action === "start") { aiPaused=false;feedback.clear();lastFeedbackView=obs;feedback.enqueue([{family:"ready",label:"Match lobby opened"}]); }
     render();
   } catch (e) {
     pause();
@@ -602,10 +610,11 @@ el("auto").onclick = async () => {
   if (running) return pause();
   aiPaused = false;
   running = true;
+  const generation=++watchGeneration;
   el("auto").textContent = "Pause";
-  while (running) {
+  while (running && generation===watchGeneration) {
     await move("bot", {}, true);
-    if (running) await new Promise((r) => setTimeout(r, 500));
+    if (running) await Promise.all([feedback.whenIdle(),new Promise(resolve=>setTimeout(resolve,500))]);
   }
 };
 const refreshDeckMenus=[];
@@ -613,6 +622,10 @@ let previousDeckMode;
 function configure() {
   draftNeural();
   const mode=el("format").value,team=mode!=="1v1";
+  const opening=el("opening-method");
+  opening.disabled=mode==="store";
+  opening.options[0].textContent=mode==="store"?"Coin flip at each table":"Coin flip";
+  if(opening.disabled)opening.value="coin";
   model.querySelector('option[value=""]').textContent=mode==="2v2"?"Buddy Battle AI":"localopaienginev0";
   for(const c of controllers){
     for(const [value,label] of options){
@@ -667,6 +680,7 @@ el("deal").onclick = () => {
         }
       : {};
   move("start", {
+    opener:el("opening-method").value,
     format:format==="store"?"2v2":format,
     one: el("one").value,
     two: el("two").value,

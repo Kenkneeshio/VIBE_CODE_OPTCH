@@ -1,4 +1,6 @@
 import {saveEvent,readRecording,syncRecordings} from "./browser-recordings.mjs";
+import {createMoveFeedback} from "/benchmark-tables/move-assets/move-feedback.mjs";
+import {acceptedCues} from "/benchmark-tables/move-assets/move-cues.mjs";
 void syncRecordings();
 window.addEventListener("online",syncRecordings);
 let recording, sequence;
@@ -10,6 +12,28 @@ function journal(event){
 const matchSeed = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
 import { initialize, game, tuned } from "./preload-engine.mjs";
 const el = (id) => document.getElementById(id);
+const feedback = createMoveFeedback(el("move-feedback"), el("move-sound"), el("move-volume"));
+function announceMove(before, after, entry) {
+  const move = before.legalActions.find(action => action.actionId === entry.actionId) ?? {type:entry.type};
+  const card = before.self.hand.find(card => card.instanceId === move.cardInstanceId);
+  const kind = before.cardFacts[card?.cardNumber]?.category?.toUpperCase();
+  const cues = acceptedCues(move,before,after,before.activePlayer,kind);
+  if(move.type==="resolve-trigger" && move.optionId==="skip")cues[0]={family:"life",label:"Take Life into hand",actor:before.activePlayer};
+  if(move.type==="pass" && before.phase==="main")cues[0]={family:"turn",label:"End turn",actor:before.activePlayer};
+  // These public battle outcomes have identical visibility from either seat.
+  const outcomes = events => events.filter(e => e.type === "character-ko" || e.type === "battle-resolved");
+  const extra = outcomes(after.publicEvents).slice(outcomes(before.publicEvents).length);
+  for (const event of extra) {
+    if(event.type==="character-ko"){
+      cues.push({family:"ko",label:"Character K.O.’d",actor:event.playerId});
+    } else if(event.outcome==="damage" || event.outcome==="game-win") {
+      cues.push({family:"damage",label:"Leader hit",actor:event.defenderPlayerId});
+    } else if(event.outcome==="defended") {
+      cues.push({family:"block",label:"Attack defended",actor:event.defenderPlayerId});
+    }
+  }
+  feedback.enqueue(cues);
+}
 let match,
   timer,
   control,
@@ -27,13 +51,16 @@ function render() {
   el("field").replaceChildren(
     ...[o.self, o.opponent].map((p) => {
       const row = document.createElement("section");
+      row.dataset.cueSeat = p===o.self ? o.activePlayer : (o.activePlayer==="p1"?"p2":"p1");
       const heading = document.createElement("h2");
       row.classList.toggle("turn-owner", !o.winner && (p === o.self) === (o.activePlayer === o.turnPlayer));
       heading.textContent = p.leader.name;
       row.append(heading);
-      for (const card of [p.leader, ...(p.board || [])]) {
+      for (const card of [p.leader, ...(p.board || []), ...(p.stage?[p.stage]:[])]) {
         const img = new Image(62, 87);
         img.alt = card.name;
+        img.dataset.cueUnit = card.instanceId;
+        img.dataset.cueZone = card===p.leader?"leader":card===p.stage?"stage":"characters";
         img.src =
           "/thumbnails/" + encodeURIComponent(card.cardNumber) + ".webp";
         row.append(img);
@@ -70,10 +97,11 @@ async function step() {
   if (!match || busy || match.observe().winner) return;
   busy = true;
   try {
-    const seat=match.observe().activePlayer;
-    await match.bot();
+    const before = match.observe(), seat = before.activePlayer;
+    const after = await match.bot();
     await journal({controller:"local-ai",seat,entry:match.trace.at(-1),winner:match.observe().winner});
     render();
+    announceMove(before, after, match.trace.at(-1));
     return match.observe();
   } catch (e) {
     stop();
@@ -142,6 +170,7 @@ try {
     start(p1, p2, seed = matchSeed(), useVariant = false) {
       if(busy)throw Error("Wait for the current decision to finish.");
       stop();
+      feedback.clear();
       const firstDeck=useVariant?tuned(decks[p1],results[p1]):decks[p1];
       match = game(
         firstDeck,
@@ -154,6 +183,7 @@ try {
       recording=matchSeed();sequence=0;
       journal({controller:"host",type:"start",p1,p2,seed,useVariant,lists:[firstDeck.cards,decks[p2].cards]});
       render();
+      feedback.enqueue([{family:"deal",label:"Deal opening hands"}]);
       return match.observe();
     },
     observe: () => match?.observe(),
@@ -165,10 +195,11 @@ try {
       stop();
       try {
         if(controller==="gpt-6.2-astra" && !reason?.trim())throw Error("Supply the tactical reason.");
-        const seat=match.observe().activePlayer;
-        match.act(revision,id);
+        const before = match.observe(), seat = before.activePlayer;
+        const after = match.act(revision,id);
         journal({controller,seat,reason,entry:match.trace.at(-1),winner:match.observe().winner});
         render();
+        announceMove(before, after, match.trace.at(-1));
         return match.observe();
       } catch (e) {
         el("status").textContent = e.message;

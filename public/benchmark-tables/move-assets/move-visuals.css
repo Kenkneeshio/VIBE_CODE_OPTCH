@@ -1,0 +1,208 @@
+/* Fit the action strip into the existing board chrome. All cues are passive. */
+.move-cue-host {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 34px;
+}
+.move-cue-host[hidden] { display: none; }
+.move-cue {
+  --cue-accent: #7de5c8;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-inline-size: 100%;
+  block-size: 34px;
+  padding-inline: 2px 10px;
+  border: 1px solid #344a58;
+  border-inline-start: 2px solid var(--cue-accent);
+  border-radius: 6px;
+  background: #132331;
+  color: #f0f4f6;
+  font: 500 12px/1.15 system-ui, sans-serif;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.move-cue[data-tone="gold"] { --cue-accent: #ffd27d; }
+.move-cue[data-tone="blue"] { --cue-accent: #99cbff; }
+.move-cue[data-tone="lilac"] { --cue-accent: #ceb3fe; }
+.move-cue[data-tone="coral"] { --cue-accent: #ffa08c; }
+.move-cue-mark {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #10202b;
+}
+.move-cue-glyph {
+  display: block;
+  width: 30px;
+  height: 30px;
+  background: url("./move-icons.webp") no-repeat;
+  background-size: 240px 150px;
+  transform-origin: 50% 60%;
+  animation: var(--cue-motion, move-cue-settle) 480ms cubic-bezier(.2,.7,.3,1) 1 both;
+}
+.move-cue-copy {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.move-cue-label, .move-cue-actor, .move-cue-detail {
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.move-cue-label { color: #f0f4f6; font-size: 12px; font-weight: 650; }
+.move-cue-actor, .move-cue-detail { color: #c0ced5; font-size: 11px; }
+.move-cue-detail { flex: 1 3 auto; }
+.move-cue-actor { color: var(--cue-accent); flex: 0 2 auto; }
+.move-cue-copy > :not(:first-child) { border-inline-start: 1px solid #445865; padding-inline-start: 6px; }
+
+/* Coordinates refer to the 8 × 5 original pictogram atlas. */
+.move-cue-glyph[data-family="ready"] { background-position: 0 0; }
+.move-cue-glyph[data-family="coin"] { background-position: -30px 0; }
+.move-cue-glyph[data-family="first"] { background-position: -60px 0; }
+.move-cue-glyph[data-family="deal"] { background-position: -90px 0; }
+.move-cue-glyph[data-family="keep"] { background-position: -120px 0; }
+.move-cue-glyph[data-family="mulligan"] { background-position: -150px 0; }
+.move-cue-glyph[data-family="draw"] { background-position: -180px 0; }
+.move-cue-glyph[data-family="shuffle"] { background-position: -210px 0; }
+.move-cue-glyph[data-family="refresh"] { background-position: 0 -30px; }
+.move-cue-glyph[data-family="don"] { background-position: -30px -30px; }
+.move-cue-glyph[data-family="attach"] { background-position: -60px -30px; }
+.move-cue-glyph[data-family="play"] { background-position: -90px -30px; }
+.move-cue-glyph[data-family="stage"] { background-position: -120px -30px; }
+.move-cue-glyph[data-family="event"] { background-position: -150px -30px; }
+.move-cue-glyph[data-family="attack"] { background-position: -180px -30px; }
+.move-cue-glyph[data-family="block"] { background-position: -210px -30px; }
+.move-cue-glyph[data-family="counter"] { background-position: 0 -60px; }
+.move-cue-glyph[data-family="damage"] { background-position: -30px -60px; }
+.move-cue-glyph[data-family="life"] { background-position: -60px -60px; }
+.move-cue-glyph[data-family="trigger"] { background-position: -90px -60px; }
+.move-cue-glyph[data-family="ko"] { background-position: -120px -60px; }
+.move-cue-glyph[data-family="trash"] { background-position: -150px -60px; }
+.move-cue-glyph[data-family="rest"] { background-position: -180px -60px; }
+.move-cue-glyph[data-family="active"] { background-position: -210px -60px; }
+.move-cue-glyph[data-family="power"] { background-position: 0 -90px; }
+.move-cue-glyph[data-family="effect"] { background-position: -30px -90px; }
+.move-cue-glyph[data-family="choose"] { background-position: -60px -90px; }
+.move-cue-glyph[data-family="reveal"] { background-position: -90px -90px; }
+.move-cue-glyph[data-family="search"] { background-position: -120px -90px; }
+.move-cue-glyph[data-family="return"] { background-position: -150px -90px; }
+.move-cue-glyph[data-family="pass"] { background-position: -180px -90px; }
+.move-cue-glyph[data-family="turn"] { background-position: -210px -90px; }
+.move-cue-glyph[data-family="forfeit"] { background-position: 0 -120px; }
+.move-cue-glyph[data-family="victory"] { background-position: -30px -120px; }
+.move-cue-glyph[data-family="rps"] { background-position: -60px -120px; }
+.move-cue-glyph[data-family="rock"] { background-position: -90px -120px; }
+.move-cue-glyph[data-family="paper"] { background-position: -120px -120px; }
+.move-cue-glyph[data-family="scissors"] { background-position: -150px -120px; }
+
+.move-cue[data-motion="flip"] { --cue-motion: move-cue-flip; }
+.move-cue[data-motion="lift"] { --cue-motion: move-cue-lift; }
+.move-cue[data-motion="fan"] { --cue-motion: move-cue-fan; }
+.move-cue[data-motion="pivot"] { --cue-motion: move-cue-pivot; }
+.move-cue[data-motion="charge"] { --cue-motion: move-cue-charge; }
+.move-cue[data-motion="slide"] { --cue-motion: move-cue-slide; }
+.move-cue[data-motion="spark"] { --cue-motion: move-cue-spark; }
+.move-cue[data-motion="slash"] { --cue-motion: move-cue-slash; }
+.move-cue[data-motion="brace"] { --cue-motion: move-cue-brace; }
+.move-cue[data-motion="parry"] { --cue-motion: move-cue-parry; }
+.move-cue[data-motion="impact"] { --cue-motion: move-cue-impact; }
+.move-cue[data-motion="pulse"] { --cue-motion: move-cue-pulse; }
+.move-cue[data-motion="drop"] { --cue-motion: move-cue-drop; }
+.move-cue[data-motion="focus"] { --cue-motion: move-cue-focus; }
+.move-cue[data-motion="sweep"] { --cue-motion: move-cue-sweep; }
+@keyframes move-cue-settle {
+  from { transform: translateY(-6px) scale(.88); }
+  62% { transform: translateY(1px) scale(1.04); }
+  to { transform: none; }
+}
+@keyframes move-cue-flip {
+  from { transform: perspective(100px) rotateY(-70deg); }
+  68% { transform: perspective(100px) rotateY(12deg); }
+  to { transform: none; }
+}
+@keyframes move-cue-lift {
+  from { transform: translateY(7px) scale(.85); }
+  68% { transform: translateY(-1px); }
+  to { transform: none; }
+}
+@keyframes move-cue-fan {
+  from { transform: translateX(3px) rotate(16deg) scale(.8); }
+  55% { transform: translateX(-2px) rotate(-7deg); }
+  to { transform: none; }
+}
+@keyframes move-cue-pivot {
+  from { transform: rotate(-32deg) scale(.9); }
+  70% { transform: rotate(5deg); }
+  to { transform: none; }
+}
+@keyframes move-cue-charge {
+  from { transform: translateY(2px) scale(.72); }
+  65% { transform: translateY(-1px) scale(1.1); }
+  to { transform: none; }
+}
+@keyframes move-cue-slide {
+  from { transform: translateX(-8px); }
+  70% { transform: translateX(1.5px); }
+  to { transform: none; }
+}
+@keyframes move-cue-spark {
+  from { transform: rotate(-12deg) scale(.68); }
+  65% { transform: rotate(4deg) scale(1.1); }
+  to { transform: none; }
+}
+@keyframes move-cue-slash {
+  from { transform: translate(-6px,5px) rotate(-20deg); }
+  48% { transform: translate(2px,-2px) rotate(7deg); }
+  to { transform: none; }
+}
+@keyframes move-cue-brace {
+  from { transform: translateX(4px) scale(.87); }
+  45% { transform: translateX(-2px) scale(1.08); }
+  to { transform: none; }
+}
+@keyframes move-cue-parry {
+  from { transform: translateX(6px) rotate(10deg); }
+  60% { transform: translateX(-2px) rotate(-6deg); }
+  to { transform: none; }
+}
+@keyframes move-cue-impact {
+  from { transform: scale(1.25) rotate(-6deg); }
+  45% { transform: scale(.9) rotate(3deg); }
+  to { transform: none; }
+}
+@keyframes move-cue-pulse {
+  from { transform: scale(.85); }
+  56% { transform: scale(1.15); }
+  to { transform: none; }
+}
+@keyframes move-cue-drop {
+  from { transform: translateY(-7px) rotate(-8deg); }
+  70% { transform: translateY(1px); }
+  to { transform: none; }
+}
+@keyframes move-cue-focus {
+  from { transform: scale(1.22); }
+  65% { transform: scale(.94); }
+  to { transform: none; }
+}
+@keyframes move-cue-sweep {
+  from { transform: translate(-5px,2px) rotate(-10deg); }
+  60% { transform: translate(3px,-1px) rotate(4deg); }
+  to { transform: none; }
+}
+@media (max-width: 500px) {
+  .move-cue { max-inline-size: 100%; gap: 4px; padding-inline-end: 6px; }
+  .move-cue-copy { gap: 4px; }
+  .move-cue-copy > :not(:first-child) { padding-inline-start: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .move-cue-glyph { animation: none; }
+}

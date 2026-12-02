@@ -1,8 +1,11 @@
+import {createMoveFeedback} from "./benchmark-tables/move-assets/move-feedback.mjs";
+import {acceptedCues,commandCue} from "./benchmark-tables/move-assets/move-cues.mjs";
 import {actor, aiName, createGame, stepBots, view} from "./engine.mjs";
 import {saveExhibition,syncRecordings} from "./browser-recordings.mjs";
 window.addEventListener("online",syncRecordings);
 void syncRecordings();
 import { openDeckBox } from "./decks.mjs";
+import { cardFace, cardStatus, effectStatus } from "./field-card.mjs";
 const $ = (s) => document.querySelector(s);
 const screen = $("#screen"),
   dialog = $("#dialog"),
@@ -15,6 +18,7 @@ const esc = (v) =>
         c
       ],
   );
+const feedback=createMoveFeedback($("#practice-feedback"),$("#practice-sound"),$("#practice-volume"));
 let setup,
   state,
   leader = "ST01-001",
@@ -75,19 +79,20 @@ function pauseExhibition() {
   playing = false;
   clearTimeout(tick);
 }
-let frames = [], frame = 0;
+let frames = [], frameMoves=[], frame = 0;
 function prepareExhibition() {
   pauseExhibition();
   const seed=crypto.getRandomValues(new Uint32Array(1))[0];
   const game = createGame(seats, leader, setup.cards, setup.decks, null, opponents.slice(0,seats-1),seed);
-  const moves=[];
+  const moves=[];frameMoves=[];feedback.clear();
   game.players.forEach((p,i) => p.name = aiName(card(p.leader.card).name,i+1));
   const complete = [view(game, setup.cards)];
   // view includes nested arrays owned by the engine. Freeze each moment by copying it.
   complete[0] = structuredClone(complete[0]);
   while (game.phase !== "finished" && complete.length < 2500) {
     const seat="p"+(actor(game)+1);
-    moves.push({seat,action:stepBots(game, setup.cards).type});
+    const command=stepBots(game,setup.cards);
+    moves.push({seat,action:command.type});frameMoves.push({seat,command});
     complete.push(structuredClone(view(game, setup.cards)));
   }
   if (game.phase !== "finished") {
@@ -109,13 +114,17 @@ function advanceExhibition() {
   exhibition = frames[++frame];
   if (frame === frames.length-1) pauseExhibition();
   board();
+  const {command,seat}=frameMoves[frame-1];
+  feedback.enqueue(acceptedCues(command,frames[frame-1],exhibition,seat));
   if (playing) tick = setTimeout(advanceExhibition, 750);
 }
 function displayedGame() {
   return page === "watch" ? exhibition : state.game;
 }
 function route() {
-  page = location.hash.slice(1) || "table";
+  const nextPage=location.hash.slice(1) || "table";
+  if(nextPage!==page) feedback.clear();
+  page=nextPage;
   if (page === "watch" && !exhibition && !prepareExhibition()) page = "table";
   if (page !== "watch") pauseExhibition();
   if (!["watch","table", "match", "library", "guide", "decks"].includes(page))
@@ -148,7 +157,7 @@ function route() {
     });
   if (page === "library") return library();
   if (page === "guide") return location.replace("/formats.html");
-  if (page === "watch" && exhibition) return board();
+  if (page === "watch" && exhibition) {board();if(frame===0) feedback.enqueue([commandCue("start")]);return;}
   if (page === "match" && state.game) return board();
   lobby();
 }
@@ -181,18 +190,38 @@ function lobby() {
     ${button("Watch full AI match","exhibition","","primary wide")}
     ${button(resume ? "Resume match" : "Start match", resume ? "resume" : "new", "", "primary wide")}${resume ? button("Start a new match", "new", "", "subtle wide") : ""}</section></div>`;
 }
-function unitButton(u, i, own) {
-  return `<button class="unit ${u.rested ? "rested" : ""}" data-act="unit" data-seat="${i}" data-uid="${u.uid}">
-    ${img(u.card)}<em class="unit-overlay">${card(u.card).kind === "LEADER" ? "Leader" : "Cost "+card(u.card).cost} · ${u.power} PWR</em><span><b>${esc(card(u.card).name)}</b><small>${u.power} power · ${u.rested ? "Rested" : u.fresh ? "Just played" : "Active"}${u.don ? " · " + u.don + " DON!!" : ""}</small></span></button>`;
+function practiceCard(id) {
+  const c = card(id);
+  const printedCost = c.kind === "LEADER" || c.printedStats?.cost === "" ? null : c.cost;
+  const printedPower = ["LEADER", "CHARACTER"].includes(c.kind) && c.printedStats?.power !== "" ? c.power : null;
+  return { ...c, cardNumber: id, printedCost, printedPower };
+}
+function unitButton(u, i) {
+  const game = displayedGame(), player = game.players[i];
+  const current = { ...practiceCard(u.card), ...u, statuses: [] };
+  if (game.battle?.to === u.uid && game.battle.counter) {
+    current.power += game.battle.counter;
+    current.statuses.push({ effects: ["Counter +" + game.battle.counter], duration: "This battle" });
+  }
+  if (player.leader.uid === u.uid) current.used = player.usedLeader;
+  return `<button class="unit ${u.rested ? "rested" : ""}" data-act="unit" data-seat="${i}" data-cue-unit="${esc(u.uid)}" data-uid="${esc(u.uid)}">
+    ${cardFace(current).outerHTML}<span class="op-practice-caption"><b>${esc(current.name)}</b>${cardStatus(current).outerHTML}${effectStatus(current).outerHTML}</span></button>`;
+}
+function handButton(id, index) {
+  const c = practiceCard(id);
+  return `<button class="handcard" data-act="hand" data-index="${index}">${cardFace(c).outerHTML}<b>${esc(c.name)}</b>${c.counter ? "<small>Counter +" + esc(c.counter) + "</small>" : ""}</button>`;
 }
 let viewedOpponent = 1;
 function playmat(p, seat) {
-  const zone = (key, label, contents) =>
-    `<div class="field-zone mat-${key}"><div>${contents}</div><small>${label}</small></div>`;
+  const zone = (key, label, contents) => {
+    const back = key==="don" ? "don" : ["deck","life"].includes(key) ? "regular" : null;
+    const icon = back && Number(contents)>0 ? '<img class="pile-back" src="/benchmark-tables/move-assets/backs/'+back+'.webp" alt="">' : "";
+    return `<div class="field-zone mat-${key}" data-cue-zone="${key}"><div>${icon}${contents}</div><small>${label}</small></div>`;
+  };
   const slots = Array.from({length: 5}, (_, i) => p.field[i]
     ? unitButton(p.field[i], seat, seat === 0)
     : '<span class="empty-slot" aria-label="Empty Character slot"></span>');
-  return `<div class="playmat">
+  return `<div class="playmat" data-cue-seat="p${seat+1}">
     ${zone("life","Life",p.life)}
     ${zone("characters","Character Area",slots.join(""))}
 
@@ -242,7 +271,7 @@ function board() {
         (
           s,
           j,
-        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${!finished && g.turn===j+1?"turn-owner":""} ${s.out ? "out" : ""}"><div class="enemy-title"><h3>Player #${j+2}: ${esc(card(s.leader.card).name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}</span></div>
+        ) => `<section ${j+1===viewedOpponent?"":"hidden"} class="enemy ${!finished && g.turn===j+1?"turn-owner":""} ${s.out ? "out" : ""}"><div class="enemy-title"><h3>Player #${j+2}: ${esc(card(s.leader.card).name)}</h3><span>${s.out ? "Eliminated" : s.life + " life · " + s.hand + " hand"}${s.hand>0?'<img class="pile-back" alt="" src="/benchmark-tables/move-assets/backs/regular.webp">':""}</span></div>
     ${playmat(s,j+1)}</section>`,
       )
       .join("")}</div>
@@ -262,7 +291,7 @@ function board() {
     }</div></div>
     <section class="own ${!finished && g.turn===0?"turn-owner":""}"><div class="section-title"><h2>Player #1: ${esc(card(p.leader.card).name)}</h2><div class="stats"><b>${p.life} life</b><span>${p.ready}/${p.total} active DON!!</span><span>${p.deck} deck</span><span>${p.trash.length} trash</span></div></div>
     ${playmat(p,0)}</section>
-    <div class="section-title"><h2>${page==="watch"?esc(p.name)+" hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map((id, i) => `<button class="handcard" data-act="hand" data-index="${i}">${img(id)}<b>${esc(card(id).name)}</b><small>${card(id).cost} cost · ${card(id).counter} counter</small></button>`).join("")}</div></div>`;
+    <div class="section-title"><h2>${page==="watch"?esc(p.name)+" hand":"Your hand"} <small>${p.hand.length}</small></h2></div><div class="hand">${p.hand.map(handButton).join("")}</div></div>`;
   fitMatch();
 }
 function detail(c, actions = "") {
@@ -358,7 +387,8 @@ async function mutate(type, params = {}) {
       revision: state.revision,
     });
     dialog.close();
-    navigate("match");
+    if(page!=="match"){location.hash="match";route();}else board();
+    feedback.enqueue(state.moveCues || [commandCue(type==="new"?"start":type,{actor:"p1"})]);
   } catch (e) {
     if (e.status === 409) {
       state = await request("state");
@@ -453,13 +483,14 @@ document.addEventListener("click", async (e) => {
       break;
     case "prevAI":
       pauseExhibition();
-      exhibition = frames[Math.max(0,--frame)];
+      feedback.clear();frame=Math.max(0,frame-1);exhibition=frames[frame];
       board();
       break;
     case "toggleAI":
       if (frame === frames.length-1) {
         frame = 0;
         exhibition = frames[0];
+        feedback.clear();feedback.enqueue([commandCue("start")]);
         playing = true;
         board();
         tick = setTimeout(advanceExhibition,750);

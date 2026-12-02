@@ -68,7 +68,7 @@ function apply(t,raw){
     assert.equal(row.revision,v.revision);assert.equal(row.seat,v.activePlayer);
     t.match.command(v.revision,row.command);
     const after=t.match.observe();
-    const action={revision:after.revision,turn:v.turn,seat:row.seat,action:describe(row.command,v,after)};
+    const action={revision:after.revision,turn:v.turn,seat:row.seat,type:row.command.type,action:describe(row.command,v,after)};
     t.log.push(action);
     if(t.log.length>14)t.log.shift();
     capture(t,after,action);
