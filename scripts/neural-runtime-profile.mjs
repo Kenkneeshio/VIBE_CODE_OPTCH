@@ -7,7 +7,7 @@ import {loadNeuralPolicy,neuralChoice} from "../neural-controller.mjs";
 
 const root=process.argv[2],read=f=>JSON.parse(readFileSync(join(root,f)));
 const status=read("status.json");
-assert.equal(status.phase,"finished");
+assert(["finished","post-training"].includes(status.phase));
 const book=read("decks.json").decks;
 const {model,sha256}=loadNeuralPolicy(join(root,status.candidate,"model.json"));
 const menus=[];

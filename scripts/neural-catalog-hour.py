@@ -14,6 +14,7 @@ from pathlib import Path
 from neural_resources import ResourceController, targets
 from neural_prefetch import RolloutBuffer
 from neural_plateau import next_plan
+from neural_posttraining import finish_run, next_karoo_weights
 
 infra = runpy.run_path(str(Path(__file__).with_name("neural-hybrid.py")))
 read, save = infra["read"], infra["save"]
@@ -47,6 +48,9 @@ def main():
     root = a.folder.resolve()
     if (root/"status.json").exists() and not a.resume:
         p.error("Use a fresh run directory")
+    if a.resume and (root/"status.json").exists() and read(root/"status.json")["phase"] in ("post-training","finished"):
+        finish_run(root,not a.no_publish)
+        return
     root.mkdir(parents=True, exist_ok=True)
     start = root/"start"
     start.mkdir(exist_ok=True)
@@ -63,6 +67,8 @@ def main():
     if not a.resume:
         if a.replay_warm_start:
             (start/"model.json").write_bytes((root/"lessons"/"baseline.json").read_bytes())
+        elif (karoo_seed:=next_karoo_weights(read(pool))) is not None:
+            (start/"model.json").write_bytes(karoo_seed)
         elif champion.exists():
             selected=gzip.decompress(champion.read_bytes())
             if json.loads(selected)["encoderVersion"]!="catalog-public-v1":raise ValueError("Incompatible catalog champion")
@@ -249,8 +255,8 @@ def main():
     if reference is not None:reference.wait()
     s["referenceWins"]=evaluate(start,label,a.pairs)
     s["candidateWins"]=evaluate(candidate,label,a.pairs) if candidate!=start else s["referenceWins"]
-    s.update(phase="finished",candidate=candidate.name,bestDevelopment=best.name,bestDevWins=score,holdoutGames=2*a.pairs,ended=time.time());record()
-    subprocess.run(["node","scripts/neural-runtime-profile.mjs",root],check=True)
+    s.update(phase="post-training",candidate=candidate.name,bestDevelopment=best.name,bestDevWins=score,holdoutGames=2*a.pairs,ended=time.time());record()
+    finish_run(root,not a.no_publish)
 
 
 if __name__=="__main__":

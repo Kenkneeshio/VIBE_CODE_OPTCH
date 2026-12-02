@@ -9,7 +9,7 @@ import {readDeck} from "../deck-box.mjs";
 import {neuralChoice,neuralScores,loadNeuralPolicy} from "../neural-controller.mjs";
 import {encodeDecision,publicBattle} from "../neural-features.mjs";
 
-const out="runtime/training/karoo-counterfactual-20261202", training="runtime/training/karoo-independent-8h-20261202";
+const out=process.env.OPAI_CF_WORK??"runtime/training/karoo-counterfactual-20261202", training=process.env.OPAI_CF_TRAINING??"runtime/training/karoo-independent-8h-20261202";
 const archive="data/training/karoo-mirror-20261201-deepseek";
 mkdirSync(out,{recursive:true});
 const read=p=>JSON.parse(readFileSync(p)), save=(p,x)=>writeFileSync(join(out,p),JSON.stringify(x));
@@ -118,7 +118,7 @@ function branch(c){
 let challenger;
 function arena(task){
   challenger??=loadNeuralPolicy(join(out,"challenger.json")).model;
-  const {leader,i}=task,mirror=leader===karoo.leader,seed="karoo-cf-v1/fresh/"+leader+"/"+i;
+  const {leader,i}=task,mirror=leader===karoo.leader,seed=(process.env.OPAI_CF_EXAM_SEED??"karoo-cf-v1")+"/fresh/"+leader+"/"+i;
   const results=[];
   for(const seat of ["p1","p2"]){
     for(const version of mirror?["challenger"]:["baseline","challenger"]){

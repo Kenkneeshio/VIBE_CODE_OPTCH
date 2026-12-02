@@ -1,4 +1,5 @@
 """Fit paired action preferences from local branch outcomes; select by whole-deal validation."""
+import os
 import copy
 import hashlib
 import json
@@ -8,7 +9,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-root=Path("runtime/training/karoo-counterfactual-20261202")
+root=Path(os.getenv("OPAI_CF_WORK","runtime/training/karoo-counterfactual-20261202"))
 raw=(root/"baseline.json").read_bytes()
 base=json.loads(raw)
 rows=json.loads((root/"review.json").read_bytes())

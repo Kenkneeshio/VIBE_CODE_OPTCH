@@ -268,3 +268,16 @@ el("event-round").onchange=el("event-pod").onchange=()=>{followEvent=false;refre
 el("follow").onclick=()=>{followEvent=true;refreshField();};
 el("event-replay").onclick=async()=>{if(!replayURL)return;const resp=await fetch(replayURL);if(resp.ok){choose(await resp.json());el("stage").scrollIntoView({block:"center"});}};
 refreshField();setInterval(refreshField,5000);
+
+// The latest automatic exam has a run-specific URL.
+async function challengerStatus(){
+  try{
+    const response=await fetch("/benchmark-tables/karoo-counterfactual/workflow.json",{cache:"no-store"});
+    if(!response.ok)return;
+    const info=await response.json(),link=document.getElementById("challenger-report");
+    if(info.status==="verified" && info.report.startsWith("/benchmark-tables/")){
+      link.href=info.report;link.textContent="Latest Karoo challenger exam";
+    }else if(info.status==="running")link.textContent="Karoo challenger exam · "+info.stage;
+  }catch{}finally{setTimeout(challengerStatus,15000);}
+}
+challengerStatus();

@@ -89,3 +89,12 @@ The live game dialog reads an allowlisted spectator projection of the committed 
 Open [Karoo tables](/deepseek-benchmark.html?cohort=karoo&watch=live) for the four matchups. Every table uses the OP18-001 preloaded list and the same frozen r120 model. Both seats start with the same shuffled card order. The 30 engine games and 30 DeepSeek Flash Low games use 15 deals with swapped controllers. Astra 6.2 Medium plays both seats on five of those deals. The 30 self-play games use 30 different deals because swapping identical deterministic models would repeat a game. Model A and Model B identify the two controllers for reporting. The engine uses its normal hidden-information settings.
 
 Completed games carry the deck manifest, controller identity, ordered actions and terminal result. Local games regenerate both policies' choices during verification. Remote games verify the logged opponent action against the rules menu and regenerate every local model decision. Shared deals stay together across opponents. The Karoo teacher fit uses 24 DeepSeek games and eight Astra games. Six DeepSeek games and two Astra games form the withheld Karoo exam. Local self-play and engine games enter the match corpus with their controller labels.
+
+
+### Automatic Karoo challenger training
+
+At the end of a Karoo-only catalog run, the trainer freezes its holdout candidate and runs the local disagreement review, preference fit, conditional size comparison, fresh mirror and three-leader exams, deterministic verification, and report publication. This stage runs after the timed self-play period. The replay curriculum currently uses the recorded OP18-001 DeepSeek list. Other leader pools finish with their usual engine holdout.
+
+Each run stores its outputs and completed stages in its own `counterfactual` directory. The training monitor links to the latest published exam. Use the trainer's existing `--resume` option to resume an interrupted stage or backfill a finished run. Isolated `--no-publish` runs write their own local preview.
+
+A challenger qualifies to seed future Karoo-only training if it wins the 100-deal paired mirror exam at two-sided p < 0.05 and matches or exceeds the baseline win count in every breadth matchup. Replacing an existing seed also requires defeating that seed when the exam baseline differs. Replay warm starts take precedence. Gameplay releases and paid evaluations have separate controls.
