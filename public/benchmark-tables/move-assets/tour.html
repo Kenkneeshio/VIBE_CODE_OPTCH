@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101c24"><title>Simulator tour · OP Sim Game</title><link rel="stylesheet" href="./card-status.css"><link rel="stylesheet" href="./move-visuals.css"><link rel="stylesheet" href="./tour.css"><script type="module" src="./tour.mjs"></script></head>
+<body><main><header><a href="./index.html">OP SIM GAME</a><span>Feature tour</span></header>
+<section class="player" aria-label="Animated simulator tour"><div class="heading"><div><p id="chapter"></p><h1 id="title">At the table</h1></div><button id="sound" aria-pressed="false">Sound off</button></div>
+<div id="stage" aria-label="Demonstration"></div><div class="caption"><p id="explain"></p></div>
+<div class="transport"><button id="prev" aria-label="Previous step">←</button><button id="play">Play tour</button><button id="next" aria-label="Next step">→</button><label>Speed <select id="speed"><option value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+<div class="scrub"><input type="range" min="1" value="1" id="scrub" aria-label="Tour step"><output id="position" for="scrub"></output></div></section>
+<nav aria-label="Tour chapters"><h2>Chapters</h2><div id="chapters"></div></nav><footer><a href="./index.html">Try the move effects individually ↗</a></footer><noscript>Enable JavaScript to play the tour.</noscript></main></body></html>
