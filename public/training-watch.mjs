@@ -196,7 +196,8 @@ function render(){
   const batch=r.slice(-5),rate=batch.length?3600*batch.reduce((n,x)=>n+x.games,0)/batch.reduce((n,x)=>n+x.seconds,0):0;
   renderEvidence(s);
   el("metrics").replaceChildren(metric("Completed games",num(s.games)),metric("Decisions recorded",num(s.decisions)),
-    metric("Distinct decks",num(s.distinctDecks)+" / "+num(s.poolSize)),metric("Recent games/hour",num(Math.round(rate))));
+    metric("Distinct decks",num(s.distinctDecks)+" / "+num(s.poolSize)),metric("Recent games/hour",num(Math.round(rate))),
+    ...(s.cardCoverage?[metric("Cards in completed decks",num(s.cardCoverage.inCompletedDecks)+" / "+num(s.cardCoverage.catalog))]:[]));
   el("workers").textContent=(s.sample?.control?.workers??0)+" worker permits";
   const gpuWindow=s.gpuWindow??{},series=gpuWindow.history??[],graph=el("gpu-trend"),gw=graph.clientWidth;
   graph.width=Math.max(1,gw);graph.height=56;

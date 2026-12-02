@@ -25,6 +25,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("folder", type=Path)
     p.add_argument("--seconds", type=int, default=3600)
+    p.add_argument("--until", type=float, help="Absolute Unix deadline for training updates")
+    p.add_argument("--initial-model", type=Path, help="Continue from compatible catalog policy weights")
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--games", type=int, default=192)
     p.add_argument("--epochs",type=int,default=4)
@@ -38,6 +40,7 @@ def main():
     p.add_argument("--resume",action="store_true")
     p.add_argument("--replay-warm-start",action="store_true",help="Use the catalog baseline and replay-trained candidate in this run's lessons folder")
     p.add_argument("--whole-tournaments",action="store_true")
+    p.add_argument("--all-cards",action="store_true",help="Mix full catalog coverage decks with competitive decks in four-player tournaments")
     p.add_argument("--full-duration",action="store_true",help="Restart plateaued learning blocks from the best checkpoint until the requested time")
     p.add_argument("--no-publish",action="store_true",help="Keep an isolated benchmark off the shared training dashboard")
     a = p.parse_args()
@@ -57,7 +60,9 @@ def main():
     start.mkdir(exist_ok=True)
     pool = root/"decks.json"
     if not pool.exists():
-        subprocess.run(["node","scripts/neural-deck-pool.mjs",pool],check=True)
+        subprocess.run(["node","scripts/neural-deck-pool.mjs",pool,*(["--all-cards"] if a.all_cards else [])],check=True)
+    if a.all_cards and (not a.whole_tournaments or not read(pool).get("competitiveCount")):
+        p.error("--all-cards requires a coverage pool and --whole-tournaments")
     base = json.loads(gzip.decompress(Path("data/neural/localopaimodelv0/model.json.gz").read_bytes()))
     base["encoderVersion"] = "catalog-public-v1"
     base["mean"].extend([0]*72)
@@ -66,7 +71,13 @@ def main():
         w.extend([0]*72)
     champion=Path("runtime/training/catalog-champion.json.gz")
     if not a.resume:
-        if a.replay_warm_start:
+        if a.initial_model:
+            raw=a.initial_model.read_bytes()
+            model=json.loads(raw)
+            if model["encoderVersion"]!=base["encoderVersion"] or len(model["mean"])!=len(base["mean"]):
+                raise ValueError("Incompatible starting policy")
+            (start/"model.json").write_bytes(raw)
+        elif a.replay_warm_start:
             (start/"model.json").write_bytes((root/"lessons"/"baseline.json").read_bytes())
         elif (karoo_seed:=next_karoo_weights(read(pool))) is not None:
             (start/"model.json").write_bytes(karoo_seed)
@@ -103,6 +114,10 @@ def main():
         s["resumedAt"]=time.time()
     s.update(wholeTournamentBatches=a.whole_tournaments,fullDuration=a.full_duration)
     end=s["started"]+a.seconds+s.get("downtimeSeconds",0)
+    if a.until:
+        end=min(end,a.until)
+        s["trainingSeconds"]=int(end-s["started"]-s.get("downtimeSeconds",0))
+        s["deadline"]=end
     def record():
         s["updated"]=time.time()
         save(root/"status.json",s)
@@ -135,7 +150,7 @@ def main():
             pointer.write_text(str(a.folder),encoding="utf8")
         record()
         if not a.no_publish:
-            subprocess.Popen([sys.executable,"scripts/plot-astra-progress.py","--follow",root])
+            subprocess.Popen([os.getenv("OPAI_MONITOR_PYTHON",sys.executable),"scripts/plot-astra-progress.py","--follow",root])
             for script in ["neural-catalog-live.py","neural-watch-data.py","neural-tournament-feed.py"]:
                 subprocess.Popen([sys.executable,"scripts/"+script,root])
         if not a.resume:
@@ -148,7 +163,7 @@ def main():
             prior=["--simulator-prior",Path(os.getenv("GAME_DATA_DIR","runtime"))/"training/live-games/value-history"/val["datasetVersion"]/"model.json"]
         dev=root.name+"-dev"
         if a.resume:
-            current=root/s["latest"];best=root/s.get("best","start");score=s["bestDevWins"]
+            current=root/s.get("latest","start");best=root/s.get("best","start");score=s["bestDevWins"]
             for row in s["rounds"]:
                 for pair in read(root/("r%03d"%row["round"])/"games.jsonl.meta.json")["deckSchedule"]:covered.update(pair)
         else:
@@ -195,6 +210,13 @@ def main():
             data=folder/"games.jsonl"
             s.update(phase="collect",folder=folder.name);record()
             reused=buffer.consume(current/"model.json",folder,i,count,s["games"],end,temperature)
+            manifest=Path(str(data)+".meta.json")
+            if a.resume and not reused and data.is_file() and manifest.is_file():
+                existing=read(manifest)
+                expected=dict(seed=root.name+"/"+str(i),games=count,scheduleOffset=s["games"],temperature=temperature,
+                              modelSha=infra["digest"](current/"model.json"),deckPoolSha=infra["digest"](pool),
+                              trainingOpponent="same-neural-checkpoint",learningSeats="both")
+                reused=all(existing.get(key)==value for key,value in expected.items())
             if not reused:
                 if folder.exists() and a.resume:
                     archived=root/"interrupted"

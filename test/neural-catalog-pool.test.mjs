@@ -1,8 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {schedule,tournamentSchedule,scoreTournaments} from "../scripts/neural-deck-pool.mjs";
+import {readFileSync} from "node:fs";
+import {buildPool,schedule,tournamentSchedule,scoreTournaments} from "../scripts/neural-deck-pool.mjs";
+import {trainingOpening} from "../scripts/neural-opening.mjs";
 import {broadcastFrame} from "../scripts/neural-broadcast.mjs";
 import {emptyRanks,recordGameUse,mergeRanks} from "../scripts/neural-rankings.mjs";
+
+test("coverage tournaments span the simulator catalog and replay their sealed opening",()=>{
+  const pool=buildPool(true);
+  const cards=JSON.parse(readFileSync("data/cards.json","utf8"));
+  const coverage=pool.decks.slice(pool.competitiveCount);
+  const listed=new Set(coverage.flatMap(d=>[d.leader,...Object.keys(d.cards)]));
+  assert.deepEqual(listed,new Set(Object.keys(cards)));
+  const visited=new Set();
+  for(let offset=0;visited.size<coverage.length && offset<coverage.length*24;offset+=384){
+    const event=tournamentSchedule(pool,"coverage-test",offset,384);
+    for(let i=0;i<384;i+=24){
+      const seats=new Set(event.tables.slice(i,i+24).flat());
+      assert.equal(seats.size,4);
+      const extra=[...seats].filter(s=>s>=pool.competitiveCount);
+      assert.equal(extra.length,2);
+      extra.forEach(s=>visited.add(s));
+    }
+  }
+  assert.equal(visited.size,coverage.length);
+  const decks=coverage.slice(0,2);
+  assert.deepEqual(trainingOpening(decks,"a",0),{method:"coin"});
+  const sample=trainingOpening(decks,"sample",1);
+  assert.deepEqual(sample,trainingOpening(decks,"sample",1));
+  assert.ok(["p1","p2"].includes(sample.winner));
+  assert.equal(sample.history.at(-1).winner,sample.winner);
+});
 
 test("rank wins by seat and count each used card and same-turn pair once per game",()=>{
   const totals=emptyRanks(),g=recordGameUse();

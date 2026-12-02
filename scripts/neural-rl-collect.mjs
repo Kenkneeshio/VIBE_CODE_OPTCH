@@ -15,6 +15,7 @@ import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.m
 import {batchedScorer} from "./neural-score-service.mjs";
 import {admission,gpuShare,inFlight} from "./neural-resource-pool.mjs";
 import {runCollection} from "./neural-pool.mjs";
+import {trainingOpening} from "./neural-opening.mjs";
 
 const digest=data=>createHash("sha256").update(data).digest("hex");
 export function seeded(seed){
@@ -38,7 +39,7 @@ export function sampledPolicy(logits,temperature,draw){
   throw Error("Invalid cumulative policy mass");
 }
 
-async function collect({shard,workers,games,seed,directory,modelFile,modelSha,engineSha,temperature,pool=[],selfPlay=false,adaptiveScoring=false,deckPool,deckSchedule,tournaments}){
+async function collect({shard,workers,games,seed,directory,modelFile,modelSha,engineSha,temperature,pool=[],selfPlay=false,adaptiveScoring=false,deckPool,deckSchedule,tournaments,practiceOpenings}){
   const {createCatalogMatch,catalogDeck,hydrate}=await import("../catalog-game.mjs");
   const {readDeck}=await import("../deck-box.mjs");
   const read=path=>JSON.parse(readFileSync(path));
@@ -66,7 +67,9 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
       const slot=Math.floor(game/2)%(2*opponents.length||1);
       const opponent=selfPlay?{model,sha256}:slot<opponents.length?opponents[slot]:null;
       const seats=deckSchedule?deckSchedule[game].map(i=>deckPool[i]):[deck,deck];
-      const match=createCatalogMatch(...seats,group,"p1",4);
+      const opening=practiceOpenings?trainingOpening(seats,group,game):null;
+      const first=opening?"coin":"p1";
+      const match=createCatalogMatch(...seats,group,first,4,false,opening?.winner);
       const draw=seeded(group+"/policy");
       const rows=[],actions=[];
       const usage=deckSchedule?recordGameUse():null;
@@ -153,7 +156,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
         appendFileSync(join(roundDirectory,"tournament-results-"+shard+".jsonl"),JSON.stringify(result)+"\n");
       }
       stats.studentWins+=outcome;stats.moves+=actions.length;stats.decisions+=rows.length;
-      rows.at(-1).replay={group,...(deckSchedule?{decks:seats.map(d=>d.id)}:{}),opponentSha:opponent?.sha256??engineSha,student,first:"p1",winner:view.winner,actions};
+      rows.at(-1).replay={group,...(deckSchedule?{decks:seats.map(d=>d.id)}:{}),opponentSha:opponent?.sha256??engineSha,student,first,...(opening?{opening}:{}),winner:view.winner,actions};
       return rows.map(row=>({...row,outcome:Number(view.winner===row.seat)}));
   }
   try{
@@ -212,7 +215,7 @@ else if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.m
     const args=[book,process.env.OPAI_SCHEDULE_SEED,Number(process.env.OPAI_GAME_OFFSET),count];
     const event=tournament?tournamentSchedule(...args,fieldSize):null;
     const deckSchedule=event?.tables??schedule(...args);
-    deckOptions={deckPool:book.decks,deckSchedule,tournaments:event?.events};
+    deckOptions={deckPool:book.decks,deckSchedule,tournaments:event?.events,practiceOpenings:!!book.catalogCards};
     deckMeta={encoderVersion:catalogEncoder,deckPoolSha:digest(bytes),scheduleOffset:Number(process.env.OPAI_GAME_OFFSET),scheduleSeed:process.env.OPAI_SCHEDULE_SEED,deckSchedule,...(event?{tournaments:event.events,entrantsPerTournament:fieldSize}:{})};
   }
   await runCollection(new URL(import.meta.url),{games:count,workers:Number(workerArg),output:resolve(output),seed,

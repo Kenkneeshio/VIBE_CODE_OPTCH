@@ -14,7 +14,7 @@ for await (const line of createInterface({input:process.stdin, crlfDelay:Infinit
   assert(!seen.has(game)); seen.add(game);
   const decks = meta.deckSchedule[game].map(i=>book[i]);
   assert.deepEqual(replay.decks,decks.map(d=>d.id));
-  const match = createCatalogMatch(...decks,replay.group,replay.first,meta.menuRevision);
+  const match = createCatalogMatch(...decks,replay.group,replay.first,meta.menuRevision,false,replay.opening?.winner);
   const usage = recordGameUse();
   for (const [rev,{seat,action}] of replay.actions.entries()) {
     if (useTypes.has(action.type)) {

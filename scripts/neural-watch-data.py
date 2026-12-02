@@ -21,6 +21,7 @@ def follow(root):
     cards=read(Path("data/cards.json"))
     inspector=RunInspector(root,cards)
     tournament_games=0
+    scheduled_cards=set()
     while True:
         s=read(root/"status.json")
         board=root/s["folder"]/"featured-match.json" if s.get("folder") and s["phase"]!="finished" else None
@@ -58,6 +59,10 @@ def follow(root):
             if i not in cache:
                 m=read(root/("r%03d"%i)/"ppo-metrics.json")
                 meta=m["collection"]
+                for seat in {seat for pair in meta.get("deckSchedule",[]) for seat in pair}:
+                    deck=pool[seat]
+                    scheduled_cards.add(deck["leader"])
+                    scheduled_cards.update(deck["cards"])
                 if meta.get("tournaments"):
                     tournament_games+=meta["games"]
                     latest_pods=[{"pod":p["pod"]+1,"round":i,"rows":[{**e,"leader":cards[pool[e["deck"]]["leader"]]["name"]} for e in p["entrants"]]} for p in meta.get("standings",[])]
@@ -67,6 +72,7 @@ def follow(root):
                               trainDeals=m["trainDeals"],validationDeals=m["validationDeals"],guard=m.get("guard",{}))
             rounds.append({**r,**cache[i]})
         checks=root/"astra-checks.json"
+        s["cardCoverage"]={"catalog":len(cards),"inCompletedDecks":len(scheduled_cards)}
         publish("training-watch-data",{**s,**inspector.inspect(s),"astraChecks":read(checks) if checks.exists() else None,"rounds":rounds,"updated":time.time(),"gpuWindow":gpu,"device":device,"sample":{k:hw.get(k) for k in ("cpu","gpu","ram","control","at","vramMiB","gpuWatts")},"targets":hw.get("targets",targets()),"pods":latest_pods,"tournamentGames":tournament_games,"featuredVersion":last_frame[1] if last_frame else None})
         if s["phase"] in ("finished","failed"):break
         if time.time()>s["started"]+s.get("downtimeSeconds",0)+s["trainingSeconds"]+1800:break

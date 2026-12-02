@@ -6,6 +6,10 @@ const leaderFilters = {
   "OP13-079": (card) => card.kind !== "EVENT" || card.cost < 2,
   "P-117": (card) => card.traits.split("/").includes("East Blue"),
 };
+export function eligibleForLeader(leader, card, catalog) {
+  return card.kind !== "LEADER" && (!leaderFilters[leader] || leaderFilters[leader](card)) &&
+    card.color.split("/").every(color => catalog[leader].color.split("/").includes(color));
+}
 const cardLine =
   /^(\d+)\s*x\s*([A-Z0-9]+-(?:\d{3}(?:AA\d*)?|DON|LEAD|CARD|NONE))$/i;
 const backs = new Set(["BACK-LEAD", "BACK-CARD", "BACK-DON", "BACK-NONE"]);
@@ -114,13 +118,10 @@ export function generateDeck(
 ) {
   if (!Object.hasOwn(catalog, leader) || catalog[leader].kind !== "LEADER")
     throw Error("Choose a catalog Leader.");
-  const colors = catalog[leader].color.split("/");
   const pool = Object.values(catalog).filter(
     (c) =>
-      c.kind !== "LEADER" &&
+      eligibleForLeader(leader,c,catalog) &&
       Object.hasOwn(prints, c.id) &&
-      (!leaderFilters[leader] || leaderFilters[leader](c)) &&
-      c.color.split("/").every((color) => colors.includes(color)) &&
       (!Object.hasOwn(templates, leader) || practice.has(c.id)),
   );
   // Draw from cost bands so each list has early plays and larger characters.

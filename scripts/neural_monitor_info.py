@@ -37,7 +37,7 @@ class RunInspector:
             widths = [len(model["mean"]),*[len(layer["bias"]) for layer in model["layers"]]]
             self.specs[path] = {"name":model["model"],"encoder":model["encoderVersion"],"widths":widths,
                 "parameters":sum((a+1)*b for a,b in zip(widths,widths[1:])),
-                "sha":hashlib.sha256(weights).hexdigest(),"fileBytes":len(raw),"path":str(path.relative_to(Path.cwd()) if path.is_absolute() else path)}
+                "sha":hashlib.sha256(weights).hexdigest(),"fileBytes":len(raw),"path":str(path.relative_to(Path.cwd()) if path.is_relative_to(Path.cwd()) else path)}
         return self.specs[path]
 
     def leaderboard(self,rounds):
