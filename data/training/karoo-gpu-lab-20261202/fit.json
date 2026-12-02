@@ -1,0 +1,47 @@
+{
+  "models": {
+    "small": {
+      "heldTop1": 0.7622534065487085,
+      "heldBrier": 0.19205292444149605,
+      "parameters": 48078,
+      "steps": 11604,
+      "chosen": 2976,
+      "seconds": 30.009263900690712,
+      "heldLoss": 1.0820912223461563
+    },
+    "large": {
+      "heldTop1": 0.7404921700223713,
+      "heldBrier": 0.21089129180522234,
+      "parameters": 908863,
+      "steps": 2112,
+      "chosen": 1392,
+      "seconds": 30.11918950045947,
+      "heldLoss": 1.1410453245361962
+    }
+  },
+  "vocabularySHA256": "9df5a580332d40b662cbcbc2de19a3f4c1c20568bd08b19ac9e74e176d4bf750",
+  "batchSize": 192,
+  "heldGroups": [
+    "deepseek-flash-30-20261201/09",
+    "karoo-mirror-20261201/deal-03",
+    "karoo-mirror-20261201/deal-05",
+    "karoo-mirror-20261201/deal-06",
+    "karoo-mirror-20261201/deal-07",
+    "karoo-mirror-20261201/deal-09",
+    "karoo-mirror-20261201/deal-10",
+    "karoo-mirror-20261201/deal-12",
+    "karoo-mirror-20261201/deal-14",
+    "karoo-mirror-20261201/deal-25",
+    "karoo-mirror-20261201/deal-27",
+    "karoo-mirror-20261201/deal-28"
+  ],
+  "fitPositions": 10026,
+  "heldPositions": 4917,
+  "fitDeals": 33,
+  "heldDeals": 12,
+  "positions": 14943,
+  "searchLabels": 8,
+  "auxiliary": "terminal win from acting seat",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "peakAllocatedMiB": 316.560546875
+}
