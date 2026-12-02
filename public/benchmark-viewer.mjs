@@ -3,6 +3,7 @@ dialog.className = "opai-spectator";
 dialog.setAttribute("aria-labelledby", "opai-spectator-title");
 dialog.innerHTML = `
   <header><div><small>OPAI · Live tables</small><h2 id="opai-spectator-title">Watch a match</h2></div><button type="button" data-close aria-label="Close spectator">Close</button></header>
+  <label>Series <select aria-label="Benchmark series"><option value="karoo">Karoo · 100 mirrors</option><option value="original">DeepSeek · three leaders</option></select></label>
   <label>Table <select aria-label="Watch table"></select></label>
   <p data-phase role="status"></p>
   <div data-replay hidden><button type="button" data-play>Replay game</button><input data-seek type="range" min="0" value="0" aria-label="Replay move"><span data-position></span></div>
@@ -10,12 +11,15 @@ dialog.innerHTML = `
 document.body.append(dialog);
 
 const find = selector => dialog.querySelector(selector);
-const pick = find("select");
+const pick = find("[aria-label='Watch table']");
+const seriesPick = find("[aria-label='Benchmark series']");
+const query = new URLSearchParams(location.search);
+seriesPick.value = query.get("cohort") === "karoo" || !location.pathname.endsWith("deepseek-benchmark.html") ? "karoo" : "original";
 const phase = find("[data-phase]");
 const playback = find("[data-replay]");
 const playButton = find("[data-play]");
 const seek = find("[data-seek]");
-const seriesPath = "/benchmark-tables/deepseek-flash-30-20261201/";
+let fileBase = "", playOnLoad = false;
 let selected = 0, generation = 0, pollTimer, playTimer, lastFrame = "", replay, position = 0, downloading;
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -24,7 +28,7 @@ function element(tag, text, className) {
   return node;
 }
 function owner(frame, seat) {
-  return seat === frame.opponent ? frame.opponentName : "OPAI";
+  return seat === frame.opponent ? frame.opponentName : (frame.localName ?? "OPAI");
 }
 function player(seat, data, frame) {
   const box = element("section");
@@ -87,7 +91,7 @@ async function loadReplay() {
   const current = generation;
   try {
     playButton.disabled = true;
-    downloading ??= getJson(seriesPath + selected + ".replay.json");
+    downloading ??= getJson(fileBase + ".replay.json");
     const result = await downloading;
     if (generation !== current || !dialog.open) return;
     replay = result;
@@ -115,19 +119,21 @@ seek.oninput = async () => {
 };
 async function poll(current) {
   try {
-    const status = await getJson("/deepseek-live.json");
+    const status = await getJson(seriesPick.value === "karoo" ? "/benchmark-tables/karoo-mirror-20261201/status.json" : "/deepseek-live.json");
     if (current !== generation) return;
     const available = status.games.filter(g => g.revision || g.winner);
     if (!available.length) { phase.textContent = status.state + " · Waiting for the first move."; return; }
     if (!available.some(g => g.match === selected)) selected = (available.find(g => !g.winner) ?? available[0]).match;
-    const tableState = available.map(g => g.match + "/" + Boolean(g.winner)).join(",");
+    const tableState = seriesPick.value + available.map(g => g.match + "/" + Boolean(g.winner)).join(",");
     if (pick.dataset.state !== tableState) {
-      pick.replaceChildren(...available.map(g => new Option("Game " + g.match + " · " + g.deck + " · " + (g.winner ? "Finished" : "Live"), g.match)));
+      pick.replaceChildren(...available.map(g => new Option("Game " + g.match + " · " + (g.mode ?? g.deck) + " · " + (g.winner ? "Finished" : "Live"), g.match)));
       pick.dataset.state = tableState;
     }
     pick.value = String(selected);
     if (replay) return;
-    const frame = await getJson(seriesPath + selected + ".json");
+    const entry = available.find(g => g.match === selected);
+    fileBase = "/benchmark-tables/" + (entry.series ?? "deepseek-flash-30-20261201") + "/" + (entry.table ?? selected);
+    const frame = await getJson(fileBase + ".json");
     if (current !== generation || replay) return;
     const key = selected + "/" + frame.revision;
     if (lastFrame === key) return;
@@ -138,6 +144,7 @@ async function poll(current) {
       seek.max = position = frame.revision;
       seek.value = position;
       find("[data-position]").textContent = position + " / " + position;
+      if (playOnLoad) { playOnLoad = false; playButton.click(); }
     }
   } catch {
     if (current === generation && !replay) {
@@ -149,7 +156,8 @@ async function poll(current) {
     if (current === generation && dialog.open) pollTimer = setTimeout(() => poll(current), 2000);
   }
 }
-function watch(number) {
+function watch(number, autoPlay = false) {
+  playOnLoad = autoPlay;
   generation++;
   selected = Number(number) || 0;
   clearTimeout(pollTimer);
@@ -159,10 +167,10 @@ function watch(number) {
 }
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-watch-game]");
-  if (button) watch(button.dataset.watchGame);
+  if (button) { if(button.dataset.watchSeries)seriesPick.value=button.dataset.watchSeries; watch(button.dataset.watchGame, button.dataset.replay === "true"); }
 });
 find("[data-close]").onclick = () => dialog.close();
 dialog.addEventListener("close", () => { generation++; clearTimeout(pollTimer); resetReplay(); });
 pick.onchange = () => watch(pick.value);
-const query = new URLSearchParams(location.search);
+seriesPick.onchange = () => watch(0);
 if (query.has("watch")) watch(query.get("watch"));

@@ -64,8 +64,15 @@ function compact(v){
 const dbin=process.env.CODEX_APP_RUNTIME_CLI_PATH || process.env.GAME_CODEX_BIN;
 if(!openRouter&&!dbin)throw Error("Desktop Codex executable required.");
 async function ask(prompt,research=false,requestContext=[]){
- const text=openRouter?await askOpenRouter({prompt,model:schedule.model,effort,dir,context:requestContext}):await askDesktop(dbin,schedule.model,prompt,tmpdir(),research,effort);
- return JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,""));
+ const parse=text=>JSON.parse(text.replace(/^\\s*```(?:json)?\\s*|\\s*```\\s*$/g,""));
+ if(openRouter)return parse(await askOpenRouter({prompt,model:schedule.model,effort,dir,context:requestContext}));
+ const key=createHash("sha256").update(JSON.stringify([schedule.model,effort,prompt])).digest("hex");
+ const saved=join(dir,"astra-responses",key+".json");
+ if(existsSync(saved))return load(saved);
+ const value=parse(await askDesktop(dbin,schedule.model,prompt,tmpdir(),research,effort));
+ mkdirSync(join(dir,"astra-responses"),{recursive:true});
+ write("astra-responses/"+key+".json",value);
+ return value;
 }
 const lock=join(dir,"running.lock");
 const fd=openSync(lock,"wx");closeSync(fd);process.on("exit",()=>{try{unlinkSync(lock)}catch{}});
@@ -110,7 +117,7 @@ async function advanceBatch(input){
  const pending=input.filter(prepare);
  if(!pending.length)return;
  const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
- const prompt="Play each independent One Piece TCG position as the active seat. Both seats have the listed deck. Select the strongest legal move now. Return only JSON keyed by game number. Each value has index (zero-based integer), reason (brief public tactical annotation), shortTerm and longTerm (compact goal labels). Do not use tools. "+JSON.stringify({context,plans:matchPlans,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:publicBattle(g.m),avoidInvalidIndices:[...g.seen]}))});
+ const prompt="Play each independent One Piece TCG position as the active seat. Both seats have the listed deck. Select the strongest legal move now. Return only JSON keyed by game number. Each value has index (zero-based integer), reason (brief public tactical annotation), shortTerm and longTerm (compact goal labels). Do not use tools. "+JSON.stringify({context,plans:matchPlans,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:publicBattle(g.m),avoidInvalidIndices:[...g.seen],...(g.responseAttempt?{retry:g.responseAttempt}:{})}))});
  const choices=await ask(prompt,false,pending.map(g=>({game:g.i+1,revision:g.v.revision,...(g.responseAttempt?{attempt:g.responseAttempt}:{})})));
  for(const g of pending){
   const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
@@ -127,7 +134,8 @@ if(neural && games.some(g=>!g.v.winner)){
  const file=join(dir,"matchup-plans.json");
  if(schedule.briefingSource){
    const raw=readFileSync(schedule.briefingSource);
-   assert.equal(createHash("sha256").update(raw).digest("hex"),schedule.briefingSha256);
+   const bytes=schedule.experiment==="karoo-mirror-20261201"?raw.toString("utf8").replace(/\r\n/g,"\n"):raw;
+   assert.equal(createHash("sha256").update(bytes).digest("hex"),schedule.briefingSha256);
    matchPlans=JSON.parse(raw);
  }else if(existsSync(file))matchPlans=load(file);
  else{
@@ -139,7 +147,7 @@ function publishStatus(){
  write("status.json", games.map(g=>({match:g.i+1,deck:schedule.decks[g.i].name,revision:g.v.revision,turn:g.v.turn,
  first:g.first ? (g.first===g.opponentSeat?opponentName:"OPAI") : null,winner:g.v.winner ? (g.v.winner===g.opponentSeat?opponentName:"OPAI") : null})));
 }
-if(openRouter){
+if(openRouter||schedule.experiment==="karoo-mirror-20261201"){
  // One position per inference keeps paired seats and hidden information isolated.
  let next=0, failure;
  async function play(){
@@ -151,9 +159,11 @@ if(openRouter){
          if(existsSync(join(dir,"drain.request")))throw Error("Operator checkpoint handoff; journals are current");
          try{await advanceBatch([g]);invalid=0;g.responseAttempt=0;}
          catch(e){
-           if(!/Invalid model answer|JSON|repeated rejected move/i.test(e.message)||++invalid>=3)throw e;
+           const timeout=!openRouter && /timed out|disconnected|temporarily unavailable/i.test(e.message);
+           if(!timeout && !/Invalid model answer|JSON|repeated rejected move/i.test(e.message))throw e;
+           if(++invalid>=3)throw e;
            g.responseAttempt=invalid;
-           atomicLog("rejections.jsonl",{game:g.i,revision:g.v.revision,error:"Invalid structured choice",attempt:invalid});
+           atomicLog("rejections.jsonl",{game:g.i,revision:g.v.revision,error:timeout?"Desktop inference timed out":"Invalid structured choice",attempt:invalid});
          }
          publishStatus();
        }
@@ -165,8 +175,8 @@ if(openRouter){
    const firstPending=games.find(g=>!g.v.winner);
    if(firstPending){await advanceBatch([firstPending]);publishStatus();}
  }
- const parallel=Number(process.env.OPAI_OPENROUTER_CONCURRENCY??(existsSync(join(dir,"spool.enabled"))?16:6));
- assert(Number.isInteger(parallel)&&parallel>=1&&parallel<=16,"OpenRouter concurrency must be 1–16");
+ const parallel=openRouter?Number(process.env.OPAI_OPENROUTER_CONCURRENCY??(existsSync(join(dir,"spool.enabled"))?16:6)):10;
+ assert(Number.isInteger(parallel)&&parallel>=1&&parallel<=30,"OpenRouter concurrency must be 1â€“30");
  await Promise.all(Array.from({length:Math.min(parallel,games.length)},play));
  if(failure)throw failure;
 }else{

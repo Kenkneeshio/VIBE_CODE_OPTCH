@@ -18,7 +18,8 @@ async function sessionChoice({shared,prompt,model,effort,dir,context},retry=0){
     if(!existsSync(job)){
       const tmp=job+"."+process.pid+".tmp";writeFileSync(tmp,JSON.stringify({id,prompt,model}));renameSync(tmp,job);
     }
-    const deadline=Date.now()+410000;
+    // A position can wait behind other tables before the gateway starts its inference.
+    const deadline=Date.now()+1200000;
     while(!existsSync(answer)){
       if(Date.now()>deadline)throw Error("OpenClaw inference transport failed (timeout)");
       await delay(250);

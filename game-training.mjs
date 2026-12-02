@@ -32,7 +32,7 @@ export function controllerKind(value){
   if(value==="deepseek/deepseek-v4.1-flash-1017")return "deepseek-flash";
   if(value.startsWith("gpt-"))return "astra-or-codex";
   if(value==="human-browser")return "human";
-  if(value==="local-ai"||value.startsWith("Opai")||value==="buddy-v1")return "programmed";
+  if(value==="localopaienginev0"||value==="local-ai"||value.startsWith("Opai")||value==="buddy-v1")return "programmed";
   if(value==="localopaimodelv0")return "neural";
   return "external";
 }

@@ -21,7 +21,11 @@ test("the public version graph covers every scorecard measurement and matches re
  for(const k of ["before","after","final"]){
    const m=report.replayLessons[k];assert(Math.abs(vs.get(m.modelSha256).values.agreement[0]-m.gameWeightedAccuracy)<1e-7);
  }
- assert.deepEqual(vs.get(d.featured).values["Astra Medium-wins"],[0,2]);
+ const featured=vs.get(d.featured),live=featured.games.filter(g=>g.opponent==="Astra Medium");
+ assert(live.length>=2);
+ assert.equal(featured.values["Astra Medium-wins"][1],live.length);
+ assert(Math.abs(featured.values["Astra Medium-wins"][0]-live.filter(g=>g.won).length/live.length)<1e-7);
+ assert.equal(controllerKind("localopaienginev0"),"programmed");
 });
 
 test("paired DeepSeek mirrors remain together and every leader has a held-out deal",()=>{

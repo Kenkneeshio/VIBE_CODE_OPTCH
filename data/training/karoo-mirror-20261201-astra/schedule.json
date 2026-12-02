@@ -1,0 +1,130 @@
+{
+  "experiment": "karoo-mirror-20261201",
+  "arm": "astra",
+  "gameCount": 10,
+  "provider": "codex",
+  "model": "gpt-6.2-astra",
+  "reasoning": "medium",
+  "opponentName": "Astra",
+  "version": "localopaimodelv0",
+  "neuralCheckpoint": "data/neural/localopaimodelv0/catalog-20261201/catalog-candidate.json",
+  "policySha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "checkpointRound": "r120",
+  "engineVersion": "Opai20261130v6.20",
+  "engineSha256": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+  "first": "p1",
+  "identicalOrder": true,
+  "paired": true,
+  "optionsVersion": 4,
+  "auditSeeds": [
+    "karoo-mirror-20261201/deal-03",
+    "karoo-mirror-20261201/deal-09",
+    "karoo-mirror-20261201/deal-12"
+  ],
+  "briefingSource": "data/training/karoo-mirror-20261201/matchup-plans.json",
+  "briefingSha256": "48db3bcbb61dcaa3950853ab2fe62c1d23675e101d286b73098f3251487fedcd",
+  "decks": [
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    }
+  ],
+  "games": [
+    {
+      "seed": "karoo-mirror-20261201/deal-03",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-01",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-02",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-04",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-05",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-03",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-01",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-02",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-04",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "karoo-mirror-20261201/deal-05",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    }
+  ]
+}

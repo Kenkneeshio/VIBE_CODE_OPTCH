@@ -35,6 +35,7 @@ function capture(match,events,{seed,winner,id,effort="low",teacher="gpt-6.2-astr
 }
 await importHistoricalSeries(async (source,key,build)=>{
   if(!["archived-astra","archived-openrouter"].includes(source))return;
+  if(process.argv.includes("--before-karoo") && key.startsWith("karoo-mirror-20261201-"))return;
   try{await build(key);}catch(e){skipped.push({archive:key,reason:e.message});}
 },capture,cards);
 for(const series of readdirSync("data/training").filter(s=>/^roger-adaptive-\d+$/.test(s)).sort()){

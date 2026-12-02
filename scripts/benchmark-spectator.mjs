@@ -75,7 +75,7 @@ function apply(t,raw){
   }
 }
 function publish(t){
-  const info={game:t.index,deck:t.deck,opponent:t.opponent,opponentName:schedule.opponentName??"Astra"};
+  const info={game:t.index,deck:t.deck,opponent:t.opponent,opponentName:schedule.opponentName??"Astra",localName:schedule.arm==="self"?"Model A":"OPAI"};
   function write(suffix,data){
     const path=join(dest,t.index+suffix+".json"),tmp=path+"."+process.pid+".tmp";
     writeFileSync(tmp,JSON.stringify(data));renameSync(tmp,path);

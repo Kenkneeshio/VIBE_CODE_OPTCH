@@ -33,9 +33,9 @@ export async function importHistoricalSeries(add,replay,cards){
     const base=root+cohort+"/";
     const schedule=read(base+"schedule.json");
     if(!schedule.neuralCheckpoint)continue;
-    const source=schedule.provider==="openrouter"?"archived-openrouter":"archived-astra";
-    assert(source==="archived-openrouter"||schedule.model==="gpt-6.2-astra");
-    const audit=source==="archived-openrouter"?externalAuditDeals(schedule.games):null;
+    const source=schedule.provider==="local"?"archived-local-benchmark":schedule.provider==="openrouter"?"archived-openrouter":"archived-astra";
+    if(source==="archived-astra")assert.equal(schedule.model,"gpt-6.2-astra");
+    const audit=schedule.auditSeeds?new Set(schedule.auditSeeds):source==="archived-openrouter"?externalAuditDeals(schedule.games):null;
     const summary=existsSync(base+"results.json")?read(base+"results.json"):null;
     const reference=read("public/preloaded-decks.json").find(d=>d.name==="Gol D. Roger");
     const roger=catalogDeck(readDeck(reference.text,cards,prints,ids));

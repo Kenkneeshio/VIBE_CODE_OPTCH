@@ -1,0 +1,790 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "localopaimodelv0",
+  "effort": "greedy",
+  "identicalStartingOrder": true,
+  "wins": 14,
+  "games": [
+    {
+      "game": 1,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-01",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 160,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 33,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 4,
+          "deck": 31,
+          "characters": 4
+        }
+      }
+    },
+    {
+      "game": 2,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-02",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 160,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 32,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 33,
+          "characters": 4
+        }
+      }
+    },
+    {
+      "game": 3,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-03",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 128,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 33,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 4,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-04",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "Model B",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 113,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 36,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 6,
+          "deck": 33,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 5,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-05",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 128,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 5,
+          "deck": 34,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 33,
+          "characters": 5
+        }
+      }
+    },
+    {
+      "game": 6,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-06",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "Model B",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 120,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 31,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 5,
+          "deck": 36,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 7,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-07",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 110,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 36,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 35,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 8,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-08",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 147,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 34,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 9,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-09",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 113,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 36,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 2,
+          "deck": 37,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 10,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-10",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 4,
+      "actions": 87,
+      "final": {
+        "opai": {
+          "life": 1,
+          "hand": 5,
+          "deck": 35,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 35,
+          "characters": 5
+        }
+      }
+    },
+    {
+      "game": 11,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-11",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 150,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 32,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 34,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 12,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-12",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "Model B",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 114,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 13,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-13",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 4,
+      "actions": 94,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 37,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 37,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 14,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-14",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 139,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 35,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 15,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-15",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 130,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 35,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 6,
+          "deck": 34,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 16,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-16",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 145,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 5,
+          "deck": 30,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 32,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 17,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-17",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 145,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 35,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 33,
+          "characters": 5
+        }
+      }
+    },
+    {
+      "game": 18,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-18",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "Model B",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 116,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 35,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 34,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 19,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-19",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 147,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 33,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 4,
+          "deck": 34,
+          "characters": 4
+        }
+      }
+    },
+    {
+      "game": 20,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-20",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 131,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 35,
+          "characters": 4
+        }
+      }
+    },
+    {
+      "game": 21,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-21",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 142,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 6,
+          "deck": 32,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 22,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-22",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "Model B",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 160,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 33,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 32,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 23,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-23",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 145,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 33,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 33,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 24,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-24",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 144,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 8,
+          "deck": 32,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 33,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 25,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-25",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 107,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 10,
+          "deck": 33,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 35,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 26,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-26",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 103,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 8,
+          "deck": 35,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 4,
+          "deck": 35,
+          "characters": 2
+        }
+      }
+    },
+    {
+      "game": 27,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-27",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "Model B",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 148,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 34,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 30,
+          "characters": 4
+        }
+      }
+    },
+    {
+      "game": 28,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-28",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 133,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 35,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 33,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 29,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-29",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 172,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 31,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 31,
+          "characters": 3
+        }
+      }
+    },
+    {
+      "game": 30,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-30",
+      "opponentSeat": "p1",
+      "first": "Model B",
+      "winner": "Model B",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 113,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 37,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 8,
+          "deck": 32,
+          "characters": 2
+        }
+      }
+    }
+  ]
+}

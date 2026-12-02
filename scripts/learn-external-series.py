@@ -11,10 +11,13 @@ from filelock import FileLock
 from neural_publication import publish_bytes
 
 ROOT=Path(__file__).resolve().parents[1]
-SERIES="deepseek-flash-30-20261201"
+KAROO="--karoo" in sys.argv
+SERIES="karoo-mirror-20261201" if KAROO else "deepseek-flash-30-20261201"
+GROUPS=[SERIES+"-"+arm for arm in ("engine","self","deepseek","astra")] if KAROO else [SERIES]
+TOTAL=100 if KAROO else 30
 BASE=ROOT/"data/training"/SERIES
 OUT=ROOT/"runtime/training"/(SERIES+"-distill")
-FEED=ROOT/"public/deepseek-training.json"
+FEED=ROOT/"public/benchmark-tables"/SERIES/"training.json" if KAROO else ROOT/"public/deepseek-training.json"
 
 
 def read(p):
@@ -34,22 +37,26 @@ def run(*args):
 def main(follow):
     OUT.mkdir(parents=True,exist_ok=True)
     with FileLock(str(OUT/"trainer.lock"),timeout=0):
-        summary=BASE/"results.json"
+        folders=[ROOT/"data/training"/name for name in GROUPS]
         last_count=None
-        while not summary.exists():
-            n=len(list(BASE.glob("game-*.result.json")))
+        while not all((folder/"results.json").exists() for folder in folders):
+            n=sum(len(list(folder.glob("game-*.result.json"))) for folder in folders)
             if n!=last_count:
-                publish({"phase":"Collecting verified replays","verifiedGames":n,"total":30})
+                publish({"phase":"Collecting verified replays","verifiedGames":n,"total":TOTAL})
                 if n:
                     run("node","scripts/neural-game-corpus.mjs")
                     run(sys.executable,"scripts/plot-astra-progress.py")
                 last_count=n
             if not follow:return
             time.sleep(10)
-        results=read(summary)
-        assert len(results["games"])==30 and results["opponent"]=="deepseek/deepseek-v4.1-flash-1017"
-        spec=read(BASE/"schedule.json")
-        run("node","scripts/verify-neural-astra.mjs",SERIES)
+        for folder in folders:
+            spec=read(folder/"schedule.json")
+            results=read(folder/"results.json")
+            assert len(results["games"])==spec["gameCount"] and results["opponent"]==spec["model"]
+            if spec["provider"]=="local":
+                run("node","scripts/local-mirror-benchmark.mjs",folder.name,"--verify")
+            else:
+                run("node","scripts/verify-neural-astra.mjs",folder.name)
         run("node","scripts/neural-game-corpus.mjs")
         parent=ROOT/spec["neuralCheckpoint"]
         raw=parent.read_bytes() if parent.exists() else gzip.decompress(Path(str(parent)+".gz").read_bytes())
@@ -61,22 +68,34 @@ def main(follow):
             import tempfile
             with tempfile.TemporaryDirectory(dir=OUT) as stage:
                 staged=Path(stage)/"capture.json"
-                run("node","scripts/neural-catalog-lessons.mjs",staged)
+                run("node","scripts/neural-catalog-lessons.mjs",staged,*([] if KAROO else ["--before-karoo"]))
                 for suffix in ("",".audit",".deepseek-audit"):
                     Path(str(staged)+suffix).replace(Path(str(capture)+suffix))
             (OUT/"capture-ready").touch()
-        fit=read(capture)["sources"];audit=read(Path(str(capture)+".deepseek-audit"))["sources"]
-        new_fit=[s for s in fit if s["archive"].startswith(SERIES+"/")]
-        new_audit=[s for s in audit if s["archive"].startswith(SERIES+"/")]
-        assert len(new_fit)==24 and len(new_audit)==6
+        fit=read(capture)["sources"]
+        exams=[("astra","capture.json.audit"),("deepseek","capture.json.deepseek-audit")]
+        prefix=tuple(name+"/" for name in GROUPS)
+        new_fit=[s for s in fit if s["archive"].startswith(prefix)]
+        new_audit=[]
+        for teacher,file in exams[:]:
+            held=read(OUT/file)
+            selected=[s for s in held["sources"] if s["archive"].startswith(prefix)]
+            new_audit.extend(selected)
+            if KAROO:
+                subset=OUT/(file+".karoo")
+                ids={s["archive"] for s in selected}
+                subset.write_text(json.dumps({**held,"sources":selected,"rows":[r for r in held["rows"] if r["archive"] in ids]}))
+                exams.append(("karoo-"+teacher,subset.name))
+        assert (len(new_fit),len(new_audit))==((32,8) if KAROO else (24,6))
         assert not {s["group"] for s in new_fit}&{s["group"] for s in new_audit}
-        status={"verifiedGames":30,"total":30,"fitGames":24,"heldOutGames":6,
+        status={"verifiedGames":TOTAL,"total":TOTAL,"fitGames":len(new_fit),"heldOutGames":len(new_audit),
                 "teacherChoices":sum(s["decisions"] for s in new_fit+new_audit),"parent":spec["policySha256"]}
+        if KAROO:status["localCorpusGames"]=60
         publish({**status,"phase":"Fitting candidate on local GPU"})
         if not (OUT/"teacher-metrics.json").exists():
             run(sys.executable,"scripts/neural-teacher-fit.py",baseline,capture,OUT,"--epochs","18")
         report={}
-        for teacher,file in [("astra","capture.json.audit"),("deepseek","capture.json.deepseek-audit")]:
+        for teacher,file in exams:
             report[teacher]={}
             for tag,weights in [("before",baseline),("after",OUT/"model.json")]:
                 path=OUT/(teacher+"-"+tag+".json")
@@ -86,7 +105,7 @@ def main(follow):
         candidate=(OUT/"model.json").read_bytes()
         candidate_sha=hashlib.sha256(candidate).hexdigest()
         assert candidate_sha==report["deepseek"]["after"]["modelSha256"]==report["astra"]["after"]["modelSha256"]
-        weights=ROOT/"data/neural/localopaimodelv0/deepseek-flash-20261201/candidate/model.json.gz"
+        weights=ROOT/"data/neural/localopaimodelv0"/(SERIES if KAROO else "deepseek-flash-20261201")/"candidate/model.json.gz"
         weights.parent.mkdir(parents=True,exist_ok=True)
         if not publish_bytes(weights,gzip.compress(candidate,mtime=0)):
             raise OSError("Could not archive candidate weights")
@@ -100,6 +119,7 @@ def main(follow):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--follow",action="store_true")
+    p.add_argument("--karoo",action="store_true",help="Verify the four Karoo cohorts and use their shared held-out deals.")
     try: main(p.parse_args().follow)
     except Exception as exc:
         from filelock import Timeout

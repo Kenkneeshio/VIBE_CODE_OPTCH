@@ -1,0 +1,36 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "localopaimodelv0",
+  "effort": "greedy",
+  "identicalStartingOrder": true,
+  "wins": 1,
+  "games": [
+    {
+      "game": 5,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-05",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 128,
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 5,
+          "deck": 34,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 33,
+          "characters": 5
+        }
+      }
+    }
+  ]
+}
