@@ -1,76 +1,204 @@
-"""Rebuild the checkpoint comparison from verified live results and held-out replay metrics."""
+"""Refresh the local fixed-exam history and both the interactive and printable graph."""
+import argparse
 import json
+import subprocess
+from collections import defaultdict
 from pathlib import Path
+from importlib.util import module_from_spec, spec_from_file_location
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-
-ROOT = Path(__file__).resolve().parents[1]
-REPORT = ROOT / "data/neural/localopaimodelv0/catalog-20261201"
-DATA = ROOT / "data/training"
-
-
-def read(path):
-    return json.loads(path.read_bytes())
+spec = spec_from_file_location("inventory", Path(__file__).with_name("opai-version-inventory.py"))
+inventory = module_from_spec(spec)
+spec.loader.exec_module(inventory)
+ROOT, CACHE, PUBLIC, read = inventory.ROOT, inventory.CACHE, inventory.PUBLIC, inventory.read
+LEDGER = PUBLIC / "opai-version-history.json"
 
 
-def load_games():
-    series = ["catalog-astra-medium-three", "astra-quarter-20261201-1418-01", "astra-quarter-20261201-1418-02"]
-    groups = [{}, {}]
-    for index, name in enumerate(series):
-        result = read(DATA / name / "results.json")
-        assert result["opponent"] == "gpt-6.2-astra" and result["effort"] == "medium"
-        group = groups[int(index > 0)]
-        for game in result["games"]:
-            assert game["name"] not in group
-            group[game["name"]] = game
-    return groups
+def collect():
+    versions = inventory.inventory()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    job = CACHE / "jobs.json"
+    job.write_text(json.dumps([dict(sha=s, path=v["paths"][0]) for s, v in versions.items()]))
+    subprocess.run(["node", "scripts/astra-version-exam.mjs", job, CACHE], cwd=ROOT, check=True)
+    definitions, totals = {}, defaultdict(lambda: defaultdict(lambda: [0, 0]))
+
+    def define(key, label, group, unit, description):
+        definitions[key] = dict(label=label, group=group, unit=unit, description=description)
+
+    def add(sha, key, numerator, count):
+        if sha in versions and count:
+            totals[sha][key][0] += numerator
+            totals[sha][key][1] += count
+
+    for key, label in [("agreement","Astra move agreement"),("logLoss","Astra move log loss")]:
+        define(key, label, "Astra exam", "%" if key=="agreement" else "nats", "Ten archived games, weighted equally. Lower log loss means more probability assigned to Astra’s choice.")
+    stages = ("opening", "middle", "late")
+    for stage, turns in zip(stages, ("1–4", "5–8", "9+")):
+        define("agreement-"+stage, stage.title()+" move agreement", "Astra exam", "%", "Astra actions matched in turns "+turns+", weighted by decision.")
+    rubric = read(CACHE / "rubric.json")
+    tactical = {t[0] for t in rubric[5:25]}
+    for key, label, meaning, use in rubric:
+        if key == "coverage":
+            for stage in stages:
+                define("sc-coverage-"+stage, stage.title()+" decision coverage", "Training scorecard", "%", meaning)
+        else:
+            unit = {"gain":"wins/deal","kl":"nats","brier":"Brier"}.get(key,"%")
+            define("sc-"+key, label, "Training scorecard", unit, meaning)
+        if key in tactical:
+            define("choice-"+key, label, "Tactical exam", "%", meaning+". Scored on frozen Astra positions where the chosen action qualifies.")
+    for sha, version in versions.items():
+        e = read(CACHE / (sha+".json"))
+        assert e["sha"] == sha
+        for key,(num,n) in e["totals"].items():
+            assert key in definitions
+            add(sha,key,num,n)
+
+    for path in (ROOT / "data/neural").rglob("scorecard-*.json"):
+        d = read(path)
+        for key, val in d["metrics"].items():
+            sha = d["benchmarkModel"] if key in {"win","first","second","gain"} else d.get("fitModel") if key=="kl" else d["behaviorModel"]
+            if val["value"] is None:
+                continue
+            if key == "coverage":
+                for stage, m in val["value"].items(): add(sha,"sc-coverage-"+stage,m["count"],val["n"])
+            else: add(sha,"sc-"+key,val["sum"],val["n"])
+
+    seen_games = set()
+    for group in ("development","holdout","other"):
+        for label in ("all","first","second"):
+            define("engine-"+group+"-"+label, "Engine "+group+" · "+label, "Engine games", "%", "Completed games against the programmed engine; duplicates removed by deal, seat and engine. Deck and seed pools vary across runs.")
+    roots = [ROOT / "runtime/training", ROOT / "data/neural", ROOT / ".cache"]
+    for root in roots:
+        for path in root.rglob("paired-*.json"):
+            d = read(path)
+            if not isinstance(d,dict) or d.get("baseline")!="localopaienginev0" or d.get("unfinished",1):continue
+            sha,seed = d.get("modelSha256"),str(d.get("seedSet","")).lower()
+            group = "holdout" if "holdout" in seed or "final" in seed else "development" if "dev" in seed else "other"
+            for game in d.get("games",[]):
+                key=(sha,game["seed"],game["seat"],game["first"],d.get("menuRevision"),d.get("layout"),d.get("engineVersion"),tuple(game.get("decks") or []))
+                if key in seen_games:continue
+                seen_games.add(key)
+                won = int(game["winner"]==game["seat"])
+                for seat in ("all","first" if game["seat"]==game["first"] else "second"):add(sha,"engine-"+group+"-"+seat,won,1)
+
+    training = ROOT / "runtime/training"
+    for key,label,unit in [("kl","Policy drift","nats"),("brier","Value prediction error","Brier"),("clipFraction","Clipped PPO updates","%"),("loss","Validation objective","loss"),("surrogate","Validation surrogate","score")]:
+        define("fit-"+key,label,"Optimizer",unit,"Validation decisions from selected PPO epochs, weighted by sample count. The value error belongs to the behavior model used for collection.")
+    paths = {alias:sha for sha,v in versions.items() for alias in v["paths"]}
+    seen_fits=set()
+    for file in training.rglob("ppo-metrics.json"):
+        rel=(file.parent/"model.json").relative_to(ROOT).as_posix()
+        sha=paths.get(rel)
+        if not sha:continue
+        import hashlib
+        raw=file.read_bytes()
+        ident=(sha,hashlib.sha256(raw).digest())
+        if ident in seen_fits:continue
+        seen_fits.add(ident)
+        d=json.loads(raw); n=d.get("validationDecisions",0)
+        row=next((e.get("validation",{}) for e in d.get("epochs",[]) if e.get("epoch")==d.get("bestEpoch")),d.get("initial",{}))
+        for k in ("kl","clipFraction","loss","surrogate"):
+            if k in row:add(sha,"fit-"+k,row[k]*n,n)
+        b=(d.get("valueBaseline") or {}).get("validationBrier")
+        if b is not None:add(d.get("sourceSha256"),"fit-brier",b*n,n)
+
+    live={}
+    for folder in sorted((ROOT/"data/training").glob("*/schedule.json")):
+        schedule=read(folder)
+        if not schedule.get("neuralCheckpoint"):continue
+        sha=schedule["policySha256"]
+        name="Astra" if schedule["model"]=="gpt-6.2-astra" else "DeepSeek" if schedule.get("provider")=="openrouter" else None
+        if not name:continue
+        opponent=name+" "+schedule["reasoning"].title()
+        for k,label,unit in [("wins","Win rate","%"),("first","Going-first wins","%"),("second","Going-second wins","%"),("life","Life deficit","cards"),("hand","Hand deficit","cards"),("characters","Character deficit","cards"),("turn","Final turn","turns")]:
+            define(opponent+"-"+k,opponent+" · "+label,"Live matches",unit,"Completed, replay-verified matches. Deficits are opponent minus OPAI at game end.")
+        summary=folder.parent/"results.json"
+        records=read(summary)["games"] if summary.exists() else [read(f)["games"][0] for f in sorted(folder.parent.glob("game-*.result.json"))]
+        for game in records:
+            won=int(game["winner"]=="OPAI")
+            add(sha,opponent+"-wins",won,1)
+            add(sha,opponent+("-first" if game["first"]=="OPAI" else "-second"),won,1)
+            add(sha,opponent+"-turn",game["turn"],1)
+            foe=game["final"].get("astra") or game["final"]["opponent"]
+            for k in ("life","hand","characters"):add(sha,opponent+"-"+k,foe[k]-game["final"]["opai"][k],1)
+            live.setdefault(sha,[]).append(dict(opponent=opponent,leader=game["name"],won=won,first=game["first"],turn=game["turn"],archive=folder.parent.name,game=game["game"]))
+
+    released=read(ROOT/"data/neural/localopaimodelv0/catalog-20261201/summary.json")
+    labels={d["modelSha256"]:name for name,d in [(n,released["replayLessons"][k]) for n,k in [("Catalog baseline","before"),("Astra warm-up","after"),("r120 · catalog candidate","final")]]}
+    for k in ("before","after","final"):
+        ref=released["replayLessons"][k]; numerator,n=totals[ref["modelSha256"]]["agreement"]
+        assert abs(numerator/n-ref["gameWeightedAccuracy"])<1e-9
+    rows=[]
+    for sha,v in sorted(versions.items(),key=lambda item:(item[1]["saved"],item[0])):
+        aliases=sorted(v["paths"],key=lambda p:(not p.startswith("data/neural/"),"interrupted" in p,".cache" in p,len(p),p))
+        path=aliases[0].removesuffix(".gz").removesuffix(".json")
+        name=path.rsplit("/",1)[0].replace("data/neural/localopaimodelv0/","").replace("runtime/training/","").replace(".cache/","")
+        name=name.replace("catalog-astra-six-hour-20261201-083628/","Dec 1 catalog · ").replace("catalog-selfplay-20261130-220625/","Nov 30 catalog · ")
+        values={key:[round(num/n,8),n] for key,(num,n) in totals[sha].items() if n}
+        rows.append(dict(sha=sha,name=labels.get(sha,name),saved=int(v["saved"]),encoder=v["encoder"],aliases=aliases,values=values,games=live.get(sha,[])))
+    return dict(metrics=definitions,versions=rows,exam=read(ROOT/"scripts/astra-exam-games.json"),featured=released["checkpointSha256"])
 
 
-def main():
-    baseline, final = load_games()
-    common = [name for name in baseline if name in final]
-    assert all(baseline[name]["first"] == final[name]["first"] for name in common)
-    fig, axes = plt.subplots(1, 3, figsize=(11.4, 5.1))
-    fig.subplots_adjust(left=.075, right=.975, bottom=.26, top=.68, wspace=.35)
-    fig.patch.set_facecolor("#fafafa")
-    fig.text(.065, .91, "Is OPAI closing the gap on Astra?", fontsize=22, fontweight="bold", color="#172438")
-    fig.text(.065, .825, "Live Astra Medium mirrors  |  OPAI wins: baseline 0/3, checkpoint r120 0/2", fontsize=12)
-    colors = ["#2a6195", "#ad5217"]
-    def style(ax):
-        ax.set_facecolor("#fafafa")
-        ax.spines[["top", "right", "left"]].set_visible(False)
-        ax.grid(axis="y", color="#dadfe4", linewidth=.8)
-        ax.set_axisbelow(True)
-        ax.tick_params(length=0, pad=5)
-    for ax, metric, title, top in zip(axes[:2], ["hand", "characters"], ["Cards in hand", "Characters on board"], [7, 5]):
-        style(ax)
-        ax.set_title(title, fontsize=13, loc="left", fontweight="bold")
-        ax.set_ylim(-.4, top)
-        ax.set_xlim(-.2, 1.2)
-        ax.set_xticks([0, 1], ["Baseline", "r120"])
-        ax.set_ylabel("Astra lead at game end")
-        for name, color in zip(common, colors):
-            points = [g[name]["final"]["astra"][metric] - g[name]["final"]["opai"][metric] for g in (baseline, final)]
-            ax.plot([0, 1], points, color=color, marker="o", lw=2.7, label=name)
-    axes[0].legend(loc="lower left", frameon=False, fontsize=9)
-    audit = read(REPORT / "summary.json")["replayLessons"]
-    values = [100 * audit[key]["gameWeightedAccuracy"] for key in ("before", "after", "final")]
-    ax = axes[2]
-    style(ax)
-    ax.set_title("Held-out replay agreement", fontsize=13, loc="left", fontweight="bold")
-    ax.plot(range(3), values, color="#1b7469", marker="o", lw=2.7)
-    ax.set_ylim(50, 59)
-    ax.set_yticks([50, 54, 58], ["50%", "54%", "58%"])
-    ax.set_xticks(range(3), ["Baseline", "Warm-up", "r120"])
-    for i, value in enumerate(values):
-        ax.annotate(f"{value:.1f}%", (i, value), xytext=(0, 8), textcoords="offset points", ha="center")
-    fig.text(.065, .125, "Live panels compare Roger and Franky across different deals. Nami played only at baseline.", fontsize=10)
-    fig.text(.065, .072, "Replay agreement measures matching Astra's choices on 10 held-out games, weighted equally by game.", fontsize=10)
-    fig.savefig(ROOT / "public/astra-progress.png", dpi=165)
-    plt.close(fig)
+def plot(data):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import MaxNLocator
+    rows=data["versions"]
+    fig,(ax,live)=plt.subplots(2,1,figsize=(11,6),gridspec_kw={"height_ratios":[3,1]},sharex=True)
+    fig.subplots_adjust(left=.085,right=.97,bottom=.18,top=.82,hspace=.42)
+    fig.text(.085,.92,"OPAI against Astra across saved model versions",size=21,weight="bold",color="#18334c")
+    fig.text(.085,.86,f"{len(rows)} distinct checkpoints   ·   Same 713 recorded choices from ten games   ·   Branches ordered by earliest saved copy",size=10)
+    for key,label,color in [("agreement","Whole game","#166a60"),("agreement-opening","Turns 1–4","#3865a5"),("agreement-middle","Turns 5–8","#bc681e")]:
+        points=[(i+1,100*r["values"][key][0]) for i,r in enumerate(rows) if key in r["values"]]
+        ax.scatter(*zip(*points),s=9,alpha=.72,label=label,color=color)
+    ax.legend(frameon=False,loc="lower left",ncol=3,fontsize=9)
+    ax.set_ylabel("Matching choices (%)");ax.set_ylim(0,100)
+    for i,r in enumerate(rows,1):
+        if "Astra Medium-wins" in r["values"]:
+            rate,n=r["values"]["Astra Medium-wins"];live.scatter(i,rate*100,s=55,color="#893c62")
+            live.annotate(f"{round(n*rate)}/{n} wins",(i,rate*100),xytext=(0,8),textcoords="offset points",ha="center",fontsize=9)
+    live.set_ylim(-15,110);live.set_yticks([0,100]);live.set_ylabel("Live wins (%)");live.set_xlabel("Checkpoint number in version history")
+    live.xaxis.set_major_locator(MaxNLocator(integer=True,nbins=12))
+    for a in (ax,live):
+        a.spines[["top","right","left"]].set_visible(False);a.grid(axis="y",alpha=.18);a.set_axisbelow(True)
+    fig.text(.085,.045,"Only completed Astra Medium matches appear in the lower panel. Open the interactive graph for every metric and checkpoint.",size=9)
+    fig.savefig(PUBLIC/"astra-progress.png",dpi=160);plt.close(fig)
 
 
-if __name__ == "__main__":
-    main()
+def refresh():
+    import sqlite3
+    from contextlib import closing
+    from neural_publication import publish_bytes
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(CACHE/"publishing.sqlite",timeout=180)) as mutex:
+        mutex.execute("BEGIN IMMEDIATE")
+        data=collect()
+        if LEDGER.exists():
+            saved={v["sha"] for v in read(LEDGER)["versions"]}
+            if saved-{v["sha"] for v in data["versions"]}:raise SystemExit("Historical weights missing locally; use --render-only to preserve published history.")
+        assert publish_bytes(LEDGER,json.dumps(data,separators=(",",":"),ensure_ascii=False).encode())
+        plot(data)
+        print(f'{len(data["versions"])} checkpoints, {len(data["metrics"])} metrics')
+
+
+def follow(root):
+    import time
+    last=None
+    while True:
+        s=read(root/"status.json")
+        token=(len(s.get("rounds",[])),s["phase"] in ("failed","finished"))
+        if last!=token:
+            refresh()
+            last=token
+        if token[1]:return
+        time.sleep(120)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--render-only",action="store_true")
+    parser.add_argument("--follow",type=Path)
+    args=parser.parse_args()
+    if args.render_only: plot(read(LEDGER))
+    elif args.follow: follow(args.follow)
+    else: refresh()

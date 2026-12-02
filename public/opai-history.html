@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OPAI model history</title><link rel="stylesheet" href="opai-history.css"><link rel="stylesheet" href="benchmark-viewer.css"><script type="module" src="opai-history.mjs"></script><script type="module" src="benchmark-viewer.mjs"></script></head>
+<body><main><nav><a href="deepseek-benchmark.html">Match scoreboard</a><button data-watch-game="live">Watch a live game</button></nav>
+<h1>Model performance</h1><p id="summary" aria-live="polite">Loading saved checkpoints…</p>
+<section class="chart"><div class="toolbar"><div><h2>Compare versions</h2><p id="scale"></p></div><label>View <select id="preset"><option>Overview</option><option>Astra exam</option><option>Tactical exam</option><option>Live matches</option><option>Engine games</option><option>Training scorecard</option><option>Optimizer</option><option>All metrics</option><option>Custom</option></select></label></div>
+<canvas id="trend" role="img" aria-label="Performance by checkpoint. Select any checkpoint using the controls below."></canvas><div id="legend"></div></section>
+<section class="selection"><div><label for="version">Inspect checkpoint</label><select id="version"></select></div><div><label for="filter">Find by name, round or hash</label><input id="filter" type="search" placeholder="e.g. r120"></div></section>
+<h2 id="name"></h2><p id="details"></p><p id="live"></p>
+<h2>Metric overlays</h2><p>Toggle metrics to compare them. A dash means there are no qualifying observations for this checkpoint.</p>
+<div id="metrics"></div><p><a href="astra-progress.png">Download the overview graph</a> · <a href="opai-version-history.json">Download the measurements</a></p></main></body></html>

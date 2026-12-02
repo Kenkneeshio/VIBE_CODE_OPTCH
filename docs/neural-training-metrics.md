@@ -71,3 +71,15 @@ The following counts come from 32 evenly spaced round-15 games per track. On the
 For example, event prerequisites were present on 41 of 58 graded self-play decisions. Review the other 17 before assigning a penalty. The zero-Life detector saw no declines in 65 qualifying self-play windows. Additional uniform examples of that exact pattern have lower priority than verified missed finishing attacks or an under-sampled sequencing window.
 
 Run the scorecard with `node scripts/neural-scorecard.mjs TRACK_DIR ROUND_DIR BENCHMARK_JSON BASELINE_JSON OUTPUT_JSON SAMPLE_COUNT`. The benchmark inputs must refer to the same deals, layout and engine. The output records the behavior checkpoint separately from the benchmark checkpoint and includes sample deal IDs for replay.
+
+## Version history and the external teacher benchmark
+
+Open [Model performance](/opai-history.html) on the game server. Each point identifies one saved playable neural checkpoint by SHA-256. Identical files from several rounds share a point. The checkpoint search also matches the individual round paths. Parallel training branches are ordered by their earliest saved copy. The fixed Astra exam compares 713 decisions from ten verified replays across the three supported action encoders. It is a retrospective diagnostic for early Roger specialists. The catalog warm-up excluded those ten games from imitation. Live wins require completed matches attributed to the same hash.
+
+The graph exposes the training scorecard, fixed-exam tactics, external match outcomes, PPO validation statistics, and engine comparisons. Selecting metrics with different units normalizes each line across its own observed range. The inspection panel always reports the raw value and sample size. The recorded scorecard retains its original cohort and assigns release measures to the benchmark hash and behavioral measures to the rollout hash. New catalog training runs refresh the history locally every two minutes when rounds advance.
+
+From a full training checkout, run <code>python scripts/plot-astra-progress.py</code> to rebuild. In a checkout without the private round weights, use <code>python scripts/plot-astra-progress.py --render-only</code> to render the published measurements.
+
+The DeepSeek Flash series keeps r120 fixed across 30 paired mirrors. After byte-for-byte checkpoint verification and deterministic replay, 24 games supply training decisions and six supply a separate DeepSeek exam. Both seats of the same deal stay together. Each of the three leaders contributes a held-out deal. The local GPU fits a candidate on the combined training examples and reports changes on both teacher exams. The benchmark opponent uses OpenRouter; extraction, fitting, scoring and spectator updates run locally.
+
+The live game dialog reads an allowlisted spectator projection of the committed board. Open the private Tailscale scoreboard and select **Watch** to follow the current turn, player, phase and action log. The phone and host must be signed in to the same tailnet with the host awake.

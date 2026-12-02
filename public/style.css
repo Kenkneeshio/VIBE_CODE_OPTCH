@@ -1156,3 +1156,10 @@ body:has(.match-table) nav a[aria-current="page"]:after {bottom:0}
 }
 
 .current-phase:not(:empty){display:block;padding:.35rem .7rem;color:var(--gold);background:#152431;font-size:clamp(1rem,2.3vw,1.35rem);line-height:1.15;border-left:3px solid var(--gold)}
+
+.match-tools { display:flex; align-items:center; gap:1rem; max-width:1264px; margin:.6rem auto; padding:0 clamp(15px,3vw,36px); }
+.match-tools button { color:var(--ink); background:var(--white); border:1px solid var(--line); }
+@media (max-width:650px) {
+  .top nav { overflow-x:auto; overflow-y:hidden; white-space:nowrap; }
+  .top nav a { flex-shrink:0; }
+}

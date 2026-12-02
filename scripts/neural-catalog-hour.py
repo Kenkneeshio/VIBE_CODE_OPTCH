@@ -126,6 +126,7 @@ def main():
             pointer.write_text(str(a.folder),encoding="utf8")
         record()
         if not a.no_publish:
+            subprocess.Popen([sys.executable,"scripts/plot-astra-progress.py","--follow",root])
             for script in ["neural-catalog-live.py","neural-watch-data.py","neural-tournament-feed.py"]:
                 subprocess.Popen([sys.executable,"scripts/"+script,root])
         if not a.resume:

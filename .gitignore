@@ -21,3 +21,6 @@ node_modules/
 *.log
 
 public/deepseek-live.json
+
+public/benchmark-tables/
+public/deepseek-training.json

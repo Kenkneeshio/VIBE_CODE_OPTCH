@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {readFileSync,existsSync,readdirSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
 import {catalogDeck,createCatalogMatch} from "../catalog-game.mjs";
@@ -8,6 +9,21 @@ import {isRogerMirror} from "../neural-controller.mjs";
 const root="data/training/";
 const read=file=>JSON.parse(readFileSync(file,"utf8"));
 const unpack=file=>gunzipSync(readFileSync(file)).toString();
+
+// Assign one whole deal per five in each leader group to the external-teacher audit.
+export function externalAuditDeals(games){
+  const byLeader=new Map(),chosen=new Set();
+  for(const {leader,seed} of games){
+    if(!byLeader.has(leader))byLeader.set(leader,new Set());
+    byLeader.get(leader).add(seed);
+  }
+  const rank=seed=>createHash("sha256").update("external-teacher-audit/"+seed).digest("hex");
+  for(const group of byLeader.values()){
+    const sorted=[...group].sort((a,b)=>rank(a).localeCompare(rank(b)));
+    for(const seed of sorted.slice(0,Math.floor(sorted.length/5)))chosen.add(seed);
+  }
+  return chosen;
+}
 
 // Read the large move logs only when a game from that series is missing.
 export async function importHistoricalSeries(add,replay,cards){
@@ -19,6 +35,7 @@ export async function importHistoricalSeries(add,replay,cards){
     if(!schedule.neuralCheckpoint)continue;
     const source=schedule.provider==="openrouter"?"archived-openrouter":"archived-astra";
     assert(source==="archived-openrouter"||schedule.model==="gpt-6.2-astra");
+    const audit=source==="archived-openrouter"?externalAuditDeals(schedule.games):null;
     const summary=existsSync(base+"results.json")?read(base+"results.json"):null;
     const reference=read("public/preloaded-decks.json").find(d=>d.name==="Gol D. Roger");
     const roger=catalogDeck(readDeck(reference.text,cards,prints,ids));
@@ -35,7 +52,7 @@ export async function importHistoricalSeries(add,replay,cards){
         const match=createCatalogMatch(deck,deck,g.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder);
         const events=unpack(base+"game-"+(i+1)+".jsonl.gz").trim().split("\n").map(JSON.parse);
         const rogerEligible=isRogerMirror({seats:["p1","p2"],decks:{p1:deck,p2:deck}},roger,schedule.optionsVersion);
-        return replay(match,events,{id,seed:g.seed,source,winner:game.winnerSeat,
+        return replay(match,events,{id,seed:g.seed,source,deck,teacher:schedule.model,teacherAudit:audit?.has(g.seed),winner:game.winnerSeat,
           format:"catalog-1v1",effort:schedule.reasoning,rogerEligible});
       });
     }
@@ -77,7 +94,7 @@ export async function importHistoricalSeries(add,replay,cards){
             yield {...e,command,controller:e.source==="local"?"local-ai":e.source};
           }
         }
-        return replay(match,moves(),{id,seed:g.seed,source:"archived-astra",winner,format:"catalog-1v1"});
+        return replay(match,moves(),{id,seed:g.seed,source:"archived-astra",deck,winner,format:"catalog-1v1"});
       });
     }
   }

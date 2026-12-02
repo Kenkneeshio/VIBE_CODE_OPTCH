@@ -2,6 +2,7 @@
 import json
 import re
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,11 +30,25 @@ def worker_active():
     return False
 
 
+def observers():
+    for executable, script, options in [
+        ("node","scripts/benchmark-spectator.mjs",[SERIES]),
+        (sys.executable,"scripts/learn-external-series.py",["--follow"]),
+    ]:
+        if any(script in [arg.replace(chr(92),"/") for arg in (p.info["cmdline"] or [])]
+               for p in psutil.process_iter(["cmdline"], ad_value=None)):
+            continue
+        with (CACHE/(Path(script).stem+".log")).open("ab") as log:
+            subprocess.Popen([executable,script,*options],stdout=log,stderr=log,
+                             creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+
+
 def main():
     schedule = load(ARCHIVE / "schedule.json")
     assert schedule["provider"] == "openrouter" and schedule["gameCount"] == 30
     CACHE.mkdir(parents=True, exist_ok=True)
     with FileLock(str(CACHE / "supervisor.lock"), timeout=0):
+        observers()
         monitor(schedule)
 
 
@@ -46,7 +61,7 @@ def monitor(schedule):
         error = error_file.read_text(encoding="utf8", errors="replace")[-4000:] if error_file.exists() else ""
         phase = "Verified" if finished else "Playing" if running else "Paused"
         if not finished and not running:
-            recoverable = not error.strip() or re.search(r"transport failed \(timeout\)|\((429|502|503|504)\)", error)
+            recoverable = not error.strip() or re.search(r"transport failed \((timeout|launcher|unavailable|session host|not ready)\)|\((429|502|503|504|timeout|rate-limit|unavailable)\)", error)
             if recoverable and retries < 3:
                 retries += 1
                 (CACHE / "running.lock").unlink(missing_ok=True)

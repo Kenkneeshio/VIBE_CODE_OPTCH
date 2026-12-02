@@ -1,6 +1,7 @@
 {
   "sourceRound": "r015",
   "behaviorModel": "37dbe1e583dc55df87a87312244b273a84cfe75e936ab125526170da5a01358f",
+  "fitModel": "f26d8be628343541d442295a8caf52f779ab4e342ef706020175921dfedc3885",
   "benchmarkModel": "d39a7273b8d564a8a40851cfc83fdfa3ce683dd4bf5b8d77f18bfc1b8e3b85b0",
   "benchmark": "independent-nov30-pm-dev",
   "scoredDeals": 32,

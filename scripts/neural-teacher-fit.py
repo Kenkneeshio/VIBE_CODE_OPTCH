@@ -1,5 +1,6 @@
 """Distill archived legal choices on CUDA. Select the update using leave-one-game-out loss."""
 import argparse
+import gzip
 import hashlib
 import json
 import time
@@ -15,7 +16,7 @@ pacer=runpy.run_path(str(Path(__file__).with_name("neural_resources.py")))["Cuda
 
 
 def fit(source, capture, output, epochs, gpu_target):
-    raw = source.read_bytes()
+    raw = gzip.decompress(source.read_bytes()) if source.suffix==".gz" else source.read_bytes()
     model = json.loads(raw)
     data = json.loads(capture.read_bytes())
     if data["encoderVersion"] != model["encoderVersion"]:
@@ -94,14 +95,15 @@ def fit(source, capture, output, epochs, gpu_target):
     fold_games = np.bincount(np.arange(len(groups)) % n)
     cv = np.average(losses[:n],axis=0,weights=fold_games)
     epoch = int(np.argmin(cv))
-    result = {"games":len(groups),"folds":n,"decisions":len(rows),"selectedEpoch":epoch,"meanHeldGameNll":cv.tolist(),
+    teachers = sorted({name for entry in data["sources"] for name in (entry.get("controllers") or [entry.get("teacher","gpt-6.2-astra")])})
+    result = {"teachers":teachers,"games":len(groups),"folds":n,"decisions":len(rows),"selectedEpoch":epoch,"meanHeldGameNll":cv.tolist(),
               "meanHeldGameAccuracy":np.average(correct[:n],axis=0,weights=fold_games).tolist(),"parallelFolds":capacity,
               "sourceSha256":hashlib.sha256(raw).hexdigest(),"sources":data["sources"],"paidCalls":0}
     output.mkdir(exist_ok=True,parents=True)
     selected = exported[epoch]
     layers = [{"weight":selected[i].T.tolist(),"bias":selected[i+1][0].tolist()} for i in range(0,len(selected),2)]
     (output/"model.json").write_bytes(json.dumps({**model,"layers":layers,
-        "objective":"archived_astra_imitation","behaviorSha256":result["sourceSha256"]}).encode() if epoch else raw)
+        "objective":"archived_astra_imitation" if teachers==["gpt-6.2-astra"] else "archived_teacher_imitation","teachers":teachers,"behaviorSha256":result["sourceSha256"]}).encode() if epoch else raw)
     (output/"teacher-metrics.json").write_text(json.dumps(result,indent=2))
 
 

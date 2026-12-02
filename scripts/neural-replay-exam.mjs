@@ -6,21 +6,22 @@ import {createCatalogMatch,catalogDeck,hydrate} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 import {loadNeuralPolicy,neuralScores,neuralChoice} from "../neural-controller.mjs";
 
-const [folder,checkpoint,output]=process.argv.slice(2),read=p=>JSON.parse(readFileSync(p));
-const {model,sha256}=loadNeuralPolicy(checkpoint),audit=read(join(folder,"capture.json.audit"));
+const [folder,checkpoint,output,auditName="capture.json.audit"]=process.argv.slice(2),read=p=>JSON.parse(readFileSync(p));
+const {model,sha256}=loadNeuralPolicy(checkpoint),audit=read(join(folder,auditName));
 assert.equal(audit.encoderVersion,model.encoderVersion);
 const groups=new Map();
 for(const r of audit.rows){
   const scores=neuralScores(model,r.features),max=Math.max(...scores);
-  const stats=groups.get(r.group)??{correct:0,count:0,logLoss:0};
+  const game=r.archive??r.group;
+  const stats=groups.get(game)??{correct:0,count:0,logLoss:0};
   stats.correct+=Number(scores.indexOf(max)===r.choice);stats.count++;
   stats.logLoss+=max+Math.log(scores.reduce((sum,v)=>sum+Math.exp(v-max),0))-scores[r.choice];
-  groups.set(r.group,stats);
+  groups.set(game,stats);
 }
 const summaries=[...groups.values()];
 const dir="data/training/catalog-astra-medium-three",schedule=read(join(dir,"schedule.json"));
 const results=read(join(dir,"results.json")),cards=read("data/cards.json"),prints=read("data/oppp-print-codes.json");
-const drills=results.games.map((g,i)=>{
+const drills=auditName!=="capture.json.audit"?[]:results.games.map((g,i)=>{
   const deck=catalogDeck(readDeck(schedule.decks[i].text,cards,prints,new Set(Object.keys(cards))));
   const match=createCatalogMatch(deck,deck,g.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder);
   const moves=gunzipSync(readFileSync(join(dir,"game-"+(i+1)+".jsonl.gz"))).toString().trim().split("\n").map(JSON.parse);

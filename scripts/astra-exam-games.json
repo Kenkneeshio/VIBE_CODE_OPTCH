@@ -1,0 +1,62 @@
+[
+  {
+    "archive": "catalog-astra-medium-three/2",
+    "group": "catalog-astra-medium-20261130/2",
+    "effort": "medium",
+    "decisions": 97
+  },
+  {
+    "archive": "astra-mirror-30/2",
+    "group": "astra-mirror/OP18-021/2",
+    "effort": "low",
+    "decisions": 98
+  },
+  {
+    "archive": "astra-mirror-30/5",
+    "group": "astra-mirror/OP18-079/2",
+    "effort": "low",
+    "decisions": 119
+  },
+  {
+    "archive": "astra-mirror-30/10",
+    "group": "astra-mirror/OP18-060/1",
+    "effort": "low",
+    "decisions": 100
+  },
+  {
+    "archive": "astra-mirror-30/28",
+    "group": "astra-mirror/OP01-001/1",
+    "effort": "low",
+    "decisions": 39
+  },
+  {
+    "archive": "random-rematch-10/4",
+    "group": "349f15c0241ebceb98e79d92",
+    "effort": "low",
+    "decisions": 43
+  },
+  {
+    "archive": "random-rematch-10/7",
+    "group": "6d1a80b570f6fe9984ec6bed",
+    "effort": "low",
+    "decisions": 63
+  },
+  {
+    "archive": "random-rematch-10/9",
+    "group": "c3b6b3bac2b45b1541d63969",
+    "effort": "low",
+    "decisions": 57
+  },
+  {
+    "archive": "opai-astra-10-v2/7",
+    "group": "631c488b4b33077e72c5904e",
+    "effort": "low",
+    "decisions": 53
+  },
+  {
+    "archive": "roger-adaptive-10",
+    "group": "roger-adaptive-nov30-10",
+    "effort": "low",
+    "decisions": 44
+  }
+]

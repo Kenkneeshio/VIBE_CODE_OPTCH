@@ -39,7 +39,7 @@ export function replayGame(match,events,{seed,id,source,winner,format,rogerEligi
     const controller=e.kind??controllerKind(e.controller);
     rows.push({revision:e.revision,seat:e.seat,controller,action:cleanType(e.command?.type??offered?.type),
       features:beforeDecision(v),legal:v.legalActions.length});
-    if(rogerEligible&&index>=0&&v.legalActions.length>1&&(controller==="human"||controller==="astra-or-codex")){
+    if(rogerEligible&&index>=0&&v.legalActions.length>1&&(controller==="human"||controller==="astra-or-codex"||controller==="deepseek-flash")){
       expert.push({revision:e.revision,seat:e.seat,controller,choice:index,features:encodeDecision(v,publicBattle(match),encoderVersion)});
     }
     if(e.command)match.command(v.revision,e.command);

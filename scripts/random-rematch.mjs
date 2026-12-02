@@ -44,7 +44,15 @@ if(neural && existsSync(join("data/training",series,"results.json"))){
 }
 const decks=schedule.decks.map(b=>catalogDeck(readDeck(b.text,cards,prints,ids)));
 const refs=decks.map(d=>Object.fromEntries([d.leader,...Object.keys(d.cards)].map(k=>{const c=cards[k];return [k,[d.cards[k]||1,c.name,c.cost,c.power,c.counter,c.traits,c.effect,c.trigger]]})));
-const write=(name,data)=>{const p=join(dir,name);writeFileSync(p+".tmp",JSON.stringify(data));renameSync(p+".tmp",p)};
+const write=(name,data)=>{
+ const path=join(dir,name),temp=path+"."+process.pid+".tmp";
+ writeFileSync(temp,JSON.stringify(data));
+ for(let attempt=0;;attempt++){
+   try{renameSync(temp,path);return;}
+   catch(e){if(!["EPERM","EBUSY","EACCES"].includes(e.code)||attempt>=7)throw e;}
+   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,12*(attempt+1));
+ }
+};
 const atomicLog=(file,obj)=>appendFileSync(join(dir,file),JSON.stringify(obj)+"\n");
 const rows=file=>existsSync(join(dir,file))?readFileSync(join(dir,file),"utf8").trim().split("\n").filter(Boolean).map(x=>JSON.parse(x)):[];
 function compact(v){
@@ -140,6 +148,7 @@ if(openRouter){
      try{
        let invalid=0;
        while(!g.v.winner&&!failure){
+         if(existsSync(join(dir,"drain.request")))throw Error("Operator checkpoint handoff; journals are current");
          try{await advanceBatch([g]);invalid=0;}
          catch(e){
            if(!/Invalid model answer|JSON|repeated rejected move/i.test(e.message)||++invalid>=3)throw e;
@@ -151,7 +160,9 @@ if(openRouter){
    }
  }
  publishStatus();
- await Promise.all(Array.from({length:4},play));
+ const parallel=Number(process.env.OPAI_OPENROUTER_CONCURRENCY??6);
+ assert(Number.isInteger(parallel)&&parallel>=1&&parallel<=16,"OpenRouter concurrency must be 1–16");
+ await Promise.all(Array.from({length:Math.min(parallel,games.length)},play));
  if(failure)throw failure;
 }else{
  while(games.some(g=>!g.v.winner)){

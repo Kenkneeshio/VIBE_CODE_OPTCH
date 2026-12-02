@@ -29,6 +29,7 @@ export function practicePosition(g,seat,catalog){
 }
 export function controllerKind(value){
   if(typeof value!=="string")return "unknown";
+  if(value==="deepseek/deepseek-v4.1-flash-1017")return "deepseek-flash";
   if(value.startsWith("gpt-"))return "astra-or-codex";
   if(value==="human-browser")return "human";
   if(value==="local-ai"||value.startsWith("Opai")||value==="buddy-v1")return "programmed";
