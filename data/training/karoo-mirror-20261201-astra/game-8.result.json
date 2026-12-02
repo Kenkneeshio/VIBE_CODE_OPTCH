@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "gpt-6.2-astra",
+  "effort": "medium",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 8,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-02",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 124,
+      "astraChoices": 46,
+      "neuralChoices": 57,
+      "forced": 21,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 5,
+          "characterAttacks": 4
+        },
+        "astra": {
+          "leaderAttacks": 13,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 31,
+          "characters": 3
+        },
+        "astra": {
+          "life": 0,
+          "hand": 6,
+          "deck": 32,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 121,
+        "attackPower": 9000,
+        "defensePower": 5000
+      }
+    }
+  ]
+}

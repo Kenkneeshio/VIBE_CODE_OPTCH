@@ -22,7 +22,11 @@ function capture(match,events,{seed,winner,id,effort="low",teacher="gpt-6.2-astr
     if(e.source===teacher && v.legalActions.length>1){
       const choice=v.legalActions.findIndex(a=>JSON.stringify(a.command)===JSON.stringify(e.command));
       assert(choice>=0,`Archived teacher action missing from the legal menu at revision ${v.revision}`);
-      examples.push({teacher,archive:id,group:seed,revision:v.revision,choice,features:encodeDecision(v,publicBattle(match),catalogEncoder)});
+      const attacks=v.legalActions.map((action,index)=>({command:action.command,index})).filter(a=>a.command.type==="DECLARE_ATTACK");
+      const leaderAttacks=attacks.filter(a=>a.command.targetInstanceId===v.opponent.leader.instanceId).map(a=>a.index);
+      const characterAttacks=attacks.filter(a=>a.command.targetInstanceId!==v.opponent.leader.instanceId).map(a=>a.index);
+      const targets=leaderAttacks.length && characterAttacks.length ? {leaderAttacks,characterAttacks} : {};
+      examples.push({teacher,archive:id,group:seed,revision:v.revision,choice,...targets,features:encodeDecision(v,publicBattle(match),catalogEncoder)});
     }
     match.command(v.revision,e.command);
   }

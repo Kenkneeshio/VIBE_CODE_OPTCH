@@ -1,0 +1,480 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "gpt-6.2-astra",
+  "effort": "medium",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 1,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-03",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 121,
+      "astraChoices": 55,
+      "neuralChoices": 47,
+      "forced": 19,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 11,
+          "characterAttacks": 0
+        },
+        "astra": {
+          "leaderAttacks": 7,
+          "characterAttacks": 4
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 34,
+          "characters": 1
+        },
+        "astra": {
+          "life": 1,
+          "hand": 3,
+          "deck": 32,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 117,
+        "attackPower": 9000,
+        "defensePower": 6000
+      }
+    },
+    {
+      "game": 2,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-01",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 4,
+      "actions": 67,
+      "astraChoices": 31,
+      "neuralChoices": 28,
+      "forced": 8,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 5,
+          "characterAttacks": 0
+        },
+        "astra": {
+          "leaderAttacks": 7,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 34,
+          "characters": 5
+        },
+        "astra": {
+          "life": 2,
+          "hand": 5,
+          "deck": 34,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Accelegator",
+        "target": "Karoo",
+        "revision": 64,
+        "attackPower": 9000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 3,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-02",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 147,
+      "astraChoices": 61,
+      "neuralChoices": 66,
+      "forced": 20,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 7,
+          "characterAttacks": 1
+        },
+        "astra": {
+          "leaderAttacks": 13,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 31,
+          "characters": 1
+        },
+        "astra": {
+          "life": 2,
+          "hand": 4,
+          "deck": 26,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Accelegator",
+        "target": "Karoo",
+        "revision": 144,
+        "attackPower": 11000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 4,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-04",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 4,
+      "actions": 76,
+      "astraChoices": 31,
+      "neuralChoices": 30,
+      "forced": 15,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 1,
+          "characterAttacks": 4
+        },
+        "astra": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 37,
+          "characters": 4
+        },
+        "astra": {
+          "life": 3,
+          "hand": 1,
+          "deck": 37,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Tony Tony.Chopper",
+        "target": "Karoo",
+        "revision": 73,
+        "attackPower": 7000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 5,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-05",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 129,
+      "astraChoices": 55,
+      "neuralChoices": 57,
+      "forced": 17,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 11,
+          "characterAttacks": 0
+        },
+        "astra": {
+          "leaderAttacks": 9,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 3
+        },
+        "astra": {
+          "life": 0,
+          "hand": 4,
+          "deck": 31,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 125,
+        "attackPower": 11000,
+        "defensePower": 6000
+      }
+    },
+    {
+      "game": 6,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-03",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 101,
+      "astraChoices": 34,
+      "neuralChoices": 44,
+      "forced": 23,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 5,
+          "characterAttacks": 3
+        },
+        "astra": {
+          "leaderAttacks": 11,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 37,
+          "characters": 2
+        },
+        "astra": {
+          "life": 0,
+          "hand": 8,
+          "deck": 33,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 95,
+        "attackPower": 8000,
+        "defensePower": 8000
+      }
+    },
+    {
+      "game": 7,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-01",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 4,
+      "actions": 85,
+      "astraChoices": 36,
+      "neuralChoices": 41,
+      "forced": 8,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 5,
+          "characterAttacks": 1
+        },
+        "astra": {
+          "leaderAttacks": 10,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 33,
+          "characters": 4
+        },
+        "astra": {
+          "life": 2,
+          "hand": 5,
+          "deck": 35,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 82,
+        "attackPower": 7000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 8,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-02",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 124,
+      "astraChoices": 46,
+      "neuralChoices": 57,
+      "forced": 21,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 5,
+          "characterAttacks": 4
+        },
+        "astra": {
+          "leaderAttacks": 13,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 31,
+          "characters": 3
+        },
+        "astra": {
+          "life": 0,
+          "hand": 6,
+          "deck": 32,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 121,
+        "attackPower": 9000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 9,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-04",
+      "astraSeat": "p2",
+      "first": "OPAI",
+      "winner": "Astra",
+      "winnerSeat": "p2",
+      "turn": 4,
+      "actions": 97,
+      "astraChoices": 42,
+      "neuralChoices": 38,
+      "forced": 17,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 7,
+          "characterAttacks": 2
+        },
+        "astra": {
+          "leaderAttacks": 7,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 35,
+          "characters": 4
+        },
+        "astra": {
+          "life": 2,
+          "hand": 1,
+          "deck": 33,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Accelegator",
+        "target": "Karoo",
+        "revision": 92,
+        "attackPower": 9000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 10,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-05",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 5,
+      "actions": 117,
+      "astraChoices": 42,
+      "neuralChoices": 50,
+      "forced": 25,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 3,
+          "characterAttacks": 5
+        },
+        "astra": {
+          "leaderAttacks": 11,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 30,
+          "characters": 4
+        },
+        "astra": {
+          "life": 2,
+          "hand": 3,
+          "deck": 34,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 114,
+        "attackPower": 5000,
+        "defensePower": 5000
+      }
+    }
+  ]
+}

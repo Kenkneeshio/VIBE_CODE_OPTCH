@@ -34,6 +34,32 @@ def run(*args):
         subprocess.run([str(x) for x in args],cwd=ROOT,stdout=log,stderr=log,check=True)
 
 
+def archive_karoo_scores(folders):
+    groups=[]
+    for folder in folders:
+        spec=read(folder/"schedule.json")
+        games=read(folder/"results.json")["games"]
+        def score(rows):
+            return {"wins":sum(g["winner"]=="OPAI" for g in rows),"games":len(rows)}
+        first=[g for g in games if g["first"]=="OPAI"]
+        second=[g for g in games if g["first"]!="OPAI"]
+        record={"arm":spec["arm"],"opponent":spec["opponentName"],"effort":spec["reasoning"],
+                "overall":score(games),"goingFirst":score(first),"goingSecond":score(second),
+                "actions":sum(g["actions"] for g in games),"source":folder.name+"/results.json"}
+        if spec["paired"]:
+            seeds={g["seed"] for g in games}
+            pairs=[score([g for g in games if g["seed"]==seed]) for seed in seeds]
+            assert all(pair["games"]==2 for pair in pairs)
+            record["deals"]={"wonBoth":sum(p["wins"]==2 for p in pairs),"split":sum(p["wins"]==1 for p in pairs),
+                             "lostBoth":sum(p["wins"]==0 for p in pairs)}
+        groups.append(record)
+    result={"leader":"OP18-001","policySha256":read(folders[0]/"schedule.json")["policySha256"],
+            "verifiedGames":sum(g["overall"]["games"] for g in groups),"cohorts":groups}
+    assert result["verifiedGames"]==100
+    if not publish_bytes(BASE/"results.json",json.dumps(result,indent=2).encode()):
+        raise OSError("Could not archive the four matchup scores")
+
+
 def main(follow):
     OUT.mkdir(parents=True,exist_ok=True)
     with FileLock(str(OUT/"trainer.lock"),timeout=0):
@@ -57,6 +83,7 @@ def main(follow):
                 run("node","scripts/local-mirror-benchmark.mjs",folder.name,"--verify")
             else:
                 run("node","scripts/verify-neural-astra.mjs",folder.name)
+        if KAROO:archive_karoo_scores(folders)
         run("node","scripts/neural-game-corpus.mjs")
         parent=ROOT/spec["neuralCheckpoint"]
         raw=parent.read_bytes() if parent.exists() else gzip.decompress(Path(str(parent)+".gz").read_bytes())
@@ -100,7 +127,7 @@ def main(follow):
             for tag,weights in [("before",baseline),("after",OUT/"model.json")]:
                 path=OUT/(teacher+"-"+tag+".json")
                 if not path.exists():run("node","scripts/neural-replay-exam.mjs",OUT,weights,path,file)
-                m=read(path);report[teacher][tag]={k:m[k] for k in ("modelSha256","heldGames","heldChoices","gameWeightedAccuracy","gameWeightedLogLoss")}
+                m=read(path);report[teacher][tag]={k:m[k] for k in ("modelSha256","heldGames","heldChoices","gameWeightedAccuracy","gameWeightedLogLoss","attackTargeting") if k in m}
         status.update(phase="Candidate evaluated",exams=report,selectedEpoch=read(OUT/"teacher-metrics.json")["selectedEpoch"])
         candidate=(OUT/"model.json").read_bytes()
         candidate_sha=hashlib.sha256(candidate).hexdigest()

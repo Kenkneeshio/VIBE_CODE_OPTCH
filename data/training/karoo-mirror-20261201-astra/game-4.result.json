@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "gpt-6.2-astra",
+  "effort": "medium",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 4,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "karoo-mirror-20261201/deal-04",
+      "astraSeat": "p1",
+      "first": "Astra",
+      "winner": "Astra",
+      "winnerSeat": "p1",
+      "turn": 4,
+      "actions": 76,
+      "astraChoices": 31,
+      "neuralChoices": 30,
+      "forced": 15,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 1,
+          "characterAttacks": 4
+        },
+        "astra": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 37,
+          "characters": 4
+        },
+        "astra": {
+          "life": 3,
+          "hand": 1,
+          "deck": 37,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Tony Tony.Chopper",
+        "target": "Karoo",
+        "revision": 73,
+        "attackPower": 7000,
+        "defensePower": 5000
+      }
+    }
+  ]
+}

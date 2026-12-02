@@ -10,11 +10,20 @@ const [folder,checkpoint,output,auditName="capture.json.audit"]=process.argv.sli
 const {model,sha256}=loadNeuralPolicy(checkpoint),audit=read(join(folder,auditName));
 assert.equal(audit.encoderVersion,model.encoderVersion);
 const groups=new Map();
+const attackTargeting={windows:0,teacherLeader:0,modelLeader:0,teacherCharacter:0,modelCharacter:0};
 for(const r of audit.rows){
   const scores=neuralScores(model,r.features),max=Math.max(...scores);
+  const top=scores.indexOf(max);
+  if(r.leaderAttacks?.length && r.characterAttacks?.length){
+    attackTargeting.windows++;
+    attackTargeting.teacherLeader+=Number(r.leaderAttacks.includes(r.choice));
+    attackTargeting.modelLeader+=Number(r.leaderAttacks.includes(top));
+    attackTargeting.teacherCharacter+=Number(r.characterAttacks.includes(r.choice));
+    attackTargeting.modelCharacter+=Number(r.characterAttacks.includes(top));
+  }
   const game=r.archive??r.group;
   const stats=groups.get(game)??{correct:0,count:0,logLoss:0};
-  stats.correct+=Number(scores.indexOf(max)===r.choice);stats.count++;
+  stats.correct+=Number(top===r.choice);stats.count++;
   stats.logLoss+=max+Math.log(scores.reduce((sum,v)=>sum+Math.exp(v-max),0))-scores[r.choice];
   groups.set(game,stats);
 }
@@ -56,5 +65,5 @@ const drills=auditName!=="capture.json.audit"?[]:results.games.map((g,i)=>{
 });
 const out={modelSha256:sha256,heldGames:groups.size,heldChoices:audit.rows.length,
   correct:summaries.reduce((s,g)=>s+g.correct,0),gameWeightedAccuracy:summaries.reduce((s,g)=>s+g.correct/g.count,0)/groups.size,
-  gameWeightedLogLoss:summaries.reduce((s,g)=>s+g.logLoss/g.count,0)/groups.size,drills};
+  gameWeightedLogLoss:summaries.reduce((s,g)=>s+g.logLoss/g.count,0)/groups.size,drills,...(attackTargeting.windows?{attackTargeting}:{})};
 writeFileSync(output,JSON.stringify(out,null,2)+"\n");console.log(JSON.stringify(out));
