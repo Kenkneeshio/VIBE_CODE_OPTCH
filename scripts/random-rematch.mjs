@@ -111,7 +111,7 @@ async function advanceBatch(input){
  if(!pending.length)return;
  const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
  const prompt="Play each independent One Piece TCG position as the active seat. Both seats have the listed deck. Select the strongest legal move now. Return only JSON keyed by game number. Each value has index (zero-based integer), reason (brief public tactical annotation), shortTerm and longTerm (compact goal labels). Do not use tools. "+JSON.stringify({context,plans:matchPlans,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:publicBattle(g.m),avoidInvalidIndices:[...g.seen]}))});
- const choices=await ask(prompt,false,pending.map(g=>({game:g.i+1,revision:g.v.revision})));
+ const choices=await ask(prompt,false,pending.map(g=>({game:g.i+1,revision:g.v.revision,...(g.responseAttempt?{attempt:g.responseAttempt}:{})})));
  for(const g of pending){
   const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
   if(!["reason","shortTerm","longTerm"].every(k=>typeof answer?.[k]==="string" && answer[k].trim()) || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
@@ -149,9 +149,10 @@ if(openRouter){
        let invalid=0;
        while(!g.v.winner&&!failure){
          if(existsSync(join(dir,"drain.request")))throw Error("Operator checkpoint handoff; journals are current");
-         try{await advanceBatch([g]);invalid=0;}
+         try{await advanceBatch([g]);invalid=0;g.responseAttempt=0;}
          catch(e){
            if(!/Invalid model answer|JSON|repeated rejected move/i.test(e.message)||++invalid>=3)throw e;
+           g.responseAttempt=invalid;
            atomicLog("rejections.jsonl",{game:g.i,revision:g.v.revision,error:"Invalid structured choice",attempt:invalid});
          }
          publishStatus();
@@ -160,7 +161,11 @@ if(openRouter){
    }
  }
  publishStatus();
- const parallel=Number(process.env.OPAI_OPENROUTER_CONCURRENCY??6);
+ if(existsSync(join(dir,"spool.enabled"))){
+   const firstPending=games.find(g=>!g.v.winner);
+   if(firstPending){await advanceBatch([firstPending]);publishStatus();}
+ }
+ const parallel=Number(process.env.OPAI_OPENROUTER_CONCURRENCY??(existsSync(join(dir,"spool.enabled"))?16:6));
  assert(Number.isInteger(parallel)&&parallel>=1&&parallel<=16,"OpenRouter concurrency must be 1–16");
  await Promise.all(Array.from({length:Math.min(parallel,games.length)},play));
  if(failure)throw failure;

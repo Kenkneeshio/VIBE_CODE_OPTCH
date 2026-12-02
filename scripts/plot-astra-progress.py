@@ -135,7 +135,7 @@ def collect():
         name=name.replace("catalog-astra-six-hour-20261201-083628/","Dec 1 catalog · ").replace("catalog-selfplay-20261130-220625/","Nov 30 catalog · ")
         values={key:[round(num/n,8),n] for key,(num,n) in totals[sha].items() if n}
         rows.append(dict(sha=sha,name=labels.get(sha,name),saved=int(v["saved"]),encoder=v["encoder"],aliases=aliases,values=values,games=live.get(sha,[])))
-    return dict(metrics=definitions,versions=rows,exam=read(ROOT/"scripts/astra-exam-games.json"),featured=released["checkpointSha256"])
+    return dict(schema=1,metrics=definitions,versions=rows,exam=read(ROOT/"scripts/astra-exam-games.json"),featured=released["checkpointSha256"])
 
 
 def plot(data):
@@ -162,7 +162,11 @@ def plot(data):
     for a in (ax,live):
         a.spines[["top","right","left"]].set_visible(False);a.grid(axis="y",alpha=.18);a.set_axisbelow(True)
     fig.text(.085,.045,"Only completed Astra Medium matches appear in the lower panel. Open the interactive graph for every metric and checkpoint.",size=9)
-    fig.savefig(PUBLIC/"astra-progress.png",dpi=160);plt.close(fig)
+    from io import BytesIO
+    from neural_publication import publish_bytes
+    buf=BytesIO()
+    fig.savefig(buf,format="png",dpi=160);plt.close(fig)
+    if not publish_bytes(PUBLIC/"astra-progress.png",buf.getvalue()):raise OSError("Could not publish overview graph")
 
 
 def refresh():
@@ -174,8 +178,20 @@ def refresh():
         mutex.execute("BEGIN IMMEDIATE")
         data=collect()
         if LEDGER.exists():
-            saved={v["sha"] for v in read(LEDGER)["versions"]}
-            if saved-{v["sha"] for v in data["versions"]}:raise SystemExit("Historical weights missing locally; use --render-only to preserve published history.")
+            prior=read(LEDGER)
+            # Retain measured history when a training drive is archived or when rebuilding from a clean checkout.
+            if prior.get("schema")==data["schema"] and prior["exam"]==data["exam"]:
+                by_sha={v["sha"]:v for v in data["versions"]}
+                for old in prior["versions"]:
+                    row=by_sha.setdefault(old["sha"],old)
+                    if row is old:continue
+                    row["saved"]=min(row["saved"],old["saved"])
+                    row["aliases"]=list(dict.fromkeys(row["aliases"]+old["aliases"]))
+                    for key,measure in old["values"].items():
+                        if key in data["metrics"] and measure[1]>row["values"].get(key,[0,0])[1]:row["values"][key]=measure
+                    games={(g["archive"],g["game"]):g for g in old["games"]+row["games"]}
+                    row["games"]=list(games.values())
+                data["versions"]=sorted(by_sha.values(),key=lambda r:(r["saved"],r["sha"]))
         assert publish_bytes(LEDGER,json.dumps(data,separators=(",",":"),ensure_ascii=False).encode())
         plot(data)
         print(f'{len(data["versions"])} checkpoints, {len(data["metrics"])} metrics')

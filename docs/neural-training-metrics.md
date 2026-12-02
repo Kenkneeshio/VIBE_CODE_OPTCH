@@ -78,7 +78,7 @@ Open [Model performance](/opai-history.html) on the game server. Each point iden
 
 The graph exposes the training scorecard, fixed-exam tactics, external match outcomes, PPO validation statistics, and engine comparisons. Selecting metrics with different units normalizes each line across its own observed range. The inspection panel always reports the raw value and sample size. The recorded scorecard retains its original cohort and assigns release measures to the benchmark hash and behavioral measures to the rollout hash. New catalog training runs refresh the history locally every two minutes when rounds advance.
 
-From a full training checkout, run <code>python scripts/plot-astra-progress.py</code> to rebuild. In a checkout without the private round weights, use <code>python scripts/plot-astra-progress.py --render-only</code> to render the published measurements.
+From a full training checkout, run <code>python scripts/plot-astra-progress.py</code> to rebuild. Previously published version measurements remain in the ledger if older private weights are removed. To render the graph directly from that ledger, use <code>python scripts/plot-astra-progress.py --render-only</code> to render the published measurements.
 
 The DeepSeek Flash series keeps r120 fixed across 30 paired mirrors. After byte-for-byte checkpoint verification and deterministic replay, 24 games supply training decisions and six supply a separate DeepSeek exam. Both seats of the same deal stay together. Each of the three leaders contributes a held-out deal. The local GPU fits a candidate on the combined training examples and reports changes on both teacher exams. The benchmark opponent uses OpenRouter; extraction, fitting, scoring and spectator updates run locally.
 

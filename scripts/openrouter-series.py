@@ -1,5 +1,7 @@
 """Run or attach to the frozen 30-game benchmark and publish a read-only LAN scoreboard."""
 import json
+import os
+import shutil
 import re
 import subprocess
 import sys
@@ -43,6 +45,27 @@ def observers():
                              creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
 
 
+def ensure_session_worker():
+    if not (CACHE/"spool.enabled").exists():
+        return
+    directory=Path(os.environ["PUBLIC"])/"Documents/OPAI-Benchmark/requests"
+    pulse=directory/"online.json"
+    if pulse.exists() and time.time()-pulse.stat().st_mtime<15:
+        return
+    # Avoid starting a second transport while the managed session is initializing.
+    if any(any(a.replace(chr(92),"/").endswith("/openclaw-session-worker.ps1") for a in (p.info["cmdline"] or []))
+           for p in psutil.process_iter(["cmdline"],ad_value=None)):
+        return
+    shell=shutil.which("pwsh") or shutil.which("powershell")
+    with (CACHE/"gateway-worker.log").open("ab") as log:
+        subprocess.Popen([shell,"-NoProfile","-File","scripts/openclaw-session-worker.ps1"],stdout=log,stderr=log,
+                         creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    for _ in range(30):
+        if pulse.exists() and time.time()-pulse.stat().st_mtime<10:return
+        time.sleep(.5)
+    raise RuntimeError("Managed benchmark gateway worker did not start")
+
+
 def main():
     schedule = load(ARCHIVE / "schedule.json")
     assert schedule["provider"] == "openrouter" and schedule["gameCount"] == 30
@@ -57,6 +80,7 @@ def monitor(schedule):
     while True:
         finished = (ARCHIVE / "results.json").is_file()
         running = worker_active()
+        if not finished:ensure_session_worker()
         error_file = CACHE / "errors.log"
         error = error_file.read_text(encoding="utf8", errors="replace")[-4000:] if error_file.exists() else ""
         phase = "Verified" if finished else "Playing" if running else "Paused"

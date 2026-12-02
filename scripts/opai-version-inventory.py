@@ -28,12 +28,17 @@ def inventory():
                 if name.removesuffix(".gz") not in NAMES:
                     continue
                 path = Path(directory) / name
-                raw = path.read_bytes()
-                if name.endswith(".gz"):
-                    raw = gzip.decompress(raw)
+                try:
+                    raw = path.read_bytes()
+                    if name.endswith(".gz"):raw = gzip.decompress(raw)
+                except (FileNotFoundError, EOFError, gzip.BadGzipFile):
+                    continue
                 sha = hashlib.sha256(raw).hexdigest()
                 if sha not in models:
-                    m = json.loads(raw)
+                    try:m = json.loads(raw)
+                    except (json.JSONDecodeError,UnicodeDecodeError):
+                        if root == ROOT/"runtime/training" or root == ROOT/".cache":continue
+                        raise
                     if not isinstance(m, dict) or m.get("model") != "localopaimodelv0" or not m.get("layers"):
                         continue
                     width = len(m.get("mean", []))

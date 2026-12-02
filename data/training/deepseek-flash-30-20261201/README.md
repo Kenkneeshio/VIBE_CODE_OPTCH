@@ -21,3 +21,11 @@ node scripts/verify-neural-astra.mjs deepseek-flash-30-20261201
 The supervisor attaches to the existing series or resumes its journals after a recoverable interruption. It stops on persistent provider or replay errors. On this Windows host the configured agent workspace is the `OPAI-Benchmark` folder in Public Documents. The stateless CLI reads temporary game positions there. Provider secrets stay with the managed gateway.
 
 Open `/deepseek-benchmark.html` on the game server for the live scoreboard. Private journals in `runtime/benchmark-journals` retain committed moves and provider receipts. Completed games produce compressed replay files, and the final capture produces `results.json`. The training importer labels DeepSeek as a distinct external source and groups both uses of a deal into the same split.
+
+### Live tables and teacher training
+
+Select **Watch live games** from the game, the training monitor or the benchmark scoreboard. A read-only popup follows the committed turn and phase, both public boards and recent actions. The off-LAN entry point uses the host’s private Tailscale Serve route.
+
+This series also supports a persistent Windows Companion worker. It invokes OpenClaw’s authenticated gateway model-run API with the dedicated agent, a fresh session per position and a stable request ID for retries. The host checks the actual OpenRouter model on each response. The request directory under the agent workspace is restricted to the Windows user and Companion account plus local administrators and SYSTEM. Run <code>scripts/openclaw-session-worker.ps1 -Health</code> to check gateway connectivity without calling a model.
+
+After all 30 games pass replay verification, the local learner reserves both games of one deal per leader for evaluation and adds the other 24 games to the teacher training set. The resulting candidate is tested separately on Astra and DeepSeek choices. The scoreboard displays the training stage and the [version graph](/opai-history.html) includes new checkpoints.
