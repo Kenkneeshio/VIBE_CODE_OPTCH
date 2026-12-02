@@ -14,6 +14,7 @@ from pathlib import Path
 from neural_resources import ResourceController, targets
 from neural_prefetch import RolloutBuffer
 from neural_plateau import next_plan
+from neural_publication import publish_workflow_ledger
 from neural_posttraining import finish_run, next_karoo_weights
 
 infra = runpy.run_path(str(Path(__file__).with_name("neural-hybrid.py")))
@@ -105,7 +106,9 @@ def main():
     def record():
         s["updated"]=time.time()
         save(root/"status.json",s)
-        if not a.no_publish:save(Path("public/training-live.json"),s)
+        if not a.no_publish:
+            save(Path("public/training-live.json"),s)
+            publish_workflow_ledger(s)
     def run(folder,task,cmd,cutoff=None):
         s.update(phase=task,folder=folder.name);record()
         with (folder/(task+".log")).open("w",encoding="utf8") as log:

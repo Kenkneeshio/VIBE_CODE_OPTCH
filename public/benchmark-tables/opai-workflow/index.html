@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0a1722" />
+    <title>Inside OPAI · Simulation and training</title>
+    <link rel="stylesheet" href="./workflow.css" />
+    <script type="module" src="./workflow.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/training-watch.html">← Training monitor</a
+      ><span>OPAI / SYSTEM GUIDE</span>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="kicker">SIMULATION &amp; TRAINING</p>
+          <h1>Inside OPAI</h1>
+          <p class="intro">
+            Follow a shuffled deck from its first legal move to the decision to
+            keep or reject a checkpoint.
+          </p>
+        </div>
+        <div class="ledger">
+          <strong id="phase">Checking run status…</strong>
+          <div>
+            <span>Games collected<b id="games">—</b></span
+            ><span>Model decisions<b id="decisions">—</b></span>
+          </div>
+          <small id="asof">Reading the training ledger</small>
+        </div>
+      </section>
+      <section class="tour" aria-labelledby="tourtitle">
+        <div class="tourhead">
+          <h2 id="tourtitle">The training loop</h2>
+          <div class="controls">
+            <button id="prev" aria-label="Previous stage">←</button
+            ><button id="play" aria-pressed="false">Play tour</button
+            ><button id="next" aria-label="Next stage">→</button>
+          </div>
+        </div>
+        <div class="layout">
+          <nav id="stations" aria-label="Workflow stages"></nav>
+          <article id="detail">
+            <div class="visual" aria-hidden="true">
+              <div class="lane"></div>
+              <div class="packet"></div>
+              <div class="packet second"></div>
+              <div class="packet third"></div>
+              <div class="fieldicon"><i></i><i></i><i></i></div>
+              <div class="chip" id="operation">Deal</div>
+              <div class="stack"><i></i><i></i><i></i></div>
+              <div class="caption">
+                <span id="vizL"></span><span id="vizR"></span>
+              </div>
+            </div>
+            <div class="copy">
+              <p class="kicker" id="stageTag"></p>
+              <h3 id="title"></h3>
+              <p id="text"></p>
+              <dl>
+                <dt>Input</dt>
+                <dd id="input"></dd>
+                <dt>Output</dt>
+                <dd id="output"></dd>
+              </dl>
+              <a id="code">Read implementation ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section aria-labelledby="match-loop">
+        <h2 id="match-loop">Inside a match</h2>
+        <div class="branches">
+          <article>
+            <p class="kicker">OPENING</p>
+            <h3>Seats, draw and mulligan</h3>
+            <p>
+              In the interactive lobby, players accept ready. The coin-flip
+              winner chooses who starts. Each seat draws five, may redraw its
+              whole hand once, then receives Life. Seeded training schedules can
+              set the starting seat directly.
+            </p>
+          </article>
+          <article>
+            <p class="kicker">EACH TURN</p>
+            <h3>Refresh → draw → DON!! → main → end</h3>
+            <p>
+              In a duel the starting seat skips its first draw and takes one
+              DON!!. Later DON!! phases add up to two. Attacking opens windows
+              for Blocker, Counter, damage and Life Triggers. The seat making a
+              choice can change during the turn.
+            </p>
+          </article>
+          <article>
+            <p class="kicker">TEAM PLAY</p>
+            <h3>Four seats on one field</h3>
+            <p>
+              Buddy Battle alternates teams. Each seat has its own hand, deck,
+              field and DON!!. Partners can help defend each other. With both
+              teammates already at zero Life, damage to either Leader ends the
+              game.
+            </p>
+            <a
+              href="https://github.com/Kenkneeshio/VIBE_CODE_OPTCH/blob/1cce43524162b0c633c7a8a68f89d797267cdbfa/RULES-AND-MECHANICS.md#team"
+              >Read the simulator manual ↗</a
+            >
+          </article>
+        </div>
+      </section>
+      <section>
+        <h2>What runs alongside the loop?</h2>
+        <div class="branches">
+          <article>
+            <p class="kicker">MATCH RECORDING</p>
+            <h3>People, engine &amp; teachers</h3>
+            <p>
+              Completed browser matches supply recorded moves and controller
+              identities. Historical Astra and DeepSeek series can be replayed
+              from their schedules. Teacher choices and local alternatives feed
+              offline evaluation and optional replay lessons.
+            </p>
+            <a href="/opai-history.html">Model history →</a>
+          </article>
+          <article>
+            <p class="kicker">OFFLINE EXPERIMENT</p>
+            <h3>Card-aware move search</h3>
+            <p>
+              The experimental network embeds visible card identities and zones.
+              At eligible decisions it compares legal moves on matched
+              hypothetical deals. The value head scores unfinished branches.
+              This experiment uses frozen checkpoints and fresh seat-swapped
+              deals.
+            </p>
+            <a href="../karoo-gpu-lab/index.html">Read the 3090 experiment →</a>
+          </article>
+          <article>
+            <p class="kicker">RESOURCE CONTROL</p>
+            <h3>Where the work goes</h3>
+            <p>
+              CPU workers own the match state and apply rules. The scorer can
+              group legal choices from independent matches on CUDA. PPO fitting
+              uses the GPU. Prefetched rollouts carry a checkpoint identity so a
+              policy change can invalidate stale work.
+            </p>
+            <a href="/training-watch.html">Open resource monitor →</a>
+          </article>
+        </div>
+      </section>
+      <footer>
+        Tour playback illustrates data movement. The run counters above come
+        from the simulator’s published ledger.
+      </footer>
+    </main>
+  </body>
+</html>

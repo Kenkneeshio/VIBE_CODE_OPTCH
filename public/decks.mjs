@@ -210,10 +210,11 @@ export async function openDeckBox({
     preview();
   }
   function preview() {
-    const path = options.printCodes[printing.value],
-      image = el("print-preview");
-    image.hidden = !path;
-    if (path) image.src = "https://oppp.online" + path;
+    const code = printing.value;
+    const hasArt = Object.hasOwn(options.printCodes, code) || Object.hasOwn(options.names, code);
+    const image = el("print-preview");
+    image.hidden = !hasArt;
+    if (hasArt) image.src = "/art/" + encodeURIComponent(code) + ".webp";
     else image.removeAttribute("src");
   }
   find.oninput = candidates;

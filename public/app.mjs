@@ -33,10 +33,7 @@ screen.addEventListener("change", e => {
 let chosenDeck = null;
 const card = (id) =>
   setup.cards[id] ?? { ...setup.cards[id.replace(/AA\d*$/, "")], id };
-const art = (id) =>
-  setup.practiceArt[id]
-    ? "https://oppp.online" + setup.practiceArt[id]
-    : "/art/" + encodeURIComponent(id) + ".webp";
+const art = (id) => "/art/" + encodeURIComponent(id) + ".webp";
 const galleryArt = (id) => "/thumbnails/" + encodeURIComponent(id) + ".webp";
 const img = (id, alt = "", other = false) =>
   `<img loading="lazy" src="${esc(other ? galleryArt(id) : art(id))}" alt="${esc(alt)}">`;

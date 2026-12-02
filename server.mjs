@@ -834,11 +834,13 @@ const server = http.createServer(async (req, res) => {
     }
     const file = resolve(pub, "." + (path === "/" ? "/index.html" : path));
     const front = path.match(
-      /^\/(?:art|thumbnails)\/([A-Z0-9]+-[0-9]+)\.webp$/,
+      /^\/(?:art|thumbnails)\/([A-Z0-9]+-[0-9]+(?:AA[0-9]*)?)\.webp$/,
     );
     if (!file.startsWith(pub + sep)) fail(404, "File not found.");
-    const knownArt = front && Object.hasOwn(cards, front[1]);
-    if (knownArt && assetBase) {
+    const code = front?.[1];
+    const rulesCard = code && Object.hasOwn(cards, code);
+    const knownArt = rulesCard || (code && Object.hasOwn(prints, code));
+    if (rulesCard && assetBase) {
       res.writeHead(302, {
         Location: assetBase.href.replace(/\/$/, "") + path,
         "Cache-Control": "public, max-age=300",
@@ -850,10 +852,9 @@ const server = http.createServer(async (req, res) => {
     });
     if (knownArt && !info) {
       res.writeHead(302, {
-        Location:
-          "https://oppp.online/api/card-thumb/" +
-          front[1].toLowerCase() +
-          ".png",
+        Location: !rulesCard && prints[code]
+          ? "https://oppp.online" + prints[code]
+          : "https://oppp.online/api/card-thumb/" + code.toLowerCase() + ".png",
       });
       return res.end();
     }

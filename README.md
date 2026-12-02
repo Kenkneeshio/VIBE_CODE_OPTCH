@@ -31,7 +31,7 @@ Open [Grand Line Table on this computer](http://127.0.0.1:4197). The checkout in
 
 Open **My decks** to generate a 50-card list for a Leader, paste an existing OPPP list, or add cards by name and printing. An account can save multiple named decks and edit them later. Choose **Use for match** on a practice-ready deck to bring that exact list into a match against the built-in AI decks. Other catalog decks and unfinished drafts can be saved and exported for printing. General generation matches the Leader’s colors and a cost curve. Tournament restrictions and special construction effects require separate review.
 
-**Copy for OPPP** and **Download .txt** keep line order, quantities and exact art codes, including mixed copies such as `2xOP01-025` and `2xOP01-025AA1`. The picker offers the alternate arts listed by OPPP, DON!! designs and print backs. Numbered alternates use OPPP’s own labels. The browser loads alternate previews from OPPP. Refresh the print-label snapshot with `python scripts/sync_print_codes.py`. [OPPP Print](https://oppp.online/print)
+**Copy for OPPP** and **Download .txt** keep line order, quantities and exact art codes, including mixed copies such as `2xOP01-025` and `2xOP01-025AA1`. The picker offers the alternate arts listed by OPPP, DON!! designs and print backs. Numbered alternates use OPPP’s own labels. The browser loads installed alternate printings by their exact print codes, with OPPP previews as a fallback. Refresh the print-label snapshot with `python scripts/sync_print_codes.py`. [OPPP Print](https://oppp.online/print)
 
 - Choose a starter duel or open the catalog match table for 1v1 or 2v2. Each seat has a Leader, a 50-card deck and ten DON!!.
 - Keep your opening hand or redraw once. Select a card in hand to inspect it and pay its cost. Select a friendly card to attach DON!! or declare an attack. Defenders can use active Blockers and discard character counters.
@@ -44,6 +44,14 @@ Open **My decks** to generate a 50-card list for a Leader, paste an existing OPP
 The snapshot contains 2,969 distinct English card numbers from 62 Bandai series. Alternate printings share one rules record per printed number. Each record contains its printed name, category, cost or Life, power, counter, color, types, attribute, block, effect and Trigger. The inventory preserves reference punctuation for rules review. [Bandai card list](https://en.onepiece-cardgame.com/cardlist/) · [Catalog source record](data/catalog-source.json)
 
 Card fronts come from printable OPPP sheets. The library loads local thumbnails when installed and otherwise requests OPPP previews. The inspector opens the full local front when installed. [OPPP print](https://oppp.online/print) · [Practice deck artwork source record](data/art-source.json)
+
+### High-resolution library
+
+The local master lives under `assets/card-art-hq/`. The `originals/` directory holds the exact standalone images returned by OPPP's signed-in high-quality export. Its `manifest.json` lists pixel dimensions, SHA-256 and missing print codes. The combined `catalog/library.json` links every printing to its image and its rules record, where applicable. The active game uses native-resolution WebP fronts in `public/art/` and small previews in `public/thumbnails/`. The same print code identifies all three files, including numbered alternative illustrations and DON!!.
+
+The [artwork archive](archives/card-art/README.md) documents the original low-resolution files and how to restore them. To import a subsequent high-quality export, run `python scripts/install_oppp_originals.py <export.zip>` from the checkout. Run `python scripts/verify_oppp_library.py` to check coverage and hashes against the [library audit](assets/card-library-audit.json).
+
+Open the [animated simulator and training workflow](public/benchmark-tables/opai-workflow/index.html) from the training monitor for the live run ledger, match lifecycle and checkpoint selection criteria.
 
 With Python 3.10 or later:
 
@@ -86,7 +94,7 @@ The HTML/CSS/JavaScript client works at phone widths. The rules and database run
 - Each replica limits concurrent API work to its pool size and reserves one slot for move requests when the pool has at least two connections. Waiting moves go first. Each queue accepts up to `API_QUEUE_LIMIT` requests (default 64) for up to one second. At capacity or timeout the server returns HTTP 503 with `Retry-After` before executing the action. Clients can retry the same move with its original revision. These controls cover application work after the request body arrives. The public page, setup data and static files bypass the queue.
 - A saved idle table occupies database space. Live turns consume CPU and writes when submitted. High-volume Monte Carlo or deck simulations are a future workload. Run these on-device in a Web Worker or use a bounded job queue with dedicated worker compute and database connections. Record a result per job instead of saving every simulated turn to the live match table.
 - The load balancer checks `/healthz`, which reads from the database. Keep `COOKIE_SECURE=1` on HTTPS. `TRUST_PROXY_HOPS` counts trusted addresses from the right of the forwarded client chain. Verify the ingress appends the client address at the configured position and prevents bypass. The default for a directly exposed server is zero.
-- To serve art from a CDN, upload the extracted `art/` and `thumbnails/` directories under one public HTTPS prefix and set `ASSET_BASE_URL` to it. Keep the directory and filename case. The server redirects catalog artwork requests to the CDN. Alternate previews continue to use OPPP.
+- To serve art from a CDN, upload the extracted `art/` and `thumbnails/` directories under one public HTTPS prefix and set `ASSET_BASE_URL` to it. Keep the directory and filename case. The server redirects catalog artwork requests to the CDN. Installed alternate printings are served locally, with OPPP previews as a fallback.
 - To host elsewhere, run `npm ci --omit=dev` and `node server.mjs` with `HOST=0.0.0.0`, `PORT`, `STORAGE_MODE=postgres` and the new `DATABASE_URL`. Use PostgreSQL's `pg_dump` and `pg_restore` to transfer the database. Quiesce writes during final cutover, retain the existing app domain for session cookies, and move the two artwork directories separately. Local SQLite play uses `GAME_DATA_DIR` on persistent storage.
 
 ### Migrate an existing SQLite table

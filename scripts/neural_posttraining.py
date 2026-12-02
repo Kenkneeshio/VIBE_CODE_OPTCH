@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from filelock import FileLock
-from neural_publication import publish_bytes
+from neural_publication import publish_bytes, publish_workflow_ledger
 
 def publish(path, value):
     if not publish_bytes(path,json.dumps(value,indent=2).encode()):
@@ -82,6 +82,7 @@ def finish_run(root, public=True):
             publish(root/"status.json",state)
             if public:
                 publish(Path("public/training-live.json"),state)
+                publish_workflow_ledger(state)
                 short=Path("public/benchmark-tables/karoo-counterfactual/workflow.json")
                 short.parent.mkdir(parents=True,exist_ok=True)
                 publish(short,{"run":root.name,**state["optimization"]})

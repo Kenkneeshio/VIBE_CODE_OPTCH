@@ -1,0 +1,23 @@
+{
+  "cards": 2970,
+  "printCodes": 4988,
+  "missingOriginals": [],
+  "originalBytes": 24978697119,
+  "smallestByArea": [
+    336,
+    469
+  ],
+  "largestByArea": [
+    6142,
+    8533
+  ],
+  "sameSourceImage": [
+    [
+      "OP13-113AA1",
+      "OP13-113AA2"
+    ]
+  ],
+  "backup": "archives/card-art/before-hq-20261202.zip",
+  "backupFiles": 5937,
+  "backupBytes": 227045266
+}

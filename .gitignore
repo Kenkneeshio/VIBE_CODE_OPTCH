@@ -24,3 +24,6 @@ public/deepseek-live.json
 
 public/benchmark-tables/
 public/deepseek-training.json
+
+assets/card-art-hq/
+archives/card-art/*.zip

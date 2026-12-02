@@ -1,4 +1,5 @@
 """Atomically publish a dashboard snapshot while other Windows processes read it."""
+import json
 import os
 from pathlib import Path
 import tempfile
@@ -21,3 +22,9 @@ def publish_bytes(target, data):
         return False
     finally:
         temp.unlink(missing_ok=True)
+
+def publish_workflow_ledger(state):
+    target = Path("public/benchmark-tables/opai-workflow/ledger.json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    snapshot = {key: state.get(key) for key in ("phase", "updated", "games", "decisions")}
+    return publish_bytes(target, json.dumps(snapshot).encode())
