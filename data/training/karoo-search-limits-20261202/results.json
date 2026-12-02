@@ -1,0 +1,2455 @@
+{
+  "checkpoint": "8b11d8a97a57a45ab1282c3bb729545dd14b60f46d94f6016ebe0c46ccea72ef",
+  "baseline": "71a3ddcbfd61c56445c9df7cda8381f5d2e7c04f8c041630d5d72122d38bfca7",
+  "paired": {
+    "better": 3,
+    "tied": 94,
+    "worse": 3
+  },
+  "results": {
+    "original": {
+      "config": {
+        "width": 2,
+        "worlds": 4,
+        "maxDepth": 6,
+        "limit": 2
+      },
+      "totals": {
+        "mainChoices": 4943,
+        "privateHistory": 4753,
+        "reachedLimit": 84,
+        "otherIneligible": 9,
+        "wideScoreGap": 47,
+        "searched": 50,
+        "changed": 12
+      },
+      "rows": [
+        {
+          "seed": "karoo-budget-pilot-v1/0",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/0",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/1",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/1",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/2",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/2",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/3",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/3",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/4",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/4",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/5",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/5",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/6",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/6",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/7",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/7",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/8",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/8",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/9",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/9",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/10",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/10",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/11",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/11",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/12",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/12",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/13",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/13",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/14",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/14",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/15",
+          "seat": "p1",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/15",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/16",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/16",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/17",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/17",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/18",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/18",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/19",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/19",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/20",
+          "seat": "p1",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/20",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/21",
+          "seat": "p1",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/21",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/22",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/22",
+          "seat": "p2",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/23",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/23",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/24",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/24",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/25",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/25",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/26",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/26",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/27",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/27",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/28",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/28",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/29",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/29",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/30",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/30",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/31",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/31",
+          "seat": "p2",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/32",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/32",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/33",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/33",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/34",
+          "seat": "p1",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/34",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/35",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/35",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/36",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/36",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/37",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/37",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/38",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/38",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/39",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/39",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/40",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/40",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/41",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/41",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/42",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/42",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/43",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/43",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/44",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/44",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/45",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/45",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/46",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/46",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/47",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/47",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/48",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/48",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/49",
+          "seat": "p1",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/49",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/50",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/50",
+          "seat": "p2",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/51",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/51",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/52",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/52",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/53",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/53",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/54",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/54",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/55",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/55",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/56",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/56",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/57",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/57",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/58",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/58",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/59",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/59",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/60",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/60",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/61",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/61",
+          "seat": "p2",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/62",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/62",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/63",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/63",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/64",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/64",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/65",
+          "seat": "p1",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/65",
+          "seat": "p2",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/66",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/66",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/67",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/67",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/68",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/68",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/69",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/69",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/70",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/70",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/71",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/71",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/72",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/72",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/73",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/73",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/74",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/74",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/75",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/75",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/76",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/76",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/77",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/77",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/78",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/78",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/79",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/79",
+          "seat": "p2",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/80",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/80",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/81",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/81",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/82",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/82",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/83",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/83",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/84",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/84",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/85",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/85",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/86",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/86",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/87",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/87",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/88",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/88",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/89",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/89",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/90",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/90",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/91",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/91",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/92",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/92",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/93",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/93",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/94",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/94",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/95",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/95",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/96",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/96",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/97",
+          "seat": "p1",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/97",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/98",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/98",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/99",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/99",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        }
+      ],
+      "searchSeconds": 3.690113200000008,
+      "wallSeconds": 54.5668851,
+      "wins": 80
+    },
+    "expanded": {
+      "config": {
+        "width": 3,
+        "worlds": 8,
+        "maxDepth": 12,
+        "limit": 6
+      },
+      "totals": {
+        "mainChoices": 4954,
+        "privateHistory": 4776,
+        "reachedLimit": 28,
+        "otherIneligible": 14,
+        "wideScoreGap": 64,
+        "searched": 72,
+        "changed": 23
+      },
+      "rows": [
+        {
+          "seed": "karoo-budget-pilot-v1/0",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/0",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/1",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/1",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/2",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/2",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/3",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/3",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/4",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/4",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/5",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/5",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/6",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/6",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/7",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/7",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/8",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/8",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/9",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/9",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/10",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/10",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/11",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/11",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/12",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/12",
+          "seat": "p2",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/13",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/13",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/14",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/14",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/15",
+          "seat": "p1",
+          "win": true,
+          "searches": 5
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/15",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/16",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/16",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/17",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/17",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/18",
+          "seat": "p1",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/18",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/19",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/19",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/20",
+          "seat": "p1",
+          "win": false,
+          "searches": 3
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/20",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/21",
+          "seat": "p1",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/21",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/22",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/22",
+          "seat": "p2",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/23",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/23",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/24",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/24",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/25",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/25",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/26",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/26",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/27",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/27",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/28",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/28",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/29",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/29",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/30",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/30",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/31",
+          "seat": "p1",
+          "win": false,
+          "searches": 6
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/31",
+          "seat": "p2",
+          "win": false,
+          "searches": 3
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/32",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/32",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/33",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/33",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/34",
+          "seat": "p1",
+          "win": true,
+          "searches": 3
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/34",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/35",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/35",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/36",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/36",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/37",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/37",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/38",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/38",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/39",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/39",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/40",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/40",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/41",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/41",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/42",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/42",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/43",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/43",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/44",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/44",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/45",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/45",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/46",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/46",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/47",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/47",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/48",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/48",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/49",
+          "seat": "p1",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/49",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/50",
+          "seat": "p1",
+          "win": false,
+          "searches": 6
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/50",
+          "seat": "p2",
+          "win": true,
+          "searches": 6
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/51",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/51",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/52",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/52",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/53",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/53",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/54",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/54",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/55",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/55",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/56",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/56",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/57",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/57",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/58",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/58",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/59",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/59",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/60",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/60",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/61",
+          "seat": "p1",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/61",
+          "seat": "p2",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/62",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/62",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/63",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/63",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/64",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/64",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/65",
+          "seat": "p1",
+          "win": true,
+          "searches": 6
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/65",
+          "seat": "p2",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/66",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/66",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/67",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/67",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/68",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/68",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/69",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/69",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/70",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/70",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/71",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/71",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/72",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/72",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/73",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/73",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/74",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/74",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/75",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/75",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/76",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/76",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/77",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/77",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/78",
+          "seat": "p1",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/78",
+          "seat": "p2",
+          "win": false,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/79",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/79",
+          "seat": "p2",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/80",
+          "seat": "p1",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/80",
+          "seat": "p2",
+          "win": true,
+          "searches": 2
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/81",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/81",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/82",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/82",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/83",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/83",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/84",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/84",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/85",
+          "seat": "p1",
+          "win": false,
+          "searches": 3
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/85",
+          "seat": "p2",
+          "win": false,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/86",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/86",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/87",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/87",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/88",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/88",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/89",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/89",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/90",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/90",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/91",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/91",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/92",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/92",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/93",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/93",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/94",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/94",
+          "seat": "p2",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/95",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/95",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/96",
+          "seat": "p1",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/96",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/97",
+          "seat": "p1",
+          "win": true,
+          "searches": 1
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/97",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/98",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/98",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/99",
+          "seat": "p1",
+          "win": true,
+          "searches": 0
+        },
+        {
+          "seed": "karoo-budget-pilot-v1/99",
+          "seat": "p2",
+          "win": false,
+          "searches": 0
+        }
+      ],
+      "searchSeconds": 25.11117540000004,
+      "wallSeconds": 74.1552734,
+      "wins": 81
+    }
+  }
+}

@@ -251,13 +251,13 @@ function sampleWorld(m, v, samplingSeed) {
   }
   return s;
 }
-function eligible(g, v) {
+function eligible(g, v, limit = 2) {
   return (
     v.phase === "MAIN" &&
     !v.prompt &&
     !v.battleStep &&
     !g.privateKnowledge &&
-    g.searchCount < 2 &&
+    g.searchCount < limit &&
     v.legalActions.some(
       (a) =>
         a.command.type === "DECLARE_ATTACK" || a.command.type === "PLAY_CARD",
@@ -439,11 +439,11 @@ async function branchChoices(roots, { kind, worlds, maxDepth }) {
     }),
   );
 }
-function bestTwo(scores) {
+function topChoices(scores, limit = 2) {
   return scores
     .map((_, i) => i)
     .sort((a, b) => scores[b] - scores[a])
-    .slice(0, 2);
+    .slice(0, limit);
 }
 async function dataset() {
   const stream = createWriteStream(join(root, "training.jsonl"));
@@ -535,7 +535,7 @@ async function dataset() {
             g.searchCount === 0 &&
             v.turn > 1
           ) {
-            const indices = bestTwo(neuralScores(base, p.x));
+            const indices = topChoices(neuralScores(base, p.x));
             if (indices[0] !== idx) indices[1] = idx;
             const saved = { m: hydrate(structuredClone(g.m.snapshot())) };
             g.searchCount++;
@@ -602,17 +602,15 @@ async function arena() {
   const replayDir = join(root, "exam-replays");
   mkdirSync(replayDir, { recursive: true });
   for (let offset = 0; offset < jobs.length; offset += 96) {
-    const group = jobs
-      .slice(offset, offset + 96)
-      .map((j) => ({
-        ...game(
-          j.seed,
-          j.seat === "p1" ? K : j.leader,
-          j.seat === "p2" ? K : j.leader,
-        ),
-        ...j,
-        overrides: 0,
-      }));
+    const group = jobs.slice(offset, offset + 96).map((j) => ({
+      ...game(
+        j.seed,
+        j.seat === "p1" ? K : j.leader,
+        j.seat === "p2" ? K : j.leader,
+      ),
+      ...j,
+      overrides: 0,
+    }));
     for (let ply = 0; ply < 2000; ply++) {
       const pending = group.map((g) => ({ g, v: state(g) })).filter((r) => r.v);
       if (!pending.length) break;
@@ -637,7 +635,7 @@ async function arena() {
             eligible(r.g, r.v) &&
             r.v.turn >= 2
           ) {
-            const indices = bestTwo(answers[i].scores);
+            const indices = topChoices(answers[i].scores);
             if (
               answers[i].scores[indices[0]] - answers[i].scores[indices[1]] <=
               2
@@ -835,4 +833,24 @@ if (process.argv[2] === "verify") {
     byAction: Object.fromEntries([...byAction].sort((a, b) => b[1] - a[1])),
   });
   console.log("Verified", verified, "terminal replays");
+}
+
+if (process.argv[2] === "limits") {
+  try {
+    const { compareBudgets } = await import("./karoo-search-limits.mjs");
+    await compareBudgets({
+      game,
+      state,
+      act,
+      basePosition,
+      position,
+      score,
+      branchChoices,
+      eligible,
+      topChoices,
+      argmax,
+    });
+  } finally {
+    child?.stdin.end();
+  }
 }
