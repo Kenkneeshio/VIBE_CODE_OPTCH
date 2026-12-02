@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 1,
+  "games": [
+    {
+      "game": 12,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/12",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 322,
+      "opponentChoices": 161,
+      "neuralChoices": 128,
+      "forced": 33,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 10,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 13,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 11,
+          "deck": 25,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 7,
+          "deck": 18,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Gecko Moria",
+        "target": "Nami",
+        "revision": 315,
+        "attackPower": 10000,
+        "defensePower": 10000
+      }
+    }
+  ]
+}

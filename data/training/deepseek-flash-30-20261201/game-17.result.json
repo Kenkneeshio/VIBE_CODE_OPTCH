@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 17,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/02",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 169,
+      "opponentChoices": 84,
+      "neuralChoices": 62,
+      "forced": 23,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 8,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 5,
+          "deck": 34,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 7,
+          "deck": 26,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Shanks",
+        "target": "Franky",
+        "revision": 165,
+        "attackPower": 14000,
+        "defensePower": 8000
+      }
+    }
+  ]
+}

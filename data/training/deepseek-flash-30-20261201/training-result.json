@@ -1,0 +1,47 @@
+{
+  "verifiedGames": 30,
+  "total": 30,
+  "fitGames": 24,
+  "heldOutGames": 6,
+  "teacherChoices": 2664,
+  "parent": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "phase": "Candidate evaluated",
+  "exams": {
+    "astra": {
+      "before": {
+        "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+        "heldGames": 10,
+        "heldChoices": 713,
+        "gameWeightedAccuracy": 0.5427111780552021,
+        "gameWeightedLogLoss": 2.3118936228326583
+      },
+      "after": {
+        "modelSha256": "b7bf92d8f3b8ef0fda599464e08e2ad76ae4cbb6488784be5fd8bd28d28f7706",
+        "heldGames": 10,
+        "heldChoices": 713,
+        "gameWeightedAccuracy": 0.5430740601482922,
+        "gameWeightedLogLoss": 1.8957109850423712
+      }
+    },
+    "deepseek": {
+      "before": {
+        "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+        "heldGames": 6,
+        "heldChoices": 519,
+        "gameWeightedAccuracy": 0.4929222580797384,
+        "gameWeightedLogLoss": 2.806601836946683
+      },
+      "after": {
+        "modelSha256": "b7bf92d8f3b8ef0fda599464e08e2ad76ae4cbb6488784be5fd8bd28d28f7706",
+        "heldGames": 6,
+        "heldChoices": 519,
+        "gameWeightedAccuracy": 0.48940691466938185,
+        "gameWeightedLogLoss": 2.395579869210646
+      }
+    }
+  },
+  "selectedEpoch": 18,
+  "candidateSha256": "b7bf92d8f3b8ef0fda599464e08e2ad76ae4cbb6488784be5fd8bd28d28f7706",
+  "weights": "data/neural/localopaimodelv0/deepseek-flash-20261201/candidate/model.json.gz",
+  "promotedForPlay": false
+}

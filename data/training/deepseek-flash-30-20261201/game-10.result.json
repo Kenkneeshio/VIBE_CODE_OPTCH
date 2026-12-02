@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 1,
+  "games": [
+    {
+      "game": 10,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/10",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 137,
+      "opponentChoices": 63,
+      "neuralChoices": 56,
+      "forced": 18,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 11,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 7,
+          "deck": 32,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Roronoa Zoro",
+        "target": "Gol.D.Roger",
+        "revision": 134,
+        "attackPower": 11000,
+        "defensePower": 9000
+      }
+    }
+  ]
+}

@@ -1,0 +1,1420 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 15,
+  "games": [
+    {
+      "game": 1,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/01",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 130,
+      "opponentChoices": 53,
+      "neuralChoices": 49,
+      "forced": 28,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 13,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 2,
+          "hand": 3,
+          "deck": 34,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 31,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Gol.D.Roger",
+        "target": "Gol.D.Roger",
+        "revision": 126,
+        "attackPower": 11000,
+        "defensePower": 11000
+      }
+    },
+    {
+      "game": 2,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/02",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 224,
+      "opponentChoices": 110,
+      "neuralChoices": 77,
+      "forced": 37,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 16,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 12,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 5,
+          "deck": 30,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 2,
+          "deck": 27,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Monkey.D.Luffy",
+        "target": "Franky",
+        "revision": 221,
+        "attackPower": 10000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 3,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/03",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 255,
+      "opponentChoices": 125,
+      "neuralChoices": 95,
+      "forced": 35,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 12,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 9,
+          "deck": 25,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 4,
+          "deck": 15,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Marshall.D.Teach",
+        "target": "Nami",
+        "revision": 245,
+        "attackPower": 10000,
+        "defensePower": 10000
+      }
+    },
+    {
+      "game": 4,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/04",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 146,
+      "opponentChoices": 68,
+      "neuralChoices": 49,
+      "forced": 29,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 13,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 7,
+          "characterAttacks": 4
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 2,
+          "hand": 4,
+          "deck": 33,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 34,
+          "characters": 3
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Gol.D.Roger",
+        "target": "Gol.D.Roger",
+        "revision": 143,
+        "attackPower": 10000,
+        "defensePower": 9000
+      }
+    },
+    {
+      "game": 5,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/05",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 201,
+      "opponentChoices": 103,
+      "neuralChoices": 69,
+      "forced": 29,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 9,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 35,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 25,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Franky",
+        "target": "Franky",
+        "revision": 195,
+        "attackPower": 8000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 6,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/06",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 354,
+      "opponentChoices": 153,
+      "neuralChoices": 161,
+      "forced": 40,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 11,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 12,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 1,
+          "hand": 9,
+          "deck": 19,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 23,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Kumacy",
+        "target": "Nami",
+        "revision": 350,
+        "attackPower": 9000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 7,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/07",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 110,
+      "opponentChoices": 50,
+      "neuralChoices": 39,
+      "forced": 21,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 1,
+          "hand": 9,
+          "deck": 33,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 33,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Edward.Newgate",
+        "target": "Gol.D.Roger",
+        "revision": 107,
+        "attackPower": 10000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 8,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/08",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 202,
+      "opponentChoices": 99,
+      "neuralChoices": 66,
+      "forced": 37,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 14,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 28,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Nico Robin",
+        "target": "Franky",
+        "revision": 199,
+        "attackPower": 6000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 9,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/09",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 290,
+      "opponentChoices": 127,
+      "neuralChoices": 129,
+      "forced": 34,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 14,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 26,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 12,
+          "deck": 15,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 283,
+        "attackPower": 10000,
+        "defensePower": 10000
+      }
+    },
+    {
+      "game": 10,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/10",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 137,
+      "opponentChoices": 63,
+      "neuralChoices": 56,
+      "forced": 18,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 11,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 7,
+          "deck": 32,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Roronoa Zoro",
+        "target": "Gol.D.Roger",
+        "revision": 134,
+        "attackPower": 11000,
+        "defensePower": 9000
+      }
+    },
+    {
+      "game": 11,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/11",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 252,
+      "opponentChoices": 114,
+      "neuralChoices": 99,
+      "forced": 39,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 12,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 12,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 1,
+          "hand": 2,
+          "deck": 28,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 30,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Franky",
+        "target": "Franky",
+        "revision": 249,
+        "attackPower": 7000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 12,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/12",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 322,
+      "opponentChoices": 161,
+      "neuralChoices": 128,
+      "forced": 33,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 10,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 13,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 11,
+          "deck": 25,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 7,
+          "deck": 18,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Gecko Moria",
+        "target": "Nami",
+        "revision": 315,
+        "attackPower": 10000,
+        "defensePower": 10000
+      }
+    },
+    {
+      "game": 13,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/13",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 146,
+      "opponentChoices": 54,
+      "neuralChoices": 62,
+      "forced": 30,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 13,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 11,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 31,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 30,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Shanks",
+        "target": "Gol.D.Roger",
+        "revision": 143,
+        "attackPower": 12000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 14,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/14",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 237,
+      "opponentChoices": 129,
+      "neuralChoices": 74,
+      "forced": 34,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 10,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 12,
+          "characterAttacks": 5
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 32,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 7,
+          "deck": 24,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Franky",
+        "target": "Franky",
+        "revision": 233,
+        "attackPower": 8000,
+        "defensePower": 8000
+      }
+    },
+    {
+      "game": 15,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/15",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 271,
+      "opponentChoices": 105,
+      "neuralChoices": 126,
+      "forced": 40,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 17,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 11,
+          "characterAttacks": 2
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 0,
+          "deck": 32,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 9,
+          "deck": 16,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 265,
+        "attackPower": 10000,
+        "defensePower": 9000
+      }
+    },
+    {
+      "game": 16,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/01",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 111,
+      "opponentChoices": 51,
+      "neuralChoices": 37,
+      "forced": 23,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 4,
+          "characterAttacks": 4
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 4,
+          "hand": 3,
+          "deck": 32,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 32,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Gol.D.Roger",
+        "target": "Gol.D.Roger",
+        "revision": 108,
+        "attackPower": 10000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 17,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/02",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 169,
+      "opponentChoices": 84,
+      "neuralChoices": 62,
+      "forced": 23,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 8,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 5,
+          "deck": 34,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 7,
+          "deck": 26,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Shanks",
+        "target": "Franky",
+        "revision": 165,
+        "attackPower": 14000,
+        "defensePower": 8000
+      }
+    },
+    {
+      "game": 18,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/03",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 201,
+      "opponentChoices": 92,
+      "neuralChoices": 73,
+      "forced": 36,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 13,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 9,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 33,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 7,
+          "deck": 21,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 198,
+        "attackPower": 10000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 19,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/04",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 125,
+      "opponentChoices": 55,
+      "neuralChoices": 44,
+      "forced": 26,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 12,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 6,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 2,
+          "hand": 4,
+          "deck": 34,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 33,
+          "characters": 3
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Roronoa Zoro",
+        "target": "Gol.D.Roger",
+        "revision": 122,
+        "attackPower": 11000,
+        "defensePower": 9000
+      }
+    },
+    {
+      "game": 20,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/05",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 8,
+      "actions": 240,
+      "opponentChoices": 126,
+      "neuralChoices": 88,
+      "forced": 26,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 14,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 32,
+          "characters": 1
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 9,
+          "deck": 20,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Franky",
+        "target": "Franky",
+        "revision": 237,
+        "attackPower": 10000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 21,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/06",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 195,
+      "opponentChoices": 74,
+      "neuralChoices": 96,
+      "forced": 25,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 31,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 3,
+          "hand": 10,
+          "deck": 19,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Nico Robin",
+        "target": "Nami",
+        "revision": 190,
+        "attackPower": 8000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 22,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/07",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 86,
+      "opponentChoices": 37,
+      "neuralChoices": 36,
+      "forced": 13,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 7,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 9,
+          "deck": 34,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 35,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Kouzuki Oden",
+        "target": "Gol.D.Roger",
+        "revision": 83,
+        "attackPower": 7000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 23,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/08",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 261,
+      "opponentChoices": 125,
+      "neuralChoices": 90,
+      "forced": 46,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 16,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 11,
+          "characterAttacks": 5
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 34,
+          "characters": 4
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 5,
+          "deck": 21,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Nico Robin",
+        "target": "Franky",
+        "revision": 258,
+        "attackPower": 5000,
+        "defensePower": 5000
+      }
+    },
+    {
+      "game": 24,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/09",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 175,
+      "opponentChoices": 70,
+      "neuralChoices": 82,
+      "forced": 23,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 8,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 3,
+          "deck": 31,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 2,
+          "hand": 7,
+          "deck": 25,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 168,
+        "attackPower": 10000,
+        "defensePower": 10000
+      }
+    },
+    {
+      "game": 25,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/10",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "OPAI",
+      "winnerSeat": "p1",
+      "turn": 7,
+      "actions": 128,
+      "opponentChoices": 56,
+      "neuralChoices": 50,
+      "forced": 22,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 7,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 3,
+          "hand": 3,
+          "deck": 33,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 3,
+          "deck": 33,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Gol.D.Roger",
+        "target": "Gol.D.Roger",
+        "revision": 124,
+        "attackPower": 14000,
+        "defensePower": 10000
+      }
+    },
+    {
+      "game": 26,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/11",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 186,
+      "opponentChoices": 90,
+      "neuralChoices": 61,
+      "forced": 35,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 7,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 11,
+          "characterAttacks": 5
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 2,
+          "hand": 3,
+          "deck": 29,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Franky",
+        "target": "Franky",
+        "revision": 182,
+        "attackPower": 8000,
+        "defensePower": 6000
+      }
+    },
+    {
+      "game": 27,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/12",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 169,
+      "opponentChoices": 69,
+      "neuralChoices": 74,
+      "forced": 26,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 30,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 7,
+          "deck": 27,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Nami",
+        "target": "Nami",
+        "revision": 165,
+        "attackPower": 7000,
+        "defensePower": 6000
+      }
+    },
+    {
+      "game": 28,
+      "leader": "OP13-003",
+      "name": "Gol D. Roger",
+      "seed": "deepseek-flash-30-20261201/13",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "OPAI",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 188,
+      "opponentChoices": 74,
+      "neuralChoices": 77,
+      "forced": 37,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 10,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 13,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 29,
+          "characters": 3
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 1,
+          "deck": 30,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Roronoa Zoro",
+        "target": "Gol.D.Roger",
+        "revision": 185,
+        "attackPower": 10000,
+        "defensePower": 7000
+      }
+    },
+    {
+      "game": 29,
+      "leader": "OP18-021",
+      "name": "Franky",
+      "seed": "deepseek-flash-30-20261201/14",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 203,
+      "opponentChoices": 99,
+      "neuralChoices": 69,
+      "forced": 35,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 1
+        },
+        "opponent": {
+          "leaderAttacks": 12,
+          "characterAttacks": 3
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 33,
+          "characters": 2
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 5,
+          "deck": 25,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Franky",
+        "target": "Franky",
+        "revision": 200,
+        "attackPower": 7000,
+        "defensePower": 6000
+      }
+    },
+    {
+      "game": 30,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/15",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p1",
+      "turn": 6,
+      "actions": 137,
+      "opponentChoices": 48,
+      "neuralChoices": 70,
+      "forced": 19,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 8,
+          "characterAttacks": 0
+        },
+        "opponent": {
+          "leaderAttacks": 7,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 2,
+          "deck": 34,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 2,
+          "hand": 8,
+          "deck": 27,
+          "characters": 3
+        }
+      },
+      "lastAttack": {
+        "seat": "p1",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 128,
+        "attackPower": 11000,
+        "defensePower": 11000
+      }
+    }
+  ]
+}

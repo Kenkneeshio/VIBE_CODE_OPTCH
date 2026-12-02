@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 9,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/09",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 7,
+      "actions": 290,
+      "opponentChoices": 127,
+      "neuralChoices": 129,
+      "forced": 34,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 14,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 10,
+          "characterAttacks": 1
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 1,
+          "deck": 26,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 12,
+          "deck": 15,
+          "characters": 5
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Mr.0 & Ms. All Sunday",
+        "target": "Nami",
+        "revision": 283,
+        "attackPower": 10000,
+        "defensePower": 10000
+      }
+    }
+  ]
+}

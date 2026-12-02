@@ -1,0 +1,57 @@
+{
+  "model": "localopaimodelv0",
+  "modelSha256": "9ec7a2d61ca4ad35ff962586d53710495ef08edeb262f80907a2d87709e165e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 0,
+  "games": [
+    {
+      "game": 27,
+      "leader": "OP11-041",
+      "name": "Nami",
+      "seed": "deepseek-flash-30-20261201/12",
+      "opponentSeat": "p2",
+      "first": "OPAI",
+      "winner": "DeepSeek Flash",
+      "winnerSeat": "p2",
+      "turn": 6,
+      "actions": 169,
+      "opponentChoices": 69,
+      "neuralChoices": 74,
+      "forced": 26,
+      "offense": {
+        "opai": {
+          "leaderAttacks": 9,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 8,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "opai": {
+          "life": 0,
+          "hand": 4,
+          "deck": 30,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 1,
+          "hand": 7,
+          "deck": 27,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Nami",
+        "target": "Nami",
+        "revision": 165,
+        "attackPower": 7000,
+        "defensePower": 6000
+      }
+    }
+  ]
+}
