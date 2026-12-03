@@ -131,6 +131,39 @@ function rows() {
     return row;
   }));
 }
+function checkRow(title,status,detail="") {
+  const row=el("div",null,"check-row");row.append(el("strong",title),el("span",status));
+  if(detail) row.append(el("small",detail));
+  return row;
+}
+function recordLine(m) {return fmt(m.wins)+"W · "+fmt(m.losses)+"L · "+fmt(m.draws)+"D";}
+function showEvaluations(s) {
+  const source=s.evaluations??{}, looks=source.looks??[];
+  byId("duel-checks").replaceChildren(...(looks.length ? looks.map(look=>{
+    const when=stamp(s.startedAt)+60000*look.minutes;
+    const title=fmt(look.minutes)+" min"+(Number.isFinite(when)?" · "+time(when):"");
+    const m=look.metrics;
+    if (look.status==="complete" && m)
+      return checkRow(title,m.confirmed===true?"Challenger gain confirmed":m.confirmed===false?"Challenger gain unconfirmed":"Evaluation complete",
+        [recordLine(m),fmt(m.pairs)+" paired deals",Number.isFinite(m.challengerOneSidedP)?"one-sided p "+precision(m.challengerOneSidedP):""].filter(Boolean).join(" · "));
+    const progress=Number.isFinite(look.finishedGames)?fmt(look.finishedGames)+(Number.isFinite(look.scheduled)?" / "+fmt(look.scheduled):"")+" games":"";
+    const extra=[Number.isFinite(look.epoch)?"Epoch "+fmt(look.epoch):"",progress,
+      look.status==="running" && Number.isFinite(look.estimatedRemainingSeconds)?"About "+clock(1000*look.estimatedRemainingSeconds)+" remaining":""].filter(Boolean);
+    const status={"awaiting epoch":Date.now()<when?"Scheduled":"Awaiting completed epoch",pinned:"Checkpoint selected",running:"Playing",deadline:"Time limit reached",failed:"Evaluation failed","checking results":"Verifying complete games",complete:"Evaluation complete"};
+    return checkRow(title,status[look.status]??"Waiting",extra.join(" · "));
+  }):[el("p","Waiting for the duel evaluation schedule.","meta")]));
+  const lanes=source.founder?.lanes;
+  const finalRows=Object.entries(titles).flatMap(([id,title])=>{
+    const row=lanes?.[id];if (!row) return [];
+    if(row.status==="identical") return [checkRow(title,"Identical playing policy","0 games played")];
+    const m=row.metrics;
+    if(!m) return [checkRow(title,"Result pending")];
+    const interval=m.score95?.map(percent).join("–");
+    return [checkRow(title,recordLine(m)+" · "+fmt(m.pairs)+" paired deals",
+      ["Champion score "+percent(m.score),interval?"95% bootstrap interval "+interval:"",Number.isFinite(m.twoSidedP)?"two-sided p "+precision(m.twoSidedP):""].filter(Boolean).join(" · "))];
+  });
+  byId("founder-checks").replaceChildren(...(finalRows.length?finalRows:[el("p","Results appear after both final checkpoints are frozen and compared with their starting policies.","meta")]));
+}
 function render() {
   const s=state, hw=s.hardware??{};
   byId("lanes").replaceChildren(...Object.keys(titles).map(id=>laneCard(id,s.lanes?.[id])));
@@ -143,7 +176,7 @@ function render() {
   byId("files").textContent=s.storagePath?"Run storage · "+s.storagePath:"";
   byId("run-id").textContent=s.runId?"Run "+s.runId:"";
   byId("report-error").hidden=!s.error;byId("report-error").textContent=s.error??"";
-  renderClock();rows();plot();
+  renderClock();rows();plot();showEvaluations(s);
 }
 async function refresh() {
   try {
@@ -151,7 +184,8 @@ async function refresh() {
     if(!response.ok) throw Error("Status unavailable");
     const next=await response.json();
     pollError=false;
-    if (!state || !next.updatedAt || state.updatedAt!==next.updatedAt || state.runId!==next.runId || state.status!==next.status) {
+    if (!state || !next.updatedAt || state.updatedAt!==next.updatedAt || state.runId!==next.runId || state.status!==next.status ||
+        JSON.stringify(state.evaluations)!==JSON.stringify(next.evaluations)) {
       state=next;render();
     } else renderClock();
   } catch {pollError=true;renderClock();}

@@ -1,5 +1,5 @@
 import {readFile, stat} from "node:fs/promises";
-import {join} from "node:path";
+import {join, resolve} from "node:path";
 
 function publicFields(source, names) {
   const result = {};
@@ -42,16 +42,93 @@ export function publicTrainingStatus(source) {
   return output;
 }
 
-export function trainingStatusReader(dataDir) {
+const lookMinutes = [90,180];
+const finiteFields = (row, keys) => Object.fromEntries(
+  keys.filter(key=>Number.isFinite(row?.[key])).map(key=>[key,row[key]]));
+const utc = value => typeof value==="string" && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
+const counts = ["wins","losses","draws","games","pairs"];
+function founderResult(raw,runId) {
+  if (raw?.runId!==runId || raw.complete!==true) return null;
+  const lanes={};
+  for (const id of ["duel","buddy"]) {
+    const lane=raw.lanes?.[id];
+    if (!lane?.complete || !["identical","evaluated"].includes(lane.status)) continue;
+    const result={status:lane.status,...finiteFields(lane,["gamesPlayed","plannedPairs"])};
+    if (lane.status==="evaluated" && lane.metrics) {
+      result.metrics=finiteFields(lane.metrics,[...counts,"winRate","score","twoSidedP"]);
+      const ci=lane.metrics.pairedScore95Bootstrap;
+      if (Array.isArray(ci) && ci.length===2 && ci.every(Number.isFinite))
+        result.metrics.score95=ci;
+    }
+    lanes[id]=result;
+  }
+  return {evaluatedAt:utc(raw.evaluatedAt),lanes};
+}
+function lookStatus(raw,runId) {
+  if (raw?.runId!==runId || !Array.isArray(raw.looks)) return null;
+  return lookMinutes.flatMap(minutes=>{
+    const src=raw.looks.find(row=>row?.look===minutes);
+    if (!src || !["awaiting epoch","pinned","failed","deadline","complete"].includes(src.status)) return [];
+    const row={minutes,status:src.status,...finiteFields(src,["epoch","finishedGames"])};
+    if (src.status==="complete" && src.metrics) {
+      row.metrics=finiteFields(src.metrics,[...counts,"scoreRate","winRate","challengerOneSidedP","alpha"]);
+      if (typeof src.metrics.confirmedAtPrespecifiedAlpha==="boolean")
+        row.metrics.confirmed=src.metrics.confirmedAtPrespecifiedAlpha;
+    }
+    return [row];
+  });
+}
+function lookProgress(raw) {
+  if (!["running","deadline","complete"].includes(raw?.status)) return null;
+  return {status:raw.status,...finiteFields(raw,["finishedGames","scheduled","gamesPerMinute","estimatedRemainingSeconds"])};
+}
+
+export function trainingStatusReader(dataDir, runsDir=process.env.OPAI_DUAL_RUNS_DIR || "D:/OP-Sim-Game/training/dual-history/runs") {
   const path = join(dataDir, "training", "dual-history", "status.json");
   let previous;
+  let selected;
+  const files=new Map();
+  async function optional(file,project) {
+    try {
+      const {mtimeMs,size}=await stat(file), key=mtimeMs+"/"+size;
+      if (files.get(file)?.key===key) return files.get(file).data;
+      const data=project(JSON.parse(await readFile(file,"utf8")));
+      files.set(file,{key,data});return data;
+    } catch(error) {
+      if (error.code==="ENOENT" || error instanceof SyntaxError) return null;
+      throw error;
+    }
+  }
   return async () => {
     try {
       const {mtimeMs, size} = await stat(path);
-      if (previous?.mtime === mtimeMs && previous.size === size) return previous.data;
-      const data = publicTrainingStatus(JSON.parse(await readFile(path, "utf8")));
-      previous = {mtime:mtimeMs, size, data};
-      return data;
+      if (previous?.mtime!==mtimeMs || previous.size!==size) {
+        const data=publicTrainingStatus(JSON.parse(await readFile(path, "utf8")));
+        previous={mtime:mtimeMs,size,data};
+      }
+      const {data}=previous;
+      const validId=typeof data.runId==="string" && /^[a-z0-9_-]{1,128}$/i.test(data.runId);
+      // Paths in a report (including checkpoint and trace paths) are never followed.
+      if (!validId || typeof data.storagePath!=="string" || resolve(data.storagePath)!==resolve(runsDir,data.runId)) {
+        const {storagePath,...safe}=data;
+        return safe;
+      }
+      if (selected!==data.runId) {files.clear();selected=data.runId;}
+      const root=join(runsDir,data.runId);
+      const checks=join(root,"duel-small-gains-v1");
+      const [founder,looks,...progress]=await Promise.all([
+        optional(join(root,"final-evaluation.json"),r=>founderResult(r,data.runId)),
+        optional(join(checks,"status.json"),r=>lookStatus(r,data.runId)),
+        ...lookMinutes.map(minutes=>optional(join(checks,"minute-"+minutes,"progress.json"),lookProgress)),
+      ]);
+      const scheduled=(looks??[]).map(row=>{
+        const p=progress[lookMinutes.indexOf(row.minutes)];
+        if (!p || row.status==="complete" || row.status==="awaiting epoch") return row;
+        const count=Math.max(row.finishedGames??0,p.finishedGames??0);
+        const state=["failed","deadline"].includes(row.status)?row.status:p.status==="complete"?"checking results":p.status;
+        return {...row,...p,status:state,finishedGames:count};
+      });
+      return {...data,evaluations:{founder,looks:scheduled}};
     } catch (error) {
       if (error.code === "ENOENT") return {status:"idle", lanes:{}, hardware:{}};
       throw error;

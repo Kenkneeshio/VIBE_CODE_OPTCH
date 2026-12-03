@@ -5,6 +5,56 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {trainingStatusReader} from "../dual-training-status.mjs";
 
+test("independent checks follow their own files and expose only registered aggregate results", async t=>{
+  const dir=await mkdtemp(join(tmpdir(),"opai-evaluation-monitor-"));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const runId="live-fixture", archive=join(dir,"runs"), root=join(archive,runId);
+  const folder=join(dir,"training","dual-history"), checks=join(root,"duel-small-gains-v1");
+  const first=join(checks,"minute-90"), second=join(checks,"minute-180");
+  await Promise.all([folder,first,second].map(path=>mkdir(path,{recursive:true})));
+  const current=trainingStatusReader(dir,archive);
+  const publish=async (path,data)=>{
+    await writeFile(path+".next",JSON.stringify(data));await rename(path+".next",path);
+  };
+  const path=join(folder,"status.json");
+  const base={runId,status:"completed",storagePath:root,updatedAt:"2026-12-03T20:00:00Z"};
+  await publish(path,base);
+  const looks=[{look:90,status:"pinned",epoch:3,finishedGames:6},{look:180,status:"awaiting epoch"}];
+  const publishLooks=rows=>publish(join(checks,"status.json"),{runId,private:"private",looks:[...rows,{look:42,status:"complete",note:"private"}]});
+  await publishLooks(looks);
+  await publish(join(first,"progress.json"),{status:"running",finishedGames:2,scheduled:1536,trace:["private"]});
+  let output=await current();
+  assert.deepEqual(output.evaluations,{founder:null,looks:[
+    {minutes:90,status:"running",epoch:3,finishedGames:6,scheduled:1536},{minutes:180,status:"awaiting epoch"},
+  ]});
+  await publish(join(first,"progress.json"),{status:"complete",finishedGames:1536,scheduled:1536,raw:["private"]});
+  assert.equal((await current()).evaluations.looks[0].status,"checking results");
+  await publish(join(second,"progress.json"),{status:"running",finishedGames:10,scheduled:1536,raw:"private"});
+  await publishLooks([{look:90,status:"complete",metrics:{wins:799,losses:737,draws:0,pairs:768,alpha:.025,
+    confirmedAtPrespecifiedAlpha:true,challengerOneSidedP:.01,scoreRate:"private",deals:["private"]}},
+    {look:180,status:"deadline",epoch:5,finishedGames:12}]);
+  const final={runId,complete:true,lanes:{duel:{complete:true,status:"evaluated",gamesPlayed:64,
+      metrics:{wins:27,losses:35,draws:2,pairs:32,score:.4375,pairedScore95Bootstrap:[.3,.58],cardIds:["private"]},
+      games:[{trace:"private"}],founder:{path:"private"}},
+    buddy:{complete:true,status:"identical",gamesPlayed:0,weights:"private"},private:{complete:true,status:"identical"}}};
+  await publish(join(root,"final-evaluation.json"),final);
+  output=await current();
+  assert.deepEqual(output.evaluations.looks[0].metrics,{
+    wins:799,losses:737,draws:0,pairs:768,alpha:.025,challengerOneSidedP:.01,confirmed:true});
+  assert.equal(output.evaluations.looks[1].status,"deadline");
+  assert.equal(output.evaluations.looks[1].finishedGames,12);
+  assert.deepEqual(output.evaluations.founder.lanes.duel.metrics,{
+    wins:27,losses:35,draws:2,pairs:32,score:.4375,score95:[.3,.58]});
+  assert.deepEqual(output.evaluations.founder.lanes.buddy,{status:"identical",gamesPlayed:0});
+  assert.doesNotMatch(JSON.stringify(output),/private/);
+  await publish(join(root,"final-evaluation.json"),{...final,runId:"another-run"});
+  assert.equal((await current()).evaluations.founder,null);
+  await publish(path,{...base,storagePath:join(dir,"private")});
+  output=await current();
+  assert.equal(output.evaluations,undefined);
+  assert.equal(output.storagePath,undefined);
+});
+
 test("dual-format status follows atomic epoch updates and publishes only monitor fields", async t=>{
   const dir=await mkdtemp(join(tmpdir(),"opai-dual-monitor-"));
   t.after(()=>rm(dir,{recursive:true,force:true}));
