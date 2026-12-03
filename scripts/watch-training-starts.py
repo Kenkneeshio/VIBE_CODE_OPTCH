@@ -19,6 +19,11 @@ def render(root):
     progress=read(root/"progress.json")
     stage=progress.get("stage","starting")
     rows=[]
+    out=Path("public/benchmark-tables/training-starts")
+    chart=root.name+"-curves.png"
+    if (out/chart).exists():
+        url=escape(chart,quote=True)
+        rows.append(f'<a href="{url}"><img style="width:100%;height:auto" src="{url}" alt="Continued and fresh OPAI engine win rates over training minutes and completed games, with independent holdout results"></a>')
     for arm,label in (("warm","Replay-trained challenger"),("scratch","Randomly initialized model")):
         folder=root/arm/root.name
         s=read(folder/"status.json")
@@ -43,7 +48,6 @@ def render(root):
     <title>OPAI training comparison</title><style>body{{background:#101820;color:#f4f6f8;font:1rem/1.45 system-ui;max-width:46rem;margin:auto;padding:1rem}}h1{{line-height:1.2}}h2{{font-size:1.15rem}}section{{background:#192933;border-radius:.6rem;padding:.8rem 1.1rem;margin:.8rem 0}}progress{{width:100%;accent-color:#55daa8}}dl{{display:grid;grid-template-columns:1fr auto}}dd{{font-variant-numeric:tabular-nums}}small{{color:#aebec8}}</style>
     <h1>OPAI training comparison</h1><p>{escape(stage.replace("-"," ").capitalize())} · Local RTX 3090</p>{''.join(rows)}
     <small>Updated {escape(date)} · Same tournament schedule and architecture · No paid games</small></html>"""
-    out=Path("public/benchmark-tables/training-starts")
     out.mkdir(exist_ok=True,parents=True)
     if not publish_bytes(out/"index.html",page.encode()):raise OSError("Could not publish comparison")
     return stage
