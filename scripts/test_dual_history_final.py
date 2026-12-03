@@ -7,11 +7,19 @@ import unittest
 from pathlib import Path
 
 import torch
-from dual_history_final import ROOT,evaluate,paired_summary
+from dual_history_final import ROOT,evaluate,identical_play,paired_summary
 from history_policy import initial_policy,save_policy
 
 
 class FinalBenchmarkTest(unittest.TestCase):
+    def test_target_calibration_only_change_runs_the_final_exam(self):
+        model=initial_policy("buddy",ROOT/"data/training/karoo-counterfactual-20261202/baseline.json.gz",device="cpu")
+        other=copy.deepcopy(model)
+        other.buddy_target_prior={"bias":0.}
+        self.assertTrue(identical_play(model,other))
+        other.buddy_target_prior={"bias":4.}
+        self.assertFalse(identical_play(model,other))
+
     def test_pair_sign_tests_count_draws_and_treat_each_pair_as_one_deal(self):
         rows=[]
         for pair,winners in enumerate([["p1","p2"],["p1","p2"],["p2","draw"],["p1","p1"]]):
