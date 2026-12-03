@@ -18,6 +18,7 @@ import {applyCatalogErrata, applyOptionalDonCosts, catalogErrataVersion, restore
 import {applyAttackFixes} from "./catalog-attack-fixes.mjs";
 import {applyChoiceFixes} from "./catalog-choice-fixes.mjs";
 import {applyTargetFixes} from "./catalog-target-fixes.mjs";
+import {onlyReadiesDonThenProhibits,alreadyProhibitsCharacterDon} from "./catalog-policy-menu.mjs";
 import {attackBeforeReplacement,planPressure} from "./opai-pressure-plan.mjs";
 import {planCounters} from "./opai-counter-plan.mjs";
 import {promptPreference} from "./opai-prompt-policy.mjs";
@@ -70,6 +71,7 @@ const cards = JSON.parse(
 const defenseExamples = JSON.parse(readFileSync(new URL("./data/local-defense-policy.json", import.meta.url))).hist;
 const coord = new SessionCoordinator();
 const definitions = new Map();
+const characterDonLocks = new Map();
 applyCatalogErrata(getEffectSchema);
 applyAttackFixes(getEffectSchema, cards);
 applyChoiceFixes(getEffectSchema);
@@ -151,6 +153,10 @@ for (const c of Object.values(cards)) {
     imageUrl: null,
   };
   definitions.set(c.id, card);
+  if(c.kind==="CHARACTER") {
+    const pure=(schema?.effects??[]).filter(onlyReadiesDonThenProhibits);
+    if(pure.length)characterDonLocks.set(c.id,new Set(pure.map(e=>e.id)));
+  }
 }
 primeCatalogDefinitions(definitions);
 const classifiedDefinitions = new Map(definitions);
@@ -843,10 +849,19 @@ function restoreCatalog(snapshot, preparedDb, fixture) {
     return !(cmd.type==="ACTIVATE_EFFECT" && cmd.effectId==="activate_set_don_active_then_prohibit" &&
       excluded.has(cmd.cardInstanceId));
   }
-  function policyView(view) {
-    const excluded=redundantActivations();
-    if(!excluded?.size)return view;
-    const legalActions=view.legalActions.filter(a=>usefulCommand(a.command,excluded));
+  function policyView(view,version=1) {
+    let legalActions;
+    if(version===2) {
+      if(!state.prohibitions.some(p=>alreadyProhibitsCharacterDon(p,seat())))return view;
+      const effects=new Map(current().characters.filter(c=>c && characterDonLocks.has(c.cardId))
+        .map(c=>[c.instanceId,characterDonLocks.get(c.cardId)]));
+      if(!effects.size)return view;
+      legalActions=view.legalActions.filter(({command:c})=>c.type!=="ACTIVATE_EFFECT" || !effects.get(c.cardInstanceId)?.has(c.effectId));
+    } else {
+      const excluded=redundantActivations();
+      if(!excluded?.size)return view;
+      legalActions=view.legalActions.filter(a=>usefulCommand(a.command,excluded));
+    }
     return legalActions.length>0 && legalActions.length<view.legalActions.length ? {...view,legalActions} : view;
   }
   function botMoves() {

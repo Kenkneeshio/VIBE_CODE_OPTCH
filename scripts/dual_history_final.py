@@ -154,7 +154,7 @@ def evaluate(run, *, pairs=32, seed="founder-holdout-v1", workers=3, output=None
     if not 1<=pairs<=1024 or not 1<=workers<=16:raise ValueError("Invalid pair or worker count")
     specs=[freeze_lane(run,lane) for lane in LANES]
     key=f"independent-final/{status['runId']}/{seed}"
-    source_files=[ROOT/file for file in ("catalog-game.mjs","buddy-match.mjs","neural-features.mjs","history-features.mjs",
+    source_files=[ROOT/file for file in ("catalog-game.mjs","catalog-policy-menu.mjs","buddy-match.mjs","neural-features.mjs","history-features.mjs",
         "scripts/dual-history-rollout.mjs","scripts/dual_history_rollouts.py","scripts/history_policy.py",
         "scripts/buddy_target_prior.py","scripts/dual_history_final.py")]
     sources={str(p.relative_to(ROOT)).replace("\\","/"):sha(p) for p in source_files}

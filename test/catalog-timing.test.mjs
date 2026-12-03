@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createCatalogRulesFixture as createCatalogMatch, hydrate, coverage } from "../catalog-game.mjs";
+import { createCatalogRulesFixture as createCatalogMatch, hydrate, coverage,cardClassification } from "../catalog-game.mjs";
+import {onlyReadiesDonThenProhibits,alreadyProhibitsCharacterDon} from "../catalog-policy-menu.mjs";
 const ids = JSON.parse(
   readFileSync(new URL("../data/catalog-expansion.json", import.meta.url)),
 );
@@ -163,6 +164,49 @@ function place(p, id, slot) {
   };
   return p.characters[slot];
 }
+
+test("only the complete costless Character DON!! lock is safe to filter",()=>{
+  const bird=cardClassification("EB04-016").effectSchema.effects.find(e=>e.category==="activate");
+  const smoker=cardClassification("OP10-030").effectSchema.effects.find(e=>e.category==="activate");
+  assert.ok(onlyReadiesDonThenProhibits(bird));assert.ok(onlyReadiesDonThenProhibits(smoker));
+  for(const alternate of [{...bird,costs:[{type:"REST_SELF"}]},{...bird,flags:{once_per_turn:true}},
+    {...bird,actions:[...bird.actions,{type:"DRAW",params:{amount:1}}]},
+    {...bird,actions:[bird.actions[0],{...bird.actions[1],target:{type:"PLAYER",controller:"OPPONENT"}}]}]) {
+    assert.equal(onlyReadiesDonThenProhibits(alternate),false);
+  }
+  const lock={prohibitionType:"CANNOT_SET_DON_ACTIVE",controller:0,scope:{cause:"BY_CHARACTER_EFFECT"},
+    duration:{type:"THIS_TURN"},sourceEffectBlockId:"",usesRemaining:null};
+  assert.ok(alreadyProhibitsCharacterDon(lock,0));
+  for(const other of [{...lock,controller:1},{...lock,usesRemaining:1},{...lock,conditions:{type:"ALWAYS"}},
+    {...lock,conditionalOverride:{}},{...lock,duration:{type:"THIS_BATTLE"}}])
+    assert.equal(alreadyProhibitsCharacterDon(other,0),false);
+});
+
+test("Bird Neptunian and Smoker share a Character-effect lock; Leader effects and raw legal moves remain available",()=>{
+  for(const source of ["EB04-016","OP10-030"]) {
+    const snap=main({leader:"OP10-001",cards:{"EB04-016":25,"OP10-030":25}},crew),p=snap.state.players[0];
+    const cards=[place(p,"EB04-016",0),place(p,"OP10-030",1)];
+    p.donCostArea.push(...p.donDeck.splice(0,4));
+    for(const d of p.donCostArea)d.state="RESTED";
+    const m=hydrate(snap),activation=(v,unit)=>v.legalActions.find(a=>a.command.type==="ACTIVATE_EFFECT"&&
+      a.command.cardInstanceId===unit.instanceId);
+    let v=m.observe();
+    const use=a=>{assert.ok(a);v=m.act(v.revision,a.actionId);};
+    const choose=n=>use(v.legalActions.find(a=>a.command.choiceId==="choose-value:"+n));
+    use(activation(m.policyView(v,2),cards.find(c=>c.cardId===source)));choose(1);
+    assert.equal(v.self.activeDon,1);
+    for(const c of cards) {
+      assert.ok(activation(v,c));
+      assert.equal(activation(m.policyView(v,2),c),undefined);
+    }
+    // The previous menu deliberately reproduces the Bird loop in old archives.
+    assert.ok(activation(m.policyView(v,1),cards[0]));
+    use(activation(v,cards.find(c=>c.cardId!==source)));choose(1);
+    assert.equal(v.self.activeDon,1);
+    use(activation(m.policyView(v,2),p.leader));choose(2);
+    assert.equal(v.self.activeDon,3);
+  }
+});
 test("Smoker cannot ready more DON!! by repeating Character effects, while his Leader can still ready DON!!", () => {
   const snap=main({leader:"OP10-001",cards:{"OP10-030":50}},crew);
   const player=snap.state.players[0];

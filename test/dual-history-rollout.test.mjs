@@ -156,9 +156,8 @@ test("a progressing Buddy arena deal can resolve after 3,204 actions without an 
   assert.equal(stopped.failed[0].trace.length,2);
 });
 
-test("Smoker's first DON!! activation stays legal and a blocked repeat cannot stall neural self-play",t=>{
-  const f=JSON.parse(readFileSync(new URL("./fixtures/duel-smoker-arena.json",import.meta.url)));
-  const dir=mkdtempSync(join(tmpdir(),"opai-smoker-deal-")),old=process.env.OPAI_HISTORY_POOL_DIR;
+function useDuelFixture(t,f) {
+  const dir=mkdtempSync(join(tmpdir(),"opai-frozen-deal-")),old=process.env.OPAI_HISTORY_POOL_DIR;
   process.env.OPAI_HISTORY_POOL_DIR=dir;
   t.after(()=>{
     if(old===undefined)delete process.env.OPAI_HISTORY_POOL_DIR;else process.env.OPAI_HISTORY_POOL_DIR=old;
@@ -167,18 +166,25 @@ test("Smoker's first DON!! activation stays legal and a blocked repeat cannot st
   const manifest={format:"duel",poolHash:createHash("sha256").update(f.decks.map(d=>d.id).join("\n")).digest("hex"),
     rulesVersion:"catalog-20261203.1",encoder:"opai-public-history-20261203.1",decks:f.decks};
   writeFileSync(join(dir,"duel-pool.json.gz"),gzipSync(JSON.stringify(manifest)));
-  const pool=trainingPool("duel");
+  return trainingPool("duel");
+}
+
+function playFixtureChoices(f,version,choices) {
+  const service=createRolloutService(),setup={id:"regression",seed:f.seed,first:f.first,deckIndices:[0,1]},decisions=[];
+  let response=service.handle({op:"start",format:"duel",...(version?{policyMenuVersion:version}:{}),games:[setup]});
+  for(const index of choices) {
+    const view=response.views[0];
+    decisions.push({...view,index});
+    response=service.handle({op:"step",choices:[{id:setup.id,index,revision:view.revision}]});
+    assert.deepEqual(response.failed,[]);
+  }
+  return {...response.done[0],decisions};
+}
+
+test("Smoker's first DON!! activation stays legal and a blocked repeat cannot stall neural self-play",t=>{
+  const f=JSON.parse(readFileSync(new URL("./fixtures/duel-smoker-arena.json",import.meta.url))),pool=useDuelFixture(t,f);
   for(const version of [1,0]) {
-    const service=createRolloutService(),choices=version?f.correctedChoices:f.legacyChoices;
-    const setup={id:"smoker-212",seed:f.seed,first:f.first,deckIndices:[0,1]},decisions=[];
-    let response=service.handle({op:"start",format:"duel",...(version?{policyMenuVersion:1}:{}),games:[setup]});
-    for(const index of choices) {
-      const view=response.views[0];
-      decisions.push({...view,index});
-      response=service.handle({op:"step",choices:[{id:setup.id,index,revision:view.revision}]});
-      assert.deepEqual(response.failed,[]);
-    }
-    const game=response.done[0];
+    const game=playFixtureChoices(f,version,version?f.correctedChoices:f.legacyChoices),decisions=game.decisions;
     assert.equal(game.policyMenuVersion??0,version);
     assert.equal(game.moves,version?107:104);
     assert.equal(game.turn,11);assert.equal(game.winner,"p1");
@@ -194,5 +200,19 @@ test("Smoker's first DON!! activation stays legal and a blocked repeat cannot st
       bad.trace[80].policyMenu.choice=0;
       assert.throws(()=>verifyHistoryGame(pool,{...bad,decisions}),/policy menu diverged/);
     }
+  }
+});
+
+test("both assignments of the Bird Neptunian arena deal terminate and replay with the exact v2 training inputs",t=>{
+  const f=JSON.parse(readFileSync(new URL("./fixtures/duel-bird-arena.json",import.meta.url))),pool=useDuelFixture(t,f);
+  for(const half of f.halves) {
+    const g=playFixtureChoices(f,2,half.choices);
+    assert.deepEqual([g.policyMenuVersion,g.winner,g.turn,g.moves],[2,"p1",9,half.moves]);
+    assert.equal(createHash("sha256").update(JSON.stringify(g.trace)).digest("hex"),half.hash);
+    assert.equal(verifyHistoryGame(pool,g).decisions,g.decisions.length);
+    const first=g.trace.find(e=>e.command.effectId==="activate_set_don_active");
+    assert.equal(g.trace[first.revision+1].command.choiceId,"choose-value:1");
+    assert.equal(g.trace[first.revision+3].command.type,"ADVANCE_PHASE");
+    assert.deepEqual(g.trace[first.revision+3].policyMenu,{legal:4,choice:3});
   }
 });

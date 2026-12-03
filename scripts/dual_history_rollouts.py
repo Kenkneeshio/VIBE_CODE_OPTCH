@@ -252,9 +252,9 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
             archived_menu_versions.add(stored.get("policyMenuVersion",0))
         results.append({**game,"winner":stored["winner"],"moves":stored["moves"],
                         "decisions":len(stored["decisions"]),"path":str(path)})
-    if len(archived_menu_versions)>1 or not archived_menu_versions.issubset({0,1}):
+    if len(archived_menu_versions)>1 or not archived_menu_versions.issubset({0,1,2}):
         raise ValueError("Existing duel cohort has conflicting policy menu versions")
-    menu_version=next(iter(archived_menu_versions),1) if workers[0].name=="duel" else 0
+    menu_version=next(iter(archived_menu_versions),2) if workers[0].name=="duel" else 0
     # Preserve inter-game batching while distributing small arenas across every worker.
     in_flight=min(in_flight,max(1,(todo.qsize()+len(workers)-1)//len(workers)))
     initial = [[] for worker in workers]

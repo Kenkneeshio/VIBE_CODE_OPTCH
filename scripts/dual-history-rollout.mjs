@@ -103,9 +103,10 @@ export function trainingPool(format) {
 // Version 0 used all rules-legal actions. Version 1 reuses the game's public
 // policy menu, which removes Smoker's redundant DON!! activation after the
 // Character reactivation prohibition has already taken effect this turn.
+// Version 2 recognizes both equivalent schemas of the entire costless ability.
 export function historyPolicyView(match,raw,version=0) {
   if(version===0)return raw;
-  if(version===1 && raw.format==="1v1")return match.policyView(raw);
+  if((version===1||version===2) && raw.format==="1v1")return match.policyView(raw,version);
   throw Error("Unsupported history policy menu version "+version);
 }
 

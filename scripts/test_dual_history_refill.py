@@ -56,6 +56,7 @@ class RefillTest(unittest.TestCase):
                 return run_games([worker],2,games,1,None,Broker(),d,time.time()+60,threading.Event(),cb.append)
             worker=VaryingLengthWorker(lens)
             out=run(worker)
+            self.assertEqual(set(worker.versions),{2})
             self.assertEqual(worker.starts[0],([],["slow","short"]))
             self.assertIn((["slow"],["third"]),worker.starts)
             self.assertIn((["slow"],["fourth"]),worker.starts)
@@ -100,6 +101,11 @@ class RefillTest(unittest.TestCase):
             with gzip.open(out/"half-1.json.gz","wt") as stream:json.dump(changed,stream)
             with self.assertRaisesRegex(ValueError,"conflicting"):
                 run_games([worker],1,specs,1,2,Broker(),out,time.time()+60,threading.Event(),lambda _:None)
+            # Version 1 also remains a valid fixed menu after a v2 upgrade.
+            (out/"half-0.json.gz").unlink()
+            worker=VaryingLengthWorker({"half-0":1})
+            run_games([worker],1,specs,1,2,Broker(),out,time.time()+60,threading.Event(),lambda _:None)
+            self.assertEqual(worker.versions,[1])
 
 
 if __name__=="__main__":
