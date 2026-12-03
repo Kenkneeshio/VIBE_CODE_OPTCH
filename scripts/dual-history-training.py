@@ -223,6 +223,9 @@ class Lane:
         meta["workerRevision"]=self.run["sessions"][-1]["commit"]
         write(folder/"epoch.json",meta)
         rows=self.play(specs,folder/"selfplay")
+        with self.lock:
+            if s.get("error"):
+                s["lastRecovery"]=s.pop("error")
         collection=meta.get("collectionSeconds") or (time.monotonic()-start)
         decisions=sum(r["decisions"] for r in rows)
         self.display.update(self.name,phase="CUDA training",decisionsPerSecond=round(decisions/max(.01,collection),1))

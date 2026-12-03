@@ -61,7 +61,12 @@ def main():
                     note("recovery",lane=problem,pid=child.pid);stop_tree(child);break
             code=child.wait()
             note("exit",code=code)
-            if code==0:return
+            if code==0:
+                state=json.loads((run/"status.json").read_bytes())
+                if state.get("status")=="complete" and time.time()>=state["endsUnix"]:
+                    final=Path(__file__).with_name("dual_history_final.py")
+                    subprocess.run([sys.executable,str(final),str(run)],check=True)
+                return
             failures+=1
             time.sleep(min(30,2**failures))
         raise SystemExit("Training supervisor exhausted its automatic recovery attempts")

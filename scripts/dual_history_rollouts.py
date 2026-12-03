@@ -205,6 +205,26 @@ def record(path, data):
     os.replace(tmp,path)
 
 
+def archive_failures(out, format_name, failures, scheduled, decisions):
+    """Keep aborted games outside terminal samples and arena adjudications."""
+    folder=out.parent/"diagnostics"/out.name
+    folder.mkdir(parents=True,exist_ok=True)
+    epoch_file=out.parent/"epoch.json"
+    epoch=decode(epoch_file.read_bytes()) if epoch_file.exists() else {}
+    provenance={key:epoch[key] for key in ("epoch","attempt","champion","candidateSha256","workerRevision","featureEncoder")
+                if key in epoch}
+    paths=[]
+    for failure in failures:
+        gid=failure["id"]
+        name=hashlib.sha256(str(gid).encode()).hexdigest()[:16]+"-"+str(time.time_ns())+".json.gz"
+        path=folder/name
+        record(path,{**scheduled.get(gid,{}),**failure,"format":format_name,"terminal":False,
+                     "trainingEligible":False,"gateEligible":False,"provenance":provenance,
+                     "decisions":decisions.get(gid,[])})
+        paths.append(path)
+    return paths
+
+
 def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,on_game,temperature=.82):
     """Persist each finished game immediately. Only terminal whole-game rows reach the learner."""
     out.mkdir(parents=True,exist_ok=True)
@@ -236,10 +256,11 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
         def receive(message, expected):
             check_time()
             data=worker.request(message)
-            if data.get("failed"):raise RuntimeError("Unfinished or illegal simulation: "+str(data["failed"])[:300])
             views=data.get("views",[])
             done=data.get("done",[])
-            reported=[r["id"] for r in [*views,*done]]
+            failed=data.get("failed",[])
+            diagnostics=archive_failures(out,worker.name,failed,active,decisions) if failed else []
+            reported=[r["id"] for r in [*views,*done,*failed]]
             if len(reported)!=len(expected) or set(reported)!=set(expected):
                 raise RuntimeError("Missing or duplicate game after advancing rules")
             for outcome in done:
@@ -254,6 +275,9 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
                 item={**spec,"winner":winner,"moves":outcome.get("moves",len(outcome.get("trace",[]))),
                       "decisions":len(game["decisions"]),"path":str(path)}
                 records.append(item);on_game(item)
+            if failed:
+                reasons="; ".join(f"{r['id']}: {r['reason']}" for r in failed)
+                raise RuntimeError(f"Incomplete simulation: {reasons}; full diagnostic: {diagnostics[0]}")
             return views
 
         def start(batch):

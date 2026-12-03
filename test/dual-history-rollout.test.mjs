@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
-import {gzipSync,inflateRawSync,zstdDecompressSync} from "node:zlib";
+import {gzipSync,gunzipSync,inflateRawSync,zstdDecompressSync} from "node:zlib";
+import {createHash} from "node:crypto";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createCatalogMatch} from "../catalog-game.mjs";
@@ -123,4 +124,33 @@ for(const format of ["duel","buddy"])test(format+" self-play archives an entire 
   assert.equal(view.winner.replace(/^Team /,""),completed.winner);
   assert.equal(completed.trace.length,completed.moves);
   assert(completed.moves>moves);
+});
+
+test("a progressing Buddy arena deal can resolve after 3,204 actions without an artificial loss",()=>{
+  const fixture=JSON.parse(readFileSync(new URL("./fixtures/buddy-long-arena.json",import.meta.url)));
+  const pool=trainingPool("buddy"), indices=fixture.deckIds.map(id=>pool.decks.findIndex(d=>d.id===id));
+  assert(indices.every(i=>i>=0));
+  const game={id:"long",seed:fixture.seed,first:fixture.first,deckIndices:indices};
+  const picks=gunzipSync(Buffer.from(fixture.choices,"base64"));
+  let offset=0;
+  const service=createRolloutService();
+  let result=service.handle({op:"start",format:"buddy",games:[game]});
+  while(result.views.length) {
+    const index=picks.readUInt16LE(offset);offset+=2;
+    result=service.handle({op:"step",choices:[{id:game.id,index}]});
+    assert.equal(result.failed.length,0);
+  }
+  const done=result.done[0],hash=createHash("sha256")
+    .update(JSON.stringify(done.trace.map(e=>[e.revision,e.seat,e.phase,e.turn,e.command]))).digest("hex");
+  assert.equal(hash,fixture.traceHash);
+  assert.deepEqual([done.moves,done.turn,done.winner,offset],[3204,170,"A",picks.length]);
+  assert.equal(done.trace[2400].phase,"COUNTER_STEP");
+  assert.equal(done.trace[2401].phase,"MAIN");
+  const guard=createRolloutService({maxBuddyMovesPerTurn:2});
+  let stopped=guard.handle({op:"start",format:"buddy",games:[game]});
+  for(let i=0;stopped.views.length;i++)
+    stopped=guard.handle({op:"step",choices:[{id:game.id,index:picks.readUInt16LE(i*2)}]});
+  assert.equal(stopped.done.length,0);
+  assert.match(stopped.failed[0].reason,/turn handoff/);
+  assert.equal(stopped.failed[0].trace.length,2);
 });

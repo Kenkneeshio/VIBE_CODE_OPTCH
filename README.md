@@ -53,6 +53,8 @@ The [artwork archive](archives/card-art/README.md) documents the original low-re
 
 Open the [animated simulator and training workflow](public/benchmark-tables/opai-workflow/index.html) from the training monitor for the live run ledger, match lifecycle and checkpoint selection criteria.
 
+For separate 1v1 and Buddy model training with public action history, see the [local training guide](docs/history-training.md).
+
 With Python 3.10 or later:
 
 ```sh

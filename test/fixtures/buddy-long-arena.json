@@ -1,0 +1,16 @@
+{
+  "seed": "history-20261203-dual-4h/buddy/try1/arena/22/5",
+  "first": "B1",
+  "deckIds": [
+    "ee40ed0119b80b0654d5bc7f614bb4001a21730e97e71fa1fbf909a7a745fd1b",
+    "89fdb3a225513111fcc66dbf223afa5a78f3e0b367a699c3425eca170b0fa7ca",
+    "9c154622c437acef3e2cc887b1d34dff8b3e8cbecc9a62c5c0a3c9dad6ff68e0",
+    "9c09fec63f3dd90e2272a462a4227f1348975b5dcf6b560e51117a65cebccde5"
+  ],
+  "moves": 3204,
+  "winner": "A",
+  "turn": 170,
+  "traceHash": "779c351c620a3b35fbea6efbeb28c628ebc9ed23471f8ac922d87f0bf71fd97d",
+  "choiceEncoding": "uint16-le/gzip/base64",
+  "choices": "H4sIAAAAAAAACu2U207EIBCGf0ppq1u77kn34HrjKV0vTdTohfr+L2UYBoR02SDGCxNp2J0O/N/MQEFA8FPgqxUo2SrJX7PXNumsEoLH9H9LtgIwIUughMSRp5HObyI0TBWQkFjwnFOmL3iWVl06pRntOHLl/eoqGrJq9gqPboimbVz+Zlzhhqw5ZgD1E+7AA46DFSg4py0pgTEajjqh93uarch37lbUsFZuhfSa10zQ8R5p9Qrukvxv6Hi27ldcJbAMKJbwEhBK2oP3BILZuzmA14CgyP/E1dj3OKM6QPkI8riOMtrETMZJlDv+xn6XcnaQUgWUCopOl6AdT2fMSV9laFOjr4Hs6HHtz6On78H3GOZueE5i6GeKEZ+z24DT01tH90vLin0URDPZ8dzO3aFxRs83xpRmKu+MWMqM77zWU60ClgholjUasGZ0BpSnXnnMXZDJUG0zsfUsA4ogX5zRM6GKZCAGav1tFck6U7f4V/5hpUpUrffEE9nKnJgqMd4mO94+ZU7M1DW9yFJtB7V9Ao8skq+ACgAA"
+}

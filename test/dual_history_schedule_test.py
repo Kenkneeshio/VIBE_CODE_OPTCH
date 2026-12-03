@@ -1,11 +1,14 @@
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys
+import gzip
+import json
+import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from dual_history_rollouts import arena, deck_slots, gate, tournament, winning_side
+from dual_history_rollouts import archive_failures, arena, deck_slots, gate, tournament, winning_side
 
 
 class ScheduleTest(unittest.TestCase):
@@ -79,6 +82,23 @@ class ScheduleTest(unittest.TestCase):
             altered=[dict(g) for g in games]
             altered[1][key]=value
             with self.assertRaises(ValueError,msg=key):gate(altered)
+
+    def test_incomplete_games_preserve_the_entire_trace_outside_the_arena_and_training(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            attempt=Path(scratch)/"attempt-1"
+            out=attempt/"arena";out.mkdir(parents=True)
+            (attempt/"epoch.json").write_text(json.dumps({"epoch":22,"candidateSha256":"test-checkpoint"}))
+            trace=[{"revision":i,"seat":"A1","command":{"type":"PASS"}} for i in range(2400)]
+            failed={"id":"pair005-0","revision":2400,"reason":"Action cap","trace":trace}
+            spec={"candidateSide":"A","seed":"held-out","first":"B1"}
+            [path]=archive_failures(out,"buddy",[failed],{failed["id"]:spec},{})
+            diagnostic=json.loads(gzip.decompress(path.read_bytes()))
+            self.assertFalse(list(out.iterdir()))
+            self.assertEqual(path.parent,attempt/"diagnostics"/"arena")
+            self.assertEqual(diagnostic["trace"],trace)
+            self.assertEqual(diagnostic["provenance"]["candidateSha256"],"test-checkpoint")
+            self.assertEqual(diagnostic["candidateSide"],"A")
+            for k in ("terminal","gateEligible","trainingEligible"):self.assertFalse(diagnostic[k])
 
 
 if __name__=="__main__":

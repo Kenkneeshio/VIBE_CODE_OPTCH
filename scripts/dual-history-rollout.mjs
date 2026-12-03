@@ -100,7 +100,7 @@ export function trainingPool(format) {
   return manifest;
 }
 
-export function createRolloutService({maxMoves=2400,wire=process.env.OPAI_HISTORY_WIRE}={}) {
+export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=process.env.OPAI_HISTORY_WIRE}={}) {
   const games=new Map();
   function take(g,index) {
     if(!Number.isInteger(index) || !g.view.legalActions[index])throw Error("Choice outside the current legal menu");
@@ -111,10 +111,14 @@ export function createRolloutService({maxMoves=2400,wire=process.env.OPAI_HISTOR
     g.trace.push({revision:before.revision,seat:before.activePlayer,phase:before.phase,turn:before.turnSequence??before.turn,
       command:cmd,...(accepted.action!==cmd.type?{action:accepted.action}:{}),legal:before.legalActions.length,choice:index});
     g.view=next ?? g.match.observe(false,true);
+    if(g.view.turn!==before.turn)g.turnStartMove=g.history.length;
   }
   function advance(g,result) {
     while(!g.view.winner) {
-      if(g.history.length>=maxMoves)throw Error("Exceeded "+maxMoves+" accepted actions");
+      const absolute=maxMoves??(g.format==="buddy"?20000:2400);
+      if(g.history.length>=absolute)throw Error("Exceeded "+absolute+" accepted actions");
+      if(g.format==="buddy" && g.history.length-g.turnStartMove>=maxBuddyMovesPerTurn)
+        throw Error("No Buddy turn handoff in "+maxBuddyMovesPerTurn+" accepted actions");
       if(!g.view.legalActions.length)throw Error(g.view.rulesHold??"Empty legal menu in "+g.view.phase);
       if(g.view.legalActions.length!==1)break;
       take(g,0);
@@ -161,7 +165,7 @@ export function createRolloutService({maxMoves=2400,wire=process.env.OPAI_HISTOR
             createBuddyMatch(seats,seed,first);
           g={id,seed,format,deckIndices,first,match,view:match.observe(false,true),poolHash:pool.poolHash,
             deckOrderVersion:pool.deckOrderVersion,deckOrderHash:pool.deckOrderHash,
-            history:newPublicHistory(),trace:[]};
+            history:newPublicHistory(),trace:[],turnStartMove:0};
           games.set(id,g);
         }else{
           g=games.get(id);
@@ -173,7 +177,9 @@ export function createRolloutService({maxMoves=2400,wire=process.env.OPAI_HISTOR
       }catch(e){
         const g=games.get(id);
         result.failed.push({id,reason:e.message,seed:g?.seed??item.seed,deckIndices:g?.deckIndices??item.deckIndices,
-          revision:g?.view.revision,phase:g?.view.phase,trace:g?.trace});
+          revision:g?.view.revision,phase:g?.view.phase,turn:g?.view.turnSequence??g?.view.turn,
+          rulesVersion:g?.view.rulesVersion,poolHash:g?.poolHash,deckOrderHash:g?.deckOrderHash,
+          turnStartMove:g?.turnStartMove,trace:g?.trace});
         games.delete(id);
       }
     }
