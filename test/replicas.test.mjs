@@ -144,7 +144,7 @@ test(
     const otherSession = (await ok(b, "login", user)).cookie;
     const sessions = [account, otherSession];
     const lists = await (await fetch(a.url + "/preloaded-decks.json")).json();
-    const teamStart = { format: "2v2", one: lists[0].text, two: lists[1].text,
+    const teamStart = { format: "2v2", ruleset: "store", one: lists[0].text, two: lists[1].text,
       three: lists[2].text, four: lists[3].text };
     await t.test("two sessions racing the first team deal retain one opening position", async () => {
       const results = await Promise.all(replicas.map((replica,i) =>
