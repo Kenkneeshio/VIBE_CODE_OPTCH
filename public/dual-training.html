@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c151a"><title>OPAI · Dual training</title>
+  <link rel="stylesheet" href="/dual-training.css"><script type="module" src="/dual-training.mjs"></script>
+</head><body><main>
+  <header><a href="/" class="brand">OP<span>AI</span></a><nav aria-label="Training navigation">
+    <a href="/training-watch.html">Training room</a><a href="/opai-history.html">Model history</a>
+  </nav></header>
+  <div class="title"><h1>Dual training</h1><span id="connection" role="status">Connecting</span></div>
+  <div class="summary">
+    <p id="schedule">Waiting for the training host.</p>
+    <progress id="run-progress" aria-label="Elapsed training time" max="100" value="0" hidden></progress>
+    <p id="report-error" role="alert" hidden></p>
+  </div>
+  <div class="lanes" id="lanes" aria-label="Training formats"></div>
+  <section class="section"><h2>System resources</h2>
+    <div id="resources" class="hardware"></div><p id="files" class="meta"></p>
+  </section>
+  <section class="section">
+    <div class="chart-heading"><h2>Epoch history</h2><label>Show <select id="metric">
+      <option value="winRate">Challenger win rate</option><option value="rate">Decisions per second</option>
+    </select></label></div>
+    <div class="legend"><span class="duel-key">1v1</span><span class="buddy-key">Buddy Battle</span></div>
+    <canvas id="trend" role="img" aria-label="Epoch results for 1v1 and Buddy Battle" hidden></canvas>
+    <p id="chart-info" class="meta"></p>
+    <label class="history-label">Results <select id="history-lane"><option value="duel">1v1</option><option value="buddy">Buddy Battle</option></select></label>
+    <div class="scroll"><table><thead><tr><th scope="col">Epoch</th><th scope="col">Games</th><th scope="col">Decisions/s</th><th scope="col">Win rate</th><th scope="col">Checkpoint</th></tr></thead><tbody id="epoch-rows"></tbody></table></div>
+    <p class="meta" id="match-note">Promotion uses held-out matches against the previous champion of the same format.</p>
+  </section>
+  <footer><span id="run-id"></span><span id="sample"></span></footer>
+</main></body></html>

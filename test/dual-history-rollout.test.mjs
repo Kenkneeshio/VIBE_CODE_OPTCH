@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {readFileSync} from "node:fs";
+import {createCatalogMatch} from "../catalog-game.mjs";
+import {createBuddyMatch,supportsBuddyCard} from "../buddy-match.mjs";
+import {eligibleForLeader} from "../deck-box.mjs";
+import {encodeDecision,catalogEncoder} from "../neural-features.mjs";
+import {encodeHistoryDecision,newPublicHistory,rememberPublicAction} from "../history-features.mjs";
+import {trainingPool,createRolloutService} from "../scripts/dual-history-rollout.mjs";
+
+const catalog=JSON.parse(readFileSync(new URL("../data/cards.json",import.meta.url)));
+function firstView() {
+  const pool=trainingPool("duel");
+  return createCatalogMatch(pool.decks[0],pool.decks[1],"public-encoder").observe(false,true);
+}
+test("the history extension preserves the inherited duel features and includes current field statuses",()=>{
+  const v=firstView(),history=newPublicHistory();
+  const prior=encodeHistoryDecision(v,history,false);
+  assert.deepEqual(prior.base,Float32Array.from(encodeDecision(v,{},catalogEncoder).flat()));
+  assert.equal(prior.options.length,v.legalActions.length*48);
+  assert.deepEqual(prior.context.slice(96),new Float32Array(160));
+  v.self.leader.statuses.push({source:"Fixture",duration:"THIS_TURN",effects:["MODIFY_POWER -1000"]});
+  v.self.leader.effectsNegated=true;
+  const after=encodeHistoryDecision(v,history,false);
+  assert.notDeepEqual(after.context.slice(0,84),prior.context.slice(0,84));
+  assert.deepEqual(after.context.slice(84),prior.context.slice(84));
+});
+test("previous actions preserve order, actor and older counts; secret opposing cards and search order cannot change features",()=>{
+  const v=firstView(),h1=newPublicHistory(),h2=newPublicHistory();
+  const p1={...v,activePlayer:"p1"},p2={...v,activePlayer:"p2"};
+  const a={type:"PASS"},b={type:"ATTACH_DON",count:2,targetInstanceId:v.self.leader.instanceId};
+  rememberPublicAction(h1,p1,a);rememberPublicAction(h1,p2,b);
+  rememberPublicAction(h2,p2,b);rememberPublicAction(h2,p1,a);
+  const e1=encodeHistoryDecision(v,h1,false),e2=encodeHistoryDecision(v,h2,false);
+  assert.deepEqual(e1.context.slice(84,96),e2.context.slice(84,96));
+  assert.notDeepEqual(e1.context.slice(96),e2.context.slice(96));
+  const secret=structuredClone(v);
+  secret.opponent.hand=[{instanceId:"never-readable",cardNumber:"OP01-001"}];
+  secret.opponent.life=[{cardNumber:"OP05-119"}];
+  secret.opponent.deck=[{cardNumber:"OP08-043"}];
+  assert.deepEqual(encodeHistoryDecision(secret,h1,false),e1);
+  const x=newPublicHistory(),y=newPublicHistory();
+  rememberPublicAction(x,v,{type:"ARRANGE_TOP_CARDS",orderedInstanceIds:["hidden-A","hidden-B"]});
+  rememberPublicAction(y,v,{type:"ARRANGE_TOP_CARDS",orderedInstanceIds:["hidden-B","hidden-A"]});
+  assert.deepEqual(encodeHistoryDecision(v,x,false),encodeHistoryDecision(v,y,false));
+  for(let i=0;i<18;i++)rememberPublicAction(h1,i%2?p1:p2,a);
+  assert.equal(h1.recent.length,16);assert.equal(h1.length,20);
+});
+test("published training pools cover every local duel identity and every Buddy identity reachable with a supported Leader",()=>{
+  const duel=trainingPool("duel"),buddy=trainingPool("buddy");
+  assert.equal(duel.cards,Object.keys(catalog).length);
+  const playable=new Set(buddy.decks.flatMap(d=>[d.leader,...Object.keys(d.cards)]));
+  const leaders=[...new Set(buddy.decks.map(d=>d.leader))];
+  assert.equal(buddy.leaders,4);
+  for(const card of Object.values(catalog)){
+    if(supportsBuddyCard(card.id) && (leaders.includes(card.id)||leaders.some(id=>eligibleForLeader(id,card,catalog))))assert(playable.has(card.id),card.id);
+  }
+  assert(buddy.decks.every(d=>[d.leader,...Object.keys(d.cards)].every(supportsBuddyCard)));
+  assert.equal(buddy.poolHash,trainingPool("buddy").poolHash);
+});
+for(const format of ["duel","buddy"])test(format+" self-play archives an entire legal game, including forced actions, and can reproduce it",()=>{
+  const service=createRolloutService(),pool=trainingPool(format),deckIndices=format==="duel"?[0,1]:[0,1,2,3];
+  const setup={id:"first",seed:"history-selfplay-replay",deckIndices,first:format==="duel"?"p2":"B1"};
+  let result=service.handle({op:"start",format,games:[setup]});
+  assert.deepEqual(result.failed,[]);
+  let seed=2303,moves=0;
+  while(result.views.length) {
+    const v=result.views[0];
+    assert(v.actions>1);assert.equal(Buffer.from(v.base,"base64").length,4*v.actions*272);
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const index=Math.floor(seed/4294967296*v.actions);
+    result=service.handle({op:"step",choices:[{id:setup.id,index,revision:v.revision}]});
+    assert.deepEqual(result.failed,[]);assert(++moves<2400);
+  }
+  const completed=result.done[0],decks=deckIndices.map(i=>pool.decks[i]);
+  const independent=format==="duel"?createCatalogMatch(...decks,setup.seed,"coin",4,false,setup.first):createBuddyMatch(decks,setup.seed,setup.first);
+  let view=independent.observe();
+  for(const entry of completed.trace) {
+    assert.equal(view.activePlayer,entry.seat);assert.equal(view.revision,entry.revision);
+    assert.deepEqual(view.legalActions[entry.choice].command,entry.command);
+    view=independent.command(view.revision,entry.command)??independent.observe();
+  }
+  assert.equal(view.winner.replace(/^Team /,""),completed.winner);
+  assert.equal(completed.trace.length,completed.moves);
+  assert(completed.moves>moves);
+});

@@ -3,6 +3,7 @@ import {loadNeuralPolicy,neuralChoice,neuralName,isRogerMirror} from "./neural-c
 import {searchBudget} from "./opai-search.mjs";
 import {observedPosition} from "./astra-observer.mjs";
 import {developerRuns,engineVersions} from "./developer-runs.mjs";
+import {trainingStatusReader} from "./dual-training-status.mjs";
 import {legacySeatControllers, mixedSeats, publicRecordedMove, tableVisibility} from "./match-visibility.mjs";
 import { lobbyFor, briefing, waiting, accept, lobbyView, submitThrow, openingResult, applyOpeningWinner } from "./match-lobby.mjs";
 import { codexModels, chooseCodexMove, prepareCodex, observeCodexMove } from "./codex-opponent.mjs";
@@ -29,6 +30,7 @@ import { baseCode, readDeck, generateDeck } from "./deck-box.mjs";
 const root = dirname(fileURLToPath(import.meta.url));
 const dataDir = process.env.GAME_DATA_DIR || join(root, "runtime");
 const batches=developerRuns(dataDir);
+const readDualTraining = trainingStatusReader(dataDir);
 
 if (!existsSync(join(root, "data/cards.json"))) {
   console.error("First import the card catalog. See README.md, First launch.");
@@ -331,6 +333,8 @@ async function configuredDeveloper(req){
   return row?.email?.toLowerCase()===process.env.GAME_DEVELOPER_OWNER_EMAIL.toLowerCase();
 }
 async function api(req, res, path, url) {
+  if (req.method === "GET" && path === "/api/training/dual-history")
+    return send(res, await readDualTraining());
   if(path==="/api/developer/options" && req.method==="GET")return send(res,{versions:engineVersions,astraAvailable:await batchAstraAllowed(req),observerAvailable:await batchAstraAllowed(req,true),roundLimit:100});
   if(path==="/api/developer/runs" && req.method==="POST"){
     const input=await body(req,49152);
@@ -935,6 +939,11 @@ const server = http.createServer(async (req, res) => {
     if (path.startsWith("/api/")) return await api(req, res, path, url);
     if (req.method !== "GET" && req.method !== "HEAD")
       fail(405, "Unsupported method.");
+    if (path === "/training-status.html" && !url.searchParams.has("catalog") &&
+        ((await readDualTraining()).runId || !existsSync(join(pub,"training-status.html")))) {
+      res.writeHead(302, {Location:"/dual-training.html", "Cache-Control":"no-store"});
+      return res.end();
+    }
     if (path === "/formats.html" || path === "/manual.html") {
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache");

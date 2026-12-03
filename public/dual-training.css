@@ -1,0 +1,33 @@
+:root {
+  color-scheme:dark; --bg:#0c151a; --panel:#152329; --border:#34454b; --text:#e7f1ee;
+  --sub:#adc0bf; --duel:#84e3bf; --buddy:#f2b58a;
+  background:var(--bg); color:var(--text); font:15px/1.45 system-ui,sans-serif;
+}
+* {box-sizing:border-box} body {margin:0} main {max-width:1040px;margin:auto;padding:0 clamp(16px,4vw,52px) 36px}
+header, nav, .title, .chart-heading, .lane-heading, footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+header {padding:18px 0;border-bottom:1px solid var(--border)} a {color:var(--duel);text-underline-offset:3px}
+nav {gap:clamp(12px,3vw,26px)} nav a {font-size:.87rem;color:var(--sub)} .brand {text-decoration:none;font-weight:900;font-size:1.7rem;color:white;letter-spacing:-.1em}.brand span {color:var(--duel)}
+.title {padding-top:23px;flex-wrap:wrap} h1,h2,h3,p,dl {margin:0} h1 {font-size:clamp(2.3rem,6vw,3.4rem);line-height:1.04;letter-spacing:-.06em} h2 {font-size:1.35rem;letter-spacing:-.04em}
+#connection,.phase {font-size:.85rem;color:var(--sub)} #connection {display:inline-flex;align-items:center;gap:7px}
+#connection::before {content:"";width:8px;height:8px;border-radius:50%;background:#94a5ab} #connection[data-state=live]::before {background:var(--duel)}
+#connection[data-state=warning]::before {background:var(--buddy)} .summary {margin:10px 0 20px;color:var(--sub)}
+progress {width:100%;height:5px;display:block;margin-top:12px;border:0;border-radius:5px;overflow:hidden;background:#293637;accent-color:var(--duel)}
+progress::-webkit-progress-bar {background:#293637} progress::-webkit-progress-value {background:var(--duel);border-radius:5px} [hidden] {display:none!important}
+#report-error {margin-top:.6em;color:#ffc49e} .lanes,.hardware {display:grid;gap:12px}.lanes {grid-template-columns:repeat(2,minmax(0,1fr))}
+.lane,.section {border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:clamp(13px,2vw,22px);min-width:0}
+.lane {border-top:3px solid var(--lane)} .lane[data-lane=duel] {--lane:var(--duel)} .lane[data-lane=buddy] {--lane:var(--buddy)} .phase {color:var(--lane);text-align:right}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;margin:15px 0}
+.metrics dt,.resource small,.meta,footer,label,.detail dt,.phase {color:var(--sub);font-size:.81rem}
+.metrics dd,.detail dd {margin:0} .metrics dd {font-variant-numeric:tabular-nums;font-size:clamp(1.07rem,2.4vw,1.57rem);line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.detail {display:grid;row-gap:6px;margin:8px 0 0}.detail>div {display:grid;gap:8px;grid-template-columns:7em minmax(0,1fr);border-top:1px solid #2d3e43;padding-top:6px}
+.detail dd {overflow-wrap:anywhere;font-size:.88rem} .section {margin-top:14px} .section h2 {margin-bottom:12px}
+.hardware {grid-template-columns:repeat(4,minmax(0,1fr))}.resource {min-width:0;padding:8px 0}.resource b,.resource small {display:block;font-variant-numeric:tabular-nums}
+.resource strong {font-size:1.22rem}.resource progress {margin:7px 0}.resource small {line-height:1.3}.meta {margin-top:9px;overflow-wrap:anywhere}
+.chart-heading {align-items:baseline;flex-wrap:wrap}select {font:inherit;color:var(--text);background:#172831;border:1px solid #50646a;border-radius:5px;padding:5px 7px}
+.legend {display:flex;gap:18px;color:var(--sub);font-size:.8rem}.legend span::before {content:"";display:inline-block;width:13px;height:3px;vertical-align:middle;margin-right:5px;background:var(--duel)}.legend .buddy-key::before {background:var(--buddy)}
+canvas {display:block;width:100%;height:145px;margin-top:10px}.history-label {display:block;margin:16px 0 6px}
+.scroll {max-height:250px;overflow:auto}table {width:100%;border-collapse:collapse;text-align:left;font-size:.83rem;font-variant-numeric:tabular-nums}
+td,th {padding:7px 6px;border-bottom:1px solid #2f4247}th {position:sticky;top:0;font-weight:560;background:var(--panel);color:var(--sub)}td:last-child {color:var(--duel)}
+footer {padding:12px 0;flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.lanes {grid-template-columns:minmax(0,1fr)}.hardware {grid-template-columns:repeat(2,minmax(0,1fr))}.lane-heading {align-items:baseline}.section h2 {margin-bottom:8px}td,th {padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){#connection[data-state=live]::before {animation:heartbeat 2.5s ease-in-out infinite}@keyframes heartbeat{50%{box-shadow:0 0 0 4px #84e3bf24}}}
