@@ -15,7 +15,7 @@ test("search retains baseline on ties and skips rejected commands",()=>{
 });
 import {readFileSync} from "node:fs";
 import {gunzipSync} from "node:zlib";
-import {createCatalogMatch,catalogDeck,hydrate} from "../catalog-game.mjs";
+import {createCatalogRulesFixture as createCatalogMatch,catalogDeck,hydrate} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
 test("Roger searches on the live engine, preserves a checkpoint and respects each visibility switch",()=>{
  const load=p=>JSON.parse(readFileSync(p)),s=load("data/training/roger-astra-three/schedule.json"),cards=load("data/cards.json");

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createCatalogMatch, hydrate, coverage } from "../catalog-game.mjs";
+import { createCatalogRulesFixture as createCatalogMatch, hydrateRulesFixture as hydrate, coverage } from "../catalog-game.mjs";
 const load = (name) =>
   JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
 const cards = load("cards.json"),

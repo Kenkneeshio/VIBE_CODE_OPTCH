@@ -5,6 +5,7 @@ import {hasKeyword} from "./public/practice-rules.mjs";
 const cards=JSON.parse(readFileSync(new URL("./data/cards.json",import.meta.url)));
 export const buddySeats=["A1","B1","A2","B2"];
 export const buddyVersion="buddy-v1";
+export const buddyRulesVersion="buddy-20261203";
 const leaders=new Set(["ST01-001","OP01-001","OP13-003","OP18-021"]);
 const effects=new Set(["OP01-035","OP06-041","OP01-029","ST01-014"]);
 const info=c=>cards[c.cardNumber];
@@ -14,14 +15,14 @@ const units=p=>[p.leader,...p.characters];
 const name=c=>info(c).name;
 const rested=p=>p.total-p.ready-units(p).reduce((n,c)=>n+c.don,0);
 const unit=(id,uid)=>({cardNumber:id,instanceId:uid,rested:false,don:0,boost:0,played:0});
-function supported(id){
+export function supportsBuddyCard(id){
   const c=cards[id];
-  return c && (leaders.has(id)||effects.has(id)||c.kind==="CHARACTER"&&!c.trigger&&
+  return Object.hasOwn(cards,id) && (leaders.has(id)||effects.has(id)||c.kind==="CHARACTER"&&!c.trigger&&
     (!c.effect||hasKeyword(c,"Blocker")||hasKeyword(c,"Rush")));
 }
 export function checkBuddyDeck(d){
   if(!leaders.has(d.leader))throw Error("Buddy Battle does not yet support this Leader: "+d.leader+". Choose a Buddy preset or Store 2-on-2.");
-  const bad=Object.keys(d.cards).filter(id=>!supported(id)||cards[id].kind==="LEADER");
+  const bad=Object.keys(d.cards).filter(id=>!supportsBuddyCard(id)||cards[id].kind==="LEADER");
   if(bad.length)throw Error("Buddy effects not yet supported: "+bad.join(", ")+". Choose a Buddy preset or Store 2-on-2.");
   if(Object.values(d.cards).reduce((a,b)=>a+b,0)!==50 || Object.entries(d.cards).some(([id,n])=>
     !Number.isInteger(n)||n<1||n>4||!cards[id].color.split("/").some(color=>cards[d.leader].color.split("/").includes(color))))
@@ -41,49 +42,73 @@ export function createBuddyMatch(decks,seed,priorityWinner){
     let n=0;
     const deck=Object.entries(d.cards).flatMap(([id,q])=>Array.from({length:q},()=>unit(id,buddySeats[i]+"-"+(++n))));
     shuffle(deck,seed+"/"+i);
-    return {leader:unit(d.leader,buddySeats[i]+"-L"),deck,hand:deck.splice(0,5),characters:[],trash:[],life:[],
+    return {leader:unit(d.leader,buddySeats[i]+"-L"),deck,hand:[],characters:[],trash:[],life:[],
       stage:null,total:0,ready:0,turns:0,used:false};
   });
   if(priorityWinner!==undefined && !["A1","B1"].includes(priorityWinner))throw Error("Invalid Buddy captain");
   const toss=priorityWinner ? buddySeats.indexOf(priorityWinner) : createHash("sha256").update(seed).digest()[0]%2;
-  return restoreBuddy({format:"2v2",ruleset:"buddy",policyVersion:buddyVersion,revision:0,trace:[],seed,state:{
-    players,turn:{number:0,index:toss},first:toss,opening:0,phase:"COIN",actor:toss,battle:null,winner:null}});
+  return restoreBuddy({format:"2v2",ruleset:"buddy",rulesVersion:buddyRulesVersion,policyVersion:buddyVersion,revision:0,trace:[],seed,state:{
+    players,turn:{number:0,index:toss},first:null,opening:0,phase:"COIN",actor:toss,battle:null,winner:null}});
 }
 
 export function restoreBuddy(saved){
   const {state:s,trace,seed}=saved, ps=s.players;
+  const startedRulesVersion=saved.startedRulesVersion??saved.rulesVersion??"buddy-legacy";
+  s.eventLog??=[];
+  // Earlier saves dealt five before the choice of first player. Restore them to the
+  // same deck positions so a resumed captain also chooses without seeing a hand.
+  if(s.phase==="COIN"){
+    s.first=null;
+    for(const p of ps)if(p.hand.length)p.deck.unshift(...p.hand.splice(0));
+  }
   let revision=saved.revision;
   const active=()=>ps[s.actor], own=()=>ps[s.turn.index];
   const opponents=i=>[0,1,2,3].filter(j=>!allies(i,j));
   const nextSeat=i=>(((i^s.first)+1)%4)^s.first;
   const locate=id=>ps.flatMap((p,i)=>units(p).map(card=>({p,i,card}))).find(x=>x.card.instanceId===id);
+  const canBlock=c=>s.phase==="BLOCK_STEP" && active().characters.includes(c) &&
+    !c.rested && s.battle?.to!==c.instanceId && hasKeyword(info(c),"Blocker");
+  const zoroBoosts=(i,c)=>own().leader.cardNumber==="OP01-001" && own().leader.don>0 &&
+    allies(i,s.turn.index) && ps[i].characters.includes(c);
   function power(i,c){
-    const zoro=own().leader;
-    const aura=zoro.cardNumber==="OP01-001" && zoro.don>0 && allies(i,s.turn.index) && ps[i].characters.includes(c)?1000:0;
+    const aura=zoroBoosts(i,c)?1000:0;
     const roger=c.cardNumber==="OP13-003" && ps[i].total<10?-2000:0;
     return info(c).power+c.boost+aura+roger+(s.battle?.bonuses?.[c.instanceId]??0)+(i===s.turn.index?1000*c.don:0);
   }
   function counter(p,c){
-    return c.cardNumber==="OP06-041"&&p.leader.cardNumber==="OP18-021"?3000:info(c).counter||0;
+    return info(c).kind==="STAGE" && p.hand.includes(c) && p.leader.cardNumber==="OP18-021"?3000:info(c).counter||0;
   }
   function finish(winner){
     s.winner="Team "+buddySeats[winner][0];s.phase="finished";s.battle=null;s.pending=null;
   }
   function oldToTrash(p,c){
-    c.don=0;c.boost=0;c.rested=false;
+    c.don=0;c.boost=0;c.rested=false;c.used=false;c.played=0;
     p.trash.push(c);
   }
+  function phaseChange(phase){
+    s.phase=phase;
+    s.eventLog.push({type:"PHASE_CHANGED",playerIndex:s.turn.index,turn:s.turn.number,payload:{to:phase}});
+  }
   function startTurn(i){
-    s.turn={index:i,number:s.turn.number+1};s.actor=i;s.phase="MAIN";
+    s.turn={index:i,number:s.turn.number+1};s.actor=i;
     const p=ps[i],early=s.turn.number<=2;
+    phaseChange("REFRESH");
     p.used=false;p.turns++;
     for(const u of units(p)){u.rested=false;u.don=0;u.used=false;}
     if(p.stage)p.stage.rested=false;
-    if(!early && p.deck.length)p.hand.push(p.deck.shift());
+    p.ready=p.total;
+    phaseChange("DRAW");
+    if(!early && p.deck.length){
+      p.hand.push(p.deck.shift());
+      s.eventLog.push({type:"CARD_DRAWN",playerIndex:i,turn:s.turn.number});
+    }
     if(!p.deck.length&&!ps[partner(i)].deck.length){finish(i^1);return;}
+    phaseChange("DON");
     const added=Math.min(10-p.total,early?1:2);
+    const rogerAssigns=p.leader.cardNumber==="OP13-003" && p.total>0 && added>0;
     p.total+=added;p.ready=p.total;
-    if(added && p.leader.cardNumber==="OP13-003"){p.ready--;p.leader.don++;}
+    if(rogerAssigns){p.ready--;p.leader.don++;}
+    phaseChange("MAIN");
   }
   function main(){s.phase="MAIN";s.actor=s.turn.index;s.pending=null;s.battle=null;}
   function teamTargets(i){return [i,partner(i)].flatMap(j=>units(ps[j]));}
@@ -145,7 +170,7 @@ export function restoreBuddy(saved){
       const gap=power(a.i,a.card)-power(d.i,d.card);
       add({type:"PASS"},"Pass "+(s.phase==="BLOCK_STEP"?"block":"counter")+" priority",1);
       if(s.phase==="BLOCK_STEP"){
-        for(const c of p.characters.filter(c=>!c.rested && hasKeyword(info(c),"Blocker")))
+        for(const c of p.characters.filter(canBlock))
           add({type:"DECLARE_BLOCKER",blockerInstanceId:c.instanceId},"Block for "+buddySeats[d.i]+" with "+name(c),gap>=0?8-info(c).cost/20:0);
       }else for(const c of p.hand){
         const event=["ST01-014","OP01-029"].includes(c.cardNumber);
@@ -196,12 +221,15 @@ export function restoreBuddy(saved){
     const p=active(),i=s.actor,id=cmd.choiceId,b=s.battle;
     if(cmd.type==="CONCEDE"){finish(i^1);return;}
     if(s.phase==="COIN"){
-      s.first=id==="FIRST"?i:i^1;s.actor=s.first;s.phase="MULLIGAN";return;
+      s.first=id==="FIRST"?i:i^1;s.actor=s.first;s.phase="MULLIGAN";
+      for(const q of ps)q.hand=q.deck.splice(0,5);
+      return;
     }
     if(s.phase==="MULLIGAN"){
       if(id==="REDRAW"){p.deck.push(...p.hand);shuffle(p.deck,seed+"/redraw/"+i);p.hand=p.deck.splice(0,5);}
       if(++s.opening<4){s.actor=nextSeat(i);return;}
-      for(const q of ps)q.life=q.deck.splice(0,Math.max(0,info(q.leader).life-2));
+      // Life index 0 is the top. The first card taken from the deck goes on the bottom.
+      for(const q of ps)q.life=q.deck.splice(0,Math.max(0,info(q.leader).life-2)).reverse();
       startTurn(s.first);return;
     }
     if(s.phase==="TRIGGER"){
@@ -232,8 +260,10 @@ export function restoreBuddy(saved){
       const c=locate(cmd.blockerInstanceId).card;c.rested=true;b.to=c.instanceId;enterDefense("COUNTER_STEP",i);return;
     }
     if(cmd.type==="USE_COUNTER"||cmd.type==="USE_COUNTER_EVENT"){
-      const c=p.hand.splice(p.hand.findIndex(c=>c.instanceId===cmd.cardInstanceId),1)[0],event=cmd.type==="USE_COUNTER_EVENT";
+      const handIndex=p.hand.findIndex(c=>c.instanceId===cmd.cardInstanceId);
+      const c=p.hand[handIndex],event=cmd.type==="USE_COUNTER_EVENT";
       const amount=event?(c.cardNumber==="ST01-014"?3000:p.life.length<=2?4000:2000):counter(p,c);
+      p.hand.splice(handIndex,1);
       if(event)p.ready-=info(c).cost;
       if(cmd.counterTargetInstanceId){
         const key=cmd.counterTargetInstanceId;
@@ -243,6 +273,9 @@ export function restoreBuddy(saved){
       oldToTrash(p,c);b.passes=0;s.actor=partner(i);return;
     }
     if(cmd.type==="ADVANCE_PHASE"){
+      phaseChange("END");
+      for(const c of units(p))c.used=false;
+      p.used=false;
       for(const q of ps)for(const c of units(q))c.boost=0;
       startTurn(nextSeat(i));return;
     }
@@ -270,8 +303,16 @@ export function restoreBuddy(saved){
       printedCost:info(c).kind==="LEADER" || info(c).printedStats?.cost==="" ? null : info(c).cost,
       printedPower:["LEADER","CHARACTER"].includes(info(c).kind) && info(c).printedStats?.power!=="" ? info(c).power : null,
       ...(p.characters.includes(c) && c.played===s.turn.number ? {enteredThisTurn:true} : {}),
+      ...(c===p.leader?{used:p.used && s.turn.index===i}:{}),
+      ...(canBlock(c)?{canBlock:true}:{}),
+      ...(s.battle && [s.battle.from,s.battle.to].includes(c.instanceId)?{battlePower:power(i,c)}:{}),
       power:power(i,c),counter:counter(p,c),
       statuses:[
+        ...(c===p.leader && c.cardNumber==="OP13-003" && p.total<10?
+          [{source:name(c),condition:"9 or fewer DON!! on your field",effects:["Power −2,000"]}]:[]),
+        ...(zoroBoosts(i,c)?[{source:name(own().leader),condition:"Leader has attached DON!!",duration:"Leader’s turn",effects:["Power +1,000"]}]:[]),
+        ...(info(c).kind==="STAGE" && counter(p,c)===3000?
+          [{source:name(p.leader),duration:"While in hand",effects:["Counter +3,000"]}]:[]),
         ...(c.boost?[{duration:"This turn",effects:[(c.boost>0?"+":"")+c.boost+" power"]}]:[]),
         ...(s.battle?.bonuses?.[c.instanceId]?[{duration:"This battle",effects:["Counter +"+s.battle.bonuses[c.instanceId]]}]:[])
       ]});
@@ -281,9 +322,14 @@ export function restoreBuddy(saved){
   }
   function observe(){
     const players=ps.map(display), opening=["COIN","MULLIGAN"].includes(s.phase);
-    return {format:"2v2",ruleset:"buddy",revision,turn:s.turn.number,turnPlayer:buddySeats[opening?s.actor:s.turn.index],
-      activePlayer:buddySeats[s.actor],turnPhase:opening?"Opening hand":s.winner?"finished":"MAIN",
-      phase:s.phase,battleStep:s.battle?s.phase:null,winner:s.winner,players,self:players[s.actor],
+    const battleStep=s.battle?(s.phase==="OKIKU"?"ATTACK_STEP":s.phase):
+      (s.pending && ["TRIGGER","ARK","BOOST"].includes(s.phase)?"DAMAGE_STEP":null);
+    return {format:"2v2",ruleset:"buddy",rulesVersion:buddyRulesVersion,revision,turn:s.turn.number,
+      firstPlayer:buddySeats[s.first]??null,turnPlayer:s.turn.number?buddySeats[s.turn.index]:null,
+      turnOwner:opening || s.winner ? null : buddySeats[s.turn.index],
+      activePlayer:buddySeats[s.actor],decisionPlayer:s.winner?null:buddySeats[s.actor],
+      turnPhase:opening?"Opening hand":s.winner?"finished":"MAIN",
+      phase:s.phase,battleStep,winner:s.winner,players,self:players[s.actor],
       opponent:players[opponents(s.actor)[0]],battle:s.battle?{...s.battle}:null,
       prompt:opening?{effectDescription:s.phase==="COIN"?"PREGAME_FIRST_OR_SECOND":"PREGAME_MULLIGAN"}:
         s.phase==="TRIGGER"?{card:s.pending.card.cardNumber}:null,
@@ -293,17 +339,17 @@ export function restoreBuddy(saved){
     if(expected!==revision)throw Error("Stale revision");
     if(s.winner)throw Error("Buddy Battle is complete");
     if(!action)throw Error("Action is not legal for this Buddy Battle decision.");
-    const entry={revision,player:buddySeats[s.actor],turn:s.turn.number,action:action.command.type,command:structuredClone(action.command),reason:reason??action.summary};
+    const entry={revision,rulesVersion:buddyRulesVersion,player:buddySeats[s.actor],turn:s.turn.number,action:action.command.type,command:structuredClone(action.command),reason:reason??action.summary};
     apply(action.command);trace.push(entry);revision++;return observe();
   }
   return {observe,trace,act(expected,id){
     return commit(expected,menu().find((_,n)=>id===revision+":"+n));
   },command(expected,cmd){
-    const found=cmd?.type==="CONCEDE"?{command:{type:"CONCEDE"},summary:"Concede the team match"}:menu().find(x=>
+    const found=cmd?.type==="CONCEDE" && Object.keys(cmd).length===1?{command:{type:"CONCEDE"},summary:"Concede the team match"}:menu().find(x=>
       cmd && Object.keys(x.command).length===Object.keys(cmd).length&&Object.keys(x.command).every(k=>cmd[k]===x.command[k]));
     return commit(expected,found);
   },bot(){
     const best=menu().reduce((best,next)=>!best||next.score>best.score?next:best,null);
     return commit(revision,best,best?.summary);
-  },snapshot:()=>({format:"2v2",ruleset:"buddy",policyVersion:buddyVersion,revision,trace,seed,state:s})};
+  },snapshot:()=>({format:"2v2",ruleset:"buddy",rulesVersion:buddyRulesVersion,startedRulesVersion,policyVersion:buddyVersion,revision,trace,seed,state:s})};
 }

@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {createCatalogMatch,hydrate} from "../catalog-game.mjs";
+import {createCatalogRulesFixture as createCatalogMatch,hydrate} from "../catalog-game.mjs";
 import {deckOrderMove} from "../opai-deck-order.mjs";
 import {handDefense,profileFor} from "../opai-open-hand.mjs";
 import {readFileSync} from "node:fs";

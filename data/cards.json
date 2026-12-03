@@ -28463,7 +28463,7 @@
     "power": 6000,
     "counter": 0,
     "life": 0,
-    "effect": "[End of Your Turn] ①: Set this Character as active. [Once Per Turn] If this Character would be K.O.'d, you may rest up to 1 of your Characters with a cost of 3 or more other than [Pica] instead.",
+    "effect": "[End of Your Turn] ①: Set this Character as active. [Once Per Turn] If this Character would be K.O.'d, you may rest 1 of your Characters with a cost of 3 or more other than [Pica] instead.",
     "trigger": "",
     "traits": "Donquixote Pirates",
     "printedStats": {
@@ -32923,7 +32923,7 @@
     "life": 0,
     "effect": "[Activate: Main] [Once Per Turn] Rest up to 1 of your opponent's Characters with a cost of 4 or less and this Character gains +1000 power during this turn. Then, add 1 card from the top of your Life cards to your hand.",
     "trigger": "",
-    "traits": "Fish-Man",
+    "traits": "Merfolk",
     "printedStats": {
       "cost": "4",
       "life": "",
@@ -46583,7 +46583,7 @@
     "power": 0,
     "counter": 0,
     "life": 0,
-    "effect": "[Main] Return up to 1 of your opponent's Characters with a cost of 6 or less to the owner's hand.",
+    "effect": "[Main] Your opponent chooses 1 of their Characters with a cost of 6 or less and returns it to the owner's hand.",
     "trigger": "[Trigger] Return up to 1 Character with a cost of 3 or less to the owner's hand.",
     "traits": "Buggy Pirates",
     "printedStats": {
@@ -96365,7 +96365,7 @@
     "power": 0,
     "counter": 0,
     "life": 0,
-    "effect": "[Counter] If you have a Character with a cost of 8 or more, up to 1 of your Leader or Character cards gains +3000 power during this battle.",
+    "effect": "[Counter] If there is a Character with a cost of 8 or more, up to 1 of your Leader or Character cards gains +3000 power during this battle.",
     "trigger": "[Trigger] Add up to 1 of your Character cards with a cost of 2 or less from your trash to your hand.",
     "traits": "Straw Hat Crew",
     "printedStats": {
@@ -101285,7 +101285,7 @@
     "power": 7000,
     "counter": 0,
     "life": 0,
-    "effect": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand. [On Play] If your Leader has the attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the attribute from your hand.",
+    "effect": "[Your Turn] When this Character becomes rested, draw 1 card and trash 1 card from your hand. [On Play] If your Leader has the ＜Slash＞ attribute, play up to 1 Character card with a cost of 5 or less that is either [Perona] or has the ＜Slash＞ attribute from your hand.",
     "trigger": "",
     "traits": "Muggy Kingdom/The Seven Warlords of the Sea",
     "printedStats": {
@@ -101315,7 +101315,7 @@
     "power": 5000,
     "counter": 1000,
     "life": 0,
-    "effect": "If your Leader has the attribute, this Character gains [Rush: Character]. (This card can attack Characters on the turn in which it is played.) [On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
+    "effect": "If your Leader has the ＜Slash＞ attribute, this Character gains [Rush: Character]. (This card can attack Characters on the turn in which it is played.) [On Play] Rest up to 2 of your opponent's Characters with a cost of 2 or less.",
     "trigger": "",
     "traits": "Former Roger Pirates",
     "printedStats": {
@@ -101345,7 +101345,7 @@
     "power": 2000,
     "counter": 2000,
     "life": 0,
-    "effect": "[Rush: Character] (This card can attack Characters on the turn in which it is played.) [On Play] If your Leader has the attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
+    "effect": "[Rush: Character] (This card can attack Characters on the turn in which it is played.) [On Play] If your Leader has the ＜Slash＞ attribute, rest up to 1 of your opponent's Characters with a cost of 2 or less.",
     "trigger": "",
     "traits": "Supernovas/Straw Hat Crew",
     "printedStats": {

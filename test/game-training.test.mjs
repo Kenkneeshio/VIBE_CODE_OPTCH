@@ -86,6 +86,8 @@ test("complete browser replays, SQL catalog and practice, Buddy MCP and develope
   const corpus=readdirSync(path).map(n=>JSON.parse(gunzipSync(readFileSync(join(path,n)))));
   const catalog=corpus.find(g=>g.source==="server-1v1"),developer=corpus.find(g=>g.source==="developer");
   assert.equal(catalog.group,developer.group);
+  assert.deepEqual(catalog.recordedRulesVersions,[init.rulesVersion]);
+  assert.equal(developer.recordedRulesVersions,undefined);
   assert(catalog.expert.length>0);assert.equal(developer.expert.length,0);
   const recordedPractice=corpus.find(g=>g.format==="practice");
   assert.deepEqual(new Set(recordedPractice.rows.map(r=>r.controller)),new Set(["human","programmed"]));

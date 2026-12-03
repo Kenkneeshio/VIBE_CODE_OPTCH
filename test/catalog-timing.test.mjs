@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createCatalogMatch, hydrate, coverage } from "../catalog-game.mjs";
+import { createCatalogRulesFixture as createCatalogMatch, hydrate, coverage } from "../catalog-game.mjs";
 const ids = JSON.parse(
   readFileSync(new URL("../data/catalog-expansion.json", import.meta.url)),
 );

@@ -1,0 +1,260 @@
+diff --git a/shared/game-types.ts b/shared/game-types.ts
+index 4868d4f..1315ba4 100644
+--- a/shared/game-types.ts
++++ b/shared/game-types.ts
+@@ -143,7 +143,10 @@ export interface TurnState {
+   battle: BattleContext | null;
+   oncePerTurnUsed: Record<string, string[]>; // effectId → instanceIds used this turn
+   actionsPerformedThisTurn: PerformedAction[];
+-  extraTurnsPending?: number;
++  extraTurnsPending?: number; // Older saves stored a count without an owner.
++  extraTurnActive?: boolean;
++  nextTurnQueue?: (0 | 1)[]; // Inserted turns followed by the interrupted normal turn.
++  turnsTaken?: [number, number]; // Required once turn order deviates from alternating.
+   // Damage and replacement continuations (a revealed [Trigger] Life card, a
+   // paused Double Attack, a battle-K.O. replacement, a DEAL_DAMAGE paused on
+   // a Trigger window) are typed effect-stack frames since OPT-963 (game-state
+diff --git a/workers/game/src/engine/condition-queries.ts b/workers/game/src/engine/condition-queries.ts
+index e9d9d42..1882999 100644
+--- a/workers/game/src/engine/condition-queries.ts
++++ b/workers/game/src/engine/condition-queries.ts
+@@ -1,3 +1,4 @@
++import { turnsTaken } from "./turn-order.js";
+ import { cardNameAliases } from "../../../../shared/card-names.js";
+ /**
+  * M4 Condition Evaluator
+@@ -682,16 +683,8 @@ function evaluateSimple(
+     }
+ 
+     case "TURN_COUNT": {
+-      // Turn counting: each player's turn number = ceil(turn.number / 2) for alternating turns
+-      // Simplified: use the global turn number for now
+-      const turnNum = state.turn.number;
+-      // For the controller, their "turn number" depends on order
+-      // Player 0 has turns 1, 3, 5, ... → their Nth turn = 2N-1
+-      // Player 1 has turns 2, 4, 6, ... → their Nth turn = 2N
+       const pi = resolveController(cond.controller, ctx.controller);
+-      const playerTurnCount = Math.ceil(
+-        pi === 0 ? (turnNum + 1) / 2 : turnNum / 2
+-      );
++      const playerTurnCount = turnsTaken(state.turn)[pi];
+       return compareNum(playerTurnCount, cond.operator, cond.value);
+     }
+ 
+diff --git a/workers/game/src/engine/duration-tracker.ts b/workers/game/src/engine/duration-tracker.ts
+index 4ee387e..6eb36df 100644
+--- a/workers/game/src/engine/duration-tracker.ts
++++ b/workers/game/src/engine/duration-tracker.ts
+@@ -465,15 +465,6 @@ function currentTurnContext(state: GameState): ExpiryContext {
+   };
+ }
+ 
+-/**
+- * Linear position of a (round, seat) turn within the game: the first player's
+- * turn occupies the even slot of each round. Lets shouldExpire order turns
+- * even though both seats share a turn.number (per-round numbering, OPT-366).
+- */
+-function turnSlot(turn: number, player: 0 | 1, firstPlayerIndex: 0 | 1): number {
+-  return turn * 2 + (player === firstPlayerIndex ? 0 : 1);
+-}
+-
+ function shouldExpire(
+   expiry: ExpiryTiming,
+   wave: ExpiryTiming["wave"],
+@@ -486,20 +477,10 @@ function shouldExpire(
+     case "END_OF_END_PHASE":
+     case "REFRESH_PHASE": {
+       if (!("turn" in expiry) || context?.turn === undefined) return false;
+-      // Seat-stamped expiries fire at the first wave at-or-after their
+-      // (turn, seat) slot; seatless ones (THIS_TURN, legacy persisted state)
+-      // keep the turn-only comparison.
+-      if (
+-        expiry.player === undefined ||
+-        context.player === undefined ||
+-        context.firstPlayerIndex === undefined
+-      ) {
+-        return expiry.turn <= context.turn;
+-      }
+-      return (
+-        turnSlot(context.turn, context.player, context.firstPlayerIndex) >=
+-        turnSlot(expiry.turn, expiry.player, context.firstPlayerIndex)
+-      );
++      // A turn named by an effect must actually reach its own boundary.
++      // An inserted turn taken by the other seat cannot end this duration.
++      return (expiry.player === undefined || context.player === undefined || expiry.player === context.player) &&
++        expiry.turn <= context.turn;
+     }
+     case "END_OF_BATTLE":
+       return "battleId" in expiry && context?.battleId !== undefined && expiry.battleId === context.battleId;
+diff --git a/workers/game/src/engine/effect-resolver/action-utils.ts b/workers/game/src/engine/effect-resolver/action-utils.ts
+index 327d478..ba82d1f 100644
+--- a/workers/game/src/engine/effect-resolver/action-utils.ts
++++ b/workers/game/src/engine/effect-resolver/action-utils.ts
+@@ -1,3 +1,4 @@
++import { turnsTaken } from "../turn-order.js";
+ import { battleDurationContext } from "../battle-context.js";
+ import { effectSourceCard } from "../effect-source.js";
+ /**
+@@ -154,18 +155,8 @@ export function tryResolveAmount(
+ 
+ // ─── computeExpiry ────────────────────────────────────────────────────────────
+ 
+-/**
+- * Round number of seat `seat`'s next turn strictly after the current one.
+- *
+- * turn.number counts ROUNDS (OPT-366): it increments only when control
+- * returns to the first player, so both seats share a number within a round.
+- * The second player's round-N turn is still ahead while the first player is
+- * active — that is the only case where "next turn" stays in the current round.
+- */
+ function nextTurnOf(seat: 0 | 1, state: GameState): number {
+-  const active = state.turn.activePlayerIndex;
+-  const first = state.turn.firstPlayerIndex ?? 0;
+-  return active !== seat && seat !== first ? state.turn.number : state.turn.number + 1;
++  return turnsTaken(state.turn)[seat] + 1;
+ }
+ 
+ /**
+diff --git a/workers/game/src/engine/effect-resolver/actions/effects.ts b/workers/game/src/engine/effect-resolver/actions/effects.ts
+index 6dd6e3a..d032179 100644
+--- a/workers/game/src/engine/effect-resolver/actions/effects.ts
++++ b/workers/game/src/engine/effect-resolver/actions/effects.ts
+@@ -1,3 +1,4 @@
++import { upcomingTurns } from "../../turn-order.js";
+ import { EFFECT_SOURCE_SNAPSHOT_REF } from "../../effect-types.js";
+ import { findCardInstance } from "../../state.js";
+ /**
+@@ -439,19 +440,20 @@ export function executeExtraTurn(
+   state: GameState,
+   _action: ActionOf<"EXTRA_TURN">,
+   _sourceCardInstanceId: string,
+-  _controller: 0 | 1,
++  controller: 0 | 1,
+   _cardDb: Map<string, CardData>,
+   _resultRefs: Map<string, EffectResult>,
+ ): ActionResult {
+   const events: PendingEvent[] = [];
+   const newTurn = {
+     ...state.turn,
+-    extraTurnsPending: (state.turn.extraTurnsPending ?? 0) + 1,
++    extraTurnsPending: undefined,
++    nextTurnQueue: [controller, ...upcomingTurns(state)],
+   };
+ 
+   events.push({
+     type: "EXTRA_TURN_GRANTED",
+-    playerIndex: state.turn.activePlayerIndex,
++    playerIndex: controller,
+     payload: {},
+   });
+ 
+diff --git a/workers/game/src/engine/phases.ts b/workers/game/src/engine/phases.ts
+index 1fbdb9d..23f1710 100644
+--- a/workers/game/src/engine/phases.ts
++++ b/workers/game/src/engine/phases.ts
+@@ -1,3 +1,4 @@
++import { upcomingTurns, turnsTaken } from "./turn-order.js";
+ import { fieldTrashSemanticsVersion } from "./field-trash-semantics.js";
+ import { drainPendingWork } from "./pending-work-drain.js";
+ import { resolverExecutionServices } from "./effect-resolver/resolver.js";
+@@ -556,14 +557,11 @@ function completeTurnHandoff(
+   events: PendingEvent[],
+   options: { endOfTurnWindowsRan: boolean }
+ ): ExecuteResult {
+-  // Turn passes to opponent. Round-counter (state.turn.number) increments only
+-  // when control returns to the first player (OPT-366 — previously this was
+-  // hardcoded to player 0, which broke when player 1 went first).
+-  const nextPlayerIndex: 0 | 1 = pi === 0 ? 1 : 0;
+   const firstPlayerIndex = state.turn.firstPlayerIndex ?? 0;
+-  const nextTurnNumber = nextPlayerIndex === firstPlayerIndex
+-    ? state.turn.number + 1
+-    : state.turn.number;
++  const [nextPlayerIndex, ...remaining] = upcomingTurns(state);
++  const counts = turnsTaken(state.turn);
++  const nextTurnNumber = ++counts[nextPlayerIndex];
++  const customOrder = state.turn.turnsTaken || state.turn.nextTurnQueue || state.turn.extraTurnsPending;
+ 
+   // The End Phase waves already activated every [End of Your Turn] /
+   // [End of Your Opponent's Turn] effect (6-6-1-1), so the logged TURN_ENDED
+@@ -584,8 +582,20 @@ function completeTurnHandoff(
+   let nextState: GameState = {
+     ...state,
+     players: [clearPlayed(state.players[0]), clearPlayed(state.players[1])],
++    // Some granted replacement abilities store their use in the modifier.
++    // Clear that per-turn mark at the same boundary as oncePerTurnUsed.
++    activeEffects: state.activeEffects.map(effect => {
++      if (!effect.modifiers?.some(m => m.type === "REPLACEMENT_EFFECT" && m.params?.usedOnTurn !== undefined)) return effect;
++      return { ...effect, modifiers: effect.modifiers.map(m => {
++        if (m.type !== "REPLACEMENT_EFFECT" || m.params?.usedOnTurn === undefined) return m;
++        const { usedOnTurn, ...params } = m.params;
++        return { ...m, params };
++      }) };
++    }),
+     turn: {
+       number: nextTurnNumber,
++      ...(customOrder ? { turnsTaken: counts } : {}),
++      ...(remaining.length ? { nextTurnQueue: remaining, extraTurnActive: true } : {}),
+       activePlayerIndex: nextPlayerIndex,
+       firstPlayerIndex,
+       phase: "REFRESH",
+diff --git a/workers/game/src/engine/turn-order.ts b/workers/game/src/engine/turn-order.ts
+new file mode 100644
+index 0000000..de31bde
+--- /dev/null
++++ b/workers/game/src/engine/turn-order.ts
+@@ -0,0 +1,41 @@
++import type { GameState } from "../types.js";
++
++type Seat = 0 | 1;
++
++// Legacy alternating rounds number both seats' turns alike. After an extra
++// turn, keep independent counts so e.g. a player's *next* turn stays theirs.
++export function turnsTaken(turn: GameState["turn"]): [number, number] {
++  if (turn.turnsTaken) return [...turn.turnsTaken];
++  const counts: [number, number] = [turn.number, turn.number];
++  if (turn.activePlayerIndex === (turn.firstPlayerIndex ?? 0)) {
++    counts[1 - turn.activePlayerIndex] = Math.max(0, turn.number - 1);
++  }
++  return counts;
++}
++
++export function upcomingTurns(state: GameState): Seat[] {
++  const turn = state.turn;
++  if (turn.nextTurnQueue?.length) return turn.nextTurnQueue;
++  const normal: Seat = turn.activePlayerIndex === 0 ? 1 : 0;
++  if (!turn.extraTurnsPending) return [normal];
++
++  // v7 and earlier logged the active player even for the non-turn player's
++  // extra turn. OP05-119 is the sole grant, and its paid DON!! -10 identifies
++  // the controller. Very old snapshots without events only retained the count.
++  const pending: Seat[] = [];
++  let payer: Seat | undefined;
++  const events = state.eventLog ?? [];
++  let start = events.length;
++  while (start > 0 && events[start - 1].type !== "TURN_STARTED") start--;
++  for (let i = start; i < events.length; i++) {
++    const event = events[i];
++    if (event.type === "DON_DETACHED" && event.payload.to === "DON_DECK" && event.payload.count === 10) {
++      payer = event.playerIndex;
++    } else if (event.type === "EXTRA_TURN_GRANTED") {
++      pending.unshift(payer ?? turn.activePlayerIndex);
++      payer = undefined;
++    }
++  }
++  while (pending.length < turn.extraTurnsPending) pending.push(turn.activePlayerIndex);
++  return [...pending.slice(0, turn.extraTurnsPending), normal];
++}
+diff --git a/workers/game/src/session/persisted-game-state.ts b/workers/game/src/session/persisted-game-state.ts
+index 98f4fbe..0f9306d 100644
+--- a/workers/game/src/session/persisted-game-state.ts
++++ b/workers/game/src/session/persisted-game-state.ts
+@@ -115,6 +115,9 @@ export const TurnState = z.strictObject({
+   oncePerTurnUsed: z.record(z.string(), StringArray),
+   actionsPerformedThisTurn: z.array(PerformedAction),
+   extraTurnsPending: NonNegativeInteger.optional(),
++  extraTurnActive: z.boolean().optional(),
++  nextTurnQueue: z.array(PlayerIndex).optional(),
++  turnsTaken: z.tuple([NonNegativeInteger, NonNegativeInteger]).optional(),
+   deckHitZeroThisTurn: z.tuple([z.boolean(), z.boolean()]),
+   triggerStagingInstanceIds: StringArray.optional(),
+ });

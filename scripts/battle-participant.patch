@@ -1,0 +1,29 @@
+--- a/workers/game/src/engine/condition-queries.ts
++++ b/workers/game/src/engine/condition-queries.ts
+@@ -722,6 +722,15 @@
+     }
+ 
+     case "SOURCE_PROPERTY": {
++      if (cond.context === "BATTLE_ATTACKER" || cond.context === "BATTLE_TARGET") {
++        const battle = state.turn.battle;
++        if (!battle) return false;
++        const id = cond.context === "BATTLE_ATTACKER" ? battle.attackerInstanceId : battle.targetInstanceId;
++        const card = findInstanceById(state, id);
++        return !!card && matchesFilter(
++          card, cond.source_filter, ctx.cardDb, state, undefined, undefined, ctx.controller, ctx.queries
++        );
++      }
+       const contextMap: Record<string, GameEventType> = {
+         KO_BY_EFFECT: "CARD_KO",
+         KO_IN_BATTLE: "CARD_KO",
+--- a/workers/game/src/engine/effect-types.ts
++++ b/workers/game/src/engine/effect-types.ts
+@@ -554,7 +554,7 @@
+   source_filter: TargetFilter;
+ }
+ 
+-export type SourceContext = "KO_BY_EFFECT" | "KO_IN_BATTLE" | "REMOVAL_BY_EFFECT" | "REST_BY_EFFECT";
++export type SourceContext = "KO_BY_EFFECT" | "KO_IN_BATTLE" | "REMOVAL_BY_EFFECT" | "REST_BY_EFFECT" | "BATTLE_ATTACKER" | "BATTLE_TARGET";
+ 
+ export interface RevealedCardPropertyCondition {
+   type: "REVEALED_CARD_PROPERTY";

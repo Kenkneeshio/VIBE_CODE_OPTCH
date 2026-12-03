@@ -10,7 +10,7 @@ import {
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 const pin = "a12178c22e9a93ccd4e05727ea241f2ba457249c";
-const out = resolve(".cache/catalog-engine-" + pin + "-v6.mjs");
+const out = resolve(".cache/catalog-engine-" + pin + "-v12.mjs");
 if (!existsSync(out)) {
   const scratch = mkdtempSync(join(tmpdir(), "optcg-build-"));
   try {
@@ -44,12 +44,20 @@ if (!existsSync(out)) {
       execFileSync("tar", ["-xf", tar, "-C", path]);
     }
     execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/counter-recipient.patch")], {cwd:scratch});
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/entered-this-turn.patch")], {cwd:scratch});
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/extra-turn.patch")], {cwd:scratch});
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/play-price.patch")], {cwd:scratch});
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/selected-ko-cost.patch")], {cwd:scratch});
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/battle-participant.patch")], {cwd:scratch});
+    execFileSync("git", ["apply", "--ignore-space-change", resolve("scripts/attack-payment.patch")], {cwd:scratch});
     const dir = join(scratch, "workers/game/src");
     const entry =
       [
         ["../../../shared/validators/client-message", "GameActionSchema"],
         ["engine/visibility", "filterPromptOptionsForPlayer"],
-        ["engine/modifiers", "getEffectivePower,getEffectiveCostForRead"],
+        ["engine/modifiers", "getEffectivePower,getEffectiveCost,getEffectiveCostForRead,modifierAppliesToCard,isModifierConditionMet,isCardNegated,hasRemovedKeyword"],
+        ["engine/keywords", "hasEffectiveKeyword"],
+        ["engine/turn-order", "upcomingTurns"],
         ["engine/counter-value", "getEffectiveCounterValue"],
         ["engine/setup", "prepareDecksAndLeaders"],
         ["engine/schema-registry", "getEffectSchema,validateEffectSchema"],
@@ -58,13 +66,13 @@ if (!existsSync(out)) {
         ["session/coordinator", "SessionCoordinator"],
         ["session/prompt-lifecycle", "resumePromptLifecycle"],
         ["engine/validation", "validate"],
-        ["engine/prohibitions", "checkProhibitions"],
+        ["engine/prohibitions", "checkProhibitions,isProhibitionConditionMet,isProhibitionOverridden,isProhibitedForCard,attackHandPayments"],
       ]
         .map(
           ([file, names]) => "export {" + names + "} from './" + file + ".ts';",
         )
         .join("\n") +
-      "\nexport {primeCatalogDefinitions} from 'catalog-boot-cache';";
+      "\nexport {primeCatalogDefinitions,injectSchemasIntoCardDb} from 'catalog-boot-cache';";
     mkdirSync(resolve(".cache"), { recursive: true });
     const temp = out + "." + process.pid;
     await build({

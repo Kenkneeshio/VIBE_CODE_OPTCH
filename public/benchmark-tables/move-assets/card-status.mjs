@@ -9,10 +9,11 @@ const format = new Intl.NumberFormat("en-US");
 const signed = (value) => (value > 0 ? "+" : "") + format.format(value);
 const words = (value) => String(value || "").replaceAll("_", " ").trim().toLowerCase();
 const titleCase = (value) => value ? value[0].toUpperCase() + value.slice(1) : "";
+const keywordNames = { DOUBLE_ATTACK:"Double Attack", RUSH_CHARACTER:"Rush: Character" };
 
 function describeEffect(raw) {
   if (raw === "GRANT_KEYWORD _DON_PHASE_GIVE_TO_LEADER") return "DON!! phase assignment to Leader";
-  if (String(raw).startsWith("GRANT_KEYWORD _")) return "Special ability";
+  if (String(raw).startsWith("GRANT_KEYWORD _")) return titleCase(words(raw.slice("GRANT_KEYWORD _".length)));
   const label = words(raw);
   const stat = /^(?:modify|mod|add) (power|cost|counter) ([+-]?\d+)$/i.exec(label);
   if (stat) return titleCase(stat[1]) + " " + signed(Number(stat[2]));
@@ -69,15 +70,23 @@ function donAttachment(amount) {
   return marker;
 }
 
-export function cardStatus(card) {
+export function cardStatus(card, stateLabels = []) {
   const line = element("span", "op-card-status");
   if (typeof card.rested === "boolean") {
     line.append(element("span", card.rested ? "op-state op-rested" : "op-state op-active",
       card.rested ? "Rested" : "Active"));
   }
   if (card.enteredThisTurn || card.fresh) line.append(element("span", "op-tag", "Just played"));
-  if (card.used) line.append(element("span", "op-tag", "Ability used"));
+  if (card.effectsNegated) line.append(element("span", "op-state op-negated", "Effects negated"));
+  for (const id of card.usedEffectIds || [])
+    line.append(element("span", "op-tag", "Used · " + titleCase(words(id))));
+  if (card.used && !card.usedEffectIds?.length) line.append(element("span", "op-tag", "Ability used"));
+  for (const keyword of card.effectiveKeywords || []) {
+    if (keyword.startsWith("_")) continue;
+    line.append(element("span", "op-keyword", keywordNames[keyword] || titleCase(words(keyword))));
+  }
   if (card.canBlock) line.append(element("span", "op-tag", "Blocker ready"));
+  for (const label of stateLabels) line.append(element("span", "op-action-state", label));
   const count = card.don ?? card.attachedDon?.length;
   if (Number.isFinite(count) && count > 0) line.append(donAttachment(count));
   return line;
@@ -104,7 +113,7 @@ export function fieldCard(c, role, options = {}) {
   figure.dataset.cueZone = role.toLowerCase();
   if (c.instanceId != null) figure.dataset.cueUnit = c.instanceId;
   const caption = element("figcaption", "op-card-caption");
-  caption.append(element("strong", "op-board-name", role + " · " + c.name), cardStatus(c), effectStatus(c));
+  caption.append(element("strong", "op-board-name", role + " · " + c.name), cardStatus(c, options.stateLabels), effectStatus(c));
   const rules = element("div", "op-card-rules");
   rules.append(element("p", "", [c.cardNumber, c.effect, c.trigger].filter(Boolean).join(" · ")));
   figure.append(cardFace(c, { ...options, role }), caption, rules);
@@ -119,6 +128,8 @@ export function faceUpEntry(c, zone) {
   const line = [c.cardNumber];
   if (Number.isInteger(c.position)) line.push("Position " + c.position);
   if (zone === "Hand" && Number.isFinite(c.counter) && c.counter > 0) line.push("Counter +" + format.format(c.counter));
+  if (zone === "Hand" && Number.isFinite(c.playCost) && c.playCost !== c.cost)
+    line.push("Play for " + c.playCost + " DON!! · Card cost " + c.cost);
   text.append(element("span", "op-zone-meta", line.join(" · ")));
   if (c.effect || c.trigger) text.append(element("span", "op-zone-rules", [c.effect, c.trigger].filter(Boolean).join(" · ")));
   text.append(effectStatus(c));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createCatalogMatch, hydrate} from "../catalog-game.mjs";
+import {createCatalogRulesFixture as createCatalogMatch, hydrate} from "../catalog-game.mjs";
 
 test("the coin winner chooses second before either hand is seen and each seat gets one mulligan", () => {
   const deck={leader:"OP01-001",cards:{"OP01-012":50}};

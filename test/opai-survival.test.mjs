@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createCatalogMatch,hydrate} from "../catalog-game.mjs";
+import {createCatalogRulesFixture as createCatalogMatch,hydrate} from "../catalog-game.mjs";
 
 test("at zero Life OPAI pays for Guard Point, targets its Leader and completes a mixed Counter chain",()=>{
   const a={leader:"ST01-001",cards:{"OP01-012":50}};

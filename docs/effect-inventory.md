@@ -2,10 +2,14 @@
 
 Regenerate with `python scripts/effect_inventory.py` after importing the catalog. Use `--check` to detect drift or `--json FILE` for the record for every card number.
 
-The snapshot contains **2,969 card numbers**. 2,674 contain effect or Trigger text. The practice deck manifests reference 21 distinct card numbers, including Leaders.
+Download the [clause-by-clause engine audit](../public/card-effect-audit.json.gz) or run `python scripts/effect_evidence.py --card ST01-006` for a card's text, standardized terms and 1v1 engine programs. The audit includes every printed effect and Life Trigger span, candidate program links, unlinked programs and missing or invalid schemas. An exact source-text match identifies the authored program. A header, event, operation, rule or continuation match suggests a program for review. Manually reviewed links are bound to the exact text and engine program by fingerprints. A review finding describes a confirmed discrepancy and places the card on hold for standard catalog matches and training. A needs-review span awaits a mapping. Behavioral tests establish what actually happens on a board. Run `node --test test/catalog-keywords.test.mjs` for the six combat keywords.
+
+Rebuild the download with `python scripts/effect_evidence.py --out public/card-effect-audit.json.gz`. Use `--check public/card-effect-audit.json.gz` to detect drift in text, tags or programs. The downloadable spans use Unicode code-point offsets into the corresponding effect or trigger field in data/cards.json. The card query displays that text directly.
+
+The snapshot contains **2,970 card numbers**. 2,675 contain effect or Trigger text. The practice deck manifests reference 21 distinct card numbers, including Leaders.
 
 48 card numbers have text with no square-bracket marker. Include those in the prose review.
-Audit fingerprint: `c73ccff6460824876367cf5fab84ad1c0664866be88649f067c1445ed9e96ef9`.
+Audit fingerprint: `acd12af15109dd43fa3566f12408c4044abcb0e163fecd5b94bea68132a5a791`.
 
 There are 228 distinct square-bracket strings, 65 brace-delimited type references and 9 quoted fragments. 0 square-bracket strings require lexical classification.
 
@@ -20,7 +24,7 @@ Counts are unique card numbers mentioning the term anywhere in effect or Trigger
 | `End of Your Turn` | Automatic timing | `ownEndPhaseStarted` | 59 | `EB01-021` |
 | `On Block` | Automatic timing | `sourceBlocked` | 14 | `EB04-053` |
 | `On K.O.` | Automatic timing | `sourceKnockedOut` | 182 | `EB01-036` |
-| `On Play` | Automatic timing | `cardPlayed` | 1010 | `EB01-002` |
+| `On Play` | Automatic timing | `cardPlayed` | 1011 | `EB01-002` |
 | `On Your Opponent's Attack` | Automatic timing | `opposingAttackDeclared` | 64 | `EB01-002` |
 | `When Attacking` | Automatic timing | `attackDeclaredBySource` | 266 | `EB01-001` |
 | `Banish` | Combat keyword | `replaceLifeToHandWithTrash` | 31 | `OP01-067` |
@@ -29,7 +33,7 @@ Counts are unique card numbers mentioning the term anywhere in effect or Trigger
 | `Rush` | Combat keyword | `allowNewAttacker(anyLegalTarget)` | 108 | `EB01-003` |
 | `Rush: Character` | Combat keyword | `allowNewAttacker(characterOnly)` | 12 | `EB04-007` |
 | `Unblockable` | Combat keyword | `forbidBlock` | 15 | `EB04-024` |
-| `Trigger` | Damage option | `offerLifeTrigger` | 554 | `EB01-010` |
+| `Trigger` | Damage option | `offerLifeTrigger` | 555 | `EB01-010` |
 | `Counter` | Event window | `activateCounterEvent` | 217 | `EB01-009` |
 | `Main` | Event window | `activateMainEvent` | 308 | `EB01-020` |
 | `Once Per Turn` | Usage limit | `limitPerInstanceAbilityTurn` | 328 | `EB01-002` |
@@ -50,7 +54,7 @@ Matchers help prioritize review. A card may match many families. The per-card JS
 | `draw` | 441 | `EB01-011` |
 | `lookRevealSearch` | 322 | `EB01-009` |
 | `moveCard` | 1426 | `EB01-002` |
-| `playCard` | 1257 | `EB01-002` |
+| `playCard` | 1258 | `EB01-002` |
 | `activateNamedEffect` | 101 | `EB01-020` |
 | `shuffle` | 10 | `OP01-069` |
 | `knockOut` | 578 | `EB01-008` |
@@ -58,7 +62,7 @@ Matchers help prioritize review. A card may match many families. The per-card JS
 | `turnFace` | 67 | `EB01-040` |
 | `changeDon` | 916 | `EB01-001` |
 | `adjustPower` | 874 | `EB01-001` |
-| `adjustCost` | 1013 | `EB01-001` |
+| `adjustCost` | 1014 | `EB01-001` |
 | `adjustCounter` | 222 | `EB01-001` |
 | `grantOrRemoveAbility` | 759 | `EB01-001` |
 | `grantNameTypeAttribute` | 43 | `EB02-016` |
@@ -303,7 +307,7 @@ The brace table records exact printed type references. Determine whether each qu
 | `Dressrosa` | 40 | `EB01-042` |
 | `Drum Kingdom` | 4 | `OP08-001` |
 | `East Blue` | 22 | `EB02-011` |
-| `Egghead` | 20 | `EB03-059` |
+| `Egghead` | 21 | `EB03-059` |
 | `Elbaph` | 10 | `OP17-080` |
 | `FILM` | 30 | `EB03-020` |
 | `Firetank Pirates` | 3 | `OP11-042` |

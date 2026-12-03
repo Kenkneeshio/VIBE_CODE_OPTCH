@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {recordedPosition} from "../scripts/opai-recorded-position.mjs";
 import {compareBranches} from "../scripts/compare-opai-branches.mjs";
-import {hydrate,createCatalogMatch} from "../catalog-game.mjs";
+import {hydrate,createCatalogRulesFixture as createCatalogMatch} from "../catalog-game.mjs";
 import {planNextDraw} from "../opai-next-draw.mjs";
 
 test("goals 1 and 2: restore Franky's last Main decision and evaluate each choice independently",()=>{

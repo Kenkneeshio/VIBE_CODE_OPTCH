@@ -55,6 +55,15 @@ test("account creation, session isolation, stale moves, logout and saved-match r
     await new Promise(resolve=>setTimeout(resolve,2050));
     return (await api("catalog-match/state")).body;
   }
+  await t.test("the card inspector serves clause evidence for a rules identity across alternate arts", async () => {
+    const {code,body} = await api("card-effects?id=ST01-006AA1");
+    assert.equal(code,200);
+    assert.equal(body.id,"ST01-006");
+    assert.equal(body.buddySupported,true);
+    assert.match(body.clauses[0].text,/^\[Blocker\]/);
+    assert.ok(body.clauses[0].programPaths.every(path=>Object.hasOwn(body.programs,path)));
+    assert.equal((await api("card-effects?id=UNKNOWN")).code,404);
+  });
   await t.test("browser uploads deduplicate, reject conflicts and expose actions to their owner",async()=>{
     const replay={game:"1-2-3-4",seed:"starter",p1:"ST01-001",p2:"ST01-001",winner:"p1",useVariant:false,
       moves:[{revision:0,seat:"p1",controller:"human-browser",actionId:"fixture"}]};

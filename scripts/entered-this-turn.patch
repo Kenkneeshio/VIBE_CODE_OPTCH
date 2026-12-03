@@ -1,0 +1,21 @@
+--- a/workers/game/src/engine/phases.ts
++++ b/workers/game/src/engine/phases.ts
+@@ -572,8 +572,18 @@
+   const turnEnded: PendingEvent = { type: "TURN_ENDED", playerIndex: pi };
+   events.push(options.endOfTurnWindowsRan ? withTriggerScanned(turnEnded) : turnEnded);
+ 
++  // Both seats share a round number. "Played this turn" ends on every handoff,
++  // including for a Character played by a Life Trigger on the opponent's turn.
++  const clearPlayed = (player: GameState["players"][number]) => ({
++    ...player,
++    characters: player.characters.map(card =>
++      card && card.turnPlayed !== null ? { ...card, turnPlayed: null } : card),
++    stage: player.stage && player.stage.turnPlayed !== null
++      ? { ...player.stage, turnPlayed: null } : player.stage,
++  });
+   let nextState: GameState = {
+     ...state,
++    players: [clearPlayed(state.players[0]), clearPlayed(state.players[1])],
+     turn: {
+       number: nextTurnNumber,
+       activePlayerIndex: nextPlayerIndex,

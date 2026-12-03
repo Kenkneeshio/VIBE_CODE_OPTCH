@@ -129,6 +129,20 @@ def report(records, names):
     lines = ["# English card-text inventory", "",
              "Regenerate with `python scripts/effect_inventory.py` after importing the catalog. "
              "Use `--check` to detect drift or `--json FILE` for the record for every card number.", "",
+             "Download the [clause-by-clause engine audit](../public/card-effect-audit.json.gz) or run "
+             "`python scripts/effect_evidence.py --card ST01-006` for a card's text, standardized terms "
+             "and 1v1 engine programs. The audit includes every printed effect and Life Trigger span, "
+             "candidate program links, unlinked programs and missing or invalid schemas. "
+             "An exact source-text match identifies the authored program. A header, event, operation, rule or continuation "
+             "match suggests a program for review. Manually reviewed links are bound to the exact text and "
+             "engine program by fingerprints. A review finding describes a confirmed discrepancy and places the "
+             "card on hold for standard catalog matches and training. A needs-review span awaits a mapping. "
+             "Behavioral tests establish what actually happens on a board. Run "
+             "`node --test test/catalog-keywords.test.mjs` for the six combat keywords.", "",
+             "Rebuild the download with `python scripts/effect_evidence.py --out public/card-effect-audit.json.gz`. "
+             "Use `--check public/card-effect-audit.json.gz` to detect drift in text, tags or programs. "
+             "The downloadable spans use Unicode code-point offsets into the corresponding effect or trigger "
+             "field in data/cards.json. The card query displays that text directly.", "",
              f"The snapshot contains **{len(records):,} card numbers**. "
              f"{sum(row['hasText'] for row in records.values()):,} contain effect or Trigger text. "
              f"The practice deck manifests reference {coded} distinct card numbers, including Leaders.", "",

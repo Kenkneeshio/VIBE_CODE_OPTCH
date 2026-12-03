@@ -1,0 +1,2396 @@
+{
+  "EB01-029": {
+    "textHash": "86563a6806ce7198c901e5e2a3d913c59d6eb71c834acca8bebdb54cbda9a848",
+    "links": {
+      "effect/51": [
+        "effects/0"
+      ],
+      "effect/152": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6704f8eca3d522b74ab64cc8e458be71c6fb9d8a017ef8a9253907413598cb3d"
+  },
+  "EB01-038": {
+    "textHash": "16ea28039e2d3d629947efbd5595967d09050fdb3aa1978ab5f4c111156c1987",
+    "links": {
+      "effect/186": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "79045ef2762c7c7974269d2b87c604ee87bf7a7cc91c6be4ca182f1e08efe6c9"
+  },
+  "EB01-045": {
+    "textHash": "6ae63171c2f04ff13391866af2f5e7d74befd9178c6a4e651f70c497d49b7f5a",
+    "links": {
+      "effect/107": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e6e5cb733cc87db1e2288fee801ec58786b630ad657e31b34ffd7a0efc3a058d"
+  },
+  "EB01-052": {
+    "textHash": "69e63040116ae95454008b8524803e28eccb4e56282bcf5b6f55306cc3c64ce0",
+    "links": {
+      "effect/235": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "412094ff5773bc5c241af008a9c8e8f372e1b33fd3090f3dce086bb9b112954c"
+  },
+  "EB01-061": {
+    "textHash": "e0509c6c4592f0d9a540bb7ca712b5b32599847608da4a1e9bb345c9bc2dc914",
+    "links": {
+      "effect/139": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "151ef5545e8edd2e0185c79628928dfe9e91c5757a1f9a84e7c7e2b757d91358"
+  },
+  "EB02-045": {
+    "textHash": "82b5c40d2f6cd22e22af00aed535c894894bc575a92431076eb4e6eece86f895",
+    "links": {
+      "effect/126": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "497ed9d0a64c1c843235f18b9a6f6f498e4b1932bfb520a996b5bc0b1279445a"
+  },
+  "EB02-051": {
+    "textHash": "3d0e644e95c7ecfb4086468de7af80ea215e01b74e8d3f3eb1c5cb9e6b29fa9c",
+    "links": {
+      "effect/90": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6259872b35ebe3493a5c0abf7f669aeeabd364fa95242bce02c2b93522910938"
+  },
+  "EB03-050": {
+    "textHash": "b78265cdb9d7cccac461803d4f1dc618795c6e44fd089b47b0133747f19018c1",
+    "links": {
+      "effect/95": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "aa813c67050db55d900906143684b9f80b6dbe50e2f0af155872f09f443bc5ee"
+  },
+  "EB04-024": {
+    "textHash": "e0fe97966f732d670b6afc152c4eb87ca0c87de3ee511f9789fb99225960a1bf",
+    "links": {
+      "effect/159": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c5a26eb75b059e8f27757c94a31046fb565e51a0593518e1c4059efed9bf14ef"
+  },
+  "EB04-056": {
+    "textHash": "5dcef1d16abdae98425c70eee4fe0afa41b0b8a520ee36a0d6110f50c9c517ba",
+    "links": {
+      "effect/88": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f2d490436e06447657d88a7260e923dfab49476ce7b27251e976eafe25e9992b"
+  },
+  "EB05-006": {
+    "textHash": "24d07f54ed66810aa7ca352cfbae76aea27b73424759dd171fb144c5f30e5825",
+    "links": {
+      "effect/165": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "cfc8112affdc87cd538120b7588d4335e76f7d1730f0154569594e117dd20a35"
+  },
+  "EB05-024": {
+    "textHash": "5c105f24797d62f441a72d3dffb30b4844e2c599c7fba816bd59c19543159755",
+    "links": {
+      "effect/86": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "75a0f309023415c4ad3ea835a2a3fbf9c443632027eb98ab8a64e3d36495c842"
+  },
+  "OP01-003": {
+    "textHash": "d3fc4ac63a1d8aa6553cc61012f61ef92b4830381abd98e818624917123a204c",
+    "links": {
+      "effect/216": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "494721e412f6d42ae4ed9e584d8cbf626e40eeea7422549c5cb8ca25939d3206"
+  },
+  "OP01-008": {
+    "textHash": "4c648f7cd7ebdfc6f8ecbc258707338f9f88f6093b96f98fbaabee2aa512fd4f",
+    "links": {
+      "effect/109": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "591e5b12af84e22d2a63d95c8ea7beff66a4bb07188a12e2b0fb8386ff03b5e4"
+  },
+  "OP01-060": {
+    "textHash": "a2913c15dc6cc1a18789b9c8d453d3fb7ca773efc14afe30a8122a14068673c3",
+    "links": {
+      "effect/142": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f317f3e317653246ddeb4f16ebfc8157e5d58b7ae1496fa6a6f2ac9b1b36be86"
+  },
+  "OP01-063": {
+    "textHash": "143a7aee11126af05d9da92d9e4a5258308135f5df58b72c34c7a251b287f6d1",
+    "links": {
+      "effect/131": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "7129b81a2ed87873afbdfa24c383cc161d8e5837d89ee8c1e8f7b91ea66ec34c"
+  },
+  "OP01-068": {
+    "textHash": "cdb1dadccb95b9226f6016614bdc812bd69d85383ef83e2fdcfd714b00b887cb",
+    "links": {
+      "effect/91": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ee7e8bd76679b8a7ad442e8272dc003b5c853017115487b1c4e1d002f5c8f7ef"
+  },
+  "OP01-085": {
+    "textHash": "c0c3394a10a63fdb1ada15fbea8f73cfc71903d314f44f9cd0ed2684761ec2f0",
+    "links": {
+      "effect/126": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "504c72a988350784b6c13ffeed18c7538350465bab2b77b24f41623b6f8bd199"
+  },
+  "OP01-097": {
+    "textHash": "e64cae22a42332d332b08ce98521d6284737342d7842c7065a2b6e107375fb8b",
+    "links": {
+      "effect/234": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "eab841f99eed3edf84943da1fe9d77a7265240f86d83277638105612d1bc63a5"
+  },
+  "OP02-008": {
+    "textHash": "6a8a65263acfdb00aba0add32753ddc6ec598844201f82ecf229bb4df2031f81",
+    "links": {
+      "effect/127": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "caede4b7744d3216a413426e3b1102d4bcf362089444dfc2e6cdb7123c9fed8b"
+  },
+  "OP02-013": {
+    "textHash": "4343cf22aee6d40039e64b773fe1caa367134ebb14b4ac50fbb28807581ffebe",
+    "links": {
+      "effect/188": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "dd7e53f94f597c458a040eafd8142698ceb82c34a52ddf782155c9b61f907023"
+  },
+  "OP02-031": {
+    "textHash": "0f4bd24fb523e3bceaff986150eeece6ea52cbfdaa0f4550538437ecde2a98eb",
+    "links": {
+      "effect/72": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "3eb568e66f0070e284606659a2b567fa267ef1478b9c0dfd42e7535fe9846ec4"
+  },
+  "OP02-062": {
+    "textHash": "431b5bd71ddeb4c63075c36466ade91ec4936cac3b423efc6975ce15fe3d562d",
+    "links": {
+      "effect/197": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "aabc17d709bce777a9327a519a43969f890094d4fa9bc25966522e019e0edfba"
+  },
+  "OP02-074": {
+    "textHash": "1785ed85794c7ca133b9c035c6b606058d53d7f202a773ff3ce5acc86a8efcde",
+    "links": {
+      "effect/32": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "605d858b077de6508ae3b0f8b27649243f61aa4fedbf47a170b03ef609a4630e"
+  },
+  "OP02-095": {
+    "textHash": "c274d4ac37531695944d0bcf5e4d0475049651f548cd49cce5c39c599cd1a3d2",
+    "links": {
+      "effect/73": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d4e9e6d88fec6ec0998af7eadfe0a3d032ba98e81be47de5d1f036cdd4629617"
+  },
+  "OP02-110": {
+    "textHash": "3d8efb8df4f691e0b272e82f4f0feadb2c277c016f05f875d5ff65862258ea3a",
+    "links": {
+      "effect/198": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "23312990f871a86108cd79b63e721130f20c46e7396f4f23233b24d2335316af"
+  },
+  "OP02-118": {
+    "textHash": "da3a4ecdf53c8ca7ed1f88f42726c1cc2218fb3418e7882494edecb5b7a6c1b1",
+    "links": {
+      "effect/82": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "737a653933f1f299f964eeff33b2e0ff8a2d1b26a7015ac027321ea40ae98815"
+  },
+  "OP03-001": {
+    "textHash": "b35376a2374b5ffb120a4892b8617f98b4ae1928ec191ac41b5f297b45471c9a",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ],
+      "effect/106": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b774fee9ea29ce552bc6cc3d456a4d96dc3e59f1823855ea5ff665d48c76a77d"
+  },
+  "OP03-004": {
+    "textHash": "bc9e2e84e6c4044eb3422bb0d6af1f8f3b5686f8543e0325d58deb9e957d000b",
+    "links": {
+      "effect/113": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0f3554fa5b105153b707adb720702e72e41b3b8e6863fd37b6882336fea4e4ba"
+  },
+  "OP03-016": {
+    "textHash": "19cb32553f30df6da30d51ce4b61b7a0c7f0aa71ce75c9e86b87532d989b8d9a",
+    "links": {
+      "effect/182": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e8b0c367ce113b880d08c380c51aab6681dce38083f16eb20198d16ec02673cd"
+  },
+  "OP03-025": {
+    "textHash": "8eb61c45fbb9404e66fa98194c2bea935c64f82ba7cb9fba62fc0c502658aeca",
+    "links": {
+      "effect/172": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d19595e92d1d5d46ed0d47b105d029981cf54eca6d1cd7ba1ff32504250c4f0b"
+  },
+  "OP03-028": {
+    "textHash": "9a0f643c501253ec59d40fe2a3f4cd2e245e230ab1d1e7f56d55e2c29d0c76d6",
+    "links": {
+      "effect/123": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ffc88aac9f7ae0a658e1055f8371001643782849f574bb03cea3981683d644e1"
+  },
+  "OP03-043": {
+    "textHash": "997700da68bd727d52e6210c6139b7858763419ff8d5cfca3430a2bca0ac0ca3",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ],
+      "effect/95": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "81d553c96c5fbef31b38b3d0fb0fc312897d43a71e66c2fd448c19e28ebe1554"
+  },
+  "OP03-059": {
+    "textHash": "e7192252266aac9857cda2d7e879409edbc0c5e41e2888012f7202cf934c9a91",
+    "links": {
+      "effect/166": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e97cbf2efc64ccb091600c0b8124556ceec5581b51d810137c552349df9acea3"
+  },
+  "OP03-070": {
+    "textHash": "5644c8dab9afc9e8e6178721de52d03a45e8da210383a7c5ee47f2889198c7f2",
+    "links": {
+      "effect/218": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f272cb5e5e7aa3bd4945763c0d165a17aeceaaecc6f27c6263ea88cb90512242"
+  },
+  "OP03-090": {
+    "textHash": "2e67f11d3ed0a5b80983e6af7747f44855125f76a026bf5c16fea00cf7313157",
+    "links": {
+      "effect/43": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "639e4e06742cfcb71e740f0facbb14da07a4d412a42c6eb7f1330f7f4cafdfad"
+  },
+  "OP03-092": {
+    "textHash": "90b108fa6a9d29848293fe33b491e9e0d7a0f6d49c025194a05371865b9654a3",
+    "links": {
+      "effect/162": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "079acaae634ab81be9d5f55aca37647352a4fbadc9d051620093ddc87c8f1a95"
+  },
+  "OP03-108": {
+    "textHash": "f591488d28a60c2fbd45d68fc308e7f8c66d90bfeb533ae84ceb3cd00d779ba7",
+    "links": {
+      "effect/113": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "34faea01d8d322a5ee8a955e4be7590474b81bd5240b9fcf849429c8b789ac19"
+  },
+  "OP04-001": {
+    "textHash": "0fcf75c53f42424066ef1ca53b7bee8e0e56bfea8b234aa6b343e5e176c2f1f9",
+    "links": {
+      "effect/207": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "211136c0763923a911fe4b05e60af899164438308978292de5cd1a34e3afbc04"
+  },
+  "OP04-005": {
+    "textHash": "18a5eb6620d416770378eee27608ed62fdf42606a624420ed8c2fe49880a0b0a",
+    "links": {
+      "effect/89": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c8a29af6e4422c279d36435bb3c62701fc57d9c7a0ca4c8acb38eb33159489c4"
+  },
+  "OP04-011": {
+    "textHash": "3df3598983353bbe05022cafc5aa58cd222c36ab01a37b762f7ab9e819e3e9cb",
+    "links": {
+      "effect/58": [
+        "effects/0"
+      ],
+      "effect/175": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "aa1ee50fb7bfa8baef5bcb90f666a00e72cc0ff98e910267d4c03fb53e6b8458"
+  },
+  "OP04-040": {
+    "textHash": "a0ba00014176808b2efcb3a4f0d80aed89bc2887043ad9ec698f790e8d07879c",
+    "links": {
+      "effect/108": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "579510fe792b03c884d5b7aee91a4413cc0cc3071f087f3de4f24b3085b9a35c"
+  },
+  "OP04-059": {
+    "textHash": "72fe6a5a4515c998a46ea1ee5f5d707cf8396aa40823bad51964c7b5b4f056ab",
+    "links": {
+      "effect/219": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2415563a3f5a9707815735a4afb609c05299ed6d52f9c26dba54c54762bddd90"
+  },
+  "OP04-071": {
+    "textHash": "cb2017ee2a775be1b3e612411c67e4d85908d9c404122f38e3a3c2b4c2291831",
+    "links": {
+      "effect/194": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6c9e10dcbaa786a395dba1df707321e7f667e7a1ee7ac9165559cfee07b50cd7"
+  },
+  "OP04-090": {
+    "textHash": "c63afaf6b5ae777c817abfbc3cec925ea77ce00a3971dd6ed6b587b0d3a5cdd0",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ed8cb58d2171e75e119effb0f6dc717bd6823767b73cbcf5991ead84cf967187"
+  },
+  "OP04-093": {
+    "textHash": "0cb75019da333a40695785170be69d599674b418723ef79e28b3d8bf178a33b8",
+    "links": {
+      "effect/187": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0c99e292d83048ad21a89a315a01fc4a13a5652e18757d8e36f22486b0607135"
+  },
+  "OP04-094": {
+    "textHash": "0aad2af6a97822ad0e4a86d33007de25ac649f135d5258225a922814e88eb89d",
+    "links": {
+      "effect/90": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "73609ad84b607613ae31a28a9704d46a0c80756aba9fcd25f9a631bb32565b76"
+  },
+  "OP04-096": {
+    "textHash": "c400ad40da75e7732804ea97f39a2e1f673bf1b2e5d2f643c2b48fcb515e0180",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8e9493a4f1607d53ff17036ce7c42076ea4f08f441b16576b62956304d84a75b"
+  },
+  "OP04-108": {
+    "textHash": "2f02407923a99cec60525fc9d4722d454b14b6ec70b05a73504809dd3482ebb0",
+    "links": {
+      "effect/42": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "68ba2129698609803dafb40400afa1104ffc34f9ed03a209b0a88b066885d436"
+  },
+  "OP04-115": {
+    "textHash": "72f242783180310c148b178332737bccc4fcce0d0496dba87eadde1cb74a8e29",
+    "links": {
+      "effect/169": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "79e8d6c5eabab0008ad58599e8141a41b18f9bc4332150b826f8d841fe932848"
+  },
+  "OP04-118": {
+    "textHash": "1d47a2bc5849291a682be3e80eb07822c2499ed145413c63d66dd7853aeade7c",
+    "links": {
+      "effect/91": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b8c6ac918c7b6e49dc685dbb587ed26397f72ab8b2f19f930a58d186d0e2bb0d"
+  },
+  "OP05-003": {
+    "textHash": "5759ee7c70331c2493e92f18c506ea097d1c41234071c11c4b5c70ffe14e8ed7",
+    "links": {
+      "effect/104": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "3493b11b8b91751727966a73c8f0a95088ca7a1a0e2805c9a19060f7b4ae478d"
+  },
+  "OP05-040": {
+    "textHash": "a4eb15d7bb8330960721552bf0cdbbe41163ae1096aba0203efc9a1d2b3b70ed",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b3886b2c948d9aac1626160700ebf2459998838482e91299ec4b40430cef0051"
+  },
+  "OP05-062": {
+    "textHash": "76395450f6dc2abda2857001fa79f9ee01ddb42b79a56be248e927453a4bd80b",
+    "links": {
+      "effect/74": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c8cca11b69bd86edbb4f1f7cab402f33807c7d99dbcd48229989d7fefcd1e6db"
+  },
+  "OP05-070": {
+    "textHash": "a7c2aa6a3f36a8750d4120ed35bc06221ca6c1b688c9b263d873efa7bcc3b17f",
+    "links": {
+      "effect/89": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0497366618e9204b358df7e18781aeedf96d966e7d2ca527a50f8158d3b3be8b"
+  },
+  "OP05-080": {
+    "textHash": "a6c325044f3706e85c7f074cea326ca07c75834142deee000785d1464bcf99ca",
+    "links": {
+      "effect/176": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ee4b278d88fac9b869ed33e09e369aa61b19b8db17491171af0fba657c3e862e"
+  },
+  "OP05-086": {
+    "textHash": "541465d39559bf6379cfd0e7a2309188c1554d8f4705c763f24a98cd8c4f1621",
+    "links": {
+      "effect/76": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "7fdde02ea18963a5f03feb906e34f42cdbbe6d5d5c1f57c990f43af400e0dc14"
+  },
+  "OP05-096": {
+    "textHash": "128c396228a2e38708ecd5bc5d0beedbd58381681591d7e3672830e31c1ebdc3",
+    "links": {
+      "effect/90": [
+        "effects/0"
+      ],
+      "effect/183": [
+        "effects/0"
+      ],
+      "effect/304": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6a87672f7abd6832047e9c209b16e1896b68e2584ec6384295a1729f09895ede"
+  },
+  "OP05-097": {
+    "textHash": "db44dbc9d59bc91508e75c4b9725e87fd24601a87d6e7d2c7ba79162f6c26748",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1f61da67168b38612c2b8f465acfdb653927c81a8662afac04db1d66c11c2def"
+  },
+  "OP05-099": {
+    "textHash": "9a2f8e09a924d6c09c77fded01a52d2a0760e96eaad4179012f1c0674f593fb9",
+    "links": {
+      "effect/122": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a544041fc97b223929bb04d6594dc0dbf4979dc35bbe2d30609783166ffedc1d"
+  },
+  "OP05-100": {
+    "textHash": "eeaa744998e4b0dddbd3e44e80d239a4335618e5ad01679166439a3ccc5f4966",
+    "links": {
+      "effect/126": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8d6dc89cafd2f20e12c422298c3d5302d52c465353881043ec7bff71be87d4ed"
+  },
+  "OP06-002": {
+    "textHash": "15c789096992eab4e5f4704d541c4fd068f99c9a1c730dae88c6189c7548db96",
+    "links": {
+      "effect/73": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b782bd1b7ccf2348270c003333320c5703f530e84903228c5d1df5f90cf6d790"
+  },
+  "OP06-010": {
+    "textHash": "e2de6f9a7235a7830939aa67733a44188b36ad426e68eb9059b2e1ece651faed",
+    "links": {
+      "effect/68": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "70763e77aa6b39f84bde024be990ac74a65bb694a02be5628ffd19b49727d3a9"
+  },
+  "OP06-014": {
+    "textHash": "e0550e18e9556ece859162843cd88325a04d3c97137ea0d402dd531be1456fb1",
+    "links": {
+      "effect/90": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f4badc1a9cd30f787bb3f6385dacb69e6f8ee8187aa6e6014546c97f5faeba5c"
+  },
+  "OP06-021": {
+    "textHash": "e8a97c35db5e5c5548e5c6f4572cad24e553a268fe8e0e3d34336839ca0390a1",
+    "links": {
+      "effect/116": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c5121070a708c539d21fe0ad3db8476100736a7a4750de0e4986cee5bf990fda"
+  },
+  "OP06-039": {
+    "textHash": "6efcc1ad8d2d40b099a2591a534c1c5d0934e0a5ae54911d548515740bd57fc9",
+    "links": {
+      "effect/90": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "20db8307d0e9c215fb2f7ca19bd1a20642775d85f8fbea94e5e2bb315b2553ef"
+  },
+  "OP06-054": {
+    "textHash": "f0cbd8da94c0f8693b1308cea5d42ab43a894d00175cf1bdd93856888930bb2a",
+    "links": {
+      "effect/74": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "58e2aa7fd8a04f2f592f06432c0b43c464018a6233d38ab71c64e0f7664e6881"
+  },
+  "OP06-061": {
+    "textHash": "6b4dd4fb4848bfc031ccd14488864f7f6938752dcdb7247627f0fc88ed5dcb25",
+    "links": {
+      "effect/220": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c9987de2c8d5b9d867e40c82e447500121ec97d4c8c7893a5b7c47527407f6b0"
+  },
+  "OP06-065": {
+    "textHash": "8f5b485ae21093f335d2ffdb42a9b3816c16be8bc28ba5797eb7ffb51d70b204",
+    "links": {
+      "effect/198": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b0ec77d705ce479ffadd87f5bfd9b8e9b73cdbe0a6df4aba2ab6550539983aac"
+  },
+  "OP06-072": {
+    "textHash": "d37a1c9d4c1957f1ed6c7db2bda4c412c06f3b63be99fd298ff520c5db73c35a",
+    "links": {
+      "effect/176": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "345ea3adb179442cfc5e10b48398eb9e0d7135f2ab4ebe708dffb24cd5b299f5"
+  },
+  "OP06-086": {
+    "textHash": "ee80229d42d609f7004923c4a8ada3898b3b84fc005d0fc9a2b6abaf9cc553f2",
+    "links": {
+      "effect/134": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f1252f75a4b3f7807e98691c3b915175f004bc5419fda95044b73f37bc8db461"
+  },
+  "OP06-092": {
+    "textHash": "ea191c971ba63c98a7d65608361aaf83a7319fa0d31ebe778068553d80b4df60",
+    "links": {
+      "effect/94": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "9b1b57c97a4da888a38bd911ccac7f49586ff9ae5837f7a2c5dcfa63563ea17e"
+  },
+  "OP06-093": {
+    "textHash": "4d2d8abb0a400486185220e72a9e9b835d8f6a80ce17171948450bffe86cba35",
+    "links": {
+      "effect/122": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "65b50a0c40014939bd638cce4374c72953c15c748781c829a8d00feaf46f2e99"
+  },
+  "OP06-095": {
+    "textHash": "757f99ec76067bf322ae82467099c9dd684e022a5fe61938741667eebf8bf0d9",
+    "links": {
+      "effect/169": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8b39be42d08295960c7887ede03c46ef9a4d94f3fbad0dfedd299e37c247d3c1"
+  },
+  "OP06-101": {
+    "textHash": "675915483fbc2ce74395d0a1071581f69ff39d312e9a2edd986f465d847c30bb",
+    "links": {
+      "effect/85": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "9068adc30c2b3cbfefa0e61823949bd0646f5a1c65b3fb44363751a3255691b9"
+  },
+  "OP06-113": {
+    "textHash": "db1308b9f7f986d3643d69387c98e03cb084a31cf59b2318d93140e1b338ea59",
+    "links": {
+      "effect/99": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b834bcb0f701b1e149d4b9abc4e624d0239cc51ec8477bcdb9a97bec9da5bd80"
+  },
+  "OP06-116": {
+    "textHash": "b2b1559edc16383d6f6163558097d9b08550cc0a932dda3b4119b249647ae6d6",
+    "links": {
+      "effect/90": [
+        "effects/0"
+      ],
+      "effect/158": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0d587e8196a3dd88174b84bcc98aae3bc8b69fae64871630ccecccee20485fb6"
+  },
+  "OP07-009": {
+    "textHash": "9c5c15e96d09af7516be57aafce61416c118f4c1a0afb26883aa7bde43b67511",
+    "links": {
+      "effect/98": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "00a893069e502cbe87ce3dd3140b7aa9170e9435607396019c0f13f40b253589"
+  },
+  "OP07-024": {
+    "textHash": "94ba83dde8c4bbb2d05414c0d79ad3bf2900fdeb91d5887fae95bd870653f4c1",
+    "links": {
+      "effect/159": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d1ae5d26264360670c0f8b4eda89260c160c11574deacb0812e7a5770bf5244d"
+  },
+  "OP07-029": {
+    "textHash": "7e83a7b74951cfe1f2ffd5203a9da19315044fee55907be80183138ba8344247",
+    "links": {
+      "effect/74": [
+        "effects/0"
+      ],
+      "effect/180": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "354e60d48ea975184fd17df9d74a3f313e99b51262735de3f6efd5cfba42566e"
+  },
+  "OP07-030": {
+    "textHash": "0f3741f35359202b9438c41fd1b9467440c4dd4d3a18c9504b50ad537875c1de",
+    "links": {
+      "effect/65": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "516152b49e8cea44345d6f2e563ee060e1814ecb18e131b3993706871a209101"
+  },
+  "OP07-038": {
+    "textHash": "84091e3df018112617065b431d79cf16dd61c42c9f1375f16fb4a1acf8ff4758",
+    "links": {
+      "effect/116": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0e729122071dfec5dedcbffb87f21ce4b3185d66202a549b53b097dbc292b0cc"
+  },
+  "OP07-048": {
+    "textHash": "c36210625a8624de6e1cd1a5622bdbbd86645541fbb8491c98c4a3d6dec0197c",
+    "links": {
+      "effect/147": [
+        "effects/0"
+      ],
+      "effect/274": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "25593afb3c14fa2aa54686c99e1b276d4ae6d0cc06d0b7deaaf4db1e6e6397eb"
+  },
+  "OP07-059": {
+    "textHash": "249b73cba7b65eda7bc66482b9915c2f71d7ba79812f58d427b215937d1f16f2",
+    "links": {
+      "effect/235": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "af337cc36d660ca7f2d8a00176ff51a926e34e76fa2200c4a9e9441264f36e3f"
+  },
+  "OP07-083": {
+    "textHash": "42016e699bb28370feb6d214b4fb1cd12053da40c8f1904cf1d11ce9ff30aae4",
+    "links": {
+      "effect/189": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "68fabf39d725f1daaae08229f465bf7b7fdb1200fa65b3b8ff8d1203ca77f39d"
+  },
+  "OP07-091": {
+    "textHash": "164a037c4b6a1765f2c9fb51aa41e8b608da6923e17229dcf64ae65cbaf47046",
+    "links": {
+      "effect/211": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "83a5fae468bd99a407a1be1a8a6d4d3fb5db1d3732e5a841d2b3dd03d09d84c8"
+  },
+  "OP07-119": {
+    "textHash": "c2b7e1785367371ce4fe67c1b0ed9dce5dc2842af942993e4e5aa973e9458e82",
+    "links": {
+      "effect/170": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6a7cc70c32d6185a70bb023f27d60f655cf798d7d22882c74fdd4ce60d454e7e"
+  },
+  "OP08-008": {
+    "textHash": "0fd02e22ebc0b19fa606d5608a4acae809dfa736fd85bdbd77d6f450b2e3e564",
+    "links": {
+      "effect/238": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2dad8217833ae7575ed897e34895781423f90cde4d388c69b36dfbb86384e100"
+  },
+  "OP08-013": {
+    "textHash": "ef7e738d1a04a765206e2ccdeca111ed84b71fff20bc019bb25a69ac2f937820",
+    "links": {
+      "effect/40": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a0b5cbfe5201bc956d4b24a67c81ba36bc3a93efae3775b70e935af74e033ec5"
+  },
+  "OP08-028": {
+    "textHash": "f4abc53ee6ba67e708eee51017db8e53518de2572674a21bda91f2b73adca0eb",
+    "links": {
+      "effect/101": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "7c272b24377c2ca4f134cd2104270d00e5b8030736f63bf67fc14ecb9c98cf96"
+  },
+  "OP08-030": {
+    "textHash": "1d29f429a4c10b3c5e81368cccaaf6a23ad9b197f6fb367e67604f06c37750f0",
+    "links": {
+      "effect/185": [
+        "effects/1"
+      ],
+      "effect/116": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1d660aa3b49236ea94d2c1c9adecdd645d1c602556aabba294ea95b503d8d01b"
+  },
+  "OP08-043": {
+    "textHash": "efe5f7986b32ff4a2adbc9665718da33220b493aaf7484728a0eb138a3cc1592",
+    "links": {
+      "effect/154": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "639910332a4a7e7ad45760f56000a80f2bc785270e7a647abbc72cc17adb8466"
+  },
+  "OP08-045": {
+    "textHash": "21fb335513f674826a4cd2158e2605c119d75da42978ed871267bcef24a7de81",
+    "links": {
+      "effect/0": [
+        "effects/0",
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8213e11aa37ff1275367735a7b88e4a64d456d106b3eb001d65a717da90c1d6e"
+  },
+  "OP08-049": {
+    "textHash": "9a7aa44eed6da12f88affe205550706c7f96ac1fa64deeebb1298331093b1e2d",
+    "links": {
+      "effect/98": [
+        "effects/0"
+      ],
+      "effect/203": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f1380c9bf27e009a81be2b1208392557205b70997142962c0f87f82bee965497"
+  },
+  "OP08-057": {
+    "textHash": "2f8ea4a1c9619b5b37105d610126c6072dd83e79d499d955270f162fd8bde8ed",
+    "links": {
+      "effect/201": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "75963462335dd81ee3f75e4efa605465b4681c0f093bc9bf2e9870ce6a2af24a"
+  },
+  "OP08-060": {
+    "textHash": "6db47235a434a59b9cde22c5b986fbf1fe8bc777773edcde662f3d2cfb6c2f2c",
+    "links": {
+      "effect/214": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ac2b8767de311600b649cd232ec56c7c97856d89e7d02d27e93b1fd323c42f85"
+  },
+  "OP08-096": {
+    "textHash": "ec7663a39943f30d25f8cc1974a8e7e7b05ef06045007b7567d8d87c5601256b",
+    "links": {
+      "effect/50": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c2297e5535d916aa0781b112f69d639f2a804427d5dc7699c3af0edbb14db800"
+  },
+  "OP09-001": {
+    "textHash": "13cfe331aabbb91dcc5272af4c378826099706435de6dc675b818230de2b4877",
+    "links": {
+      "effect/73": [
+        "effects/0"
+      ],
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "54fa2466d4032ad6a4ba8d96eed174605e733a79fa5bced54e2ca87cb4b6715a"
+  },
+  "OP09-059": {
+    "textHash": "e53d47a90075cc65fae67b8531396cdbd0b98bf8c887c7980471131f4f2d7836",
+    "links": {
+      "effect/132": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2a4e9230915364bbc29331e6fd3044281f39eff6dea6c473b98301805c4acc1a"
+  },
+  "OP10-022": {
+    "textHash": "0b44f95280047fb19e0294b328d98f11b072fffeff67334fcc86cc5ff1795a2f",
+    "links": {
+      "effect/199": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "64b97d66f6efa4138f9514c8fbddadeaf1019415035885b83f80e01bf05a7be1"
+  },
+  "OP10-042": {
+    "textHash": "a1d4a483fa1178b77c6993d931570b04c20ceace315e09e9cad2aaf85cee9d49",
+    "links": {
+      "effect/242": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "626fde562965ad32761b3998a46f663c5cbfa82962a0bbfd10e73dbbd5b35a04"
+  },
+  "OP10-058": {
+    "textHash": "2b8012583f90917643ba45802123b9016c549160c19e2998bb13a2bcf319ad6b",
+    "links": {
+      "effect/189": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "177ca6ce75f5826b5d9084643dcddb707d6d7754d566a8a9030d269f93671b69"
+  },
+  "OP10-099": {
+    "textHash": "2e06c541a8584dcef2c56ad6e4ff2abfae68197b5d833019ddccda6f5659203e",
+    "links": {
+      "effect/162": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b25816c7dddeb5671ad47f4ba0f37c7bc49f9be8ee3b8eebc7eaf97768fad54a"
+  },
+  "OP11-001": {
+    "textHash": "c23d66a181ade4a687bae1db442bf2b5f6e7248cb7c8e63f1ca47c7dfc974301",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "23a8a13f61c409d8e6c129eb15663aad1976e40fc621a2bbceccfd45703241e7"
+  },
+  "OP11-040": {
+    "textHash": "d1c347fedee77620af4e92bdf210c9aef19a65a0bfdb2feb95c37453d4b0f63b",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ],
+      "effect/56": [
+        "effects/0"
+      ],
+      "effect/148": [
+        "effects/0"
+      ],
+      "effect/215": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "df6cb0fda84e20cad2bae09da302459540002934b134e78bed3ff6e629a9cf2c"
+  },
+  "OP11-041": {
+    "textHash": "69fd68f2af506d93003719309196ec8fdf9671ab95bf181904b2394aecd4c536",
+    "links": {
+      "effect/121": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "eab7abd322141668ffcb03d88547a79d28a6387bc72436b6b1ffcf9cde1c8270"
+  },
+  "OP11-042": {
+    "textHash": "09566b3da3e19c4257d7f92283f2586453ede3befe9111663b51ead9d0709dd9",
+    "links": {
+      "effect/117": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f7d299dac46f4645274e1ea9d264abbfde33fa0273009691a851b0f952830bed"
+  },
+  "OP11-043": {
+    "textHash": "391d4bf99a054e958a44134a7bd3cca5e509a4e26a7c1e43bf6ad5b177b844da",
+    "links": {
+      "effect/144": [
+        "effects/1"
+      ],
+      "effect/224": [
+        "effects/1"
+      ],
+      "effect/0": [
+        "effects/0"
+      ],
+      "effect/10": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2a9d94bc0720907b3de0e64eac27fb6d0aed3dec67515899f5775840ad814b1c"
+  },
+  "OP11-057": {
+    "textHash": "2547f04d5ac481ed3f499287f6d1ee87c6cc0b2305a3b9a14ad9d97333dae800",
+    "links": {
+      "effect/74": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "098e8f50deaf0f4a873aa62f6f00b5afe1635bbd5588259c7cdedc82fac83a53"
+  },
+  "OP11-065": {
+    "textHash": "8181386f9e6102f21a630a5f7b2c3b527c5be833792ae8ad19594818527fb841",
+    "links": {
+      "effect/116": [
+        "effects/0"
+      ],
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "adcef08c14f64739750cc35a45eb092a050573c4242288cab9d8cdca4cfa9518"
+  },
+  "OP11-066": {
+    "textHash": "0513fcdcb67a42fb7aa6a239c1b52c3f210478f143a846f8c113640cbaf9582a",
+    "links": {
+      "effect/116": [
+        "effects/0"
+      ],
+      "effect/232": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "16637c861780020d903c4b3a9739542b0320a3eb8435259a8eeeec4394f962c4"
+  },
+  "OP11-071": {
+    "textHash": "f044fa3f16f41965ca4d04524e44ed4edcd9724eb018e92b67861cc30bd9db58",
+    "links": {
+      "effect/140": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "aff65ac9ca1abbbfe87d4315bc0ad028b5ea5a67ac54b75070465ac3b81b8d8d"
+  },
+  "OP11-073": {
+    "textHash": "83c72dcb9438c2840263e6cbe5420ff1d9e5289c981ac49698624cfd681a7682",
+    "links": {
+      "effect/200": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a9925442792655f3ebf1ba6ebda1b863713510616eebb2423d4b10a4521cb3ae"
+  },
+  "OP11-074": {
+    "textHash": "a72cb8865402db20799b5c28a0169ce487b5c080d720610b8a8e886baef7e9dd",
+    "links": {
+      "effect/142": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e6b8038a35fbdb7640815dda6b456c43d6923217e1264a112f2fd1eda9c6f5cb"
+  },
+  "OP11-079": {
+    "textHash": "39fcf271bec5335c60104ceb528a3366da2d8dda45848afba5ecbe21be589be4",
+    "links": {
+      "effect/80": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2a51eeaa04798022d139fb5e8210f7cccf05f7a278a977754684a58e0efe37a2"
+  },
+  "OP11-081": {
+    "textHash": "28f4eebd17b6495c8b4f20d0c8916c407255f4ab256ea7e5706436e4c548def7",
+    "links": {
+      "effect/77": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "4f0083a4e647dfab8d2019accd134a7ada748b7c57dda40300c732dc789e1f4e"
+  },
+  "OP11-088": {
+    "textHash": "4c3a1b9c631c97c9a5adb540367ad8c4f1008bb8d755074e4961aaeae23cd170",
+    "links": {
+      "effect/116": [
+        "effects/1"
+      ],
+      "effect/201": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0ee669754c21d0796924411d350c4c7a27d8aeb6f082c8d278de9c1d5e1c0142"
+  },
+  "OP11-096": {
+    "textHash": "eeecabb16e8269c143d8e7b8cef2e64fa7a6267b26ad10e6f1dfceccf837d8e7",
+    "links": {
+      "effect/95": [
+        "effects/0"
+      ],
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f545d5059d501ed5ebdb97956dab4297a3200285aec2bee0c9de2add16d06da8"
+  },
+  "OP11-102": {
+    "textHash": "cfe6d262df12ddd6984cdb8b1a6ea7927c6b4ed53e85315ec7a5a5765b82b39c",
+    "links": {
+      "effect/109": [
+        "effects/0"
+      ],
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2b3708d0aa966ec8450283d4e0e6e088169d7a9abc8292b6aa8db5aabcee41fa"
+  },
+  "OP12-007": {
+    "textHash": "2a06a71864d248436634ac914e0d34b14f5ee0c1a74c0135f7bc8e2c81feeba6",
+    "links": {
+      "effect/126": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1267b48e46ea1976ffa464648b052c6b0d95d366d757f370d42659dae99f3bba"
+  },
+  "OP12-058": {
+    "textHash": "db6147bbd26275057d76fee15ff4b705004feac92873fb9fadb9201b360df147",
+    "links": {
+      "effect/101": [
+        "effects/0"
+      ],
+      "effect/226": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e0ce53fb6e5d45d08f32bb206872c59c657d467846c0c19c87ebf59c77b9a735"
+  },
+  "OP12-060": {
+    "textHash": "4c396d8bb8c4752b78879a1e1fc40d9711fdc66badce69c939704c1853baee51",
+    "links": {
+      "effect/144": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "5824c1247f22decb0da7ed33141c9e68528de5b974db64d0ce297ade9182e69c"
+  },
+  "OP12-066": {
+    "textHash": "859fdca5e598aecb01055b010f5fdae48a6c4b655181e8ead4b245e8089affd4",
+    "links": {
+      "effect/76": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f7b539636f1a3dbd84b00b9588472b41ee2f7f5e5fa1352a259c6faef54a2a2d"
+  },
+  "OP12-072": {
+    "textHash": "e3b0b5f24760f4f0f58ecaea4f33546fcad474fa4bd7756e858b80f45d4a1bb7",
+    "links": {
+      "effect/137": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "5e22062ca070934170c25d34dd7afbafff5ddd0b0081a992c934d0757b21bb37"
+  },
+  "OP12-081": {
+    "textHash": "eb895442a388bb05a22af9043c9f48be2bac7a298123d63c8e9bfe3bf661909e",
+    "links": {
+      "effect/302": [
+        "effects/1"
+      ],
+      "effect/0": [
+        "effects/0"
+      ],
+      "effect/121": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "74e37ec6eff951fda8065e24922a83e8fad8d83935701a917709b6f4cb784f4b"
+  },
+  "OP12-096": {
+    "textHash": "9ec7746eace3272beb80c173594421ceb7cc1c2a72e8015b35d37603bc85c3c3",
+    "links": {
+      "effect/76": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "262730820cd742c50d4cf1b58f4bfffc09e14402ba251163ae3b84b460a203bf"
+  },
+  "OP12-107": {
+    "textHash": "ee52bcfca3ac0cf0a33115c2eceb32f2800d93fa910bb19eeb366d25c9281e2b",
+    "links": {
+      "effect/63": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "7569d33dd6be445de58132d5411747ca08bc37b89a206e6a9cbccf527075afdf"
+  },
+  "OP13-001": {
+    "textHash": "950879bb40b483d971df2e7f0fdc7a64b3abe6f85ab15b63d2b8f60c0fd67682",
+    "links": {
+      "effect/126": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d6ffa53bc145a41f24acd0fb7c3f7232c22c14bb2a1a7f367a33d0571afead8d"
+  },
+  "OP13-064": {
+    "textHash": "7a31377cdb5e976745fbdd9e39fccbf2eadba6f3c2e3ffca7ffd95090f8ea71a",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "42312ba145f3737b836deb84e1a6ea9365dd3eed9c5013ede32e56dc9a4cabc3"
+  },
+  "OP13-100": {
+    "textHash": "044e8f817cd44982092bf719deb7461bffa91a3d6f9e878c6f948d06de8de6b9",
+    "links": {
+      "effect/101": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1c5852c17f715a45eaf9d16d4487c04e4d9348c367a5aa721a87a6a216f4202d"
+  },
+  "OP13-112": {
+    "textHash": "f789e3f0225a1a0a49a74fd8b7d6fd6f8064abd7f187bdd57875edc617529b50",
+    "links": {
+      "effect/84": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1656f19890e31b8543013cec4faaa39db6bcc6d7c643bddc7affc07b4457bab4"
+  },
+  "OP14-001": {
+    "textHash": "f73e97c3d0a5f573668400098685c03829ea75e1c433469726a50a207752c3b5",
+    "links": {
+      "effect/99": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a13d3d51d3c824c7d9a33c0690595022be7669dddb9d09b27882996f28164014"
+  },
+  "OP14-004": {
+    "textHash": "65919a04cc70a7d9043030ed0c52ef335a918c6bf8e28b5b48eaf2090943ae4e",
+    "links": {
+      "effect/71": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "bac0347478120f1d034249fc9efb3b0d35682922dcab6056f4a67416ce91f489"
+  },
+  "OP14-009": {
+    "textHash": "2eca7962aa0863fbc1b5a41494546281d26b5bbd5fad501eb1c9d5d1195e340b",
+    "links": {
+      "effect/125": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d007b17690c6a82c4f2b7117a50f10c0fc1808ddf4c6a3def66b19a6206d0e74"
+  },
+  "OP14-011": {
+    "textHash": "c277dc581060b9806449e0735393e685a7e0b69a64eb1f3a5b9674ba4d5cedee",
+    "links": {
+      "effect/43": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "58ad53a5a831916323d5bbdf93595062e85eed8cbacabbf8d8880aa974b50d0b"
+  },
+  "OP14-017": {
+    "textHash": "2e52b47b79cacc15eda2ffe18e5a3b4f34951e16e51e189be3b79b6da1315efa",
+    "links": {
+      "effect/76": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f4b9077278f1fbd033a85a4731ef8cc2dc877c92f383071a9ec0e6d9b3fe72b2"
+  },
+  "OP14-027": {
+    "textHash": "cdf5a8b143169fe2eb28362ba1e90bb22d3c09493500f5cc6ab12ed47e83acb9",
+    "links": {
+      "effect/121": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "87732e77d0301a46a56d4cd112388ab87f6eb59c307dc83190dd9b5254867a41"
+  },
+  "OP14-044": {
+    "textHash": "eea1036b35bfd96eab4d22a6ea8224338548d6a3f8b0c825ab9f57580d53dfa6",
+    "links": {
+      "effect/61": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "eb21c3e3e5fa8f61ccbf80835490dc7e736c90e56ad494b18db774cfb054172b"
+  },
+  "OP14-045": {
+    "textHash": "43a4a8711b195eed80f6e71a2567f35d72707bb6cee72624f855a51ef3b3421c",
+    "links": {
+      "effect/98": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "5aca73c3feb30ee004ec73de3ebc43da0b21bb81cf9c3f1750ce731ee871c3a5"
+  },
+  "OP14-053": {
+    "textHash": "211772b1fa2fdd514bb63fa47ccff00b3a8c24e7ac1d79c7163cf49c19b357ec",
+    "links": {
+      "effect/10": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "4c051e3d3ca31d6ffe8fa7a4c9fa272284bba27bcdf92a4a1c6505539bbf81cd"
+  },
+  "OP14-060": {
+    "textHash": "29966eb83b1609cda049ef8c08f74a82b257208151cdc9572d4c9007861cb420",
+    "links": {
+      "effect/124": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "840db1ee909cc29cb4696f980c560b092bf3090740f4f06c29a12b43d9154d5f"
+  },
+  "OP14-069": {
+    "textHash": "6a88e1ec133aaa78f42c3129e395284a2e121a74049adb64dda258304a42a175",
+    "links": {
+      "effect/153": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f868b9c57b3f9eb12a7d385b011da9e94855e4f41ca43326ca073c382ad03db9"
+  },
+  "OP15-002": {
+    "textHash": "4d93e5e31f69abfb31ab664bf7b23e357e5869fa91101cf7b376a03d21a31f7f",
+    "links": {
+      "effect/110": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1662b84362b52761a26ff9ad699d0810ec4fda831458d3a3a6eb57ce448be42f"
+  },
+  "OP15-031": {
+    "textHash": "135397cbcb1e6c55aa077c83cf4fc124c2d2d5d18a3f3128c02cf39260cff68f",
+    "links": {
+      "effect/63": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "dc391d6d031145984d733b5f0e6c143309cb2bacfe426bd4e630f8f410d44f3d"
+  },
+  "OP15-047": {
+    "textHash": "fac0539ea0af0c4998c53991ab6e552971ee67b756f9c1a30dd16e97329524a6",
+    "links": {
+      "effect/191": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2c6ba0650e77241b08387d9103324c4d27f09874484187276d4eb86c4c0a55d3"
+  },
+  "OP15-054": {
+    "textHash": "d54efa5fd7a40cad5cd028af8df5a7172a62d7fb7330fe13964c16ae6d6efc51",
+    "links": {
+      "effect/185": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "f5412c5ea567ccf542fa1a4e769a3e5d8e9dd788fbeed83b3c5c11dafdd9fce6"
+  },
+  "OP15-055": {
+    "textHash": "3cb472abbaf758e48a2a4e12ed82d7e7830484b6fef3def8ac25eb3ba50975ca",
+    "links": {
+      "effect/35": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "307b3c263713887d4ddc3af6919d9bfa4cf9648a3574935a5db81c14c33639a7"
+  },
+  "OP15-056": {
+    "textHash": "e013de0deb893c34b88a18b76d1f72133b23a563c06028d2373aff91f456f773",
+    "links": {
+      "effect/102": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "18fbf03253ad05f33f79347aef1c2c32ef6df55fcc6a2f4e6877c6a3bff75fa4"
+  },
+  "OP15-059": {
+    "textHash": "8eae2e0bc239ddea4cb075c635fa38ad6811cc0a8805cc27703f5dbde791094f",
+    "links": {
+      "effect/133": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "413ca829015acf34e409c7be010406f28a73f7b1c4ac3f6afe81c4e18952ed97"
+  },
+  "OP15-065": {
+    "textHash": "e516e228de3fada3d910c895b13f313013841c8ece6cd86304680fa50113745f",
+    "links": {
+      "effect/51": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "5f770724476a88582aec8ad51d5a5920d276a7b008650a1c471c042a814bf2f8"
+  },
+  "OP15-067": {
+    "textHash": "2d21628e886296347f0fded78fb10680fb567da2437847086c56c1e77c7964ec",
+    "links": {
+      "effect/78": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ac7bb89cc4d328ad6e791ed6b34157d1466cf558a9d67c30d28a8b60fe548049"
+  },
+  "OP15-068": {
+    "textHash": "3910e0b683fe1592df2b4c41631082bdd172318d2ef8e7f61881103b7f9e1c16",
+    "links": {
+      "effect/81": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "29e2239f6f1270d718c0745b152ff82367b357f9bd195f49fb412d83eebd4822"
+  },
+  "OP15-070": {
+    "textHash": "ba248d19dc41ed16e05c69fbd8789bd7968f5ba328cacd128738685a75b717b0",
+    "links": {
+      "effect/65": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e5c13fff5b7198159610f4b31fc1c594b8cb5e6676f99b4f0bd00a51d20d614a"
+  },
+  "OP15-071": {
+    "textHash": "dd0f9fde248be356fad65b4f9a35a6e4b67a27332aed0b35921bf837b8d9979b",
+    "links": {
+      "effect/65": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ff100e82afbb70a0c1be2014133ef58a2f798c5d4cb0ad9b53b55d473ecc558c"
+  },
+  "OP15-086": {
+    "textHash": "5ddba8d5f25e3d66c170e0228183a520a2df4248ce675d06e5d0b37163166090",
+    "links": {
+      "effect/143": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "50abb62680f71cd618973060f3ed8b418e83c4a9fc252a61c144eff6ac242f60"
+  },
+  "OP15-111": {
+    "textHash": "a68ddc91ed3872c42ad193a955c8b6013e435211e8bf243939646b0fccd2dc07",
+    "links": {
+      "effect/91": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "60aee614cbe32532598dd9e1b2863bee7ca8b4b1827e3854cd9321a2f1328f2f"
+  },
+  "OP15-119": {
+    "textHash": "4c5212d3fe6760d2c499ddf13d23b8b8e0100c536d11514390371721ae71697b",
+    "links": {
+      "effect/183": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8d451e24d9981e061c468f3bf16feb6d2a8a60983e606963a83cf6146570f554"
+  },
+  "OP16-041": {
+    "textHash": "c95d2ab5dbbaaf2065981c2d4a300693fe474baeb31cffd97a075a07a873fbe4",
+    "links": {
+      "effect/126": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "72baa1b01953b1b5ced45d866160d47a814272e8ee68f9c0442eb35808e26da5"
+  },
+  "OP16-048": {
+    "textHash": "ef69238965e6092fa3c70731784f4c16efc3b11f03c5974c762d90744b04c15d",
+    "links": {
+      "effect/200": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2eb682762655915b69d8688bbfe38bff078f644a6bb24c66ed30b688acbccc81"
+  },
+  "OP16-079": {
+    "textHash": "e570ffa251398e3f1eaa05484c143c316c4067620f93c5178076d1c08673edcd",
+    "links": {
+      "effect/115": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d91457b97e17dddd8a292fd5dd0abd89c8c46be1e9c5c9987b4ef6f94dede7d1"
+  },
+  "OP16-095": {
+    "textHash": "5be0d9303277a668f2cbe424b03210c248ec3c6e22c4a59b84ef939e98522c55",
+    "links": {
+      "effect/101": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b62d5f9f48128a0a8e8248b2fe5930ec1f950b02676eec8a8c8659ffa369e38b"
+  },
+  "OP16-104": {
+    "textHash": "6f9580f508a6d67f920304c5b3993dba8f13252378d06a3651aa615aa9e40fc4",
+    "links": {
+      "effect/63": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "023814337f7565d8c2ff53e9ed55e70886e7d05ee224455b63915ff1635c0e55"
+  },
+  "OP17-004": {
+    "textHash": "443026cb9a68bfb98407d4e86f6410f5ceec8c4a9201f4f55d6e141647a0515b",
+    "links": {
+      "effect/161": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a85b85bcb21a25723ad0d4945fe6b0dc52ee56ed4c52e4154a04865088635659"
+  },
+  "OP17-039": {
+    "textHash": "3b8176d09d4610c8600b39df66e170b4903756be16ecf6916449574811bf98ad",
+    "links": {
+      "effect/95": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "dc8d4a71a70a1c6c7ce93363da8af37ad954d2487d4739b7e864feb5bb154ebd"
+  },
+  "OP17-040": {
+    "textHash": "7961a4457eca9b42c4475c03cda7e61e76ceb4253a630a4b796791d5bd5e6167",
+    "links": {
+      "effect/23": [
+        "effects/1"
+      ],
+      "effect/179": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "79d9d618775c2f66b37d6dc8868176679cb179473eb923f48946f26ea2041784"
+  },
+  "OP17-049": {
+    "textHash": "2795fb1acdcac044887de8dfa49d460700c69c6a7f27eaa20dc48309ba7fdd88",
+    "links": {
+      "effect/53": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "88557f54d97a4c5cc1bba7a78df29c65c3653caef2f011c7771dd39466d2402e"
+  },
+  "OP17-079": {
+    "textHash": "272bdcc15a24206e016282b71009bb214808a281ff77d1cbedd3fde48de29ba2",
+    "links": {
+      "effect/65": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1df68c99737abe95e5dbcd7265f6f110152f3bea44d09a8c589ce29fb4c5e6d6"
+  },
+  "OP17-083": {
+    "textHash": "3f582126b538800d03513cbff08f03b87949df4fa04ae6c78404ab1fb1add348",
+    "links": {
+      "effect/99": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "3d45fc58150847da47ca80aeb4a5e00fedc5dd8e6c20629b60f7db6215b9dda1"
+  },
+  "OP17-084": {
+    "textHash": "1767b9925c80d63c38213a4e9f4e6acab9acbc6f6c2344d9891c25d55744c1e9",
+    "links": {
+      "effect/126": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "b48c99e719418d654abbe1d69f626c604a9e7c6dcda2cf4d1f8f500024653696"
+  },
+  "OP17-099": {
+    "textHash": "b758c3a7431e5431d13b5ef478f1bfe64aa19ef55c44ace85f4b426567f0e0ac",
+    "links": {
+      "effect/192": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e1973027e9357e9f0f35a5025ca180bbff264c2324db1fa299c68ea6a5f5640e"
+  },
+  "OP17-112": {
+    "textHash": "5c03a25bd0530dcb27fd697a6e672a35eef0a2f2f88c15fe698411d9285d482b",
+    "links": {
+      "effect/220": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0b30123a822be5a25328fcc92f1debf0914f3ef3970f2c0b1248b292354b9d80"
+  },
+  "OP18-006": {
+    "textHash": "28bbc58ab17cb094f645f1fee686c4de6afb3164c8730eb7d7290ddbabe318d5",
+    "links": {
+      "effect/75": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d55f68990511935071f7d8baf416b9b0fb0fdead13ef3ca9ceb364300d407bfb"
+  },
+  "OP18-007": {
+    "textHash": "9dbbcd78d875d1694be0c6c338ddbe994a5c0483e2995459c776ef7804d21274",
+    "links": {
+      "effect/83": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "514cc169d00f1514245d729389df1a5bde31082802744e1e34e3209112b3821c"
+  },
+  "OP18-014": {
+    "textHash": "81103214d2180233d70d644fa2e60640088de6a2c8d365e0cb824069d165981c",
+    "links": {
+      "effect/91": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "ec6b5be4b33ade3c2e906ba36a0821faa4f788e52c5889f535d5443431637b44"
+  },
+  "OP18-023": {
+    "textHash": "9856340e9f426e89594f8e9627d15da0992564085cb202f4bec539de808e3f79",
+    "links": {
+      "effect/97": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d1752ec9d49f606268b5d68579c8b716bbc497513e03db2b065f0dc591dd2001"
+  },
+  "OP18-027": {
+    "textHash": "32ac59abc9168600f275f40e6f4bc3dfe46882647a12619289e4cfe43b65240f",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d30e4fb29bf8cea62512a6416d87bcb6f3fe9d152a5671ae12743510528910e3"
+  },
+  "OP18-047": {
+    "textHash": "e8dc251eef3e2f594cd4249039c13d438668e1a968ab3d68fac4f384cf25b775",
+    "links": {
+      "effect/124": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "01a264cd879ab6f60bdf7ac7e5564c85e965c72a9221511a273d1184c1f61a64"
+  },
+  "OP18-066": {
+    "textHash": "205fc7f49a84f5e60b78c5d49988e0414851acf7a05973ada1ac4b49bdbc8e89",
+    "links": {
+      "effect/119": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c2a5d05e1db076b00f920e99adb957de59a2868c0985162f9c402d6fea874004"
+  },
+  "OP18-092": {
+    "textHash": "8fb5e05033d62a1af95d9a11f097b7a3264e9efcabf79f1fe0e057274543c0aa",
+    "links": {
+      "effect/158": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "e454e328d1bdec3c6d6218249569a024c1e9d8a849ba24cff521752373649c10"
+  },
+  "OP18-097": {
+    "textHash": "c82f81e036617aaa8068f8b7efd71f75e8adaf338e5624222f9b537374c7d57d",
+    "links": {
+      "effect/0": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "002f30431d1e091fbc97af656db95cd67f7e0a8cdcd0af9df8550fa804ea28ec"
+  },
+  "P-001": {
+    "textHash": "ef7e738d1a04a765206e2ccdeca111ed84b71fff20bc019bb25a69ac2f937820",
+    "links": {
+      "effect/40": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a0b5cbfe5201bc956d4b24a67c81ba36bc3a93efae3775b70e935af74e033ec5"
+  },
+  "P-003": {
+    "textHash": "fabba66f293aeaa0f73ea26c2b761815c94de80eedfb413f6b3bcb5a0b615c90",
+    "links": {
+      "effect/49": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "5f4e9b6ce7760f862a747013417aacb28aac96d73a2fc3cf6939e48c78ebdb65"
+  },
+  "P-004": {
+    "textHash": "940fd967653c5d37c30a25146423292760bee36202890b189d72dd1f682ab9b3",
+    "links": {
+      "effect/43": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "742c7ebfdfa3b034b186911f8d1084cd7462c01acc800a9354600a0431b8c080"
+  },
+  "P-005": {
+    "textHash": "bfcf2a950d37965be22f6d0b3a0dce89ea6f583eea61c9cf5e6b17e5d5a19037",
+    "links": {
+      "effect/165": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0f056a6300c8412ee755d9d52750974e6e5f74ed720296e61b3e1074fe3ed278"
+  },
+  "P-051": {
+    "textHash": "c445d7946a5ee9407d42185015765d617b9aa4a1198519ad4049bbb74798eec0",
+    "links": {
+      "effect/67": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2634c810a6083bf296188476e88a3362ae8869a7245f10faf3b3023225e8c82f"
+  },
+  "P-059": {
+    "textHash": "524dea5140cc204e71fdd0dc476e1179286131aaadcc7ab18a1fc0cee09535a5",
+    "links": {
+      "effect/110": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "25c4a99c4d7c187a670197040cc3779a924d68ab0fa3a5de9e78a4c1649c6953"
+  },
+  "PRB01-001": {
+    "textHash": "66c7bc45a0c40f0a5299d22ab5d80c129676ef122b4fc49d907c98fc6d1c93c3",
+    "links": {
+      "effect/148": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d612a5e1ea18d0864b6943281f27953d32a24f24299291accc6de92d49c71c8c"
+  },
+  "PRB02-009": {
+    "textHash": "a8f97c4707bebb1e6c5c6fdcb15cfa57934690573daf328f1ab29085634f5157",
+    "links": {
+      "effect/86": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "5ce375892584d86da083f82235d86e3d1f0aeacd20dab6d1de77d8c916fd59e9"
+  },
+  "ST01-004": {
+    "textHash": "ef7e738d1a04a765206e2ccdeca111ed84b71fff20bc019bb25a69ac2f937820",
+    "links": {
+      "effect/40": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a0b5cbfe5201bc956d4b24a67c81ba36bc3a93efae3775b70e935af74e033ec5"
+  },
+  "ST01-016": {
+    "textHash": "45a9975b77bd7351961942dcb98a7eaa4772b5af397136fe2f80e16b5a94c3bf",
+    "links": {
+      "effect/79": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "701913e67890c4f961a4f7aaf2093cff15c1fda9fa42a7e81b64cb9e43345faa"
+  },
+  "ST04-003": {
+    "textHash": "ee22a8c076f5a515eb66cfda6fe9c9dd304146b71f70392b8548a5c67354e0b4",
+    "links": {
+      "effect/178": [
+        "effects/0"
+      ],
+      "effect/224": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1563228550d39bdd7d48bb4618a4db1162db44b22af16207a03648bba5863561"
+  },
+  "ST05-011": {
+    "textHash": "4b90dd5a59ac46624a74e145d5dc208eee506c7d3128fdbeff0d24b17b09c133",
+    "links": {
+      "effect/262": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2f549b06fe4b34c2652d5bf0d68c1fc6ef583598a88e19bf04126d8ba606c5af"
+  },
+  "ST05-017": {
+    "textHash": "04bb062b16fcdb7d31a5b9d4074c728300cdc15a67aad40c8e9212c3c78cb6bf",
+    "links": {
+      "effect/102": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "9ebfdfaa103bd0548ef8ddbf11cf518e56fe3ae76569a0f68c37c7a8d8874e23"
+  },
+  "ST06-004": {
+    "textHash": "539be7c11fcef0c6ff1a41c4c2775cfd69175a45d0d113fd2e7ee94699b537f4",
+    "links": {
+      "effect/135": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "18d959cd91b0fe5823e2908155e4d29c01201f6b99e2b06d577426a5dd2ce6c9"
+  },
+  "ST07-003": {
+    "textHash": "2540d5e2bc82a12bd3d7e033191eab00c0d983b85d076ef1516fcfc55e458091",
+    "links": {
+      "effect/236": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1102172c9b5de3fdae1ac670b3889e2523869dd9c96b83cb0449381e0a95cefc"
+  },
+  "ST07-004": {
+    "textHash": "899833cfb621346dd9e81eebdc16001e9bbee6c074db1812e023936a35fea27c",
+    "links": {
+      "effect/169": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "91e6327f1317edd83b14297abad479d3184a9ad2e6a34678d97929b9b10c23a2"
+  },
+  "ST07-010": {
+    "textHash": "78cbc0b58d0def6c7eb670eb87f7c8ae4a85796e98b0121ba0da9386c8568158",
+    "links": {
+      "effect/96": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "4d342db0611517dc5d2dae6d783c8c7877e4f94c1c83422e925fde00fbb6dbfd"
+  },
+  "ST07-011": {
+    "textHash": "c183ad7bc1d994f0c778929865912c44283a9a3346c6ad581ab4cedb303b85a8",
+    "links": {
+      "effect/120": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6d6c06a4d53c6393ab70989b6ccfd9e906ed40482220d26a752036014f0f783c"
+  },
+  "ST07-013": {
+    "textHash": "e23da5b21a0c8a47fc17079b2ea1963c75bf015f74632f98f72512356d20d0f5",
+    "links": {
+      "effect/127": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a5f4b729a7e9711f9e5097a11a85397ffa58363cafd0629afbc331a0f4448a4d"
+  },
+  "ST07-015": {
+    "textHash": "927cfae28262d3b0167ff63e87906b62d9485c478901d8657553ae97549852ec",
+    "links": {
+      "effect/93": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "46bafc3ff801b2ecf0ff829cbdbe81353697bc1a9b905f14b745f876ecf1b3d3"
+  },
+  "ST09-005": {
+    "textHash": "45aac24cb888c9f9a21a4c4476c9a87f9730d6570b6cead2d1fc5d872144c1c4",
+    "links": {
+      "effect/49": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "50443b1cced1bf23ffcccdb8271061e1e42f6390bf8faef9c17df00cec4c4831"
+  },
+  "ST10-004": {
+    "textHash": "5d339782dd30530ad238cd16c33504088eb201d544bbc3a204f1e3de33375d61",
+    "links": {
+      "effect/114": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "427be569fedd7be3d337d444535b686ac9f0c1797fc6b001f38d40db1f4f9b1f"
+  },
+  "ST10-006": {
+    "textHash": "1d3fee243bbd4f9308fa6b4c881bfc1641153719e862e1433fe976ea3d8e5d1b",
+    "links": {
+      "effect/65": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "1cd08c586aa041516e8b66e8b615d0135cc11a9bc43757efbc9dc95a5bf9e10b"
+  },
+  "ST11-003": {
+    "textHash": "74ce486df8f6ab9c5ea0507a5f45f51f589d5e205d3f21bbd1f321f2a13a2fb0",
+    "links": {
+      "effect/115": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8280efadf2580031a219c4c633d25b226045dc22d14c4837982665b8b6b8444d"
+  },
+  "ST12-006": {
+    "textHash": "fdf47fb14bd9251bc3cb6907e01c44c6462dc376aa272628ed8203eb569b793c",
+    "links": {
+      "effect/111": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "796b926fe695915806868f2b2c3a392f7b1256a910dc739e410658ba35eb89c7"
+  },
+  "ST13-007": {
+    "textHash": "50fbc9b982b5f6e07e2cebb356a5254f2cf00909061ef16f59dfd007e8ce9ea7",
+    "links": {
+      "effect/94": [
+        "effects/0"
+      ],
+      "effect/161": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "192e9a0db612e3f7256cd556224a6827bb5957aa7d1cf2280e3496f71fdfd97e"
+  },
+  "ST13-010": {
+    "textHash": "3b92676d402e4af96216a65dc107832617cb6fe790747c03a567eea8d5a231cb",
+    "links": {
+      "effect/94": [
+        "effects/0"
+      ],
+      "effect/170": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "242a1158c12413e62cc1c9dbb98d7385713a62804e3824583db2af87f9d1fd33"
+  },
+  "ST13-011": {
+    "textHash": "ecc1ddc92cb8c6ad112997fadd81c5d281addd0a67aa0c09f54e0c997e6d817c",
+    "links": {
+      "effect/73": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "beb6f7131c6bf1d6fad90b17bd84078d9442744e1f9717f789eafa80539e3463"
+  },
+  "ST13-014": {
+    "textHash": "1cbf201ced7dbd0bbfaae7c014b58af1a2cbefd42365261e2e70af17a36b88f2",
+    "links": {
+      "effect/94": [
+        "effects/0"
+      ],
+      "effect/171": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "60e92938aa96f2ec13560ce5b24d9d4db747bcf49cf0778c146391d76cbb0656"
+  },
+  "ST14-012": {
+    "textHash": "5a4ff1ffe77aad7909e9f496bfd4eb470b993b998ee2d3e89aa623ba7e6506e3",
+    "links": {
+      "effect/80": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "011b71ef95ea772185c4bf2d06df6f109eef00840ee9bb0e73b8cd4c02ae1c1e"
+  },
+  "ST15-005": {
+    "textHash": "5e8b5dffb3a4fe87f91e06aed294a9cef2ffd9d42640252129ff8f53d93f479d",
+    "links": {
+      "effect/82": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "2648880b85c56a5829b82b5adcb102faad550ae576054be2e661786944cd3527"
+  },
+  "ST16-002": {
+    "textHash": "e47f7b16a6f397da6def847bdc3a02317ab0ac54bdc88ccf7cfb9e12fa3b8621",
+    "links": {
+      "effect/207": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6be987dc89348f88ef2734b4a24a597e60bf0fca27707388d9b2c89256d4fc63"
+  },
+  "ST17-001": {
+    "textHash": "6ec76646a3e0442e27fd6b8e35028b9c5364f4db72f5949c656ab1585937c619",
+    "links": {
+      "effect/51": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "10d0d0fa4abf2c4cdec06222c0d18a29cd5418047f52e59e6781581c835c2f72"
+  },
+  "ST20-005": {
+    "textHash": "b825a16ef5e18e086dc1a890d5dfdf3c8584fec676b4ddd1a6d80b306a714ace",
+    "links": {
+      "effect/123": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "7d3ee209c753a99c0993b7b8d78a8a37768c9b022bc4ec9716f31e3a5bf56eb4"
+  },
+  "ST21-003": {
+    "textHash": "81ddcd4a047c03b2c744ed346279654d08af80c2f76c70544b4a597f2d848afd",
+    "links": {
+      "effect/91": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "7fe724e37ad0cd79ed89acec2ee6a049b74b1152efa446b7a75b7f8c55ccc2ca"
+  },
+  "ST22-003": {
+    "textHash": "e027e3afc06ffd823c3a0ce8bac11b784a623db7d46fcd34096855c9230fee4d",
+    "links": {
+      "effect/95": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a1744d314f7ee0a8cb467d5d66d9fe85d2ca351a29c87ee26c37ebb9a0564f5d"
+  },
+  "ST22-006": {
+    "textHash": "b99ebdedfdce1cd325006d0ae4a0881ba0699bc8ee435447d01a1eefc6a09e9b",
+    "links": {
+      "effect/51": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6848649279e3eb93581330667eca6f9a9606f7e17a0fa8806e73f8401df6073b"
+  },
+  "ST22-007": {
+    "textHash": "a539b171802a89e61ac43095daef9b729414fc4fb4e55a032a2d0a65bbe76099",
+    "links": {
+      "effect/74": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "9ea39468853d9eed29f1ce168de189ffa2a8fb3d8f7bc8f4445ecc4202a6c5fb"
+  },
+  "ST22-012": {
+    "textHash": "3843845889305f03f7bcbe3342aa2322396025608924df5f2ccc493d1b681431",
+    "links": {
+      "effect/180": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "46088ea79863a64e299f299542bb2a0b93baa1d17bc8af7c528750d0785957cc"
+  },
+  "ST22-016": {
+    "textHash": "9b4df39645019a8052bce86789733f63fecdb0a0cf6790bab67b6c6fc6a59250",
+    "links": {
+      "effect/51": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "10cd260cbe11ca7d9db43c7f03f31800c8200f8800f60570ff8ff9490718dbf7"
+  },
+  "ST25-002": {
+    "textHash": "9e3206d746f22f0c3133f7bd5ea5df5ec221cac7ba8d3dd314e839c642145cd6",
+    "links": {
+      "effect/108": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0191c611e92b3e4497363f8be1404e8186d60a52e8da34be278fb827e4df1d82"
+  },
+  "ST25-005": {
+    "textHash": "f6bb1856816a00445d1c25be4ec4163af28df8be7530d1d47c278ad56bdc2d43",
+    "links": {
+      "effect/108": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6cd52579063a5d67c23e3ef052067fbd387a0d86c51856ea029df28eef76a86f"
+  },
+  "ST27-004": {
+    "textHash": "a1158b7ec7e377c859f3b3108fcaefcf3dd910d0d0fe64f26f02358ec457e04e",
+    "links": {
+      "effect/126": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "0a6e67d474394ba3e2ef6909f6b475791cb0ea81bced69cc8df052ecd71b1ba4"
+  },
+  "ST28-004": {
+    "textHash": "715e8cc8a9d437ae2d089da98cd8ff2bf4e8e735960e14295fb4ee366aee52f1",
+    "links": {
+      "effect/257": [
+        "effects/1"
+      ]
+    },
+    "gaps": {},
+    "programHash": "a5f7e479bd8bee6c1ef19d379cd1d08338ec815cba7f6f60d622ddd80246cb5d"
+  },
+  "ST29-016": {
+    "textHash": "5310087bca6496069aefba03899ad7480ac55c91bf076c4c41ef51462de7c2cd",
+    "links": {
+      "effect/74": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "d3fb8a459aa197d450e2485b13614f261f4bb1e78f1a80606d2a52690c279428"
+  },
+  "ST30-007": {
+    "textHash": "8ccf4a55b1b8665a35caaf26c310d7a7b980d3130bd318af137d847b74ce6056",
+    "links": {
+      "effect/92": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "8491824dec83346757cf2df4b8586947d0765e95af81e20598fe5f76f06cc6f7"
+  },
+  "ST30-012": {
+    "textHash": "87aa5ea79b246eaf225f79f79ff71cbca9b46ccf3eec22aec700d90ed1b9cee7",
+    "links": {
+      "effect/92": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "c00aa3b68344c3d15f0b83c4d9d9df7805c304f6c31f67bb93b5bb0cb93adb17"
+  },
+  "ST31-001": {
+    "textHash": "d1ccc8ed663da815cd9d90edfa26d74bdc365fbce553e08204a3ae99efe12784",
+    "links": {
+      "effect/40": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "3ff81908d4134641bda347ae828d78c41a7b6842fd16a5b0df7ff11357849a65"
+  },
+  "ST31-003": {
+    "textHash": "593238815937299af2bc2ff32739a9d677f52d6742014e9f3c9b0fe8f0493ec0",
+    "links": {
+      "effect/118": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "6e2cd20e9f405ed99c488993861d835b5363ddb62075c83489bbd166cf712cea"
+  },
+  "ST31-004": {
+    "textHash": "6e10da96d22a1fbe6dd38d16c6e4d003f3c873efa9ae4258fb382f3ddecdc61f",
+    "links": {
+      "effect/81": [
+        "effects/0"
+      ]
+    },
+    "gaps": {},
+    "programHash": "163d207534ba6d9e149d4b07e2e163078fe4a96f68afc29c09c2f05897302c83"
+  }
+}

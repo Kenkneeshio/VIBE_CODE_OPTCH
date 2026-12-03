@@ -1,0 +1,130 @@
+diff --git a/shared/game-types.ts b/shared/game-types.ts
+index 1315ba4..45cd019 100644
+--- a/shared/game-types.ts
++++ b/shared/game-types.ts
+@@ -830,7 +830,7 @@ export type GameAction =
+   | { type: "PLAY_CARD"; cardInstanceId: string; position?: number }
+   | { type: "ATTACH_DON"; targetInstanceId: string; count: number }
+   | { type: "ACTIVATE_EFFECT"; cardInstanceId: string; effectId: string }
+-  | { type: "DECLARE_ATTACK"; attackerInstanceId: string; targetInstanceId: string }
++  | { type: "DECLARE_ATTACK"; attackerInstanceId: string; targetInstanceId: string; attackPaymentIds?: string[] }
+   | { type: "DECLARE_BLOCKER"; blockerInstanceId: string }
+   | { type: "USE_COUNTER"; cardInstanceId: string; counterTargetInstanceId: string }
+   | { type: "USE_COUNTER_EVENT"; cardInstanceId: string; counterTargetInstanceId: string }
+diff --git a/shared/validators/client-message.ts b/shared/validators/client-message.ts
+index bbefa5c..4fa85bb 100644
+--- a/shared/validators/client-message.ts
++++ b/shared/validators/client-message.ts
+@@ -42,6 +42,7 @@ const DeclareAttack = z
+     type: z.literal("DECLARE_ATTACK"),
+     attackerInstanceId: id(),
+     targetInstanceId: id(),
++    attackPaymentIds: z.array(id()).min(1).optional(),
+   })
+   .strict();
+ 
+diff --git a/workers/game/src/engine/effect-resolver/actions/effects.ts b/workers/game/src/engine/effect-resolver/actions/effects.ts
+index d032179..7e59814 100644
+--- a/workers/game/src/engine/effect-resolver/actions/effects.ts
++++ b/workers/game/src/engine/effect-resolver/actions/effects.ts
+@@ -110,6 +110,10 @@ export function executeApplyProhibition(
+   }
+ 
+   const allocated = allocateEngineId(state, "prohibition");
++  if (!targetIds.length && action.target?.type === "ALL_OPPONENT_CHARACTERS" &&
++      params.prohibition_type === "CANNOT_ATTACK" && params.conditional_override && "action" in params.conditional_override) {
++    return {state, events, succeeded: false};
++  }
+   const prohibition: RuntimeProhibition = {
+     id: allocated.id,
+     sourceCardInstanceId,
+diff --git a/workers/game/src/engine/execute.ts b/workers/game/src/engine/execute.ts
+index 2f123c0..ee01e68 100644
+--- a/workers/game/src/engine/execute.ts
++++ b/workers/game/src/engine/execute.ts
+@@ -1,4 +1,6 @@
+ import { getPlayEntryState } from "./play-entry-state.js";
++import { attackHandPayments } from "./prohibitions.js";
++import { executeTrashFromHand } from "./effect-resolver/actions/removal.js";
+ /**
+  * Step 4: Execute
+  *
+@@ -43,8 +45,27 @@ export function execute(
+       return executePlayCard(state, action.cardInstanceId, action.position, cardDb);
+     case "ATTACH_DON":
+       return executeAttachDon(state, action.targetInstanceId, action.count);
+-    case "DECLARE_ATTACK":
+-      return executeDeclareAttack(state, action.attackerInstanceId, action.targetInstanceId, cardDb);
++    case "DECLARE_ATTACK": {
++      if (!action.attackPaymentIds) return executeDeclareAttack(state, action.attackerInstanceId, action.targetInstanceId, cardDb);
++      // Pre-payment attack legality was checked in the pipeline. In
++      // particular OP11-058 cannot discard down to manufacture eligibility.
++      // Resolve the hand movement through the normal effect handler. Its
++      // events and the declaration share the following trigger checkpoint.
++      const payments = attackHandPayments(state, action.attackerInstanceId, cardDb);
++      const discarded: PendingEvent[] = [];
++      let paid = state;
++      for (const [index, tax] of payments.entries()) {
++        const trash = executeTrashFromHand(paid, {
++          type: "TRASH_FROM_HAND", target: {type: "CARD_IN_HAND", controller: "OPPONENT", count: {exact: 2}},
++          params: {amount: 2},
++        }, tax.sourceCardInstanceId, tax.controller, cardDb, new Map(), action.attackPaymentIds.slice(index * 2, index * 2 + 2));
++        if (!trash.fullyExecuted) throw new Error("Validated attack payment was not fully executed");
++        paid = trash.state;
++        discarded.push(...trash.events);
++      }
++      const attack = executeDeclareAttack(paid, action.attackerInstanceId, action.targetInstanceId, cardDb);
++      return {...attack, events: [...discarded, ...attack.events]};
++    }
+     case "DECLARE_BLOCKER":
+       return executeDeclareBlocker(state, action.blockerInstanceId, cardDb);
+     case "USE_COUNTER":
+diff --git a/workers/game/src/engine/prohibitions.ts b/workers/game/src/engine/prohibitions.ts
+index 31dadbb..8ba2e6a 100644
+--- a/workers/game/src/engine/prohibitions.ts
++++ b/workers/game/src/engine/prohibitions.ts
+@@ -218,6 +218,22 @@ function prohibitionCoversInstance(
+  * Check if an action is prohibited by any active prohibition.
+  * Returns a veto message if prohibited, or null if allowed.
+  */
++// A fixed selection is bound when Newgate enters play (OP08 Q&A). Empty
++// selections from older saves have no recipients and cannot tax later arrivals.
++function isHandAttackTax(p: RuntimeProhibition): boolean {
++  const override = p.conditionalOverride;
++  if (p.prohibitionType !== "CANNOT_ATTACK" || !override || !("action" in override)) return false;
++  const a = override.action;
++  return a.type === "TRASH_CARD" && a.target?.type === "CARD_IN_HAND" &&
++    a.target.controller === "OPPONENT" && !!a.target.count && "exact" in a.target.count &&
++    a.target.count.exact === 2;
++}
++
++export function attackHandPayments(state: GameState, attackerId: string, cardDb: Map<string, CardData>): RuntimeProhibition[] {
++  return state.prohibitions.filter(p => isHandAttackTax(p) && p.appliesTo.includes(attackerId) &&
++    (p.usesRemaining === null || p.usesRemaining > 0) && isProhibitionConditionMet(p, state, cardDb));
++}
++
+ export function checkProhibitions(
+   state: GameState,
+   action: GameAction,
+@@ -225,9 +241,21 @@ export function checkProhibitions(
+   actingPlayerIndex: 0 | 1,
+ ): string | null {
+   const prohibitions = state.prohibitions;
++  if (action.type === "DECLARE_ATTACK" && (action.attackPaymentIds || prohibitions.length)) {
++    const due = attackHandPayments(state, action.attackerInstanceId, cardDb).length * 2;
++    const ids = action.attackPaymentIds;
++    if (due || ids) {
++      const hand = state.players[actingPlayerIndex].hand;
++      if (!due || !ids || ids.length !== due || new Set(ids).size !== due ||
++          !ids.every(id => hand.some(card => card.instanceId === id))) {
++        return "This attack requires the exact eligible hand payment";
++      }
++    }
++  }
+   if (prohibitions.length === 0) return null;
+ 
+   for (const prohibition of prohibitions) {
++    if (action.type === "DECLARE_ATTACK" && isHandAttackTax(prohibition)) continue;
+     // Check uses remaining
+     if (prohibition.usesRemaining !== null && prohibition.usesRemaining <= 0) continue;
+ 

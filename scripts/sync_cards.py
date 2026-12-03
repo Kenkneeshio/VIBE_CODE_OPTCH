@@ -62,6 +62,10 @@ def text_of(node, selector):
     header = field.find("h3")
     if header is not None:
         header.decompose()
+    # Bandai sometimes writes an attribute as a literal <Slash> HTML tag.
+    # Keep its name as well as the text the HTML parser nested inside it.
+    for attribute in field.find_all(["slash", "strike", "ranged", "special", "wisdom"]):
+        attribute.insert_before("＜" + attribute.name.capitalize() + "＞")
     value = " ".join(field.stripped_strings)
     return "" if value == "-" else value
 
@@ -111,6 +115,18 @@ def read_set(series):
     return records
 
 
+def apply_catalog_errata(cards):
+    errata = json.loads((DATA / "card-errata.json").read_text(encoding="utf-8"))
+    for correction in errata["corrections"]:
+        card = cards[correction["id"]]
+        field = correction["field"]
+        before, after = correction["before"], correction["after"]
+        if before in card[field]:
+            card[field] = card[field].replace(before, after, 1)
+        elif after not in card[field]:
+            raise ValueError(f"Review changed source wording for {card['id']} before importing")
+
+
 def sync_catalog():
     with session() as client:
         html = get(client, BANDAI).content.decode("utf-8-sig")
@@ -128,6 +144,7 @@ def sync_catalog():
                 if card["id"] not in catalog or base and not catalog[card["id"]][0]:
                     catalog[card["id"]] = (base, card)
     cards = {code: card for code, (_, card) in sorted(catalog.items())}
+    apply_catalog_errata(cards)
     for code, card in cards.items():
         card["printings"] = printings[code]
     write_json(DATA / "cards.json", cards)

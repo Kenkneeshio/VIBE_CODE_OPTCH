@@ -94,9 +94,22 @@
       <p id="checkpoint" role="status" aria-live="polite"></p>
       <section id="waiting-room" hidden aria-label="Match preparation"><h2>Preparing the match</h2><p id="ready-message"></p><div id="ready-seats"></div></section>
       <section id="scoreboard" aria-label="Team standings" hidden></section>
-      <div class="live-strip"><div><strong id="current-phase" class="current-phase" role="status"></strong><p id="status" role="status"></p></div><aside id="match-history" hidden><strong>Match log</strong><ol id="match-events"></ol></aside></div>
-      <section id="board"></section>
-      <div id="actions"></div>
+      <div class="live-strip">
+        <div class="turn-panel">
+          <div class="turn-heading"><span id="turn-count" hidden></span><strong id="current-phase" role="status"></strong><nav id="match-jumps" aria-label="Match navigation" hidden><a href="#board">Field</a><a id="jump-actions" href="#actions">Actions</a></nav></div>
+          <dl id="turn-facts" hidden>
+            <div><dt>Turn player</dt><dd id="turn-owner"></dd></div>
+            <div><dt>Decision with</dt><dd id="decision-player"></dd></div>
+            <div><dt>First player</dt><dd id="first-player"></dd></div>
+            <div id="extra-turn-row" hidden><dt>Extra turn queued</dt><dd id="extra-turn-seats"></dd></div>
+            <div id="restriction-row" hidden><dt>Field restrictions</dt><dd id="field-restrictions"></dd></div>
+          </dl>
+          <p id="status" role="status"></p>
+        </div>
+        <aside id="match-history" hidden><strong>Match log</strong><ol id="match-events"></ol></aside>
+      </div>
+      <section id="board" aria-label="Field"></section>
+      <div id="actions" role="group" aria-label="Legal actions"></div>
       <section id="selection"></section>
       <button id="step" hidden>AI step</button
       ><button id="auto" hidden>Watch AI play</button>

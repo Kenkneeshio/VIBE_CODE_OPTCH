@@ -12,5 +12,7 @@ export function sourceProvenance(){
   const bundle=imports.match(/from "(\.\/.cache\/catalog-engine-[^"]+)"/)?.[1];
   if(!bundle)throw Error("Missing catalog engine build");
   const inputs=git(["ls-files","-co","--exclude-standard","--","*.mjs","scripts/neural-train.py","package-lock.json","data/local-action-policy.json","data/local-defense-policy.json","data/opai-card-strategy.json"]).split(/\r?\n/).filter(Boolean);
-  return {commit:git(["rev-parse","HEAD"]),sourceInputsSha256:filesHash(inputs),rulesMenuSha256:filesHash([bundle,rules,"opai-prompt-options.mjs","player-command-rules.mjs","public/deck-destinations.mjs","data/cards.json"]),bundle};
+  const catalogModules = [...imports.matchAll(/from "\.\/(catalog-[^"]+\.mjs)"/g)].map(match => match[1]);
+  const rulesInputs = [bundle,rules,...catalogModules,"buddy-match.mjs","opai-prompt-options.mjs","player-command-rules.mjs","public/deck-destinations.mjs","data/cards.json","data/effect-reviews.json","data/card-errata.json"];
+  return {commit:git(["rev-parse","HEAD"]),sourceInputsSha256:filesHash(inputs),rulesMenuSha256:filesHash(rulesInputs),bundle};
 }

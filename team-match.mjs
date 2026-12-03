@@ -54,6 +54,7 @@ function teamController(saved, games) {
   const finished = (i) => games[i].snapshot().state.status === "FINISHED";
   function observe(withPlayerControls=false) {
     const o = games[active].observe(withPlayerControls);
+    const tableSeat = seat => seat && (seat === "p1" ? "A" : "B") + (active + 1);
     const score = { A: 0, B: 0 };
     const tables = games.map((g, i) => {
       const s = g.snapshot().state;
@@ -86,8 +87,15 @@ function teamController(saved, games) {
       score,
       winner,
       phase: over ? "finished" : o.phase,
-      turnPlayer: (o.turnPlayer === "p1" ? "A" : "B") + (active + 1),
-      activePlayer: (o.activePlayer === "p1" ? "A" : "B") + (active + 1),
+      firstPlayer: tableSeat(o.firstPlayer),
+      turnOwner: tableSeat(o.turnOwner),
+      decisionPlayer: tableSeat(o.decisionPlayer),
+      ...(o.extraTurnSeats ? {extraTurnSeats:o.extraTurnSeats.map(tableSeat)} : {}),
+      turnPlayer: tableSeat(o.turnPlayer),
+      activePlayer: tableSeat(o.activePlayer),
+      self: {...o.self, seat: tableSeat(o.self.seat)},
+      opponent: {...o.opponent, seat: tableSeat(o.opponent.seat)},
+      ...(o.boardRestrictions ? {boardRestrictions: o.boardRestrictions.map(r => ({...r,controller:tableSeat(r.controller)}))} : {}),
       legalActions: o.legalActions.map((a) => ({
         ...a,
         actionId: revision + "/" + (active + 1) + "/" + a.actionId,

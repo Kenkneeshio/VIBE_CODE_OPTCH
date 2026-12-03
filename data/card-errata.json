@@ -1,0 +1,33 @@
+{
+  "source": "https://en.onepiece-cardgame.com/rules/errata_card/",
+  "corrections": [
+    {
+      "id": "OP05-032",
+      "published": "2023-12-08",
+      "field": "effect",
+      "before": "you may rest up to 1 of your Characters",
+      "after": "you may rest 1 of your Characters"
+    },
+    {
+      "id": "OP06-034",
+      "published": "2024-12-06",
+      "field": "traits",
+      "before": "Fish-Man",
+      "after": "Merfolk"
+    },
+    {
+      "id": "OP09-058",
+      "published": "2024-12-13",
+      "field": "effect",
+      "before": "[Main] Return up to 1 of your opponent's Characters with a cost of 6 or less to the owner's hand.",
+      "after": "[Main] Your opponent chooses 1 of their Characters with a cost of 6 or less and returns it to the owner's hand."
+    },
+    {
+      "id": "ST14-014",
+      "published": "2024-08-16",
+      "field": "effect",
+      "before": "If you have a Character with a cost of 8 or more",
+      "after": "If there is a Character with a cost of 8 or more"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+--- a/workers/game/src/engine/effect-resolver/actions/removal.ts
++++ b/workers/game/src/engine/effect-resolver/actions/removal.ts
+@@ -82,7 +82,17 @@
+   if (!preselectedTargets && needsAnyNumberOrTargetSelection(action.target, allValidIds)) {
+     return buildSelectTargetPrompt(state, action, allValidIds, sourceCardInstanceId, controller, cardDb, resultRefs);
+   }
+-  const targetIds = autoSelectTargets(action.target, allValidIds);
++  const selected = autoSelectTargets(action.target, allValidIds);
++  // Purinpurin may select any opposing rested Character. Compare the selected
++  // Character's current cost and attached DON!! before any K.O. replacements.
++  const targetIds = action.params?.if_cost_equals_attached_don
++    ? selected.filter(id => {
++        const card = findCardInstance(state, id);
++        return !!card && matchesFilterForTarget(
++          card, { cost_exact: card.attachedDon.length }, cardDb, state, resultRefs, controller,
++        );
++      })
++    : selected;
+   if (targetIds.length === 0) return { state, events, succeeded: false };
+ 
+   // OPT-219: one batch scan for the whole target set — cost paid once per
+--- a/workers/game/src/engine/effect-types.ts
++++ b/workers/game/src/engine/effect-types.ts
+@@ -831,7 +831,7 @@
+     reveal?: boolean;
+   };
+   TRASH_CARD: Record<string, never>;
+-  KO: Record<string, never>;
++  KO: { if_cost_equals_attached_don?: true };
+   RETURN_TO_HAND: Record<string, never>;
+   RETURN_TO_DECK: { position?: "TOP" | "BOTTOM" };
+   PLAY_CARD: {

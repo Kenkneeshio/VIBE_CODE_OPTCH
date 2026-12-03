@@ -1,0 +1,41 @@
+--- a/workers/game/src/engine/modifiers.ts
++++ b/workers/game/src/engine/modifiers.ts
+@@ -798,16 +798,37 @@
+     // stays applied (even if its own contribution pushes the card past the
+     // threshold). We therefore only add new effects, never remove included
+     // ones — this also guarantees termination (cycle-free).
++    // The two Stage abilities with this authored block id reduce the price
++    // paid to play a Character from hand. This id also exists on active
++    // effects in older saves. Neither Stage changes the cost characteristic.
++    const priceAuras = effects.filter((effect) =>
++      effect.sourceEffectBlockId === "permanent_play_cost_reduction");
++    const characteristicEffects = priceAuras.length
++      ? effects.filter((effect) => !priceAuras.includes(effect))
++      : effects;
+     cost = applyLayer2CostModifiers(
+       cost,
+       cardInstanceId,
+       card,
+       state,
+       cardDb,
+-      effects,
++      characteristicEffects,
+       turnPlayerIndex,
+       diagnostics
+     );
++    if (priceAuras.length && playTimeAdjustments && costAction === "PLAY_CARD" &&
++        card?.zone === "HAND" && cardData.type.toUpperCase() === "CHARACTER" && cardDb) {
++      // Qualify against cost in hand before any discounts to the amount paid.
++      const qualifyingCost = Math.max(0, cost + getHandZoneSelfCostModifier(cardData, state, cardInstanceId, cardDb));
++      for (const aura of priceAuras) {
++        for (const modifier of aura.modifiers ?? []) {
++          if (modifier.type !== "MODIFY_COST" ||
++              !modifierAppliesToCard(aura, modifier, card, state, cardDb, qualifyingCost) ||
++              !isModifierConditionMet(aura, modifier, state, cardDb)) continue;
++          cost += permanentModifierParam(modifier, "amount", state, aura.controller, cardDb, aura.sourceEffectBlockId) ?? 0;
++        }
++      }
++    }
+ 
+     // Play-time-only adjustments (OPT-444: skipped for on-field cost reads —
+     // a pending "next time you play X" discount or hand-zone self-reduction

@@ -44,6 +44,24 @@ Damage normally moves a Life card to hand. A player who loses their last Life ca
 
 ## Reading effects
 
+The catalog table identifies the first player, the turn player and the player who must make the next decision. During an attack, the turn stays with the attacker while the defender chooses whether to block or counter. Turn numbers on new log entries count individual player turns. Automatic phases appear in the move log. The field shows current power and cost, attached DON!!, active or rested state, effective combat keywords, and used once-per-turn abilities. [Open the table](/catalog-table.html)
+
+Open a card in the library to see its Buddy Battle availability and how each printed clause maps to the 1v1 engine. “Matched by keyword or timing” identifies a candidate instruction. A manually reviewed link applies to the fingerprinted versions of the printed text and engine program. A confirmed discrepancy places the card on hold for new catalog matches and training. An affected saved match can be inspected or conceded. The per-card data includes source text, normalized markers, timing, costs, targets and conditions where the engine defines them. The shared-field Buddy engine checks its own supported pool at deck submission. Official tournament eligibility depends on the event, date and card pool. [Card library](/#library) · [Download all clause mappings](/card-effect-audit.json.gz) · [Bandai restrictions](https://en.onepiece-cardgame.com/news/restriction.html)
+
+### Checking the simulator before training
+
+| Check | What it exercises | Run from the project directory |
+| --- | --- | --- |
+| Card inventory | Every local identity, printed effect, Life Trigger and compiled definition against the downloadable audit | `python scripts/effect_evidence.py --check public/card-effect-audit.json.gz` |
+| Card execution | Setup, playing cards, Counter Events and Life Trigger decisions in controlled positions | `node scripts/check-catalog-cards.mjs --all` |
+| Semantic regressions | Expected outcomes from specific board positions, direct illegal commands, timing, information visibility and save recovery | `npm test` |
+| Leader smoke test | A complete seeded duel per catalog Leader | `node scripts/check-catalog-leaders.mjs --all` |
+| Deck and team simulations | Every pair of the 37 curated and archived lists with first player swapped, plus the Buddy presets and Store team fixtures | `node scripts/check-catalog-matches.mjs --archive` and `npm run test:teams` |
+
+New catalog and Buddy recordings identify the rules version for each decision. Historical recordings may offer a different legal menu after a correction. Keep their original actions and verify replay legality before using them as training examples. A completed simulation tests the path those players took. A card-specific regression tests the chooser, costs, targets, timing and result in its stated position.
+
+The December 3, 2026 audit covers **2,970 local card numbers**, including 2,675 with printed text and 295 with no printed ability or Life Trigger. It accounts for **5,023 clauses** and **3,947 engine instructions**. Reviewers checked 261 clause links manually. The remaining links come from the printed wording, timing, keywords and operation matching. For a worked ruling, open Edward.Newgate (OP08-043) in the library. Its regression checks which Characters were present, attack legality before payment, the two discards, subsequent triggers and expiry. Shared-field Buddy Battle supports 348 card numbers including its four Leaders. [Card library](/#library) · [Bandai OP08 Q&A](https://en.onepiece-cardgame.com/pdf/qa_op08.pdf) · [Bandai OP11 Q&A](https://en.onepiece-cardgame.com/pdf/qa_op11.pdf)
+
 | Printed term | Decision at the table |
 | --- | --- |
 | Rush / Rush: Character | The newly played Character can attack this turn. The qualified form permits only a Character as its target that turn. Normal target legality and the first-turn restriction still apply. |

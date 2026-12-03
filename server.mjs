@@ -3,20 +3,23 @@ import {loadNeuralPolicy,neuralChoice,neuralName,isRogerMirror} from "./neural-c
 import {searchBudget} from "./opai-search.mjs";
 import {observedPosition} from "./astra-observer.mjs";
 import {developerRuns,engineVersions} from "./developer-runs.mjs";
+import {legacySeatControllers, mixedSeats, publicRecordedMove, tableVisibility} from "./match-visibility.mjs";
 import { lobbyFor, briefing, waiting, accept, lobbyView, submitThrow, openingResult, applyOpeningWinner } from "./match-lobby.mjs";
 import { codexModels, chooseCodexMove, prepareCodex, observeCodexMove } from "./codex-opponent.mjs";
-import { createCatalogMatch, catalogDeck, coverage, localAIVersion } from "./catalog-game.mjs";
+import { createCatalogMatch, catalogDeck, catalogRuleFinding, coverage, localAIVersion } from "./catalog-game.mjs";
 import { createTeamMatch, createStoreMatch, restoreMatch } from "./team-match.mjs";
 import http from "node:http";
 import { marked } from "marked";
 import { Admission } from "./admission.mjs";
 import { openStore } from "./storage.mjs";
-import { stat,open } from "node:fs/promises";
+import { stat,open,readFile } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import { isIP } from "node:net";
 import { createReadStream, readFileSync, existsSync } from "node:fs";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
+import { gunzip } from "node:zlib";
+import { supportsBuddyCard } from "./buddy-match.mjs";
 import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGame, move, view } from "./engine.mjs";
@@ -32,6 +35,27 @@ if (!existsSync(join(root, "data/cards.json"))) {
   process.exit(1);
 }
 const cards = JSON.parse(readFileSync(join(root, "data/cards.json"), "utf8"));
+let effectAudit;
+async function cardEffectEvidence(id) {
+  const card = cards[id];
+  if (!Object.hasOwn(cards, id)) fail(404, "Unknown card number.");
+  const path = join(root, "public/card-effect-audit.json.gz");
+  const {mtimeMs,size} = await stat(path);
+  const version = mtimeMs + "/" + size;
+  if (effectAudit?.version !== version) {
+    const rows = readFile(path).then(promisify(gunzip)).then(bytes => JSON.parse(bytes).cards);
+    effectAudit = {version,rows};
+  }
+  const cached = effectAudit;
+  let row;
+  try { row = (await cached.rows)[id]; }
+  catch (error) { if (effectAudit === cached) effectAudit = undefined; throw error; }
+  const hash = createHash("sha256").update(card.effect + "\n" + card.trigger).digest("hex");
+  if (row?.textHash !== hash) fail(503, "The effect audit needs to be refreshed for this card.");
+  return {id, catalogHold: catalogRuleFinding(id), buddySupported: supportsBuddyCard(id), ...row, clauses: row.clauses.map(clause => ({
+    ...clause, text: Array.from(card[clause.source]).slice(...clause.span).join(""),
+  }))};
+}
 const decks = JSON.parse(readFileSync(join(root, "data/decks.json"), "utf8"));
 const prints = JSON.parse(
   readFileSync(join(root, "data/oppp-print-codes.json"), "utf8"),
@@ -267,7 +291,8 @@ const manualPage = Buffer.from(`<!doctype html><html lang="en"><head><meta chars
 <a href="/#table">← Play</a>
 ${marked.parse(readFileSync(join(root,"RULES-AND-MECHANICS.md"),"utf8"))}
 </main></body></html>`);
-const catalogGaps = cachedJSON(coverage(Object.keys(cards)).filter(c=>c.errors.length));
+const catalogGaps = cachedJSON(coverage(Object.keys(cards)).map(c => ({...c, reviewFinding:catalogRuleFinding(c.id)}))
+  .filter(c=>c.errors.length || c.reviewFinding));
 const deckOptions = cachedJSON({
   leaders: Object.values(cards)
     .filter((c) => c.kind === "LEADER")
@@ -296,6 +321,9 @@ async function batchAstraAllowed(req,observer=false){
   if(!(process.env.GAME_CODEX_BIN || (observer && process.env.GAME_OBSERVER_CODEX_BIN)))return false;
   const addr=req.socket.remoteAddress;
   if(["127.0.0.1","::1","::ffff:127.0.0.1"].includes(addr) && !req.headers["x-forwarded-for"])return true;
+  return configuredDeveloper(req);
+}
+async function configuredDeveloper(req){
   if(!process.env.GAME_DEVELOPER_OWNER_EMAIL)return false;
   const user=await session(req);
   if(!user?.owner.startsWith("u:"))return false;
@@ -375,18 +403,29 @@ async function recordAction(tx,id,event) {
   await tx.all("INSERT INTO recorded_actions(recording,at_ms,event) VALUES(?,?,?)",id,Date.now(),JSON.stringify(event));
 }
 function caller(req) {return req.headers["x-op-client"]==="browser" ? "human-browser" : "api-client";}
-function loggedView(match) {
+async function loadSeatControllers(saved, conn) {
+  if(saved.lobby?.controllers || saved.lobby?.hostControlled || !saved.lobby || !saved.recording)return;
+  const entries=await conn.all("SELECT event FROM recorded_actions WHERE recording=? ORDER BY seq LIMIT 32",saved.recording);
+  const roles=legacySeatControllers(saved.lobby,entries.map(e=>JSON.parse(e.event)));
+  if(roles)saved.lobby.controllers=roles;
+  else if(entries.length && JSON.parse(entries[0].event).source==="api-client")saved.lobby.hostControlled=true;
+}
+function loggedView(match,lobby,developer=false,external=false) {
   const view=match.observe(true);
   const recent=match.trace.slice(-60);
-  const log = recent.map(({table, turn, player, action, cues, controller, reason,shortTerm,longTerm,observerNote,strategyChecks},index) => ({
+  const log = recent.map(({table, turn, turnSequence, player, action, cues, controller, reason,shortTerm,longTerm,observerNote,strategyChecks},index) => ({
     moveNumber:view.revision-recent.length+index+1, ...(cues?{cues}:{}),
     controller,observerNote,strategyChecks:view.winner?strategyChecks:undefined,reason:view.winner ? reason : undefined,shortTerm:view.winner?shortTerm:undefined,longTerm:view.winner?longTerm:undefined,
-    table, turn, action, player: table ? (player === "p1" ? "A" : "B") + table : player
+    table, turn, turnSequence, action, player: table ? (player === "p1" ? "A" : "B") + table : player
   }));
-  return {...view, log};
+  return tableVisibility({...view, log},lobby?.controllers,developer,external);
 }
 async function catalogMatchApi(req, res, path, a) {
   const action = path.slice("/api/catalog-match/".length);
+  const projection=new URL(req.url,"http://localhost").searchParams.get("view");
+  const developer=projection==="developer" && await configuredDeveloper(req);
+  if(projection==="developer" && !developer)fail(403,"Developer view requires the configured developer account.");
+  const external=projection==="controller";
   if (req.method === "GET" && action === "coverage")
     return sendCached(req, res, catalogGaps);
   if (req.method === "GET" && ["state","briefing"].includes(action)) {
@@ -396,11 +435,18 @@ async function catalogMatchApi(req, res, path, a) {
       (await db.one("SELECT state FROM catalog_matches WHERE owner=?", owner));
     if (!row) return send(res,null);
     const saved = JSON.parse(row.state);
+    await loadSeatControllers(saved,db);
     if(action==="briefing") {
-      try { return send(res,briefing(saved.lobby,new URL(req.url,"http://localhost").searchParams.get("seat"))); }
+      try {
+        const seat=new URL(req.url,"http://localhost").searchParams.get("seat");
+        const given=briefing(saved.lobby,seat);
+        if(!developer && mixedSeats(saved.lobby.controllers) && saved.lobby.controllers[seat]!=="human" &&
+           !(external && saved.lobby.controllers[seat]==="external")) given.plan="";
+        return send(res,given);
+      }
       catch(e) { fail(400,e.message); }
     }
-    return send(res,{...(waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved))),...openingResult(saved.lobby),neuralEligible:canUseNeural(saved.lobby,saved.optionsVersion)});
+    return send(res,{...(waiting(saved.lobby) ? lobbyView(saved.lobby,saved.revision) : loggedView(restoreMatch(saved),saved.lobby,developer,external)),controllers:saved.lobby?.controllers,...openingResult(saved.lobby),neuralEligible:canUseNeural(saved.lobby,saved.optionsVersion)});
   }
   if (req.method !== "POST" || !["start", "act", "bot","ready","rps"].includes(action))
     fail(404, "Unknown catalog match action");
@@ -421,6 +467,7 @@ async function catalogMatchApi(req, res, path, a) {
     const saved = JSON.parse(row.state);
     if(action==="bot" && waiting(saved.lobby)) fail(409,"Waiting for players to be ready.");
     const view = restoreMatch(saved).observe();
+    if (view.rulesHold) fail(409, view.rulesHold);
     if (view.winner) fail(409, "Match complete.");
     try {
       if(action==="ready") {
@@ -473,6 +520,12 @@ async function catalogMatchApi(req, res, path, a) {
           throw Error("A 1v1 duel takes exactly two decks.");
         const lists = (mode === "2v2" ? [a.one, a.two, a.three, a.four] : [a.one, a.two]).map(text=>catalogDeck(inspectDeck(text)));
         lobby=lobbyFor(lists,a.opener);
+        if(a.controllers!==undefined){
+          const allowed=new Set(["human","external","builtin","coached","fair-local","life-only","open-hand","deck-order",neuralName,...codexModels]);
+          if(!Array.isArray(a.controllers) || a.controllers.length!==lobby.seats.length || a.controllers.some(c=>!allowed.has(c)))
+            throw Error("Choose a controller for each seat.");
+          lobby.controllers=Object.fromEntries(lobby.seats.map((s,i)=>[s,a.controllers[i]]));
+        }else if(caller(req)==="api-client")lobby.hostControlled=true;
         const seed = randomBytes(16).toString("hex");
         if(a.ruleset!==undefined && (mode!=="2v2"||!["buddy","store"].includes(a.ruleset)))throw Error("Unknown team ruleset.");
         if(mode==="2v2")lobby.ruleset=a.ruleset??"buddy";
@@ -485,6 +538,7 @@ async function catalogMatchApi(req, res, path, a) {
         m = restoreMatch(initial);
       } else {
         const saved=JSON.parse(row.state);
+        await loadSeatControllers(saved,tx);
         recording=saved.recording ?? await beginRecording(tx,s.owner,saved.format ?? "1v1",saved);
         lobby=saved.lobby;
         previousReady=lobby?.ready?.includes(a.seat);
@@ -495,6 +549,9 @@ async function catalogMatchApi(req, res, path, a) {
           previousEventCount=(table?saved.tables[table-1]:saved).state?.eventLog?.length;
         }
         seat=action==="ready" || action==="rps" ? a.seat : previousView.activePlayer;
+        if(action==="act" && !developer && mixedSeats(lobby?.controllers) &&
+           lobby.controllers[seat]!=="human" && !(external && lobby.controllers[seat]==="external"))
+          fail(403,"This decision belongs to the assigned controller.");
         if(neural && !canUseNeural(lobby,saved.optionsVersion))fail(400,"Choose the premade Gol D. Roger deck for both players in a new 1v1 match.");
         if(action==="ready") accept(lobby,a.seat,plan);
         else if(action==="rps"){
@@ -535,7 +592,8 @@ async function catalogMatchApi(req, res, path, a) {
         const cues=acceptedCues(entry.command,previousView,nextView,seat,cards[played?.cardNumber]?.kind);
         const events=(entry.table?snap.tables[entry.table-1]:snap).state?.eventLog;
         if(events && previousEventCount!=null){
-          const seats=entry.table?["A"+entry.table,"B"+entry.table]:["p1","p2"];
+          const seats=entry.table?["A"+entry.table,"B"+entry.table]:
+            snap.ruleset==="buddy"?["A1","B1","A2","B2"]:["p1","p2"];
           const resolved=engineEventCues(events.slice(previousEventCount),seats);
           // Authoritative events take precedence over equivalent board differences.
           const families=new Set(resolved.map(c=>c.family));
@@ -560,9 +618,9 @@ async function catalogMatchApi(req, res, path, a) {
       : await tx.one("INSERT INTO catalog_matches(owner,revision,state) VALUES(?,?,?) ON CONFLICT(owner) DO NOTHING RETURNING revision",
         s.owner, snap.revision, encoded);
     if (!saved) fail(409, "The match changed. Reload the table.");
-    const view = waiting(lobby) ? lobbyView(lobby,snap.revision) : loggedView(m);
+    const view = waiting(lobby) ? lobbyView(lobby,snap.revision) : loggedView(m,lobby,developer,external);
 
-    return { token: s.token, view: {...view,...openingResult(lobby),neuralEligible:canUseNeural(lobby,snap.optionsVersion)} };
+    return { token: s.token, view: {...view,controllers:lobby?.controllers,...openingResult(lobby),neuralEligible:canUseNeural(lobby,snap.optionsVersion)} };
   });
   if (result.token) setCookie(res, result.token);
   return send(res, result.view);
@@ -592,14 +650,19 @@ async function handleApi(req, res, path, url, a) {
       if(!owner) fail(401,"Start a session first.");
       if(path==="/api/recordings")return send(res,await db.all("SELECT id,format,started FROM recordings WHERE owner=? ORDER BY started DESC",owner));
       const id=path.slice("/api/recordings/".length);
-      const record=await db.one("SELECT format FROM recordings WHERE owner=? AND id=?",owner,id);
+      const record=await db.one("SELECT format,initial FROM recordings WHERE owner=? AND id=?",owner,id);
       if(!record)fail(404,"Unknown recording.");
       if(["browser-preload","browser-exhibition"].includes(record.format)){
-        const replay=JSON.parse((await db.one("SELECT initial FROM recordings WHERE id=?",id)).initial);
+        const replay=JSON.parse(record.initial);
         return send(res,replay.moves.map((m,i)=>({...m,seq:i+1,
           controller:m.controller??"programmed",...(i===replay.moves.length-1?{winner:replay.winner}:{})})));
       }
-      return send(res,(await db.all("SELECT seq,at_ms,event FROM recorded_actions WHERE recording=? ORDER BY seq",id)).map(r=>({...JSON.parse(r.event),seq:r.seq,at:r.at_ms})));
+      const events=(await db.all("SELECT seq,at_ms,event FROM recorded_actions WHERE recording=? ORDER BY seq",id)).map(r=>({...JSON.parse(r.event),seq:r.seq,at:r.at_ms}));
+      const initial=JSON.parse(record.initial),roles=initial.lobby?.controllers ?? legacySeatControllers(initial.lobby,events);
+      const developer=url.searchParams.get("view")==="developer";
+      if(developer && !(await configuredDeveloper(req)))fail(403,"Developer view requires the configured developer account.");
+      const protect=mixedSeats(roles) && !developer && !events.some(e=>e.winner);
+      return send(res,protect?events.map(publicRecordedMove):events);
     }
     if (path === "/api/state")
       return send(res, await publicState(await session(req)));
@@ -613,6 +676,8 @@ async function handleApi(req, res, path, url, a) {
         rows.map(({ list, ...row }) => ({ ...row, ...inspectDeck(list) })),
       );
     }
+    if (path === "/api/card-effects")
+      return send(res, await cardEffectEvidence(baseCode((url.searchParams.get("id") ?? "").toUpperCase())));
     if (path === "/api/cards") {
       const term = (url.searchParams.get("q") || "")
         .toLowerCase()
@@ -847,6 +912,7 @@ async function changeMatch(tx, s, path, a, source) {
 }
 const pub = join(root, "public"),
   mime = {
+    ".gz": "application/gzip",
     ".html": "text/html; charset=utf-8",
     ".mjs": "text/javascript",
     ".css": "text/css",

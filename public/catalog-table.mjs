@@ -45,8 +45,95 @@ function presentMoves() {
 const model = el("ai-model");
 model.value = localStorage.getItem("table-ai-model") || "";
 const seatNumber = {p1:1,p2:2,A1:1,B1:2,A2:3,B2:4};
+function tableSeats(view) {
+  if (view.ruleset === "buddy")
+    return ["A1","A2","B1","B2"].map(seat => [seat, view.players.find(p => p.seat === seat)]);
+  const seats = view.activeTable ? ["A" + view.activeTable, "B" + view.activeTable] : ["p1","p2"];
+  const selfSeat = view.self.seat || view.activePlayer;
+  return seats.map(seat => [seat, seat === selfSeat ? view.self : view.opponent]);
+}
+const phaseNames = {REFRESH:"Refresh phase",DRAW:"Draw phase",DON:"DON!! phase",MAIN:"Main phase",END:"End phase"};
+const stepNames = {
+  ATTACK_STEP:"Attack step", BLOCK_STEP:"Block step", COUNTER_STEP:"Counter step", DAMAGE_STEP:"Damage step",
+  SELECT_TARGET:"Select targets", ARRANGE_TOP_CARDS:"Arrange cards", OPTIONAL_EFFECT:"Optional effect",
+  PLAYER_CHOICE:"Effect choice", REDISTRIBUTE_DON:"Redistribute DON!!", REVEAL_TRIGGER:"Trigger decision",
+  TRIGGER:"Trigger decision", ARK:"Ark Noah effect", OKIKU:"Okiku effect", BOOST:"Choose a power target",
+  FRANKY_STAGE:"Choose a Stage"
+};
+function turnPanel(view, seats) {
+  const opening = view.prompt?.effectDescription;
+  const decidingFirst = opening === "PREGAME_FIRST_OR_SECOND";
+  const mulligan = opening === "PREGAME_MULLIGAN";
+  const inTurn = Boolean(phaseNames[view.turnPhase]) && !view.winner && !decidingFirst && !mulligan;
+  const seatLabel = seat => {
+    const p = seats.find(([key]) => key === seat)?.[1];
+    return p ? "#" + seatNumber[seat] + " " + p.leader.name : seat;
+  };
+  const turnLabel = view.ruleset === "buddy" || Number.isInteger(view.turnSequence)
+    ? "Turn " + (view.turnSequence ?? view.turn) : "Round " + view.turn;
+  el("turn-count").hidden = false;
+  el("turn-count").textContent = (view.activeTable ? "Table " + view.activeTable + " · " : "") +
+    (view.winner ? "Final" : inTurn ? turnLabel + (view.extraTurnActive ? " · Extra turn" : "") : "Setup");
+  let phase = view.winner ? "Match complete" : decidingFirst ? "Choose first player" :
+    mulligan ? "Mulligan" : phaseNames[view.turnPhase] || pretty(view.turnPhase);
+  if (!view.winner && !decidingFirst && !mulligan) {
+    const step = view.battleStep;
+    const decision = view.prompt?.promptType || (view.phase !== view.turnPhase ? view.phase : null);
+    const labels = [...new Set([step,decision].filter(Boolean).map(key => stepNames[key] || pretty(key)))];
+    for (const label of labels) phase += " · " + label;
+  }
+  el("current-phase").textContent = phase;
+  el("turn-facts").hidden = false;
+  el("turn-owner").textContent = inTurn ? seatLabel(view.turnPlayer) : view.winner ? "Complete" : "Before turn 1";
+  el("decision-player").textContent = view.winner ? "Complete" : seatLabel(view.activePlayer);
+  el("first-player").textContent = seatLabel(view.firstPlayer) || (decidingFirst ? "Choosing…" : "Unavailable");
+  el("extra-turn-row").hidden = !view.extraTurnSeats?.length;
+  el("extra-turn-seats").textContent = (view.extraTurnSeats || []).map(seatLabel).join(" → ");
+  const restrictions = view.boardRestrictions ?? [];
+  el("restriction-row").hidden = !restrictions.length;
+  el("field-restrictions").replaceChildren(...restrictions.map(r => {
+    const note = document.createElement("p");
+    const actor = seatLabel(r.controller);
+    const scope = r.scope === "SELF" ? "its controller" : r.scope === "OPPONENT" ? "opposing player" : "";
+    note.textContent = [pretty(r.type), scope, r.duration && pretty(r.duration), r.source && (r.source + (actor ? " · " + actor : ""))]
+      .filter(Boolean).join(" · ");
+    if (r.sourceText) {
+      const source = document.createElement("small");
+      source.textContent = r.sourceText;
+      note.append(source);
+    }
+    return note;
+  }));
+  el("status").textContent = view.winner ? (view.winner === "Draw" ? "Draw" : "Winner · " + seatLabel(view.winner)) :
+    decidingFirst ? (view.opening?.method === "rps" ? resultText(view.opening.history.at(-1)) :
+      seatLabel(view.activePlayer) + " won the coin flip.") + " Choose who goes first." :
+    mulligan ? "Keep your opening hand or mulligan all five cards once." : "";
+  return inTurn;
+}
+function fieldLabels(view, showChoices) {
+  const labels = new Map();
+  const add = (id, label) => {
+    if (id == null) return;
+    if (!labels.has(id)) labels.set(id, new Set());
+    labels.get(id).add(label);
+  };
+  add(view.battle?.attackerInstanceId ?? view.battle?.from, "Attacking");
+  add(view.battle?.targetInstanceId ?? view.battle?.to, "Defending");
+  if (!showChoices) return labels;
+  for (const {command} of view.legalActions) {
+    if (command.type === "DECLARE_ATTACK") add(command.attackerInstanceId, "Can attack");
+    if (command.type === "DECLARE_BLOCKER") add(command.blockerInstanceId, "Can block");
+    if (command.type === "ACTIVATE_EFFECT") add(command.cardInstanceId ??
+      (view.ruleset === "buddy" ? view.self.leader.instanceId : null), "Can activate");
+  }
+  return labels;
+}
 const controllers = Array.from({length:4},(_,i)=>el("controller"+(i+1)));
-const controller = seat => controllers[seatNumber[seat]-1];
+const controller = seat => {
+  const selector=controllers[seatNumber[seat]-1],saved=obs?.controllers?.[seat];
+  if(!saved || saved===selector.value)return selector;
+  return {value:saved,selectedOptions:[Array.from(selector.options).find(o=>o.value===saved) ?? {text:saved}]};
+};
 const neuralName="localopaimodelv0";
 let neuralSetup;
 const modelFor = seat => {
@@ -135,7 +222,7 @@ function renderLobby() {
   const {seats, ready, leaders, startsAt} = obs.lobby;
   const computer = computerSeat;
   el("driver-label").hidden = false;
-  for(const id of ["scoreboard","match-history","step","auto","pause-ai","forfeit","debug"]) el(id).hidden=true;
+  for(const id of ["scoreboard","match-history","match-jumps","turn-count","turn-facts","step","auto","pause-ai","forfeit","debug"]) el(id).hidden=true;
   for(const id of ["board","actions","selection"]) el(id).replaceChildren();
   el("status").textContent = "";
   el("checkpoint").textContent = "Lobby saved";
@@ -194,8 +281,8 @@ function render() {
   el("waiting-room").hidden = !obs.lobby;
   if(obs.lobby){el("current-phase").textContent="Match preparation";renderLobby();presentMoves();return;}
   const team = obs.format === "2v2";
-  const external = controller(obs.activePlayer).value==="external";
-  const computer = external || computerSeat(obs.activePlayer);
+  const external = !obs.winner && controller(obs.activePlayer).value==="external";
+  const computer = !obs.winner && (external || computerSeat(obs.activePlayer));
   el("driver-label").hidden = !!obs.winner;
   el("resume").hidden = true;
   el("scoreboard").hidden = !team;
@@ -243,31 +330,27 @@ function render() {
       }),
     );
   }
-  el("current-phase").textContent=obs.winner?"Match complete":
-    "Current phase - "+pretty(obs.turnPhase)+(obs.battleStep?" / "+pretty(obs.battleStep):"");
-  el("status").textContent = obs.winner
-    ? "Winner · " + obs.winner
-    : (team && !buddy ? "Table " + obs.activeTable + " · " : "") +
-      "Turn " +
-      obs.turn +
-      " · " +
-      (buddy?obs.players.find(p=>p.seat===obs.turnPlayer):obs.turnPlayer === obs.activePlayer ? obs.self : obs.opponent).leader.name +
-      " (" + obs.turnPlayer + ")" +
-      (obs.activePlayer !== obs.turnPlayer ? " · " + obs.activePlayer + " responding" : "");
-  const promptKind=obs.prompt?.effectDescription;
-  if(promptKind==="PREGAME_FIRST_OR_SECOND")
-    el("status").textContent=obs.opening?.method==="rps"?
-      resultText(obs.opening.history.at(-1))+". Choose who goes first.":
-      (["p1","A1","A2"].includes(obs.activePlayer)?"Heads":"Tails")+" · "+obs.self.leader.name+" ("+obs.activePlayer+") won the coin flip. Choose who goes first.";
-  if(promptKind==="PREGAME_MULLIGAN")
-    el("status").textContent=obs.self.leader.name+" ("+obs.activePlayer+") · Keep your opening hand or mulligan all five cards once.";
+  const seats = tableSeats(obs);
+  const inTurn = turnPanel(obs, seats);
+  const labels = fieldLabels(obs, !computer && !obs.winner);
+  el("match-jumps").hidden = false;
+  el("jump-actions").hidden = computer || !!obs.winner;
   el("checkpoint").textContent = "Saved · Move " + obs.revision + (obs.winner ? " · Match complete" :
     computer ? " · " + (aiPaused ? "AI paused" : controller(obs.activePlayer).selectedOptions[0].text + " to act") :
     " · Choose an action for " + obs.activePlayer);
   el("match-history").hidden = false;
   const events = (obs.log || []).slice().reverse().map(e => {
     const li = document.createElement("li");
-    li.textContent = (e.table ? "Table " + e.table + " · " : "") + "Turn " + e.turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":buddy?"Buddy Battle AI":"localopaienginev0","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
+    const n = e.turnSequence ?? e.turn;
+    const turn = n === 0 ? "Setup" : (buddy || Number.isInteger(e.turnSequence) ? "Turn " : "Round ") + n;
+    li.textContent = (e.table ? "Table " + e.table + " · " : "") + turn + " · " + e.player + " · " + pretty(e.action) + (e.controller?" · "+({"local-ai":buddy?"Buddy Battle AI":"localopaienginev0","gpt-6.2-astra":"Astra AI"}[e.controller] || e.controller):"") + (e.reason?" — "+e.reason:"") + (e.shortTerm?" · Now: "+e.shortTerm:"") + (e.longTerm?" · Later: "+e.longTerm:"");
+    const phases = (e.cues || []).filter(c => Object.values(phaseNames).includes(c.label)).map(c => c.label);
+    if (phases.length) {
+      const line = document.createElement("span");
+      line.className = "phase-history";
+      line.textContent = phases.join(" → ");
+      li.append(line);
+    }
     if(e.strategyChecks?.length)li.append(document.createTextNode(" | "+e.strategyChecks.map(c=>c.category+" "+(c.met?"met":"review")).join(", ")));
     if(e.observerNote)li.append(document.createTextNode(" | Astra note: "+e.observerNote.suggestion+" - "+e.observerNote.note));
     return li;
@@ -275,16 +358,20 @@ function render() {
   el("match-events").replaceChildren(...(events.length ? events : ["Match dealt."]));
   el("board").classList.toggle("buddy-board",buddy);
   el("board").replaceChildren(
-    ...(buddy?["A1","A2","B1","B2"].map(s=>obs.players.find(p=>p.seat===s)):[obs.self, obs.opponent]).map((p) => {
+    ...seats.map(([seat,p]) => {
       const row = document.createElement("section"),
         title = document.createElement("h2");
-      row.classList.toggle("turn-owner", !obs.winner && (buddy?p.seat===obs.turnPlayer:(p === obs.self) === (obs.activePlayer === obs.turnPlayer)));
-      const leftSeat = ["p1","A1","A2"].includes(obs.activePlayer) === (p === obs.self);
-      const number = buddy?seatNumber[p.seat]:(team ? 2*(obs.activeTable-1) : 0) + (leftSeat ? 1 : 2);
-      row.dataset.cueSeat=buddy?p.seat:(team?(leftSeat?"A":"B")+obs.activeTable:(leftSeat?"p1":"p2"));
+      row.classList.toggle("turn-owner", inTurn && seat === obs.turnPlayer);
+      row.dataset.cueSeat=seat;
       if(team&&!buddy)row.dataset.cueTable=obs.activeTable;
       if(buddy)row.dataset.team=p.seat[0];
-      title.textContent = "Player #" + number + ": " + p.leader.name+(buddy?" · "+p.seat:"");
+      title.textContent = "Player #" + seatNumber[seat] + ": " + p.leader.name+(buddy?" · "+seat:"");
+      if (!obs.winner && seat === obs.activePlayer) {
+        const tag = document.createElement("span");
+        tag.className = "decision-badge";
+        tag.textContent = inTurn && seat !== obs.turnPlayer ? "Responding" : "To act";
+        title.append(tag);
+      }
       const costArea = document.createElement("div");
       costArea.className = "cost-summary";costArea.dataset.cueZone="cost";
       costArea.textContent = "Cost Area · " + p.activeDon + " active DON!! · " + p.restedDon + " rested";
@@ -303,11 +390,12 @@ function render() {
       row.append(zones);
       const field=document.createElement("div");
       field.className="field-cards";field.dataset.cueZone="characters";
-      field.append(fieldCard(p.leader,"Leader"),...p.board.map(c=>fieldCard(c,"Character")));
-      if(p.stage) field.append(fieldCard(p.stage,"Stage"));
+      const onField = (c, role) => fieldCard(c, role, {stateLabels:labels.get(c.instanceId)});
+      field.append(onField(p.leader,"Leader"),...p.board.map(c=>onField(c,"Character")));
+      if(p.stage) field.append(onField(p.stage,"Stage"));
       row.append(field);
       for (const [label, cards] of [
-        ["Hand", computer ? undefined : p.hand],
+        ["Hand", computer || obs.winner ? undefined : p.hand],
         ["Trash", p.trash],
         ["Face-up Life", p.faceUpLife],
       ]) {
@@ -335,7 +423,7 @@ function render() {
   else el("selection").replaceChildren();
   el("step").hidden = el("auto").hidden = !!obs.winner;
   el("forfeit").hidden = !!obs.winner || computer;
-  el("debug").hidden = computer;
+  el("debug").hidden = computer || !!obs.winner;
   el("prompt").textContent = JSON.stringify(
     obs.prompt || obs.legalActions,
     null,
@@ -346,6 +434,14 @@ function render() {
   if(driver.value==="custom") el("auto").hidden=true;
   if(external) el("step").hidden=true;
   presentMoves();
+  if (obs.rulesHold) {
+    pause();
+    for (const id of ["step","auto","debug","pause-ai"]) el(id).hidden=true;
+    el("selection").replaceChildren();
+    el("status").textContent = obs.rulesHold;
+    el("checkpoint").textContent = "Saved · Match paused for rules review";
+    return;
+  }
   if (obs.winner) pause();
   else if(external) aiTimer=setTimeout(async()=>{
     try {obs=await request("state");render();}
@@ -682,6 +778,7 @@ el("deal").onclick = () => {
   move("start", {
     opener:el("opening-method").value,
     format:format==="store"?"2v2":format,
+    controllers:controllers.slice(0,format==="1v1"?2:4).map(c=>c.value),
     one: el("one").value,
     two: el("two").value,
     ...team,

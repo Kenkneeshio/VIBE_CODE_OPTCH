@@ -65,10 +65,18 @@ function fromSaved(initial,events,meta){
   const format=initial.ruleset??(initial.tables?"store-2v2":"catalog-1v1");
   const list=initial.openLists;
   const lobby=list?.length===2?{seats:["p1","p2"],decks:{p1:list[0],p2:list[1]}}:initial.lobby;
-  return replayGame(match,events,{...meta,format,seed,rogerEligible:isRogerMirror(lobby,roger,initial.optionsVersion)});
+  const record = replayGame(match,events,{...meta,format,seed,rogerEligible:isRogerMirror(lobby,roger,initial.optionsVersion)});
+  if (meta.source.startsWith("server-")) {
+    const original = initial.tables ?? [initial];
+    record.recordedRulesVersions = [...new Set([
+      ...original.map(table => table.startedRulesVersion ?? table.rulesVersion ?? "legacy"),
+      ...events.map(event => event.rulesVersion ?? "legacy"),
+    ])];
+  }
+  return record;
 }
 function liveMove(e){
-  return {controller:e.controller,seat:e.seat,revision:e.revisionBefore??e.entry?.revision,
+  return {controller:e.controller,seat:e.seat,rulesVersion:e.entry?.rulesVersion,revision:e.revisionBefore??e.entry?.revision,
     command:e.entry?.command,actionId:e.entry?.actionId};
 }
 export async function refresh(root=process.env.GAME_DATA_DIR||"runtime",includeArchive=true){

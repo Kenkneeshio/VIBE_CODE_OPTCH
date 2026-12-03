@@ -13,6 +13,11 @@ import {battleCounterBoost,surviveLeaderAttack,reserveDefense} from "./opai-surv
 import {planNextDraw} from "./opai-next-draw.mjs";
 import {deckDestinations} from "./public/deck-destinations.mjs";
 import {checkPlayerCommand} from "./player-command-rules.mjs";
+import {copyLimit, eligibleForLeader} from "./deck-box.mjs";
+import {applyCatalogErrata, applyOptionalDonCosts, catalogErrataVersion, restoreCatalogErrata} from "./catalog-errata.mjs";
+import {applyAttackFixes} from "./catalog-attack-fixes.mjs";
+import {applyChoiceFixes} from "./catalog-choice-fixes.mjs";
+import {applyTargetFixes} from "./catalog-target-fixes.mjs";
 import {attackBeforeReplacement,planPressure} from "./opai-pressure-plan.mjs";
 import {planCounters} from "./opai-counter-plan.mjs";
 import {promptPreference} from "./opai-prompt-policy.mjs";
@@ -29,6 +34,16 @@ import { readFileSync } from "node:fs";
 import {
   getEffectivePower,
   getEffectiveCostForRead,
+  getEffectiveCost,
+  hasEffectiveKeyword,
+  hasRemovedKeyword,
+  isCardNegated,
+  modifierAppliesToCard,
+  isModifierConditionMet,
+  isProhibitionConditionMet,
+  isProhibitionOverridden,
+  isProhibitedForCard,
+  upcomingTurns,
   getEffectiveCounterValue,
   filterPromptOptionsForPlayer,
   prepareDecksAndLeaders,
@@ -41,9 +56,11 @@ import {
   validateEffectSchema,
   validate,
   checkProhibitions,
+  attackHandPayments,
   GameActionSchema,
   primeCatalogDefinitions,
-} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v6.mjs";
+  injectSchemasIntoCardDb,
+} from "./.cache/catalog-engine-a12178c22e9a93ccd4e05727ea241f2ba457249c-v12.mjs";
 
 const shippedRanker = JSON.parse(readFileSync(new URL("./data/local-action-policy.json", import.meta.url), "utf8"));
 export const localAIVersion = shippedRanker?.version ?? "unversioned";
@@ -53,6 +70,23 @@ const cards = JSON.parse(
 const defenseExamples = JSON.parse(readFileSync(new URL("./data/local-defense-policy.json", import.meta.url))).hist;
 const coord = new SessionCoordinator();
 const definitions = new Map();
+applyCatalogErrata(getEffectSchema);
+applyAttackFixes(getEffectSchema, cards);
+applyChoiceFixes(getEffectSchema);
+applyTargetFixes(getEffectSchema, cards);
+const fieldKeywords = ["BLOCKER", "RUSH", "RUSH_CHARACTER", "DOUBLE_ATTACK", "BANISH", "UNBLOCKABLE"];
+const seatName = index => index === 0 ? "p1" : index === 1 ? "p2" : null;
+export const catalogRulesVersion = "catalog-20261203.1";
+const reviewedCards = JSON.parse(readFileSync(new URL("./data/effect-reviews.json", import.meta.url)));
+const heldCards = new Map(Object.entries(reviewedCards)
+  .filter(([,r]) => Object.keys(r.gaps ?? {}).length)
+  .map(([id,r]) => [id,Object.values(r.gaps)[0]]));
+export const catalogRulesAvailable = id => definitions.has(id) && !heldCards.has(id);
+export const catalogRuleFinding = id => heldCards.get(id) ?? null;
+function rulesHold(ids) {
+  const findings = [...new Set(ids)].filter(id=>heldCards.has(id));
+  return findings.length ? "Rules review required for " + findings.join(", ") + ". " + heldCards.get(findings[0]) : null;
+}
 for (const c of Object.values(cards)) {
   const schema =
     c.id === "P-118"
@@ -90,6 +124,7 @@ for (const c of Object.values(cards)) {
           ],
         }
       : getEffectSchema(c.id);
+  applyOptionalDonCosts(schema, c.effect);
   const card = {
     id: c.id,
     name: c.name,
@@ -118,8 +153,10 @@ for (const c of Object.values(cards)) {
   definitions.set(c.id, card);
 }
 primeCatalogDefinitions(definitions);
+const classifiedDefinitions = new Map(definitions);
+injectSchemasIntoCardDb(classifiedDefinitions);
 export function cardClassification(id) {
-  const d = definitions.get(id);
+  const d = classifiedDefinitions.get(id);
   return {
     cardType: d.type, traits: d.types, colors: d.color, attributes: d.attribute,
     printed: {cost:d.cost, power:d.power, counter:d.counter, life:d.life},
@@ -139,7 +176,7 @@ export function coverage(ids) {
     return { id, kind: vanilla ? "vanilla" : "effect", errors };
   });
 }
-function player(d, id) {
+function player(d, id, fixture) {
   const entry = (number, quantity) => {
     const cardData = definitions.get(number);
     if (!cardData) throw Error("Unknown card " + number);
@@ -158,6 +195,13 @@ function player(d, id) {
     deck.reduce((n, e) => n + e.quantity, 0) !== 50
   )
     throw Error("Expected 50 main-deck cards");
+  if (!fixture) {
+    for (const {cardId,quantity} of deck) {
+      if (quantity > copyLimit(cards[cardId])) throw Error(cardId + " exceeds its deck copy limit.");
+      if (!eligibleForLeader(d.leader,cards[cardId],cards))
+        throw Error(cardId + " is ineligible for Leader " + d.leader + ".");
+    }
+  }
   return { userId: id, leader, deck };
 }
 function services(db) {
@@ -188,10 +232,19 @@ export function catalogDeck(parsed) {
   return { leader: parsed.leader, cards };
 }
 export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 4, identicalOrder=false, priorityWinner) {
+  const hold = rulesHold([a.leader,...Object.keys(a.cards),b.leader,...Object.keys(b.cards)]);
+  if (hold) throw Error(hold);
+  return dealCatalogMatch(a,b,seed,first,optionsVersion,identicalOrder,priorityWinner,false);
+}
+// Isolated rules tests can put many copies of one subject in a controlled position.
+export function createCatalogRulesFixture(a,b,seed,first="p1",optionsVersion=4,identicalOrder=false,priorityWinner) {
+  return dealCatalogMatch(a,b,seed,first,optionsVersion,identicalOrder,priorityWinner,true);
+}
+function dealCatalogMatch(a,b,seed,first,optionsVersion,identicalOrder,priorityWinner,fixture) {
   const payload = {
     gameId: seed,
-    player1: player(a, "p1"),
-    player2: player(b, "p2"),
+    player1: player(a, "p1",fixture),
+    player2: player(b, "p2",fixture),
     format: "standard",
     mode: "SOLITAIRE",
     pregameMode: first === "coin" ? "PRIORITY_ROLL" : first === "p1" ? "SIDE_A_FIRST" : "SIDE_B_FIRST",
@@ -220,9 +273,9 @@ export function createCatalogMatch(a, b, seed, first = "p1", optionsVersion = 4,
   const start = first === "coin"
     ? advancePregame(pregame, cardDb, heads ? [2, 1] : [1, 2]).state
     : services(cardDb).drainPregame(pregame);
-  return hydrate(
+  return restoreCatalog(
     { state: start, revision: 0, trace: [], ...(identicalOrder?{mirrorOrderSeed:String(seed)}:{}), optionsVersion, openLists:structuredClone([a,b]), ids: [...cardDb.keys()] },
-    cardDb,
+    cardDb,fixture,
   );
 }
 function promptMoves(o, optionsVersion) {
@@ -320,8 +373,37 @@ function promptMoves(o, optionsVersion) {
       return [];
   }
 }
-export function hydrate(snapshot, preparedDb) {
+// Old saves used the same number for both seats' turns. Only clear a marker
+// when an actual play event confirms the card entered before the last handoff.
+function restoreTurnMarkers(state) {
+  const events = state.eventLog ?? [];
+  const handoff = events.findLastIndex(event => event.type === "TURN_STARTED");
+  if (handoff < 1) return state;
+  const played = new Map();
+  events.forEach((event, i) => {
+    if (event.type === "CARD_PLAYED") played.set(event.payload.cardInstanceId, i);
+  });
+  const restore = card => card && card.turnPlayed === state.turn.number && played.get(card.instanceId) < handoff
+    ? { ...card, turnPlayed: null }
+    : card;
+  return { ...state, players: state.players.map(p => ({
+    ...p, characters: p.characters.map(restore), stage: restore(p.stage),
+  })) };
+}
+
+export function hydrate(snapshot, preparedDb) { return restoreCatalog(snapshot,preparedDb,false); }
+export function hydrateRulesFixture(snapshot) { return restoreCatalog(snapshot,undefined,true); }
+function restoreCatalog(snapshot, preparedDb, fixture) {
   let { state, revision, trace, ids } = snapshot;
+  const hold = fixture ? null : rulesHold(ids);
+  const startedRulesVersion = snapshot.startedRulesVersion ?? snapshot.rulesVersion ??
+    (preparedDb ? catalogRulesVersion : "catalog-legacy");
+  if (!preparedDb && snapshot.errataVersion !== catalogErrataVersion) state = restoreCatalogErrata(state, cards);
+  // The engine numbers a round only after both seats have acted. Its first
+  // turn has no TURN_STARTED event; subsequent handoffs emit exactly one.
+  let turnSequence = snapshot.turnSequence ??
+    (1 + (state.eventLog ?? []).filter(e => e.type === "TURN_STARTED").length);
+  if (!preparedDb && !snapshot.seatTurnMarkers) state = restoreTurnMarkers(state);
   // Resume older saves by rebuilding decision memory from committed actions.
   const memory=snapshot.opaiMemory ? structuredClone(snapshot.opaiMemory) :
     {declined:[],pending:null,turn:null,counters:{p1:0,p2:0}};
@@ -359,19 +441,49 @@ export function hydrate(snapshot, preparedDb) {
     state.pendingPrompt
       ? filterPromptOptionsForPlayer(state.pendingPrompt.options)
       : undefined;
-  function statuses(c) {
+  function visibleEffectSource(effect) {
+    for (const player of state.players) {
+      const found = [player.leader, ...player.characters, player.stage, ...player.trash]
+        .find(card => card?.instanceId === effect.sourceCardInstanceId);
+      if (found) return cards[found.cardId];
+    }
+  }
+  const activeRestriction = e => e.usesRemaining !== 0 &&
+    isProhibitionConditionMet(e,state,db) && !isProhibitionOverridden(e,state,db);
+  const handAttackTax = e => e.prohibitionType === "CANNOT_ATTACK" &&
+    e.conditionalOverride?.action?.target?.type === "CARD_IN_HAND" &&
+    e.conditionalOverride.action.target.count?.exact === 2;
+  function boardRestrictions() {
+    return state.prohibitions.filter(e => !e.appliesTo?.length && !handAttackTax(e) && activeRestriction(e)).map(e => {
+      const source = visibleEffectSource(e);
+      return {type:e.prohibitionType, controller:seatName(e.controller), duration:e.duration?.type,
+        source:source?.name, sourceText:source?.effect, scope:e.scope?.controller ?? e.target?.controller};
+    });
+  }
+  function statuses(c, live = false) {
     if (!["LEADER","CHARACTER","STAGE"].includes(c.zone)) return [];
-    return [...state.activeEffects,...state.prohibitions].filter(e=>e.appliesTo?.includes(c.instanceId)).map(e=>{
-      const source = state.players.flatMap(p=>[p.leader,...p.characters,p.stage,...p.trash]).find(s=>s?.instanceId===e.sourceCardInstanceId);
+    return [...state.activeEffects,...state.prohibitions].flatMap(e=>{
+      let modifiers = e.modifiers;
+      if (live && modifiers) {
+        modifiers = modifiers.filter(m => modifierAppliesToCard(e, m, c, state, db) &&
+          isModifierConditionMet(e, m, state, db));
+        if (!modifiers.length) return [];
+      } else {
+        if (!e.appliesTo?.includes(c.instanceId) &&
+          !(live && e.prohibitionType && !e.appliesTo?.length && (e.target || e.scope?.filter) &&
+            isProhibitedForCard({...state,prohibitions:[e]},c.instanceId,e.prohibitionType,db))) return [];
+        if (live && e.prohibitionType && !activeRestriction(e)) return [];
+      }
+      const source = visibleEffectSource(e);
       const condition = e.conditions;
       const comparator = {">=":"at least", "<=":"at most", "===":"exactly", "==":"exactly", ">":"more than", "<":"fewer than"}[condition?.operator];
       const applies = condition?.type === "DON_FIELD_COUNT" && comparator && Number.isFinite(condition.value)
         ? "while " + (condition.controller === "SELF" ? "its controller" : "the opponent") + " has " +
           comparator + " " + condition.value + " DON!! in play"
         : condition && "while its condition is met";
-      return {source: source && cards[source.cardId]?.name, duration:e.duration?.type,
+      return {source: source?.name, duration:e.duration?.type,
         ...(applies ? {condition:applies} : {}),
-        effects:e.modifiers?.map(m=>[m.type,m.params?.keyword ?? m.keyword,m.params?.amount ?? m.value]
+        effects:handAttackTax(e) ? ["Trash 2 cards from hand for each attack"] : modifiers?.map(m=>[m.type,m.params?.keyword ?? m.keyword,m.params?.amount ?? m.value]
           .filter(v=>typeof v==="string" || typeof v==="number").join(" ")) ?? [e.prohibitionType]};
     });
   }
@@ -388,13 +500,22 @@ export function hydrate(snapshot, preparedDb) {
       c.instanceId === battle.targetInstanceId ? battle.defenderPower : undefined;
     return Number.isFinite(power) ? {battlePower: power} : {};
   }
-  const card = (c) => ({
+  const card = (c, live = false) => ({
     ...printedCard(c),
     effect: cards[c.cardId]?.effect,
     trigger: cards[c.cardId]?.trigger,
     ...battleStats(c),
-    statuses: statuses(c),
+    statuses: statuses(c, live),
+    ...(live && ["LEADER","CHARACTER","STAGE"].includes(c.zone) ? {
+      effectiveKeywords: fieldKeywords.filter(k => hasEffectiveKeyword(c,db.get(c.cardId),k,state,db) &&
+        !hasRemovedKeyword(c,k,state,db)),
+      effectsNegated: isCardNegated(c,state,db),
+      usedEffectIds: Object.keys(state.turn.oncePerTurnUsed).filter(id =>
+        state.turn.oncePerTurnUsed[id].includes(c.instanceId)),
+    } : {}),
     cost: getEffectiveCostForRead(c, db.get(c.cardId), state, db),
+    ...(c.zone === "HAND" && db.get(c.cardId).type === "Character"
+      ? {playCost: getEffectiveCost(db.get(c.cardId), state, c.instanceId, db)} : {}),
     counter:
       c.zone === "HAND"
         ? getEffectiveCounterValue(c, db.get(c.cardId), state, db)
@@ -407,11 +528,12 @@ export function hydrate(snapshot, preparedDb) {
     attachedDon: c.attachedDon?.map((d) => d.instanceId) ?? [],
   });
   function moves() {
-    if (state.status === "FINISHED") return [];
+    if (state.status === "FINISHED" || hold) return [];
     const prompt = state.pendingPrompt;
     if (prompt) {
       const options=publicPrompt();
       const proposed=promptMoves(options,optionsVersion).map(([cmd,label,orderVariant])=>[{...cmd,promptId:prompt.promptId},label,orderVariant]);
+      if (prompt.attackDeclaration) return [...proposed, [{type:"PASS", promptId:prompt.promptId}, "Cancel attack"]];
       if(optionsVersion<2 || options.promptType!=="SELECT_TARGET" || !(options.aggregateConstraint || options.uniquenessConstraint ||
           options.namedDistribution || options.dualTargets))return proposed;
       // Complex restrictions are defined by the resolving card. Ask that same engine
@@ -426,11 +548,13 @@ export function hydrate(snapshot, preparedDb) {
       field = [me.leader, ...me.characters.filter(Boolean)];
     const commands = [];
     const add = (cmd, label) => {
+      const due = cmd.type === "DECLARE_ATTACK" ? attackHandPayments(state,cmd.attackerInstanceId,db).length * 2 : 0;
+      const candidate = due ? {...cmd, attackPaymentIds:me.hand.slice(0,due).map(c=>c.instanceId)} : cmd;
       if (
-        !validate(state, cmd, db, seat()) &&
-        !checkProhibitions(state, cmd, db, seat())
+        !validate(state, candidate, db, seat()) &&
+        !checkProhibitions(state, candidate, db, seat())
       )
-        commands.push([cmd, label]);
+        commands.push([cmd, due ? label + " · Trash " + due + " from hand" : label]);
     };
     if (state.turn.battleSubPhase) {
       for (const c of me.characters.filter(Boolean))
@@ -521,13 +645,38 @@ export function hydrate(snapshot, preparedDb) {
   }
   class RejectedMove extends Error {}
   function resolveCommand(cmd,i) {
+    let commandState = state;
+    const prompt = state.pendingPrompt;
+    if (prompt?.attackDeclaration) {
+      commandState = {...state, pendingPrompt:null};
+      if (cmd.type !== "CONCEDE") {
+        if (cmd.promptId !== prompt.promptId) throw new RejectedMove("That attack payment is stale");
+        if (cmd.type === "PASS") return commandState;
+        if (cmd.type !== "SELECT_TARGET") throw new RejectedMove("Pay for the proposed attack or cancel");
+        cmd = {...prompt.attackDeclaration, attackPaymentIds:cmd.selectedInstanceIds};
+      }
+    } else if (!prompt && cmd.type === "DECLARE_ATTACK" && !cmd.attackPaymentIds) {
+      const due = attackHandPayments(state,cmd.attackerInstanceId,db).length * 2;
+      if (due) {
+        const hand = state.players[i].hand;
+        const trial = {...cmd,attackPaymentIds:hand.slice(0,due).map(c=>c.instanceId)};
+        const veto = validate(state,trial,db,i) || checkProhibitions(state,trial,db,i);
+        if (veto) throw new RejectedMove(veto);
+        return {...state,pendingPrompt:{
+          promptId:"attack-payment:" + revision, respondingPlayer:i, attackDeclaration:{...cmd},
+          options:{promptType:"SELECT_TARGET",cards:hand,validTargets:hand.map(c=>c.instanceId),
+            countMin:due, countMax:due, effectDescription:"Edward.Newgate · attack payment",
+            instruction:"Choose " + due + " cards from your hand to trash, or cancel the attack.", ctaLabel:"Pay and attack"},
+        }};
+      }
+    }
     // Common random numbers for independent mulligans. Normal match RNG resumes
     // after the redraw. IDs and event counters produced by the engine are retained.
     const mirrorRedraw=mirrorOrderSeed!==undefined && cmd.choiceId==="REDRAW" &&
       state.pendingPrompt?.options.effectDescription==="PREGAME_MULLIGAN";
     const old=state.executionContext;
-    const input=mirrorRedraw?{...state,executionContext:{...old,version:1,
-      rngState:createDeterministicExecutionContext(mirrorOrderSeed+"/redraw",{version:1}).rngState}}:state;
+    const input=mirrorRedraw?{...commandState,executionContext:{...old,version:1,
+      rngState:createDeterministicExecutionContext(mirrorOrderSeed+"/redraw",{version:1}).rngState}}:commandState;
     const result=coord.executeAction(input,[],i,cmd,db);
     if(result.kind==="reject")throw new RejectedMove(result.reason);
     let next=result.state;
@@ -554,6 +703,7 @@ export function hydrate(snapshot, preparedDb) {
   }
   function act(rev, cmd, review=false) {
     if (rev !== revision) throw Error("Stale revision");
+    if (hold && cmd?.type !== "CONCEDE") throw Error(hold);
     if (state.status === "FINISHED") throw Error("Match is complete");
     if (!cmd || typeof cmd.type !== "string")
       throw Error("Supply an engine command with a type");
@@ -571,22 +721,34 @@ export function hydrate(snapshot, preparedDb) {
     checkPlayerCommand(state,i,cmd);
     const counterEvent=cmd.type==="USE_COUNTER_EVENT" && current().hand.find(c=>c.instanceId===cmd.cardInstanceId)?.cardId;
     const checks=review?reviewGeneralPlay(observe(),state.turn.battle,cmd,profileFor(openLists?.[i],cards)):[];
+    const eventIndex = state.eventLog.length;
+    const decisionTurn = state.pregame ? 0 : turnSequence;
+    const proposedAttack = state.pendingPrompt?.attackDeclaration;
     state=resolveCommand(cmd,i);
+    for (let index=eventIndex; index<state.eventLog.length; index++) {
+      if (state.eventLog[index].type === "TURN_STARTED") turnSequence++;
+    }
     trace.push({
       revision: revision++,
       turn: before,
+      turnSequence: decisionTurn,
       player: i ? "p2" : "p1",
-      action: cmd.type,
+      rulesVersion: catalogRulesVersion,
+      action: state.pendingPrompt?.attackDeclaration && cmd.type === "DECLARE_ATTACK" ? "PROPOSE_ATTACK" :
+        proposedAttack && cmd.type === "SELECT_TARGET" ? "DECLARE_ATTACK" :
+        proposedAttack && cmd.type === "PASS" ? "CANCEL_ATTACK" : cmd.type,
+      ...(proposedAttack && cmd.type === "SELECT_TARGET" ? {attack:proposedAttack} : {}),
       ...(checks.length?{strategyChecks:checks}:{}),
       ...(counterEvent?{counterEvent}:{}),
       command: structuredClone(cmd),
     });
     remember(trace.at(-1));
   }
-  const view = (p) => ({
-    leader: card(p.leader),
-    board: p.characters.filter(Boolean).map(card),
-    stage: p.stage ? card(p.stage) : null,
+  const view = (p, live) => ({
+    seat: seatName(state.players.indexOf(p)),
+    leader: card(p.leader, live),
+    board: p.characters.filter(Boolean).map(c => card(c, live)),
+    stage: p.stage ? card(p.stage, live) : null,
     deckCount: p.deck.length,
     lifeCount: p.life.length,
     faceUpLife: p.life.flatMap((c, i) =>
@@ -617,15 +779,33 @@ export function hydrate(snapshot, preparedDb) {
       if(db.get(c.cardId).type!=="Character")return [];
       return [{cardInstanceId:c.instanceId,name:cards[c.cardId].name,slots:current().characters.flatMap((slot,i)=>slot?[]:[i])}];
     }):[];
+    const first = seatName(state.pregame ? state.pregame.firstPlayerIndex : state.turn.firstPlayerIndex ?? 0);
+    const setupPhase = {
+      PRIORITY_ROLLING: "Determine first player", PRIORITY_CHOICE: "Determine first player",
+      START_OF_GAME_FX: "Start of game", LIFE_PLACEMENT: "Life setup",
+    };
+    const battle = state.turn.battle;
     return {
-      ...(withPlayerControls?{playSlots}:{}),
+      ...(withPlayerControls?{playSlots, boardRestrictions:boardRestrictions()}:{}),
       format: "1v1",
+      rulesVersion: catalogRulesVersion,
       revision,
+      ...(hold && state.status !== "FINISHED" ? {rulesHold:hold} : {}),
       turn: state.turn.number,
+      turnSequence: state.pregame ? 0 : turnSequence,
+      ...(state.status !== "FINISHED" && (state.turn.nextTurnQueue?.length || state.turn.extraTurnsPending) ? {
+        extraTurnSeats: upcomingTurns(state).slice(0,-1).map(seatName),
+        extraTurnActive: state.turn.extraTurnActive === true,
+      } : {}),
+      firstPlayer: first,
+      ...(state.pregame ? {pregameStep:state.pregame.phase} : {}),
       turnPlayer: state.turn.activePlayerIndex === 0 ? "p1" : "p2",
-      turnPhase: state.pregame ? "Opening hand" : state.turn.phase,
+      turnOwner: state.pregame || state.status === "FINISHED" ? null : seatName(state.turn.activePlayerIndex),
+      turnPhase: state.pregame ? setupPhase[state.pregame.phase] ?? "Opening hand" : state.turn.phase,
       battleStep: state.turn.battleSubPhase,
+      ...(battle ? {battle: {attackerInstanceId: battle.attackerInstanceId, targetInstanceId: battle.targetInstanceId}} : {}),
       activePlayer: seat() ? "p2" : "p1",
+      decisionPlayer: state.status === "FINISHED" ? null : seatName(seat()),
       phase:
         state.status === "FINISHED"
           ? "finished"
@@ -633,8 +813,8 @@ export function hydrate(snapshot, preparedDb) {
             state.turn.battleSubPhase ??
             state.turn.phase),
       winner: state.winner == null ? null : state.winner ? "p2" : "p1",
-      self: { ...view(current()), hand: current().hand.map(card) },
-      opponent: view(state.players[1 - seat()]),
+      self: { ...view(current(), withPlayerControls), hand: current().hand.map(c => card(c)) },
+      opponent: view(state.players[1 - seat()], withPlayerControls),
       prompt: publicPrompt(),
       promptId: state.pendingPrompt?.promptId,
       legalActions: available.map(([command, summary, orderVariant], i) => ({
@@ -675,6 +855,7 @@ export function hydrate(snapshot, preparedDb) {
     return useful.length?useful:options;
   }
   function bot(useLearnedDefense = true, ranker = matchPolicy, explain = false, openHand = true, deckOrder = true, knownLife = true, difficulty) {
+    if (hold) throw Error(hold);
     const budget=searchBudget(difficulty ?? (ranker?.legalMoveSearch?5:0));
     if(difficulty!==undefined && budget.level>0 && !ranker.strategySearch)ranker={...ranker,strategySearch:true};
     const choices = botMoves();
@@ -1001,6 +1182,8 @@ export function hydrate(snapshot, preparedDb) {
     trace,
     act: offered,
     command: act,
-    snapshot: () => ({ state, revision, trace, opaiMemory:structuredClone(memory), ...(mirrorOrderSeed===undefined?{}:{mirrorOrderSeed}), ids, keywords, optionsVersion, ...(openLists?{openLists}:{}), policyVersion:matchPolicy.version }),
+    snapshot: () => ({ state, revision, trace, rulesVersion:catalogRulesVersion, startedRulesVersion,
+      errataVersion:catalogErrataVersion, seatTurnMarkers:true, turnSequence,
+      opaiMemory:structuredClone(memory), ...(mirrorOrderSeed===undefined?{}:{mirrorOrderSeed}), ids, keywords, optionsVersion, ...(openLists?{openLists}:{}), policyVersion:matchPolicy.version }),
   };
 }

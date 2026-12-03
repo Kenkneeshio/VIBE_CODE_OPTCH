@@ -1,21 +1,17 @@
 import { readFileSync } from "node:fs";
-import { createCatalogMatch } from "../catalog-game.mjs";
+import { createCatalogMatch, catalogRulesAvailable } from "../catalog-game.mjs";
 import { decks } from "./sim-engine.mjs";
+import { eligibleForLeader } from "../deck-box.mjs";
 const json = (f) =>
   JSON.parse(readFileSync(new URL("../data/" + f, import.meta.url)));
 const db = json("cards.json"),
-  ids = json("catalog-expansion.json");
-const leaders = ids.filter((id) => db[id].kind === "LEADER"),
-  mains = ids.filter((id) => db[id].kind !== "LEADER");
+  ids = process.argv.includes("--all") ? Object.keys(db) : json("catalog-expansion.json");
+const leaders = ids.filter((id) => db[id].kind === "LEADER" && catalogRulesAvailable(id)),
+  mains = ids.filter((id) => db[id].kind !== "LEADER" && catalogRulesAvailable(id));
 let failed = 0;
 for (const [i, id] of leaders.entries()) {
-  const colors = db[id].color.split("/"),
-    group = id.split("-")[0];
-  const allowed = mains.filter(
-    (c) =>
-      db[c].color.split("/").some((x) => colors.includes(x)) &&
-      (id !== "P-117" || db[c].traits.split("/").includes("East Blue")),
-  );
+  const group = id.split("-")[0];
+  const allowed = mains.filter(c => eligibleForLeader(id, db[c], db));
   allowed.sort(
     (a, b) =>
       Number(!a.startsWith(group + "-")) - Number(!b.startsWith(group + "-")) ||

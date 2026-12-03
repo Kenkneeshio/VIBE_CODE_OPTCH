@@ -10,6 +10,7 @@ export function eligibleForLeader(leader, card, catalog) {
   return card.kind !== "LEADER" && (!leaderFilters[leader] || leaderFilters[leader](card)) &&
     card.color.split("/").every(color => catalog[leader].color.split("/").includes(color));
 }
+export const copyLimit = card => card.effect.includes("you may have any number of this card in your deck") ? Infinity : 4;
 const cardLine =
   /^(\d+)\s*x\s*([A-Z0-9]+-(?:\d{3}(?:AA\d*)?|DON|LEAD|CARD|NONE))$/i;
 const backs = new Set(["BACK-LEAD", "BACK-CARD", "BACK-DON", "BACK-NONE"]);
@@ -77,12 +78,7 @@ export function readDeck(text, catalog, prints, practice) {
       if (leaderFilters[leader.id] && !leaderFilters[leader.id](card))
         issues.push(id + " does not meet this Leader's deck-building restriction.");
     }
-    if (
-      n > 4 &&
-      !catalog[id].effect.includes(
-        "you may have any number of this card in your deck",
-      )
-    )
+    if (n > copyLimit(catalog[id]))
       issues.push(id + " exceeds four copies across its printings.");
   }
   const unsupported = [...totals.keys()].filter((id) => !practice.has(id));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createCatalogMatch,hydrate} from "../catalog-game.mjs";
+import {createCatalogRulesFixture as createCatalogMatch,hydrate} from "../catalog-game.mjs";
 const deck={leader:"OP13-003",cards:{"OP13-072":13,"OP13-065":13,"OP13-063":12,"OP13-075":12}};
 for(const move of ["KEEP","REDRAW"])for(const first of ["p1","p2"]){
   test("identical-order mirror retains distinct IDs and shared order after "+move+" with "+first+" first",()=>{

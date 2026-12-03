@@ -1,1 +1,68 @@
 @import url("./benchmark-tables/move-assets/card-status.css");
+
+.catalog-table .live-strip {
+  order: -2;
+  grid-template-columns: minmax(0, 1.8fr) minmax(10rem, 1fr);
+  align-items: stretch;
+  gap: .45rem;
+  padding-block: .25rem;
+  background: #101d28;
+}
+.catalog-table .live-strip:has(#current-phase:empty):has(#status:empty) { display: none; }
+.turn-panel {
+  min-width: 0;
+  border: 1px solid #43596a;
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 7px;
+  padding: .4rem .65rem;
+  background: #182937;
+}
+.turn-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .65rem; }
+#match-jumps:not([hidden]) { display: flex; width: auto; height: auto; order: 0; gap: .65rem; margin-inline-start: auto; }
+#match-jumps a { color: #a2ded9; font-size: .75rem; text-decoration: underline; text-underline-offset: .15em; }
+#table-frame > .view-modes { height: auto; order: 0; }
+.catalog-table #board, .catalog-table #actions { scroll-margin-block-start: 8rem; }
+.match-started #scoreboard, .match-started #board, .match-started #match-feedback { order: -1; }
+.match-started #match-feedback:empty { display: none; }
+.catalog-table #scoreboard { margin: .2rem 0 .55rem; }
+.catalog-table #scoreboard h2 { font: 700 .91rem/1.35 system-ui,sans-serif; letter-spacing: 0; }
+.catalog-table .op-card-rules { color: #d7e0e5; font: .77rem/1.35 system-ui,sans-serif; overflow-wrap: anywhere; }
+.catalog-table .field-cards:has(> :only-child) { grid-template-columns: minmax(0,1fr); }
+.catalog-table .field-card:only-child {
+  display: grid;
+  grid-template: "face caption" auto "face rules" 1fr / clamp(4.8rem,22%,8rem) minmax(0,1fr);
+  gap: .25rem .65rem;
+  align-items: start;
+  max-width: none;
+}
+.field-card:only-child > .op-card-face { grid-area: face; }
+.field-card:only-child > figcaption { grid-area: caption; }
+.field-card:only-child > .op-card-rules { grid-area: rules; }
+#turn-count { color: var(--gold); text-transform: uppercase; font: 750 .72rem/1.25 system-ui,sans-serif; letter-spacing: .06em; }
+#current-phase { color: #fff3d7; font: 700 1.04rem/1.2 system-ui,sans-serif; }
+#turn-facts:not([hidden]) { margin: .32rem 0 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .3rem .7rem; }
+#turn-facts dt { color: #aec7cf; font-size: .71rem; }
+#turn-facts dd { margin: 0; color: #f3f6f6; font: 650 .82rem/1.2 system-ui,sans-serif; overflow-wrap: anywhere; }
+#restriction-row { grid-column: 1 / -1; }
+#field-restrictions p { margin: .25rem 0; }
+#field-restrictions small { display:block; color:#aec7cf; font-weight:400; }
+.catalog-table .turn-panel #status { margin: 0; }
+.catalog-table .turn-panel #status:not(:empty) { margin-top: .25rem; padding: 0; border: 0; background: transparent; font-size: .82rem; }
+.catalog-table .live-strip aside { min-width: 0; }
+.catalog-table .phase-history { display: block; color: #a2d8d5; }
+.catalog-table .decision-badge { display: inline-block; vertical-align: middle; margin: .15rem .4rem; padding: .14rem .4rem; border-radius: 4px; background: #233f46; color: #ace7d9; font: 650 .7rem/1.25 system-ui,sans-serif; }
+.op-keyword, .op-action-state, .op-negated { border: 1px solid; border-radius: 3px; padding: 0 3px; overflow-wrap: anywhere; }
+.op-keyword { color: #d7c5fa; border-color: #6c5b84; }
+.op-action-state { color: #b1eddb; border-color: #416d60; }
+.op-negated { color: #ffbaac; border-color: #985f54; }
+.practice-seats { display: grid; gap: 1px; color: #c7d8dd; font: 650 11px/1.2 system-ui,sans-serif; }
+
+@container (max-width: 680px) {
+  .catalog-table .live-strip { grid-template-columns: minmax(0,1fr); gap: .2rem; }
+  .catalog-table .live-strip aside:not([hidden]) { display: flex; align-items: baseline; gap: .5rem; padding: .2rem .5rem; }
+  .catalog-table .live-strip aside > strong { white-space: nowrap; }
+  .catalog-table .live-strip ol { flex: 1; min-width: 0; max-height: 2.8em; margin: 0; }
+  #turn-facts { gap: .25rem; }
+  #table-frame[data-shape="landscape"] .live-strip { position: static; }
+  #table-frame[data-shape="landscape"] .catalog-table #board, #table-frame[data-shape="landscape"] .catalog-table #actions { scroll-margin-block-start: .25rem; }
+}

@@ -139,6 +139,8 @@ A new catalog match opens in a saved ready room. The controlling client has one 
 
 Choose **Watch Codex vs Codex** under **Seat control** before dealing to let Codex prepare and play all seats. The model selector applies to each seat. Each controller receives its own plan and the legal actions for its current decision. Pause AI on the match table to stop scheduling further decisions.
 
+The browser saves each seat's controller when you deal. On a mixed human and AI table, people see the public board and action log during an AI decision. Private choices and coaching notes stay in the recording until the game finishes. API hosts can pass `controllers` in seat order when starting a table. Use `?view=controller` to read or submit a decision for a designated external seat. The signed-in account configured by `GAME_DEVELOPER_OWNER_EMAIL` can request `?view=developer` on a table or recording. API tables created without a controller list retain shared host control.
+
 Each card in a REST or MCP briefing includes a `classification` object with its card type, traits, colors, attributes, printed stats, keywords and the simulator's effect schema. Effects retain their categories, timings, conditions, actions, costs and target filters wherever defined by the engine. Missing printed numbers use null. The original effect and Trigger text are included alongside the classifications.
 
 ### Tournament preloads

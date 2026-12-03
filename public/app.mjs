@@ -199,13 +199,18 @@ function practiceCard(id) {
 function unitButton(u, i) {
   const game = displayedGame(), player = game.players[i];
   const current = { ...practiceCard(u.card), ...u, statuses: [] };
+  const labels = [];
+  if (game.battle?.from === u.uid) labels.push("Attacking");
+  if (game.battle?.to === u.uid) labels.push("Defending");
+  if (game.phase === "main" && game.turn === i && u.canAttack) labels.push("Can attack");
+  if (game.phase === "block" && game.battle.defender === i && u.canBlock) labels.push("Can block");
   if (game.battle?.to === u.uid && game.battle.counter) {
     current.power += game.battle.counter;
     current.statuses.push({ effects: ["Counter +" + game.battle.counter], duration: "This battle" });
   }
   if (player.leader.uid === u.uid) current.used = player.usedLeader;
   return `<button class="unit ${u.rested ? "rested" : ""}" data-act="unit" data-seat="${i}" data-cue-unit="${esc(u.uid)}" data-uid="${esc(u.uid)}">
-    ${cardFace(current).outerHTML}<span class="op-practice-caption"><b>${esc(current.name)}</b>${cardStatus(current).outerHTML}${effectStatus(current).outerHTML}</span></button>`;
+    ${cardFace(current).outerHTML}<span class="op-practice-caption"><b>${esc(current.name)}</b>${cardStatus(current, labels).outerHTML}${effectStatus(current).outerHTML}</span></button>`;
 }
 function handButton(id, index) {
   const c = practiceCard(id);
@@ -265,6 +270,7 @@ function board() {
       " The match is complete.";
   viewedOpponent = Math.min(viewedOpponent, g.players.length - 1);
   screen.innerHTML = `<div class="match-table"><div class="board-head"><div><div class="eyebrow">${finished ? "Match complete" : g.phase === "opening" ? "Setup" : "Turn " + g.players.reduce((n,seat)=>n+seat.turns,0) + " · " + esc(g.players[g.turn].name)}</div><h1 class="phase-now">${({opening:"Opening hand",main:"Main phase",block:"Main phase · Block step",counter:"Main phase · Counter step",finished:"Match complete"})[g.phase]}</h1></div>
+    <div class="practice-seats"><span>First player · #1 ${esc(card(p.leader.card).name)}</span>${finished ? "" : "<span>Decision with · #" + (actor(g) + 1) + " " + esc(card(g.players[actor(g)].leader.card).name) + "</span>"}</div>
     <div>${finished || page === "watch"?"":button("Forfeit","askforfeit","","outline")}</div></div><aside class="practice-history"><strong>Match log</strong><ol>${g.log.slice().reverse().map(line=>"<li>"+esc(line)+"</li>").join("")}</ol></aside>${g.players.length>2 ? '<div class="opponent-picker">'+g.players.slice(1).map((r,i)=>button(r.name,"viewOpponent",`data-seat="${i+1}" aria-pressed="${viewedOpponent===i+1}"`,"outline")).join("")+'</div>' : ""}<div class="opponents">${g.players
       .slice(1)
       .map(
@@ -297,7 +303,41 @@ function board() {
 function detail(c, actions = "") {
   show(`<div class="detail"><div class="detail-art">${img(c.id, c.name)}</div><div><div class="eyebrow">${esc(c.id)} · ${esc(c.kind)}</div><h2>${esc(c.name)}</h2><p>${esc([c.color, c.traits].filter(Boolean).join(" · "))}</p>
   <p>${[c.kind === "LEADER" ? c.life + " life" : c.cost + " cost", c.power ? c.power + " power" : "", c.counter ? c.counter + " counter" : ""].filter(Boolean).join(" · ")}</p>
-  <p>${esc(c.effect || "No printed effect.")}</p>${c.trigger ? `<p>${esc(c.trigger)}</p>` : ""}<div class="actions">${actions}</div></div></div>`);
+  <p>${esc(c.effect || "No printed effect.")}</p>${c.trigger ? `<p>${esc(c.trigger)}</p>` : ""}<div class="actions">${actions}</div>
+  <section aria-label="Simulator rules coverage" class="card-audit"><h3>Simulator rules coverage</h3><div role="status">Loading coverage…</div></section></div></div>`);
+  const target = db.querySelector(".card-audit [role=status]");
+  const labels = {
+    "explicit-source-text":"Source text matched",
+    "header-candidate":"Matched by keyword or timing",
+    "operation-candidate":"Matched by operation",
+    "event-candidate":"Matched by game event",
+    "reviewed-program-link":"Reviewed instruction link",
+    "review-finding":"Rules review finding",
+    "rule-candidate":"Matched by rule type",
+    "continuation-candidate":"Possible continuation",
+    "missing-or-invalid-schema":"Missing engine definition",
+    "needs-review":"Needs rules review",
+  };
+  request("card-effects?id=" + encodeURIComponent(c.id)).then(row => {
+    const term = value => typeof value === "string" ? value.toLowerCase().replaceAll("_"," ") : "";
+    const clauses = row.clauses.map(clause => {
+      const programs = [...new Set([...clause.programPaths,...(clause.alsoRuleCandidates ?? [])])].map(path => row.programs[path]);
+      const terms = new Set();
+      for (const p of programs) {
+        const timing = p.trigger?.keyword || p.trigger?.event || p.replaces?.event || p.category || p.type;
+        if (timing) terms.add(term(timing));
+        for (const a of [...(p.actions ?? []),...(p.modifiers ?? []),...(p.replacement_actions ?? [])]) {
+          if (a.type) terms.add([term(a.type),term(a.target?.type)].filter(Boolean).join(" · "));
+        }
+      }
+      const termsText = [...terms].filter(Boolean).join(" / ");
+      return `<li><strong>${esc(labels[clause.evidence] || clause.evidence)}</strong> · ${esc(clause.text)}${termsText ? "<p>Engine terms · " + esc(termsText) + "</p>" : ""}${clause.reviewNote ? "<p>" + esc(clause.reviewNote) + "</p>" : ""}</li>`;
+    });
+    target.innerHTML = `<p>1v1 · ${row.catalogHold ? "On hold · "+esc(row.catalogHold) : "Available"}<br>Buddy Battle · ${row.buddySupported ? "Available" : "Outside the supported card pool"}</p>` +
+      (clauses.length ? `<ul>${clauses.join("")}</ul>` + (row.behaviorFixture ? "<p>Tested position · " + esc(row.behaviorFixture.scope) + "</p>" : "")
+        : "<p>1v1 · No printed ability or Life Trigger.</p>") +
+      '<a href="/card-effect-audit.json.gz" download>Download the full rules audit</a>';
+  }).catch(error => { target.textContent = error.message; });
 }
 function showUnit(i, uid) {
   const g = displayedGame(),
