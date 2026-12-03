@@ -70,6 +70,21 @@ def gate(games):
                 pairedOneSidedP=p,score=(wins+.5*draws)/total)
 
 
+def buddy_learning_rate(previous_screens,current_lr,last_kl=0.):
+    """Tune only the Buddy optimizer using paired screens from the current incumbent lineage only."""
+    if abs(last_kl)>.035:return max(.00005,.72*current_lr)
+    if len(previous_screens)%4 or len(previous_screens)<4:return current_lr
+    recent=previous_screens[-4:]
+    # Compare sweeps. A 1–1 seat-swapped deal contributes to neither direction.
+    losses=sum(x["pairLosses"] for x in recent)
+    wins=sum(x["pairWins"] for x in recent)
+    regressed=sum(x["pairLosses"]-x["pairWins"]>=2 and x["score"]<=.45 for x in recent)
+    if regressed>=3 and losses-wins>=8:return min(current_lr,max(.00008,.5*current_lr))
+    improved=sum(x["pairWins"]-x["pairLosses"]>=2 and x["score"]>=.55 for x in recent)
+    if improved>=3 and wins-losses>=8 and abs(last_kl)<.001:return min(.00032,1.08*current_lr)
+    return current_lr
+
+
 def deck_slots(size, key, start, count):
     """Shuffle the pool without replacement per cycle. Offset survives epoch boundaries."""
     result = []

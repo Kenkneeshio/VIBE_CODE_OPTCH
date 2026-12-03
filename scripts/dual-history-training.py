@@ -18,7 +18,7 @@ import psutil
 import torch
 from filelock import FileLock
 
-from dual_history_rollouts import gate, Inference, RulesWorker, TimeLimit, arena, decode, record, run_games, stable_seed, tournament, winning_side
+from dual_history_rollouts import gate, Inference, RulesWorker, TimeLimit, arena, buddy_learning_rate, decode, record, run_games, stable_seed, tournament, winning_side
 from dual_history_proposal import process_staged_proposal
 from history_policy import initial_policy, load_policy, save_policy, choose_batch, fit_candidate, policy_info, load_buddy_target_calibration
 from neural_publication import publish_bytes
@@ -101,6 +101,7 @@ class Lane:
         self.champ=None
         self.learner=None
         self.target_calibration=None
+        self.buddy_screens=[]
 
     def resize(self,count):
         while len(self.workers)<count:
@@ -227,6 +228,10 @@ class Lane:
                 arena_games+=sum(1 for sub in ("arena","confirmation") for g in (f.parent/sub).glob("*.json.gz"))
         next_pod=sum(h.get("podCount",1) for h in completed)
         history=[h["summary"] for h in completed]
+        if self.name=="buddy":
+            self.buddy_screens=[h["screen"] for h in completed if "screen" in h and h["champion"]["sha256"]==pointer["sha256"]]
+        if completed and "nextLearningRate" in completed[-1]:
+            self.display.update(self.name,learningRate=completed[-1]["nextLearningRate"])
         proposals=[read(f) for f in self.folder.glob("proposals/*/result.json")]
         arena_games+=sum(1 for part in ("screen","confirmation") for _ in self.folder.glob(f"proposals/*/{part}/*.json.gz"))
         self.display.update(self.name,games=games,decisions=decisions,arenaGames=arena_games,completedEpochs=max((e["epoch"] for e in completed),default=0),
@@ -311,12 +316,17 @@ class Lane:
         keep_learner=not promoted and not reset
         rate=round(decisions/max(.01,collection),1)
         lr=self.state.get("learningRate",.00022)
-        next_lr=max(.00005,lr*.72) if kl>.035 else min(.00032,lr*1.08) if kl<.001 else lr
+        if self.name=="buddy":
+            self.buddy_screens.append(screen)
+            next_lr=buddy_learning_rate(self.buddy_screens,lr,kl)
+            if promoted:self.buddy_screens=[]
+        else:
+            next_lr=max(.00005,lr*.72) if kl>.035 else min(.00032,lr*1.08) if kl<.001 else lr
         line={"epoch":number,"games":s["games"],"decisions":s["decisions"],"rate":rate,"winRate":score["score"],
               "podCount":pod_count,"learnerSteps":int(candidate.training_steps),
               "validationHistoryTV":metrics.get("validationHistoryTV"),"validationActionStatusTV":metrics.get("validationActionStatusTV"),
               "gateGames":score["games"],"gateWins":score["wins"],"promoted":promoted,"seconds":round(time.monotonic()-start,1)}
-        meta.update(status="complete",screen=screen,lastGate=score,finishedAt=iso(time.time()),summary=line)
+        meta.update(status="complete",screen=screen,lastGate=score,learningRate=lr,nextLearningRate=next_lr,finishedAt=iso(time.time()),summary=line)
         write(self.folder/"pending-commit.json",{"epoch":meta,"promoted":new_pointer,"learner":learner if keep_learner else None})
         self.finish_commit()
         if promoted:self.champ,self.pointer=candidate,new_pointer
@@ -338,6 +348,7 @@ class Lane:
                     try:proposal=process_staged_proposal(self)
                     except TimeLimit:break
                     if proposal is not None:
+                        if proposal["promoted"]:self.buddy_screens=[]
                         promotions=sum(h["promoted"] for h in self.state["history"])
                         promotions+=sum(read(f)["promoted"] for f in self.folder.glob("proposals/*/result.json"))
                         self.display.update(self.name,promotions=promotions)

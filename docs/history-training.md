@@ -18,6 +18,8 @@ Every completed update fits a challenger using both winning and losing decisions
 
 Installing the optional Python package `isal` accelerates writing complete game replays. Both writers produce standard gzip files with the same decoded game data.
 
+Buddy also adjusts the optimizer using four consecutive paired screens against the same incumbent. Repeated losses on both seats of a deal can reduce its learning rate. Split deals alone leave the rate unchanged. Each completed epoch records the rate used and the rate selected for the next batch.
+
 At the end of the timed session, the local supervisor compares each promoted champion with its own starting model on 32 fresh pairs. These games are held out of training and promotion. Identical checkpoints skip the comparison. The report is `final-evaluation.json` in the run directory. To repeat or resume that exact exam, run `python scripts/dual_history_final.py RUN_DIRECTORY` using the CUDA Python installation.
 
 ## Buddy attack-target calibration
