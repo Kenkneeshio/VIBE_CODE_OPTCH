@@ -150,7 +150,29 @@ class Lane:
         return run_games(self.workers,self.state["inFlight"],specs,self.champ,candidate,self.broker,path,
             self.run["endsUnix"],self.stop,lambda game:self.progress(game,candidate is not None))
 
+    def finish_commit(self):
+        journal=self.folder/"pending-commit.json"
+        if not journal.is_file():return
+        tx=read(journal)
+        meta=tx["epoch"]
+        target=self.folder/f"epoch-{meta['epoch']:04}"/f"attempt-{meta['attempt']}"
+        if meta["format"]!=self.name or digest(target/"candidate.pt")!=meta["candidateSha256"]:
+            raise ValueError("Pending epoch checkpoint failed verification")
+        own=self.folder/"champion.json"
+        if read(own)["sha256"] not in {meta["champion"]["sha256"],meta["candidateSha256"]}:
+            raise ValueError("Champion changed outside the pending epoch")
+        write(target/"epoch.json",meta)
+        if tx["promoted"]:
+            write(own,tx["promoted"])
+            write(self.args.storage/"champions"/(self.name+".json"),tx["promoted"])
+        learner=self.folder/"learner.json"
+        if tx["learner"]:write(learner,tx["learner"])
+        else:learner.unlink(missing_ok=True)
+        journal.unlink()
+
     def init(self):
+        self.display.update(self.name,phase="Loading",error=None)
+        self.finish_commit()
         self.resize(self.state["workers"])
         manifest=self.workers[0].request({"op":"pool","format":self.name})
         if not manifest.get("decks"):raise RuntimeError(f"Empty {self.name} pool: {list(manifest)}")
@@ -254,10 +276,10 @@ class Lane:
                 for row in rows:
                     with gzip.open(row["path"],"rb") as f:samples.append(decode(f.read()))
                 staged=self.target_calibration if self.champ.buddy_target_prior is None else None
-                start=self.learner
-                if staged and start is not None and start.buddy_target_prior!=staged:start=None
+                starting_learner=self.learner
+                if staged and starting_learner is not None and starting_learner.buddy_target_prior!=staged:starting_learner=None
                 candidate,metrics=fit_candidate(self.champ,samples,seed=stable_seed(key,number,attempt)%2**31,
-                    lr=self.state.get("learningRate",.00022),minibatch=128,passes=2,starting_candidate=start,buddy_target_prior=staged,
+                    lr=self.state.get("learningRate",.00022),minibatch=128,passes=2,starting_candidate=starting_learner,buddy_target_prior=staged,
                     deadline=time.monotonic()+max(0,self.run["endsUnix"]-time.time()))
                 del samples
                 if staged:metrics["challengerCalibration"]={"schema":staged["schema"],"bias":staged["bias"],"founderSHA256":staged["founderSHA256"]}
@@ -279,19 +301,11 @@ class Lane:
         score["promoted"]=promoted
         kl=abs(metrics["validationApproxKL"])
         learner={"path":str(model),"sha256":meta["candidateSha256"],"parentSha":parent["sha256"]}
+        new_pointer=None
         if promoted:
-            self.champ=candidate
-            self.pointer={"path":str(model),"sha256":meta["candidateSha256"],"version":f"{self.name}-e{number:04}-"+meta["candidateSha256"][:10]}
-            write(self.folder/"champion.json",self.pointer)
-            write(self.args.storage/"champions"/(self.name+".json"),self.pointer)
-            self.learner=None
-            self.learner_file.unlink(missing_ok=True)
-        elif kl>.035 or (score["score"]<=.30 and score["pairLosses"]>=score["pairWins"]+5):
-            self.learner=None
-            self.learner_file.unlink(missing_ok=True)
-        else:
-            self.learner=candidate
-            write(self.learner_file,learner)
+            new_pointer={"path":str(model),"sha256":meta["candidateSha256"],"version":f"{self.name}-e{number:04}-"+meta["candidateSha256"][:10]}
+        reset=kl>.035 or (score["score"]<=.30 and score["pairLosses"]>=score["pairWins"]+5)
+        keep_learner=not promoted and not reset
         rate=round(decisions/max(.01,collection),1)
         lr=self.state.get("learningRate",.00022)
         next_lr=max(.00005,lr*.72) if kl>.035 else min(.00032,lr*1.08) if kl<.001 else lr
@@ -300,7 +314,10 @@ class Lane:
               "validationHistoryTV":metrics.get("validationHistoryTV"),"validationActionStatusTV":metrics.get("validationActionStatusTV"),
               "gateGames":score["games"],"gateWins":score["wins"],"promoted":promoted,"seconds":round(time.monotonic()-start,1)}
         meta.update(status="complete",screen=screen,lastGate=score,finishedAt=iso(time.time()),summary=line)
-        write(folder/"epoch.json",meta)
+        write(self.folder/"pending-commit.json",{"epoch":meta,"promoted":new_pointer,"learner":learner if keep_learner else None})
+        self.finish_commit()
+        if promoted:self.champ,self.pointer=candidate,new_pointer
+        self.learner=candidate if keep_learner else None
         with self.lock:
             s.update(champion=self.pointer["version"],promotions=s["promotions"]+int(promoted),lastGate=score,
                      learningRate=next_lr,completedEpochs=number,history=[*s["history"],line],lastFit=metrics,firstPod=pod+pod_count,
@@ -320,6 +337,9 @@ class Lane:
                 except TimeLimit:break
                 except Exception as e:
                     if self.stop.is_set() or time.time()>=self.run["endsUnix"]:break
+                    if (self.folder/"pending-commit.json").is_file():
+                        self.init()
+                        continue
                     incident={"at":iso(time.time()),"epoch":number,"attempt":attempt,"error":str(e),"trace":traceback.format_exc()}
                     write(root/f"error-{attempt}.json",incident)
                     self.display.update(self.name,phase="Recovering",error=str(e)[:280])

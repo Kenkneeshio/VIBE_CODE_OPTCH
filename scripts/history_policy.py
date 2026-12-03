@@ -160,7 +160,7 @@ def _pack(menus, device):
     owner = np.repeat(np.arange(len(n), dtype=np.int64), n)
     host = (np.concatenate([m[0] for m in menus]), np.stack([m[1] for m in menus]),
             np.concatenate([m[2] for m in menus]), owner, offsets)
-    return tuple(torch.from_numpy(a).to(device=device) for a in host)
+    return tuple(torch.from_numpy(a).to(device=device,non_blocking=True) for a in host)
 
 
 def _chunks(sequence, max_rows, length):
