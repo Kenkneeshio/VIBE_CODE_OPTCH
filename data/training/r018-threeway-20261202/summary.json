@@ -1,0 +1,149 @@
+{
+  "version": "r018",
+  "checkpoint": "c53cee8acc3ec3569ec1a239847e254ad8a2a38d6597a6bd82345bb8ce0a39e2",
+  "deck": "Karoo OP18-001",
+  "games": [
+    {
+      "game": 1,
+      "matchup": "OPAI vs Astra",
+      "deal": 1,
+      "first": "OPAI",
+      "winner": "Astra",
+      "turn": 4,
+      "actions": 106,
+      "leftLife": 0,
+      "rightLife": 2,
+      "leftHand": 3,
+      "rightHand": 9
+    },
+    {
+      "game": 2,
+      "matchup": "OPAI vs Astra",
+      "deal": 2,
+      "first": "Astra",
+      "winner": "Astra",
+      "turn": 5,
+      "actions": 98,
+      "leftLife": 0,
+      "rightLife": 1,
+      "leftHand": 1,
+      "rightHand": 5
+    },
+    {
+      "game": 3,
+      "matchup": "OPAI vs Astra",
+      "deal": 1,
+      "first": "Astra",
+      "winner": "Astra",
+      "turn": 5,
+      "actions": 117,
+      "leftLife": 0,
+      "rightLife": 1,
+      "leftHand": 4,
+      "rightHand": 3
+    },
+    {
+      "game": 4,
+      "matchup": "OPAI vs Astra",
+      "deal": 2,
+      "first": "OPAI",
+      "winner": "Astra",
+      "turn": 4,
+      "actions": 77,
+      "leftLife": 0,
+      "rightLife": 3,
+      "leftHand": 0,
+      "rightHand": 3
+    },
+    {
+      "game": 5,
+      "matchup": "OPAI vs DeepSeek",
+      "deal": 1,
+      "first": "OPAI",
+      "winner": "DeepSeek",
+      "turn": 5,
+      "actions": 139,
+      "leftLife": 0,
+      "rightLife": 0,
+      "leftHand": 1,
+      "rightHand": 7
+    },
+    {
+      "game": 6,
+      "matchup": "OPAI vs DeepSeek",
+      "deal": 2,
+      "first": "DeepSeek",
+      "winner": "DeepSeek",
+      "turn": 5,
+      "actions": 108,
+      "leftLife": 0,
+      "rightLife": 0,
+      "leftHand": 2,
+      "rightHand": 2
+    },
+    {
+      "game": 7,
+      "matchup": "OPAI vs DeepSeek",
+      "deal": 1,
+      "first": "DeepSeek",
+      "winner": "DeepSeek",
+      "turn": 5,
+      "actions": 117,
+      "leftLife": 0,
+      "rightLife": 0,
+      "leftHand": 0,
+      "rightHand": 4
+    },
+    {
+      "game": 8,
+      "matchup": "OPAI vs DeepSeek",
+      "deal": 2,
+      "first": "OPAI",
+      "winner": "OPAI",
+      "turn": 5,
+      "actions": 109,
+      "leftLife": 0,
+      "rightLife": 0,
+      "leftHand": 0,
+      "rightHand": 0
+    },
+    {
+      "game": 9,
+      "matchup": "Astra vs DeepSeek",
+      "deal": 1,
+      "first": "Astra",
+      "winner": "Astra",
+      "turn": 6,
+      "actions": 153,
+      "leftLife": 0,
+      "rightLife": 0,
+      "leftHand": 3,
+      "rightHand": 3
+    },
+    {
+      "game": 10,
+      "matchup": "Astra vs DeepSeek",
+      "deal": 1,
+      "first": "DeepSeek",
+      "winner": "Astra",
+      "turn": 5,
+      "actions": 123,
+      "leftLife": 0,
+      "rightLife": 0,
+      "leftHand": 6,
+      "rightHand": 0
+    }
+  ],
+  "shadow": {
+    "gpt-6.2-astra": {
+      "decisions": 266,
+      "agreed": 164
+    },
+    "deepseek/deepseek-v4.1-flash-1017": {
+      "decisions": 308,
+      "agreed": 169
+    }
+  },
+  "deepseekUnroundedProviderUSD": 0.3189281160000001,
+  "billedDeepSeekRequests": 307
+}

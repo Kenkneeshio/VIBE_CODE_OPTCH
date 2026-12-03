@@ -104,7 +104,7 @@ def collect():
     live={}
     for folder in sorted((ROOT/"data/training").glob("*/schedule.json")):
         schedule=read(folder)
-        if not schedule.get("neuralCheckpoint"):continue
+        if not schedule.get("neuralCheckpoint") or schedule.get("shadowOnly"):continue
         sha=schedule["policySha256"]
         name="Astra" if schedule["model"]=="gpt-6.2-astra" else "DeepSeek" if schedule.get("provider")=="openrouter" else None
         if not name:continue

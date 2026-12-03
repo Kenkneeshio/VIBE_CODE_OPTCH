@@ -18,6 +18,7 @@ const external=schedule.provider==="openrouter", opponent=external?"opponent":"a
 const {model,sha256}=loadNeuralPolicy(schedule.neuralCheckpoint);
 assert.equal(schedule.policySha256,sha256);
 const cards=read("data/cards.json"),prints=read("data/oppp-print-codes.json"),ids=new Set(Object.keys(cards));
+const other=schedule.otherModel?"astra":"opai", otherLabel=schedule.otherModel?"Astra AI":"OPAI";
 const summaries=[],artifacts=[];
 for(const [i,game] of schedule.games.entries()){
   if(selectedGame!==null&&i+1!==selectedGame)continue;
@@ -27,8 +28,8 @@ for(const [i,game] of schedule.games.entries()){
   const rows=raw.toString("utf8").trim().split("\n").map(JSON.parse);
   const deck=catalogDeck(readDeck(schedule.decks[i].text,cards,prints,ids));
   const match=createCatalogMatch(deck,deck,game.seed,schedule.first,schedule.optionsVersion,schedule.identicalOrder);
-  let astraChoices=0,neuralChoices=0,forced=0,lastAttack,first;
-  const offense={opai:{leaderAttacks:0,characterAttacks:0},[opponent]:{leaderAttacks:0,characterAttacks:0}};
+  let astraChoices=0,secondPaidChoices=0,neuralChoices=0,forced=0,lastAttack,first;
+  const offense={[other]:{leaderAttacks:0,characterAttacks:0},[opponent]:{leaderAttacks:0,characterAttacks:0}};
   for(const row of rows){
     const view=match.observe(),menu=view.legalActions,cmd=menu[row.index]?.command;
     if(!match.snapshot().state.pregame && !first)first=view.turnPlayer;
@@ -37,21 +38,27 @@ for(const [i,game] of schedule.games.entries()){
     assert.deepEqual(JSON.parse(JSON.stringify(view)),row.view);
     assert.deepEqual(JSON.parse(JSON.stringify(cmd)),row.command);
     const astra=row.seat===seat;
-    assert.equal(row.controller,astra?schedule.model:"localopaimodelv0");
-    if(astra)assert.equal(row.effort,schedule.reasoning);
+    assert.equal(row.controller,astra?schedule.model:(schedule.otherModel??"localopaimodelv0"));
+    if(astra || schedule.otherModel)assert.equal(row.effort,schedule.reasoning);
     else assert.equal(row.checkpoint,sha256);
     if(menu.length===1){assert.equal(row.source,"forced");forced++;}
-    else if(astra){
-      assert.equal(row.source,schedule.model);
+    else if(astra || schedule.otherModel){
+      assert.equal(row.source,astra?schedule.model:schedule.otherModel);
       assert(["reason","shortTerm","longTerm"].every(k=>typeof row[k]==="string"&&row[k].trim().length));
-      astraChoices++;
+      const suggestion=neuralChoice(match,model,view);
+      const index=menu.findIndex(a=>a.actionId===suggestion.actionId);
+      assert(index>=0);
+      const shadow={checkpoint:sha256,actionId:suggestion.actionId,index,agrees:index===row.index};
+      if(row.shadow)assert.deepEqual(row.shadow,shadow);
+      else if(capture)row.shadow={...shadow};
+      if(astra)astraChoices++;else secondPaidChoices++;
     }else{
       assert.equal(row.source,"neural");
       assert.equal(menu[row.index].actionId,neuralChoice(match,model,view).actionId);
       neuralChoices++;
     }
     if(cmd.type==="DECLARE_ATTACK"){
-      const actor=offense[astra?opponent:"opai"];
+      const actor=offense[astra?opponent:other];
       if(cmd.targetInstanceId===view.opponent.leader.instanceId)actor.leaderAttacks++;
       else actor.characterAttacks++;
       const lineup=p=>[p.leader,...p.board];
@@ -70,14 +77,14 @@ for(const [i,game] of schedule.games.entries()){
   const totals=p=>({life:p.life.length,hand:p.hand.length,deck:p.deck.length,characters:p.characters.filter(Boolean).length});
   const a=seat==="p1"?0:1;
   summaries.push({game:i+1,leader:game.leader,name:schedule.decks[i].name,seed:game.seed,[external?"opponentSeat":"astraSeat"]:seat,
-    first:first===seat?label:"OPAI",winner:view.winner===seat?label:"OPAI",winnerSeat:view.winner,
-    turn:view.turn,actions:rows.length,[external?"opponentChoices":"astraChoices"]:astraChoices,neuralChoices,forced,offense,
-    final:{opai:totals(state.players[1-a]),[opponent]:totals(state.players[a])},lastAttack});
-  if(capture)artifacts.push([file,gzipSync(raw,{level:9})]);
+    first:first===seat?label:otherLabel,winner:view.winner===seat?label:otherLabel,winnerSeat:view.winner,
+    turn:view.turn,actions:rows.length,[external?"opponentChoices":"astraChoices"]:astraChoices,neuralChoices,...(schedule.otherModel?{secondPaidChoices}:{}),forced,offense,
+    final:{[other]:totals(state.players[1-a]),[opponent]:totals(state.players[a])},lastAttack});
+  if(capture)artifacts.push([file,gzipSync(rows.map(r=>JSON.stringify(r)).join("\n")+"\n",{level:9})]);
 }
 assert.equal(summaries.length,selectedGame===null?schedule.gameCount:1);
-const result={model:"localopaimodelv0",modelSha256:sha256,opponent:schedule.model,effort:schedule.reasoning,
-  identicalStartingOrder:schedule.identicalOrder,wins:summaries.filter(g=>g.winner==="OPAI").length,games:summaries};
+const result={model:schedule.otherModel??"localopaimodelv0",...(schedule.otherModel?{shadowOnly:true}:{}),modelSha256:sha256,opponent:schedule.model,effort:schedule.reasoning,
+  identicalStartingOrder:schedule.identicalOrder,wins:summaries.filter(g=>g.winner===otherLabel).length,games:summaries};
 const target=join(folder,"results.json");
 if(capture){
   const receipt=selectedGame===null?target:join(folder,"game-"+selectedGame+".result.json");

@@ -1,0 +1,69 @@
+{
+  "experiment": "r018-threeway-20261202",
+  "arm": "deepseek",
+  "gameCount": 4,
+  "provider": "openrouter",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "reasoning": "low",
+  "opponentName": "DeepSeek Flash",
+  "version": "localopaimodelv0",
+  "neuralCheckpoint": "data/training/r018-threeway-20261202/model.json",
+  "policySha256": "c53cee8acc3ec3569ec1a239847e254ad8a2a38d6597a6bd82345bb8ce0a39e2",
+  "checkpointRound": "r018",
+  "engineVersion": "Opai20261130v6.20",
+  "engineSha256": "938558e2348f82932972fdcce954d09ebfca7a848aa215f5c8cb49fa400a9071",
+  "first": "p1",
+  "identicalOrder": true,
+  "paired": true,
+  "optionsVersion": 4,
+  "auditSeeds": [
+    "r018-threeway-20261202/deal-1",
+    "r018-threeway-20261202/deal-2"
+  ],
+  "briefingSource": "data/training/karoo-mirror-20261201/matchup-plans.json",
+  "briefingSha256": "48db3bcbb61dcaa3950853ab2fe62c1d23675e101d286b73098f3251487fedcd",
+  "decks": [
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    },
+    {
+      "name": "Karoo",
+      "leader": "OP18-001",
+      "text": "1xOP18-001AA\n4xOP13-012AA\n2xOP18-002\n4xOP18-011AA\n4xOP18-004AA\n4xOP18-003\n4xOP18-043\n4xOP18-010\n4xEB03-024AA\n4xEB02-001\n3xOP18-009\n3xOP18-008\n2xOP18-013\n4xOP15-052\n4xEB02-022AA"
+    }
+  ],
+  "games": [
+    {
+      "seed": "r018-threeway-20261202/deal-1",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    },
+    {
+      "seed": "r018-threeway-20261202/deal-2",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "r018-threeway-20261202/deal-1",
+      "leader": "OP18-001",
+      "opponentSeat": "p1"
+    },
+    {
+      "seed": "r018-threeway-20261202/deal-2",
+      "leader": "OP18-001",
+      "opponentSeat": "p2"
+    }
+  ]
+}

@@ -26,7 +26,8 @@ async function sessionChoice({shared,prompt,model,effort,dir,context},retry=0){
     }
   }
   const r=JSON.parse(readFileSync(answer)),u=r.usage??{};
-  if(existsSync(job))unlinkSync(job);
+  // A completed answer suppresses redispatch. The session host may still own the request file.
+  try{unlinkSync(job);}catch(e){if(!["ENOENT","EPERM","EBUSY","EACCES"].includes(e.code))throw e;}
   if(!r.ok){
     const status=r.error?.message??"gateway rejected";
     if(retry<2&&/^(?:429|50[234]|rate limit)$/i.test(status)){

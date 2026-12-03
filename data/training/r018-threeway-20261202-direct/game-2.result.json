@@ -1,0 +1,59 @@
+{
+  "model": "gpt-6.2-astra",
+  "shadowOnly": true,
+  "modelSha256": "c53cee8acc3ec3569ec1a239847e254ad8a2a38d6597a6bd82345bb8ce0a39e2",
+  "opponent": "deepseek/deepseek-v4.1-flash-1017",
+  "effort": "low",
+  "identicalStartingOrder": true,
+  "wins": 1,
+  "games": [
+    {
+      "game": 2,
+      "leader": "OP18-001",
+      "name": "Karoo",
+      "seed": "r018-threeway-20261202/deal-1",
+      "opponentSeat": "p1",
+      "first": "DeepSeek Flash",
+      "winner": "Astra AI",
+      "winnerSeat": "p2",
+      "turn": 5,
+      "actions": 123,
+      "opponentChoices": 56,
+      "neuralChoices": 0,
+      "secondPaidChoices": 45,
+      "forced": 22,
+      "offense": {
+        "astra": {
+          "leaderAttacks": 10,
+          "characterAttacks": 2
+        },
+        "opponent": {
+          "leaderAttacks": 9,
+          "characterAttacks": 0
+        }
+      },
+      "final": {
+        "astra": {
+          "life": 0,
+          "hand": 6,
+          "deck": 31,
+          "characters": 5
+        },
+        "opponent": {
+          "life": 0,
+          "hand": 0,
+          "deck": 30,
+          "characters": 4
+        }
+      },
+      "lastAttack": {
+        "seat": "p2",
+        "attacker": "Karoo",
+        "target": "Karoo",
+        "revision": 120,
+        "attackPower": 5000,
+        "defensePower": 5000
+      }
+    }
+  ]
+}

@@ -18,7 +18,14 @@ const find = selector => dialog.querySelector(selector);
 const pick = find("[aria-label='Watch table']");
 const seriesPick = find("[aria-label='Benchmark series']");
 const query = new URLSearchParams(location.search);
+const cohort=query.get("cohort");
+const seriesUrl={karoo:"/benchmark-tables/karoo-mirror-20261201/status.json",original:"/deepseek-live.json"};
+if(cohort && /^[a-z0-9-]{1,80}$/.test(cohort) && !Object.hasOwn(seriesUrl,cohort)){
+  seriesUrl[cohort]="/benchmark-tables/"+cohort+"/status.json";
+  seriesPick.add(new Option("Selected benchmark",cohort));
+}
 seriesPick.value = query.get("cohort") === "karoo" || !location.pathname.endsWith("deepseek-benchmark.html") ? "karoo" : "original";
+if(Object.hasOwn(seriesUrl,cohort))seriesPick.value=cohort;
 const phase = find("[data-phase]");
 const playback = find("[data-replay]");
 const playButton = find("[data-play]");
@@ -170,7 +177,7 @@ seek.oninput = async () => {
 };
 async function poll(current) {
   try {
-    const status = await getJson(seriesPick.value === "karoo" ? "/benchmark-tables/karoo-mirror-20261201/status.json" : "/deepseek-live.json");
+    const status = await getJson(seriesUrl[seriesPick.value]);
     if (current !== generation) return;
     const available = status.games.filter(g => g.revision || g.winner);
     if (!available.length) { phase.textContent = status.state + " · Waiting for the first move."; return; }

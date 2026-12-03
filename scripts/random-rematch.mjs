@@ -19,6 +19,9 @@ const load=p=>JSON.parse(readFileSync(p)),dir=".cache/"+series;
 mkdirSync(dir,{recursive:true});
 const schedule=load("data/training/"+series+"/schedule.json"),cards=load("data/cards.json"),ids=new Set(Object.keys(cards)),prints=load("data/oppp-print-codes.json");
 const openRouter=schedule.provider==="openrouter";
+const secondPaid=schedule.otherModel;
+if(secondPaid)assert(openRouter && secondPaid==="gpt-6.2-astra" && schedule.otherReasoning===schedule.reasoning && schedule.shadowOnly);
+const otherName=secondPaid?"Astra AI":"OPAI";
 const opponentName=openRouter?schedule.opponentName:"Astra AI";
 const opponentSeat=g=>g.opponentSeat??g.astraSeat;
 assert.equal(schedule.games.length,schedule.gameCount ?? 10);assert.equal(schedule.games.length,schedule.decks.length);if(schedule.paired){
@@ -62,14 +65,14 @@ function compact(v){
  options:v.legalActions.map(a=>[a.summary,a.command])};
 }
 const dbin=process.env.CODEX_APP_RUNTIME_CLI_PATH || process.env.GAME_CODEX_BIN;
-if(!openRouter&&!dbin)throw Error("Desktop Codex executable required.");
-async function ask(prompt,research=false,requestContext=[]){
- const parse=text=>JSON.parse(text.replace(/^\\s*```(?:json)?\\s*|\\s*```\\s*$/g,""));
- if(openRouter)return parse(await askOpenRouter({prompt,model:schedule.model,effort,dir,context:requestContext}));
- const key=createHash("sha256").update(JSON.stringify([schedule.model,effort,prompt])).digest("hex");
+if((!openRouter||secondPaid)&&!dbin)throw Error("Desktop Codex executable required.");
+async function ask(prompt,research=false,requestContext=[],model=schedule.model){
+ const parse=text=>JSON.parse(text.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,""));
+ if(model.startsWith("deepseek/"))return parse(await askOpenRouter({prompt,model,effort,dir,context:requestContext}));
+ const key=createHash("sha256").update(JSON.stringify([model,effort,prompt])).digest("hex");
  const saved=join(dir,"astra-responses",key+".json");
  if(existsSync(saved))return load(saved);
- const value=parse(await askDesktop(dbin,schedule.model,prompt,tmpdir(),research,effort));
+ const value=parse(await askDesktop(dbin,model,prompt,tmpdir(),research,effort));
  mkdirSync(join(dir,"astra-responses"),{recursive:true});
  write("astra-responses/"+key+".json",value);
  return value;
@@ -87,20 +90,20 @@ const games=schedule.games.map((g,i)=>{
  }
  return {...g,opponentSeat:opponentSeat(g),m,file,i,first,v:m.observe(),seen:new Set()};
 });
-function record(g,v,source,command,index,reason,shortTerm,longTerm,goalId){
+function record(g,v,source,command,index,reason,shortTerm,longTerm,goalId,shadow){
  atomicLog(g.file,{revision:v.revision,turn:v.turn,phase:v.phase,seat:v.activePlayer,source,version:schedule.version,
-   ...(neural?{controller:v.activePlayer===g.opponentSeat?schedule.model:"localopaimodelv0",...(v.activePlayer===g.opponentSeat?{effort}:{checkpoint:neural.sha256})}:{}),
-   command,index,reason,shortTerm,longTerm,goalId,...(source==="local" && g.m.trace.at(-1)?.strategyChecks?{strategyChecks:g.m.trace.at(-1).strategyChecks}:{}),...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model||neural?{view:v}:{})});
+   ...(neural?{controller:v.activePlayer===g.opponentSeat?schedule.model:(secondPaid??"localopaimodelv0"),...((v.activePlayer===g.opponentSeat||secondPaid)?{effort}:{checkpoint:neural.sha256})}:{}),
+   command,index,reason,shortTerm,longTerm,goalId,...(shadow?{shadow}:{}),...(source==="local" && g.m.trace.at(-1)?.strategyChecks?{strategyChecks:g.m.trace.at(-1).strategyChecks}:{}),...(source==="local" && g.m.trace.at(-1)?.search?{search:g.m.trace.at(-1).search}:{}),...(source===schedule.model||neural?{view:v}:{})});
  if(g.v.winner){
   if(neural)execFileSync(process.execPath,["scripts/verify-neural-astra.mjs",series,"--capture",String(g.i+1)],{stdio:"ignore"});
-  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.opponentSeat?opponentName:"OPAI",winner:g.v.winner===g.opponentSeat?opponentName:"OPAI",turn:g.v.turn}));
+  console.log(JSON.stringify({match:g.i+1,deck:schedule.decks[g.i].name,first:g.first===g.opponentSeat?opponentName:otherName,winner:g.v.winner===g.opponentSeat?opponentName:otherName,turn:g.v.turn}));
  }
 }
 function prepare(g){
  while(!g.v.winner){
   const v=g.v;if(!g.first && !g.m.snapshot().state.pregame)g.first=v.turnPlayer;if(v.revision>=3000)throw Error("Game action limit "+g.i);
-  if(v.activePlayer===g.opponentSeat && v.legalActions.length>1)return true;
-  if(v.activePlayer===g.opponentSeat){
+  if((v.activePlayer===g.opponentSeat || secondPaid) && v.legalActions.length>1)return true;
+  if(v.activePlayer===g.opponentSeat || secondPaid){
    const a=v.legalActions[0];g.v=g.m.act(v.revision,a.actionId);record(g,v,"forced",a.command,0,"Only legal move.",a.summary,"Forced resolution; no strategic choice.");
   }else if(neural){
    const choice=neuralChoice(g.m,neural.model,v);
@@ -118,14 +121,17 @@ async function advanceBatch(input){
  if(!pending.length)return;
  const context=Object.fromEntries(pending.map(g=>[g.i,refs[g.i]]));
  const prompt="Play each independent One Piece TCG position as the active seat. Both seats have the listed deck. Select the strongest legal move now. Return only JSON keyed by game number. Each value has index (zero-based integer), reason (brief public tactical annotation), shortTerm and longTerm (compact goal labels). Do not use tools. "+JSON.stringify({context,plans:matchPlans,positions:pending.map(g=>({game:g.i,leader:g.leader,...compact(g.v),battle:publicBattle(g.m),avoidInvalidIndices:[...g.seen],...(g.responseAttempt?{retry:g.responseAttempt}:{})}))});
- const choices=await ask(prompt,false,pending.map(g=>({game:g.i+1,revision:g.v.revision,...(g.responseAttempt?{attempt:g.responseAttempt}:{})})));
+ const shadows=new Map(pending.map(g=>[g.i,neural?neuralChoice(g.m,neural.model,g.v):null]));
+ const model=pending[0].v.activePlayer===pending[0].opponentSeat?schedule.model:secondPaid;
+ assert(model && pending.every(g=>(g.v.activePlayer===g.opponentSeat?schedule.model:secondPaid)===model));
+ const choices=await ask(prompt,false,pending.map(g=>({game:g.i+1,revision:g.v.revision,...(g.responseAttempt?{attempt:g.responseAttempt}:{})})),model);
  for(const g of pending){
   const v=g.v,answer=choices[g.i],index=answer?.index,a=v.legalActions[index];
   if(!["reason","shortTerm","longTerm"].every(k=>typeof answer?.[k]==="string" && answer[k].trim()) || !Number.isInteger(index)||!a)throw Error("Invalid model answer for game "+g.i);
   if(g.seen.has(index))throw Error("Model repeated rejected move at "+g.i+"/"+v.revision);
   try {g.v=g.m.act(v.revision,a.actionId);}
   catch(e){g.seen.add(index);atomicLog("rejections.jsonl",{game:g.i,revision:v.revision,index,error:e.message});continue;}
-  g.seen.clear();record(g,v,schedule.model,a.command,index,answer.reason.trim().slice(0,600),answer.shortTerm.trim().slice(0,600),answer.longTerm.trim().slice(0,600));
+  g.seen.clear();record(g,v,model,a.command,index,answer.reason.trim().slice(0,600),answer.shortTerm.trim().slice(0,600),answer.longTerm.trim().slice(0,600),undefined,shadows.get(g.i)?{checkpoint:neural.sha256,actionId:shadows.get(g.i).actionId,index:v.legalActions.findIndex(x=>x.actionId===shadows.get(g.i).actionId),agrees:shadows.get(g.i).actionId===a.actionId}:undefined);
  }
 }
 
@@ -145,9 +151,9 @@ if(neural && games.some(g=>!g.v.winner)){
 }
 function publishStatus(){
  write("status.json", games.map(g=>({match:g.i+1,deck:schedule.decks[g.i].name,revision:g.v.revision,turn:g.v.turn,
- first:g.first ? (g.first===g.opponentSeat?opponentName:"OPAI") : null,winner:g.v.winner ? (g.v.winner===g.opponentSeat?opponentName:"OPAI") : null})));
+ first:g.first ? (g.first===g.opponentSeat?opponentName:otherName) : null,winner:g.v.winner ? (g.v.winner===g.opponentSeat?opponentName:otherName) : null})));
 }
-if(openRouter||schedule.experiment==="karoo-mirror-20261201"){
+if(openRouter||schedule.paired||schedule.experiment==="karoo-mirror-20261201"){
  // One position per inference keeps paired seats and hidden information isolated.
  let next=0, failure;
  async function play(){

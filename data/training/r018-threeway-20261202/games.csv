@@ -1,0 +1,11 @@
+game,matchup,deal,first,winner,turn,actions,leftLife,rightLife,leftHand,rightHand
+1,OPAI vs Astra,1,OPAI,Astra,4,106,0,2,3,9
+2,OPAI vs Astra,2,Astra,Astra,5,98,0,1,1,5
+3,OPAI vs Astra,1,Astra,Astra,5,117,0,1,4,3
+4,OPAI vs Astra,2,OPAI,Astra,4,77,0,3,0,3
+5,OPAI vs DeepSeek,1,OPAI,DeepSeek,5,139,0,0,1,7
+6,OPAI vs DeepSeek,2,DeepSeek,DeepSeek,5,108,0,0,2,2
+7,OPAI vs DeepSeek,1,DeepSeek,DeepSeek,5,117,0,0,0,4
+8,OPAI vs DeepSeek,2,OPAI,OPAI,5,109,0,0,0,0
+9,Astra vs DeepSeek,1,Astra,Astra,6,153,0,0,3,3
+10,Astra vs DeepSeek,1,DeepSeek,Astra,5,123,0,0,6,0
