@@ -237,6 +237,9 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
     out.mkdir(parents=True,exist_ok=True)
     todo=Queue()
     results=[]
+    # A resumed paired arena must preserve the opportunity set on both sides.
+    # Older duel archives used the complete, unfiltered legal menu.
+    archived_menu_versions=set()
     for game in games:
         path=out/(game["id"]+".json.gz")
         if not path.exists():
@@ -245,8 +248,13 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
         with gzip.open(path,"rb") as f:stored=decode(f.read())
         if any(stored[k]!=game[k] for k in ("id","seed","deckIndices","first")) or not stored["winner"]:
             raise ValueError("Saved game disagrees with scheduled deal: "+game["id"])
+        if workers[0].name=="duel":
+            archived_menu_versions.add(stored.get("policyMenuVersion",0))
         results.append({**game,"winner":stored["winner"],"moves":stored["moves"],
                         "decisions":len(stored["decisions"]),"path":str(path)})
+    if len(archived_menu_versions)>1 or not archived_menu_versions.issubset({0,1}):
+        raise ValueError("Existing duel cohort has conflicting policy menu versions")
+    menu_version=next(iter(archived_menu_versions),1) if workers[0].name=="duel" else 0
     # Preserve inter-game batching while distributing small arenas across every worker.
     in_flight=min(in_flight,max(1,(todo.qsize()+len(workers)-1)//len(workers)))
     initial = [[] for worker in workers]
@@ -273,6 +281,8 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
             for outcome in done:
                 gid=outcome["id"]
                 spec=active.pop(gid)
+                if outcome.get("policyMenuVersion",0)!=menu_version:
+                    raise ValueError("Rules worker returned a different policy menu version for "+gid)
                 winner=outcome.get("winner","")
                 if winning_side(winner) not in ("A","B","p1","p2","draw","DRAW"):
                     raise ValueError("Missing terminal winner in "+gid)
@@ -294,7 +304,8 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
                 active[g["id"]]=g
                 decisions[g["id"]]=[]
                 deals.append({k:g[k] for k in ("id","seed","deckIndices","first")})
-            return receive({"op":"start","format":worker.name,"games":deals},[g["id"] for g in batch])
+            return receive({"op":"start","format":worker.name,"games":deals,"policyMenuVersion":menu_version},
+                           [g["id"] for g in batch])
 
         views=start(first_games)
         while True:

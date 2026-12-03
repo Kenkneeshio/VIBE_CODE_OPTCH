@@ -11,6 +11,7 @@ import {eligibleForLeader} from "../deck-box.mjs";
 import {encodeDecision,catalogEncoder} from "../neural-features.mjs";
 import {encodeHistoryDecision,newPublicHistory,rememberPublicAction} from "../history-features.mjs";
 import {trainingPool,readFrozenPool,createRolloutService} from "../scripts/dual-history-rollout.mjs";
+import {verifyHistoryGame} from "../scripts/verify-history-game.mjs";
 
 const catalog=JSON.parse(readFileSync(new URL("../data/cards.json",import.meta.url)));
 function firstView() {
@@ -153,4 +154,45 @@ test("a progressing Buddy arena deal can resolve after 3,204 actions without an 
   assert.equal(stopped.done.length,0);
   assert.match(stopped.failed[0].reason,/turn handoff/);
   assert.equal(stopped.failed[0].trace.length,2);
+});
+
+test("Smoker's first DON!! activation stays legal and a blocked repeat cannot stall neural self-play",t=>{
+  const f=JSON.parse(readFileSync(new URL("./fixtures/duel-smoker-arena.json",import.meta.url)));
+  const dir=mkdtempSync(join(tmpdir(),"opai-smoker-deal-")),old=process.env.OPAI_HISTORY_POOL_DIR;
+  process.env.OPAI_HISTORY_POOL_DIR=dir;
+  t.after(()=>{
+    if(old===undefined)delete process.env.OPAI_HISTORY_POOL_DIR;else process.env.OPAI_HISTORY_POOL_DIR=old;
+    rmSync(dir,{recursive:true,force:true});
+  });
+  const manifest={format:"duel",poolHash:createHash("sha256").update(f.decks.map(d=>d.id).join("\n")).digest("hex"),
+    rulesVersion:"catalog-20261203.1",encoder:"opai-public-history-20261203.1",decks:f.decks};
+  writeFileSync(join(dir,"duel-pool.json.gz"),gzipSync(JSON.stringify(manifest)));
+  const pool=trainingPool("duel");
+  for(const version of [1,0]) {
+    const service=createRolloutService(),choices=version?f.correctedChoices:f.legacyChoices;
+    const setup={id:"smoker-212",seed:f.seed,first:f.first,deckIndices:[0,1]},decisions=[];
+    let response=service.handle({op:"start",format:"duel",...(version?{policyMenuVersion:1}:{}),games:[setup]});
+    for(const index of choices) {
+      const view=response.views[0];
+      decisions.push({...view,index});
+      response=service.handle({op:"step",choices:[{id:setup.id,index,revision:view.revision}]});
+      assert.deepEqual(response.failed,[]);
+    }
+    const game=response.done[0];
+    assert.equal(game.policyMenuVersion??0,version);
+    assert.equal(game.moves,version?107:104);
+    assert.equal(game.turn,11);assert.equal(game.winner,"p1");
+    assert.equal(createHash("sha256").update(JSON.stringify(game.trace)).digest("hex"),
+      version?f.correctedTraceSHA256:f.legacyTraceSHA256);
+    assert.equal(verifyHistoryGame(pool,{...game,decisions}).decisions,decisions.length);
+    if(version) {
+      assert.equal(game.trace[73].command.effectId,"activate_set_don_active_then_prohibit");
+      assert.equal(game.trace[74].command.choiceId,"choose-value:1");
+      assert.deepEqual([game.trace[80].choice,game.trace[80].legal,game.trace[80].policyMenu,game.trace[80].command.type],
+        [4,5,{choice:3,legal:4},"ADVANCE_PHASE"]);
+      const bad=structuredClone(game);
+      bad.trace[80].policyMenu.choice=0;
+      assert.throws(()=>verifyHistoryGame(pool,{...bad,decisions}),/policy menu diverged/);
+    }
+  }
 });

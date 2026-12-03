@@ -100,16 +100,28 @@ export function trainingPool(format) {
   return manifest;
 }
 
+// Version 0 used all rules-legal actions. Version 1 reuses the game's public
+// policy menu, which removes Smoker's redundant DON!! activation after the
+// Character reactivation prohibition has already taken effect this turn.
+export function historyPolicyView(match,raw,version=0) {
+  if(version===0)return raw;
+  if(version===1 && raw.format==="1v1")return match.policyView(raw);
+  throw Error("Unsupported history policy menu version "+version);
+}
+
 export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=process.env.OPAI_HISTORY_WIRE}={}) {
   const games=new Map();
   function take(g,index) {
-    if(!Number.isInteger(index) || !g.view.legalActions[index])throw Error("Choice outside the current legal menu");
-    const before=g.view,cmd=before.legalActions[index].command;
+    if(!Number.isInteger(index) || !g.menu.legalActions[index])throw Error("Choice outside the current legal menu");
+    const before=g.view,action=g.menu.legalActions[index],cmd=action.command;
+    const rawIndex=g.menu===before?index:before.legalActions.indexOf(action);
+    if(rawIndex<0)throw Error("Scored choice missing from original legal menu");
     const next=g.match.command(before.revision,cmd);
     const accepted=g.match.trace.at(-1);
     rememberPublicAction(g.history,before,cmd,accepted.action);
     g.trace.push({revision:before.revision,seat:before.activePlayer,phase:before.phase,turn:before.turnSequence??before.turn,
-      command:cmd,...(accepted.action!==cmd.type?{action:accepted.action}:{}),legal:before.legalActions.length,choice:index});
+      command:cmd,...(accepted.action!==cmd.type?{action:accepted.action}:{}),legal:before.legalActions.length,choice:rawIndex,
+      ...(g.menu!==before?{policyMenu:{choice:index,legal:g.menu.legalActions.length}}:{})});
     g.view=next ?? g.match.observe(false,true);
     if(g.view.turn!==before.turn)g.turnStartMove=g.history.length;
   }
@@ -119,8 +131,9 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
       if(g.history.length>=absolute)throw Error("Exceeded "+absolute+" accepted actions");
       if(g.format==="buddy" && g.history.length-g.turnStartMove>=maxBuddyMovesPerTurn)
         throw Error("No Buddy turn handoff in "+maxBuddyMovesPerTurn+" accepted actions");
-      if(!g.view.legalActions.length)throw Error(g.view.rulesHold??"Empty legal menu in "+g.view.phase);
-      if(g.view.legalActions.length!==1)break;
+      g.menu=historyPolicyView(g.match,g.view,g.policyMenuVersion);
+      if(!g.menu.legalActions.length)throw Error(g.view.rulesHold??"Empty legal menu in "+g.view.phase);
+      if(g.menu.legalActions.length!==1)break;
       take(g,0);
     }
     if(g.view.winner) {
@@ -128,11 +141,12 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
       result.done.push({id:g.id,seed:g.seed,format:g.format,deckIndices:g.deckIndices,first:g.first??null,
         firstPlayer:g.view.firstPlayer,winner,moves:g.history.length,turn:g.view.turnSequence??g.view.turn,
         trace:g.trace,rulesVersion:g.view.rulesVersion,encoder:historyEncoder,poolHash:g.poolHash,
-        deckOrderVersion:g.deckOrderVersion,deckOrderHash:g.deckOrderHash});
+        deckOrderVersion:g.deckOrderVersion,deckOrderHash:g.deckOrderHash,
+        ...(g.policyMenuVersion?{policyMenuVersion:g.policyMenuVersion}:{})});
       games.delete(g.id);
       return;
     }
-    const v=g.view;
+    const v=g.menu;
     result.views.push({id:g.id,seat:v.activePlayer,revision:v.revision,turn:v.turnSequence??v.turn,phase:v.phase,
       actions:v.legalActions.length,...encodeHistoryDecision(v,g.history,wire || true)});
   }
@@ -164,6 +178,10 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
           const match=format==="duel"?createCatalogMatch(...seats,seed,"coin",4,false,first):
             createBuddyMatch(seats,seed,first);
           g={id,seed,format,deckIndices,first,match,view:match.observe(false,true),poolHash:pool.poolHash,
+            // Supervisors predating version negotiation omit this field. A
+            // worker recycled by such a supervisor must use its other workers'
+            // original menu until the whole lane crosses a release boundary.
+            policyMenuVersion:req.policyMenuVersion??0,
             deckOrderVersion:pool.deckOrderVersion,deckOrderHash:pool.deckOrderHash,
             history:newPublicHistory(),trace:[],turnStartMove:0};
           games.set(id,g);
@@ -179,7 +197,7 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
         result.failed.push({id,reason:e.message,seed:g?.seed??item.seed,deckIndices:g?.deckIndices??item.deckIndices,
           revision:g?.view.revision,phase:g?.view.phase,turn:g?.view.turnSequence??g?.view.turn,
           rulesVersion:g?.view.rulesVersion,poolHash:g?.poolHash,deckOrderHash:g?.deckOrderHash,
-          turnStartMove:g?.turnStartMove,trace:g?.trace});
+          ...(g?.policyMenuVersion?{policyMenuVersion:g.policyMenuVersion}:{}),turnStartMove:g?.turnStartMove,trace:g?.trace});
         games.delete(id);
       }
     }

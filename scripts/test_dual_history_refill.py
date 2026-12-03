@@ -15,10 +15,13 @@ class VaryingLengthWorker:
         self.lengths=lengths
         self.active={}
         self.starts=[]
+        self.versions=[]
     def request(self,req):
         start=req["op"]=="start"
         rows=req["games"] if start else req["choices"]
-        if start:self.starts.append((list(self.active),[r["id"] for r in rows]))
+        if start:
+            self.starts.append((list(self.active),[r["id"] for r in rows]))
+            self.versions.append(req["policyMenuVersion"])
         views,done=[],[]
         for r in rows:
             id=r["id"]
@@ -30,7 +33,7 @@ class VaryingLengthWorker:
                 self.active[id]+=1
             rev=self.active[id]
             if rev==self.lengths[id]:
-                done.append(dict(id=id,winner="p1",moves=rev,trace=[]))
+                done.append(dict(id=id,winner="p1",moves=rev,trace=[],policyMenuVersion=self.versions[-1]))
                 del self.active[id]
             else:
                 views.append(dict(id=id,seat="p1",revision=rev,actions=2))
@@ -81,6 +84,22 @@ class RefillTest(unittest.TestCase):
             with self.assertRaises(TimeLimit):
                 run_games(workers,2,games,1,None,Broker(),Path(tmp),0,threading.Event(),lambda _:None)
             self.assertFalse(list(Path(tmp).glob("*.gz")))
+
+    def test_resume_of_a_legacy_arena_pins_remaining_halves_to_original_menu(self):
+        specs=[dict(id=f"half-{i}",seed="same-deal",first="p1",deckIndices=[1,2],
+                    candidateSide="p1" if i==0 else "p2") for i in range(2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            with gzip.open(out/"half-0.json.gz","wt") as stream:
+                json.dump({**specs[0],"winner":"p1","moves":1,"decisions":[]},stream)
+            worker=VaryingLengthWorker({"half-1":1})
+            run_games([worker],1,specs,1,2,Broker(),out,time.time()+60,threading.Event(),lambda _:None)
+            self.assertEqual(worker.versions,[0])
+            with gzip.open(out/"half-1.json.gz") as stream: changed=json.load(stream)
+            changed["policyMenuVersion"]=1
+            with gzip.open(out/"half-1.json.gz","wt") as stream:json.dump(changed,stream)
+            with self.assertRaisesRegex(ValueError,"conflicting"):
+                run_games([worker],1,specs,1,2,Broker(),out,time.time()+60,threading.Event(),lambda _:None)
 
 
 if __name__=="__main__":

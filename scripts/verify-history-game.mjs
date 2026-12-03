@@ -5,7 +5,7 @@ import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {createCatalogMatch} from "../catalog-game.mjs";
 import {createBuddyMatch} from "../buddy-match.mjs";
-import {readFrozenPool} from "./dual-history-rollout.mjs";
+import {historyPolicyView,readFrozenPool} from "./dual-history-rollout.mjs";
 import {newPublicHistory,rememberPublicAction,encodeHistoryDecision} from "../history-features.mjs";
 
 function featureBytes(view) {
@@ -28,10 +28,14 @@ export function verifyHistoryGame(pool,game) {
     if(view.revision!==e.revision || view.activePlayer!==e.seat || view.phase!==e.phase ||
       view.legalActions.length!==e.legal || JSON.stringify(cmd)!==JSON.stringify(e.command))
       throw Error(game.id+" trace diverged at move "+e.revision);
-    if(train && view.legalActions.length>1 && !prior)throw Error(game.id+" missing policy input at "+e.revision);
+    const menu=historyPolicyView(match,view,game.policyMenuVersion??0);
+    const policy=menu===view?{choice:e.choice,legal:e.legal}:e.policyMenu;
+    if(!policy || (menu===view && e.policyMenu) || menu.legalActions.length!==policy.legal ||
+      menu.legalActions[policy.choice]!==view.legalActions[e.choice])throw Error(game.id+" policy menu diverged at "+e.revision);
+    if(train && policy.legal>1 && !prior)throw Error(game.id+" missing policy input at "+e.revision);
     if(prior) {
-      const features=encodeHistoryDecision(view,history);
-      if(prior.index!==e.choice||prior.seat!==e.seat||prior.actions!==e.legal||!featureBytes(features).equals(featureBytes(prior)))
+      const features=encodeHistoryDecision(menu,history);
+      if(prior.index!==policy.choice||prior.seat!==e.seat||prior.actions!==policy.legal||!featureBytes(features).equals(featureBytes(prior)))
         throw Error(game.id+" policy input diverged at move "+e.revision);
       verified++;
     }
