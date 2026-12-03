@@ -532,6 +532,16 @@ export function hydrate(snapshot, preparedDb) {
     if(result.kind==="reject")throw new RejectedMove(result.reason);
     let next=result.state;
     if(result.kind==="resume"){
+      // PLACE_HAND_TO_DECK resumes in the choosing player's frame. Its printed
+      // opponent selector was relative to the source before control passed.
+      const frame=next.effectStack.at(-1), paused=frame?.pausedAction, prompt=next.pendingPrompt;
+      if(paused?.type==="PLACE_HAND_TO_DECK" && paused.target?.type==="CARD_IN_HAND" &&
+         paused.target.controller==="OPPONENT" && prompt?.resumeContext===frame.id &&
+         frame.controller===prompt.respondingPlayer && prompt.options.promptType==="SELECT_TARGET" &&
+         prompt.options.validTargets.every(id=>next.players[frame.controller].hand.some(c=>c.instanceId===id))){
+        const normalized={...paused,target:{...paused.target,controller:"SELF"}};
+        next={...next,effectStack:[...next.effectStack.slice(0,-1),{...frame,pausedAction:normalized}]};
+      }
       const reply=resumePromptLifecycle(next,cmd,db,services(db));
       if(reply.responseRejected)throw new RejectedMove("Invalid prompt response");
       next=coord.surfaceRevealTrigger(reply.state,db);

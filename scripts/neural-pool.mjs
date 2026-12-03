@@ -16,7 +16,7 @@ export async function runCollection(entry,{games,workers,seed,output,options={},
   const outputs=[output,output+".meta.json",...(ledger?[output+".ledger.jsonl"]:[])];
   if(outputs.some(file=>existsSync(file)))throw Error("Refusing to replace an existing capture: "+output);
   const directory=await mkdtemp(join(dirname(output),".rollout-"));
-  const scorer=options.adaptiveScoring?scoringService(options.modelFile,options.modelSha,94):null;
+  const scorer=options.adaptiveScoring?scoringService(options.modelFile,options.modelSha,94,"fp64"):null;
   try {
     const counts=Array(workers).fill(0);
     let nextReport=0.1;
@@ -28,10 +28,11 @@ export async function runCollection(entry,{games,workers,seed,output,options={},
         if(total/games>=nextReport || total===games){console.error("Collected "+total+"/"+games+" games");nextReport=total/games+.1;}
       },[],scorer?.failure);
 
-    const result={encoderVersion,seed,games,workers,...metadata};
+    const result={encoderVersion,seed,games,workers,...metadata,...(scorer?{gpuProfile:scorer.profile}:{})};
     const rankings=options.deckSchedule?emptyRanks():null;
     for(let i=0;i<workers;i++){
       const s=JSON.parse(readFileSync(join(directory,i+".json")));
+      for(const [key,ms] of Object.entries(s.performanceMs??{})){result.workerMs??={};result.workerMs[key]=(result.workerMs[key]??0)+ms;}
       if(rankings)mergeRanks(rankings,s.rankings);
       if(s.results)(result.results??=[]).push(...s.results);
       if(s.unresolvedBranches)result.unresolvedBranches=(result.unresolvedBranches??0)+s.unresolvedBranches;

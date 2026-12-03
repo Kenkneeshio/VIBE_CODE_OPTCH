@@ -56,6 +56,11 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
   const deck=catalogDeck(readDeck(list.text,cards,read("data/oppp-print-codes.json"),new Set(Object.keys(cards))));
   const output=createWriteStream(join(directory,shard+".jsonl"));
   const stats={moves:0,decisions:0,studentWins:0,branches:0,contrasts:0,dimension:model.mean.length,menuRevision:4,gpuMenus:0,cpuMenus:0};
+  const performanceMs=stats.performanceMs={encode:0,applyAndObserve:0,branches:0,journal:0};
+  function timed(key,fn){
+    const start=performance.now();
+    try{return fn();}finally{performanceMs[key]+=performance.now()-start;}
+  }
   let completed=0;
   const roundDirectory=dirname(directory);
   if(tournaments && shard===0)writeFileSync(join(roundDirectory,"tournament-field.json"),JSON.stringify({tournaments,deckSchedule}));
@@ -76,12 +81,31 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
       const frames=deckSchedule && (game===0 || tournaments&&tournaments[game-1]?.pod!==tournaments[game].pod)?[]:null;
       let branches=0;
       // The two continuations see the same deal. Their hidden cards never enter the policy inputs.
-      function finishOption(action,actingSeat){
+      async function finishOption(action,actingSeat,useGpu){
         const fork=hydrate(structuredClone(match.snapshot()));
-        let obs=fork.act(view.revision,action.actionId);
+        fork.command(view.revision,action.command);
+        let obs=fork.observe();
         for(let k=0;!obs.winner && k<1000;k++){
           const scorer=obs.activePlayer===student?model:opponent?.model;
-          obs=scorer?fork.act(obs.revision,neuralChoice(fork,scorer,obs).actionId):fork.bot(true,engine,false,false,false,false,0);
+          if(!scorer){obs=fork.bot(true,engine,false,false,false,false,0);continue;}
+          const menu=fork.policyView(obs);
+          let pick=0;
+          if(menu.legalActions.length>1){
+            if(useGpu && scorer===model){
+              const vectors=encodeDecision(menu,publicBattle(fork),model.encoderVersion);
+              const scores=await score(vectors);
+              pick=scores.indexOf(Math.max(...scores));
+              const tolerance=1e-9; // Training probabilities and branches use FP64.
+              if(scores.some((s,i)=>i!==pick && scores[pick]-s<=tolerance*Math.max(1,Math.abs(s)))){
+                const exact=neuralScores(model,vectors);pick=exact.indexOf(Math.max(...exact));
+              }
+            }else{
+              const selected=neuralChoice(fork,scorer,menu);
+              pick=menu.legalActions.findIndex(a=>a.actionId===selected.actionId);
+            }
+          }
+          fork.command(menu.revision,menu.legalActions[pick].command);
+          obs=fork.observe();
         }
         if(!obs.winner){
           if(deckPool)return null;
@@ -98,7 +122,7 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
         if(seat===student || selfPlay){
           index=0;
           if(view.legalActions.length>1){
-            const features=encodeDecision(view,publicBattle(match),model.encoderVersion);
+            const features=timed("encode",()=>encodeDecision(view,publicBattle(match),model.encoderVersion));
             const gpu=adaptiveScoring && ((game*17+actions.length*37)%100 < gpuShare());
             const scores=gpu?await score(features):neuralScores(model,features);
             stats[gpu?"gpuMenus":"cpuMenus"]++;
@@ -110,7 +134,10 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
               const command=view.legalActions[index].command;
               const other=order.find(i=>i!==index && view.legalActions[i].command.type!==command.type);
               if(other!==undefined){
-                const wins=[finishOption(view.legalActions[index],seat),finishOption(view.legalActions[other],seat)];
+                const started=performance.now();
+                const wins=await Promise.all([index,other].map(i=>finishOption(view.legalActions[i],seat,
+                  gpu && process.env.OPAI_GPU_BRANCHES==="1")));
+                performanceMs.branches+=performance.now()-started;
                 branches++;
                 if(wins.every(w=>w!==null)){
                   row.branch={alternatives:[index,other],wins};stats.branches++;
@@ -120,7 +147,10 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
             }
             rows.push(row);
           }
-          view=match.act(view.revision,view.legalActions[index].actionId);
+          view=timed("applyAndObserve",()=>{
+            match.command(view.revision,view.legalActions[index].command);
+            return match.observe();
+          });
         }else if(opponent){
           const action=neuralChoice(match,opponent.model,view);
           index=before.legalActions.findIndex(a=>a.actionId===action.actionId);
@@ -167,7 +197,9 @@ async function collect({shard,workers,games,seed,directory,modelFile,modelSha,en
       while(game<games && batch.length<width){batch.push(play(game));game+=workers;}
       // Keep the capture in deterministic shard/game/ply order even if CUDA replies interleave.
       for(const rows of await Promise.all(batch)){
+        const started=performance.now();
         for(const row of rows)if(!output.write(JSON.stringify(row)+"\n"))await once(output,"drain");
+        performanceMs.journal+=performance.now()-started;
         if(++completed%8===0 || game>=games)parentPort.postMessage({completed});
       }
     }

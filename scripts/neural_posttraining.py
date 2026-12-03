@@ -86,6 +86,25 @@ def finish_run(root, public=True):
                 short=Path("public/benchmark-tables/karoo-counterfactual/workflow.json")
                 short.parent.mkdir(parents=True,exist_ok=True)
                 publish(short,{"run":root.name,**state["optimization"]})
+        def astra_gate(model_file):
+            work=root/"astra-gap"
+            state.update(phase="post-training",optimization={"status":"running","stage":"Astra replay and paired gates"})
+            record()
+            try:
+                subprocess.run([sys.executable,"scripts/astra-gap-workflow.py","--work",str(work),
+                                "--model",str(model_file)],check=True)
+            except Exception as error:
+                state["optimization"].update(status="interrupted",error=str(error))
+                record()
+                raise
+            return work,json.loads((work/"promotion.json").read_bytes())
+
+        if not karoo_only({"decks":decks}) and any(d["leader"]=="OP18-001" for d in decks):
+            work,report=astra_gate(root/state["candidate"]/"model.json")
+            state.update(phase="finished",optimization={"status":"verified","report":str(work/"promotion.json"),
+                         "eligibleForPromotion":report["eligibleForPromotion"],"newPaidCalls":0})
+            record()
+            return
         if not karoo_only({"decks":decks}):
             state.update(phase="finished",optimization={"status":"skipped","reason":"Karoo replay curriculum requires a Karoo-only run"})
             record()
@@ -131,8 +150,21 @@ def finish_run(root, public=True):
             subprocess.run(steps[-1][1],env=env,check=True)
         summary=json.loads((dest/"results.json").read_bytes())
         assert summary["policies"]["baseline"]==digest
+        gap,gate=astra_gate(work/"challenger.json")
+        retained=False
+        if public and gate["eligibleForPromotion"]:
+            frozen=gate["frozen"]["r018"]
+            arena={("Karoo" if leader=="OP18-001" else leader):{
+                "challengerWins":row["wins"],"baselineWins":row["referenceWins"],"paired":{"signTestP":row["pairedSignP"]}}
+                for leader,row in frozen["leaders"].items()}
+            candidate=(gap/"challenger.json").read_bytes()
+            if not publish_bytes(gap/"challenger.json.gz",gzip.compress(candidate,mtime=0)):
+                raise OSError("Could not stage gated Karoo weights")
+            retained=retain_training_seed(root,gap,{"arena":arena,"policies":{
+                "baseline":frozen["sha256"],"challenger":gate["exam"]["candidate"]}})
         state.update(phase="finished",optimization={"status":"verified","completed":job["completed"],
-                     "candidate":str(dest/"challenger.json.gz"),"result":summary["arena"]["Karoo"],
+                     "candidate":str(gap/"challenger.json" if (gap/"challenger.json").is_file() else work/"challenger.json"),"result":summary["arena"]["Karoo"],
+                     "promotionReport":str(gap/"promotion.json"),"eligibleForPromotion":gate["eligibleForPromotion"],
                      "report":url if public else str(web/"index.html"),"newPaidCalls":0,
-                     "selectedForFutureKarooTraining":retain_training_seed(root,dest,summary) if public else False})
+                     "selectedForFutureKarooTraining":retained})
         record()

@@ -19,6 +19,7 @@ const root = process.env.OPAI_GPU_WORK ?? "runtime/training/karoo-gpu-lab-v1";
 mkdirSync(root, { recursive: true });
 const read = (f) => JSON.parse(readFileSync(f));
 const save = (f, obj) => writeFileSync(join(root, f), JSON.stringify(obj));
+import {sampleWorld,eligible,act} from "./search-world.mjs";
 const cards = read("data/cards.json"),
   keys = Object.keys(cards).sort(),
   ids = new Set(keys),
@@ -36,17 +37,6 @@ const K = "OP18-001",
   ).model;
 const hash = (s) => createHash("sha256").update(s).digest("hex");
 const argmax = (xs) => xs.indexOf(Math.max(...xs));
-function rng(seed) {
-  let n = parseInt(hash(seed).slice(0, 8), 16);
-  return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 2 ** 32;
-}
-function shuffle(list, rand) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [list[j], list[i]] = [list[i], list[j]];
-  }
-  return list;
-}
 function basePosition(m, v) {
   return {
     x: encodeDecision(v, publicBattle(m), base.encoderVersion),
@@ -183,88 +173,6 @@ function state(g) {
   }
   throw Error("Forced action loop");
 }
-// Construct unknown zones from the public deck lists and the actor's view.
-// The sampled identity, simulation RNG and hypothetical instance IDs do not use the real deal seed.
-function sampleWorld(m, v, samplingSeed) {
-  assert(v.phase === "MAIN" && !v.prompt && !v.battleStep);
-  const s = structuredClone(m.snapshot()),
-    rand = rng(samplingSeed);
-  s.trace = [];
-  s.state.eventLog = [];
-  delete s.mirrorOrderSeed;
-  delete s.opaiMemory;
-  s.state.id = samplingSeed;
-  s.state.executionContext.seed = samplingSeed;
-  s.state.executionContext.trace = {
-    gameId: samplingSeed,
-    traceId: "hypothetical",
-  };
-  s.state.executionContext.rngState = Math.floor(rand() * 2 ** 32);
-  for (const [i, p] of s.state.players.entries()) {
-    const own = v.activePlayer === "p" + (i + 1),
-      seen = own ? v.self : v.opponent;
-    const counts = { ...s.openLists[i].cards };
-    for (const c of [
-      ...seen.board,
-      ...(seen.stage ? [seen.stage] : []),
-      ...seen.trash,
-      ...seen.faceUpLife,
-      ...(own ? seen.hand : []),
-    ])
-      counts[c.cardNumber]--;
-    // Removed cards can have format-specific visibility; skip these windows upstream.
-    const pool = shuffle(
-      Object.keys(counts)
-        .sort()
-        .flatMap((id) => {
-          assert(counts[id] >= 0);
-          return Array(counts[id]).fill(id);
-        }),
-      rand,
-    );
-    let j = 0;
-    const next = (zone) => ({
-      instanceId: "hyp-" + i + "-" + j++,
-      cardId: pool.pop(),
-      zone,
-      state: "ACTIVE",
-      attachedDon: [],
-      turnPlayed: null,
-      owner: i,
-      controller: i,
-    });
-    p.deck = Array.from({ length: seen.deckCount }, () => next("DECK"));
-    if (!own)
-      p.hand = Array.from({ length: seen.handCount }, () => next("HAND"));
-    p.life = Array.from({ length: seen.lifeCount }, (_, k) => {
-      const up = seen.faceUpLife.find((c) => c.position === k + 1);
-      if (up)
-        return {
-          instanceId: "up-" + i + "-" + k,
-          cardId: up.cardNumber,
-          face: "UP",
-        };
-      const c = next("LIFE");
-      return { instanceId: c.instanceId, cardId: c.cardId, face: "DOWN" };
-    });
-    assert.equal(pool.length, 0);
-  }
-  return s;
-}
-function eligible(g, v, limit = 2) {
-  return (
-    v.phase === "MAIN" &&
-    !v.prompt &&
-    !v.battleStep &&
-    !g.privateKnowledge &&
-    g.searchCount < limit &&
-    v.legalActions.some(
-      (a) =>
-        a.command.type === "DECLARE_ATTACK" || a.command.type === "PLAY_CARD",
-    ) &&
-    g.m.snapshot().state.players.every((p) => !p.removedFromGame.length)
-  );
-}
 function game(seed, d1 = K, d2 = K) {
   return {
     m: createCatalogMatch(decklist[d1], decklist[d2], seed, "p1", 4, false),
@@ -273,28 +181,6 @@ function game(seed, d1 = K, d2 = K) {
     searchCount: 0,
     records: [],
   };
-}
-function act(g, v, index) {
-  const cmd = v.legalActions[index].command;
-  // A search/reorder or a private selection can create knowledge absent from a single view.
-  if (
-    /ARRANGE|SELECT_CARD|SEARCH|REVEAL|ORDER|SELECT_TARGET/.test(cmd.type) ||
-    (v.prompt && v.phase !== "PLAYER_CHOICE")
-  )
-    g.privateKnowledge = true;
-  if (cmd.type === "PLAY_CARD" || cmd.type === "ACTIVATE_EFFECT") {
-    const source = [...v.self.hand, ...v.self.board, v.self.leader].find(
-      (c) => c.instanceId === cmd.cardInstanceId,
-    );
-    if (
-      source &&
-      /look at|reveal|top of|top \d|bottom of|to your hand/i.test(
-        source.effect ?? "",
-      )
-    )
-      g.privateKnowledge = true;
-  }
-  g.m.command(v.revision, cmd);
 }
 async function benchmark() {
   const result = [];
@@ -390,7 +276,7 @@ async function branchChoices(roots, { kind, worlds, maxDepth }) {
       ]),
     );
     for (let k = 0; k < worlds; k++) {
-      const snap = sampleWorld(g.m, v, "hyp/v1/" + publicKey + "/" + k);
+      const snap = sampleWorld(g.m, v, "hyp/v1/" + publicKey + "/" + k,g.knowledge);
       for (const idx of indices) {
         const m = hydrate(structuredClone(snap));
         m.command(v.revision, v.legalActions[idx].command);
@@ -537,7 +423,7 @@ async function dataset() {
           ) {
             const indices = topChoices(neuralScores(base, p.x));
             if (indices[0] !== idx) indices[1] = idx;
-            const saved = { m: hydrate(structuredClone(g.m.snapshot())) };
+            const saved = { m: hydrate(structuredClone(g.m.snapshot())), knowledge:structuredClone(g.knowledge) };
             g.searchCount++;
             if (!privacyTest) {
               const altered = structuredClone(g.m.snapshot());
@@ -547,8 +433,8 @@ async function dataset() {
                 for (const card of player.life)
                   if (card.face !== "UP") card.cardId = "irrelevant";
               }
-              const a = sampleWorld(g.m, v, "invariance"),
-                b = sampleWorld(hydrate(altered), v, "invariance");
+              const a = sampleWorld(g.m, v, "invariance",g.knowledge),
+                b = sampleWorld(hydrate(altered), v, "invariance",g.knowledge);
               assert.deepEqual(a.state.players, b.state.players);
               privacyTest = true;
             }
@@ -809,8 +695,8 @@ if (process.argv[2] === "verify") {
             }
           }
           assert.deepEqual(
-            sampleWorld(g.m, v, "same-public-root"),
-            sampleWorld(hydrate(altered), v, "same-public-root"),
+            sampleWorld(g.m, v, "same-public-root",g.knowledge),
+            sampleWorld(hydrate(altered), v, "same-public-root",g.knowledge),
           );
           privateWorldsChecked++;
         }

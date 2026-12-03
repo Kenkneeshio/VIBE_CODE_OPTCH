@@ -1,0 +1,118 @@
+[
+  {
+    "mode": "cpu",
+    "seconds": 8.601190000015777,
+    "games": 32,
+    "decisions": 3313,
+    "decisionsPerSecond": 385.1792600784221,
+    "actionDigest": "9bd408073e597744fbab8e64ec0e791843560f2b4ba3da63dd31167163eeb55f",
+    "gpu": {
+      "precision": "fp64",
+      "launches": 510,
+      "menus": 3313,
+      "options": 53906,
+      "queueMs": 19.33169999999211,
+      "requests": 512,
+      "packMs": 38.64910000000498,
+      "submitMs": 28.793900000003532,
+      "roundTripMs": 4627.804100000007,
+      "h2dMs": 69.89382399618626,
+      "forwardMs": 355.08012571930885,
+      "d2hMs": 19.822335984557867,
+      "peakPending": 2
+    },
+    "workerMs": {
+      "encode": 398.6890000000209,
+      "applyAndObserve": 6897.04199999999,
+      "branches": 13320.157800000003,
+      "journal": 219.97900000000118
+    }
+  },
+  {
+    "mode": "cuda",
+    "seconds": 8.863106400007382,
+    "games": 32,
+    "decisions": 3313,
+    "decisionsPerSecond": 373.7967085667888,
+    "actionDigest": "9bd408073e597744fbab8e64ec0e791843560f2b4ba3da63dd31167163eeb55f",
+    "gpu": {
+      "precision": "fp64",
+      "launches": 996,
+      "menus": 7284,
+      "options": 130320,
+      "queueMs": 24.83920000000637,
+      "requests": 999,
+      "packMs": 81.25849999998911,
+      "submitMs": 55.45160000000533,
+      "roundTripMs": 5188.56710000001,
+      "h2dMs": 134.5806400179863,
+      "forwardMs": 618.2434597313404,
+      "d2hMs": 41.36204803921282,
+      "peakPending": 2
+    },
+    "workerMs": {
+      "encode": 417.5015000000118,
+      "applyAndObserve": 7527.136300000009,
+      "branches": 70642.1826,
+      "journal": 223.92379999999594
+    }
+  },
+  {
+    "mode": "cuda",
+    "seconds": 8.71775599999819,
+    "games": 32,
+    "decisions": 3313,
+    "decisionsPerSecond": 380.028989111497,
+    "actionDigest": "9bd408073e597744fbab8e64ec0e791843560f2b4ba3da63dd31167163eeb55f",
+    "gpu": {
+      "precision": "fp64",
+      "launches": 995,
+      "menus": 7284,
+      "options": 130320,
+      "queueMs": 29.218300000004547,
+      "requests": 999,
+      "packMs": 77.88939999999343,
+      "submitMs": 53.871499999984394,
+      "roundTripMs": 5117.255899999978,
+      "h2dMs": 131.67388784885406,
+      "forwardMs": 613.7191972434521,
+      "d2hMs": 36.638528001494706,
+      "peakPending": 2
+    },
+    "workerMs": {
+      "encode": 394.5058999999984,
+      "applyAndObserve": 7170.68439999998,
+      "branches": 68478.72780000001,
+      "journal": 239.38530000000173
+    }
+  },
+  {
+    "mode": "cpu",
+    "seconds": 8.689927500032354,
+    "games": 32,
+    "decisions": 3313,
+    "decisionsPerSecond": 381.24598852955506,
+    "actionDigest": "9bd408073e597744fbab8e64ec0e791843560f2b4ba3da63dd31167163eeb55f",
+    "gpu": {
+      "precision": "fp64",
+      "launches": 510,
+      "menus": 3313,
+      "options": 53906,
+      "queueMs": 17.942100000001574,
+      "requests": 512,
+      "packMs": 41.11820000000273,
+      "submitMs": 29.223900000012463,
+      "roundTripMs": 4646.609700000012,
+      "h2dMs": 68.76937601715326,
+      "forwardMs": 360.9468823671341,
+      "d2hMs": 18.813247989863157,
+      "peakPending": 2
+    },
+    "workerMs": {
+      "encode": 409.4169000000081,
+      "applyAndObserve": 6963.639999999967,
+      "branches": 13695.236699999998,
+      "journal": 226.4081999999962
+    }
+  }
+]

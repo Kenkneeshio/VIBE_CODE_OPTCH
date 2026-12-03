@@ -3,6 +3,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import struct
 import sys
 import time
@@ -19,15 +20,20 @@ def serve(path, expected_sha):
     if hashlib.sha256(raw).hexdigest() != expected_sha:
         raise ValueError("GPU and simulator checkpoints differ")
     model = json.loads(raw)
-    # Match the JS scorer's double precision. Near ties are resolved by JS.
+    precision = os.getenv("OPAI_SCORE_PRECISION", "fp64")
+    dtype = {"fp64": torch.float64, "fp32": torch.float32}[precision]
+    torch.backends.cuda.matmul.allow_tf32 = False
     def upload(values):
-        return torch.tensor(values, device="cuda:0", dtype=torch.float64)
+        return torch.tensor(values, device="cuda:0", dtype=dtype)
     mean, scale = upload(model["mean"]), upload(model["scale"])
     layers = [(upload(layer["weight"]).T.contiguous(),upload(layer["bias"])) for layer in model["layers"]]
     shared = 94 if model.get("encoderVersion") in ("roger-public-v2","catalog-public-v1") else 31
     first, bias = layers[0]
     stream = sys.stdin.buffer
     pacer=CudaPacer()
+    host = torch.empty(0, dtype=torch.float64, pin_memory=True)
+    result = torch.empty(0, dtype=dtype, pin_memory=True)
+    events = [torch.cuda.Event(enable_timing=True) for _ in range(4)]
     with torch.inference_mode():
         while header := stream.read(12):
             worker, rows, menus = struct.unpack("<III",header)
@@ -36,21 +42,38 @@ def serve(path, expected_sha):
                 raise ValueError("Invalid menu sizes")
             prefix_size = menus*shared
             size = (prefix_size+rows*(mean.numel()-shared))*8
-            buf = stream.read(size)
-            if len(buf) != size:
+            count = size // 8
+            if host.numel() < count:
+                host = torch.empty(count, dtype=torch.float64, pin_memory=True)
+            target = memoryview(host[:count].numpy()).cast("B")
+            if stream.readinto(target) != size:
                 raise ValueError("Incomplete scoring request")
             work_started=time.monotonic()
-            packed = torch.from_numpy(np.frombuffer(bytearray(buf),dtype="<f8")).to(mean.device)
+            if result.numel() < rows:
+                result = torch.empty(rows, dtype=dtype, pin_memory=True)
+            events[0].record()
+            packed = host[:count].to(device=mean.device, dtype=dtype, non_blocking=True)
+            lengths_gpu = torch.from_numpy(lengths.astype(np.int64)).to(mean.device)
+            events[1].record()
             prefix = ((packed[:prefix_size].view(menus,-1)-mean[:shared])/scale[:shared]).clamp_(-8,8)
             suffix = ((packed[prefix_size:].view(rows,-1)-mean[shared:])/scale[shared:]).clamp_(-8,8)
-            owners = torch.from_numpy(np.repeat(np.arange(menus,dtype=np.int64),lengths.astype(np.int64))).to(mean.device)
+            owners = torch.repeat_interleave(torch.arange(menus,device=mean.device), lengths_gpu, output_size=rows)
             base = torch.addmm(bias,prefix,first[:shared])
             x = torch.addmm(base[owners],suffix,first[shared:])
             for weight,layer_bias in layers[1:]:
                 x = torch.addmm(layer_bias,x.relu_(),weight)
-            scores=x.flatten().cpu().tolist()
+            events[2].record()
+            result[:rows].copy_(x.flatten(), non_blocking=True)
+            events[3].record()
+            events[3].synchronize()
+            times = [a.elapsed_time(b) for a,b in zip(events,events[1:])]
+            output = result[:rows].numpy().astype("<f8", copy=False)
+            if not np.isfinite(output).all():
+                raise ValueError("Nonfinite CUDA score")
             pacer.finish(work_started,torch.cuda.synchronize)
-            print(json.dumps([worker,scores],allow_nan=False),flush=True)
+            sys.stdout.buffer.write(struct.pack("<IIddd", worker, rows, *times))
+            sys.stdout.buffer.write(memoryview(output).cast("B"))
+            sys.stdout.buffer.flush()
 
 
 if __name__ == "__main__":

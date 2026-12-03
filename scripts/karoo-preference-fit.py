@@ -25,7 +25,7 @@ for r in rows:
     r["net"]=r["paidOnly"]-r["localOnly"]
     r["clear"]=abs(r["net"])>=3 and max(r["paidOnly"],r["localOnly"])>=.75*(r["paidOnly"]+r["localOnly"])
 seeds=sorted({r["group"] for r in rows if not r["held"]},key=lambda s:hashlib.sha256(s.encode()).digest())
-valid=set(seeds[:3])
+valid=set(seeds[:min(3,max(1,len(seeds)//4))]) if os.getenv("OPAI_ASTRA_REVIEW") else set(seeds[:3])
 def split(r):
     return "audit" if r["held"] else "validation" if r["group"] in valid else "fit"
 for r in rows:r["split"]=split(r)
@@ -35,7 +35,11 @@ X=torch.tensor([r["features"] for r in rows],device=device)
 X=((X-torch.tensor(base["mean"],device=device))/torch.tensor(base["scale"],device=device)).clamp(-8,8)
 target=torch.tensor([r["net"]>0 for r in rows],device=device,dtype=torch.float32)
 weight=torch.tensor([abs(r["net"])/12*(2 if r["clear"] else 1)*(1+signals[r["category"]]/max(1,sum(signals.values()))) for r in rows],device=device)
-mask={k:torch.tensor([split(r)==k and r["net"]!=0 for r in rows],device=device) for k in ("fit","validation","audit")}
+mask={k:torch.tensor([split(r)==k and (r["clear"] if k=="fit" and os.getenv("OPAI_ASTRA_REVIEW") else r["net"]!=0) for r in rows],device=device) for k in ("fit","validation","audit")}
+if os.getenv("OPAI_ASTRA_REVIEW") and not all(m.any() for m in mask.values()):
+    (root/"challenger.json").write_bytes(raw)
+    save("fit.json",{"skipped":"Insufficient paired preferences in at least one deal split"})
+    raise SystemExit(0)
 assert all(m.any() for m in mask.values())
 def net(wider):
     layers=[]

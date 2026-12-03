@@ -96,7 +96,7 @@ async function gpuGames(){
           if(scores[offset+i]>scores[offset+best]){second=scores[offset+best];best=i;}
           else second=Math.max(second,scores[offset+i]);
         }
-        if(useGpu && scores[offset+best]-second<=1e-9*Math.max(1,Math.abs(second))){
+        if(useGpu && scores[offset+best]-second<=(process.env.OPAI_SCORE_PRECISION==="fp32"?1e-4:1e-9)*Math.max(1,Math.abs(second))){
           const exact=neuralScores(model,menu);
           best=exact.indexOf(Math.max(...exact));stats.tieChecks++;
         }
@@ -109,7 +109,7 @@ async function gpuGames(){
 }
 
 if(isMainThread && (jobs>1 || gpu)){
-  const scorer=gpu?scoringService(directory+"/model.json",modelSha256,model.encoderVersion==="roger-public-v2"?94:31):null;
+  const scorer=gpu?scoringService(directory+"/model.json",modelSha256,["roger-public-v2","catalog-public-v1"].includes(model.encoderVersion)?94:31):null;
   const shards=[];
   try{
     await runShards(new URL(import.meta.url),jobs,shard=>({shard}),(shard,message,worker)=>{

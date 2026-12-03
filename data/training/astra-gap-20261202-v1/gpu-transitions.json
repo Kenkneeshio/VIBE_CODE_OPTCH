@@ -1,0 +1,19 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "operations": {
+    "attach": {
+      "checked": 47,
+      "differences": []
+    },
+    "attack": {
+      "checked": 73,
+      "differences": []
+    },
+    "draw": {
+      "checked": 14,
+      "differences": []
+    }
+  },
+  "scope": "Resource counts, attacker state and identity of ordinary turn draws",
+  "trainingSource": "authoritative CPU simulator"
+}

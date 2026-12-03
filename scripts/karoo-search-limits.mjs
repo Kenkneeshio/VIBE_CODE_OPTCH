@@ -26,7 +26,7 @@ export async function compareBudgets({
     archive.checkpoints.large,
   );
   process.env.OPAI_GPU_WORK = checkpoint;
-  const out = "runtime/training/karoo-budget-pilot-v1";
+  const out = process.env.OPAI_SEARCH_REPORT ?? "runtime/training/karoo-search-knowledge-v2";
   mkdirSync(out, { recursive: true });
   const configs = {
     original: { width: 2, worlds: 4, maxDepth: 6, limit: 2 },
@@ -82,7 +82,7 @@ export async function compareBudgets({
             )
               return;
             totals.mainChoices++;
-            if (g.privateKnowledge) {
+            if (g.privateKnowledge || g.knowledge?.[v.activePlayer==="p1"?0:1].blocked) {
               totals.privateHistory++;
               return;
             }

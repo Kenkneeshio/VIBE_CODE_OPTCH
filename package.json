@@ -12,6 +12,7 @@
     "postinstall": "node scripts/build-catalog-engine.mjs",
     "test:catalog": "node scripts/check-catalog-cards.mjs && node scripts/check-catalog-leaders.mjs && node scripts/check-catalog-matches.mjs",
     "test:teams": "node scripts/check-buddy-matches.mjs && node scripts/check-team-matches.mjs",
+    "train:astra-gap": "python scripts/astra-gap-workflow.py",
     "train:karoo-gpu": "python scripts/karoo-gpu-workflow.py",
     "sim:formats": "node scripts/report-formats.mjs"
   },

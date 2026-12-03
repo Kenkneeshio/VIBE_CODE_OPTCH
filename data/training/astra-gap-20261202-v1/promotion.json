@@ -1,0 +1,94 @@
+{
+  "exam": {
+    "seed": "astra-gap-a4d0d54f58f14925a47e0072ac483064",
+    "candidate": "50733d5128f124226b9e51654c359a9ad5d5bc543adde99abaffbc25086ce10d"
+  },
+  "frozen": {
+    "r018": {
+      "passed": true,
+      "leaders": {
+        "OP06-022": {
+          "games": 24,
+          "wins": 18,
+          "referenceWins": 17,
+          "better": 2,
+          "worse": 1,
+          "tied": 9,
+          "pairedSignP": 1
+        },
+        "OP11-041": {
+          "games": 24,
+          "wins": 11,
+          "referenceWins": 7,
+          "better": 4,
+          "worse": 0,
+          "tied": 8,
+          "pairedSignP": 0.125
+        },
+        "OP18-001": {
+          "games": 200,
+          "wins": 129,
+          "referenceWins": 71,
+          "better": 36,
+          "worse": 7,
+          "tied": 57,
+          "pairedSignP": 8.963039363152348e-06
+        },
+        "OP18-021": {
+          "games": 24,
+          "wins": 22,
+          "referenceWins": 20,
+          "better": 2,
+          "worse": 0,
+          "tied": 10,
+          "pairedSignP": 0.5
+        }
+      },
+      "sha256": "c53cee8acc3ec3569ec1a239847e254ad8a2a38d6597a6bd82345bb8ce0a39e2"
+    },
+    "r392": {
+      "passed": false,
+      "leaders": {
+        "OP06-022": {
+          "games": 24,
+          "wins": 17,
+          "referenceWins": 16,
+          "better": 3,
+          "worse": 2,
+          "tied": 7,
+          "pairedSignP": 1
+        },
+        "OP11-041": {
+          "games": 24,
+          "wins": 15,
+          "referenceWins": 16,
+          "better": 4,
+          "worse": 4,
+          "tied": 4,
+          "pairedSignP": 1
+        },
+        "OP18-001": {
+          "games": 200,
+          "wins": 107,
+          "referenceWins": 93,
+          "better": 22,
+          "worse": 15,
+          "tied": 63,
+          "pairedSignP": 0.3240086000878364
+        },
+        "OP18-021": {
+          "games": 24,
+          "wins": 24,
+          "referenceWins": 22,
+          "better": 2,
+          "worse": 0,
+          "tied": 10,
+          "pairedSignP": 0.5
+        }
+      },
+      "sha256": "71a3ddcbfd61c56445c9df7cda8381f5d2e7c04f8c041630d5d72122d38bfca7"
+    }
+  },
+  "newPaidCalls": 0,
+  "eligibleForPromotion": false
+}
