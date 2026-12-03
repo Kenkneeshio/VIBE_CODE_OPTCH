@@ -90,6 +90,15 @@ class EpochTests(unittest.TestCase):
         lane.play=play
         return lane
 
+    def test_unbeaten_founder_is_retained_across_run_ids(self):
+        incumbent=self.open_lane().pointer
+        self.assertEqual(training.read(self.args.storage/"champions/duel.json"),incumbent)
+        self.folder=self.root/"next-campaign"/"duel"
+        with patch.object(training,"initial_policy",side_effect=AssertionError("expected the retained checkpoint")):
+            next_lane=self.open_lane()
+        self.assertEqual(next_lane.pointer,incumbent)
+        self.assertEqual(training.digest(self.folder/"founder.pt"),incumbent["sha256"])
+
     def test_fit_restore_then_next_epoch_promotes_continued_learner(self):
         lane=self.open_lane()
         original=lane.pointer.copy()

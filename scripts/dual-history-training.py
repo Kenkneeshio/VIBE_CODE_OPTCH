@@ -206,6 +206,7 @@ class Lane:
             save_policy(self.champ,path)
             pointer={"path":str(path),"sha256":digest(path),"version":"founder-"+digest(path)[:10]}
         write(own,pointer)
+        if not shared.exists():write(shared,pointer)
         self.pointer=pointer
         calibration=self.folder/"challenger-calibration.json"
         if self.name=="buddy" and calibration.is_file():
