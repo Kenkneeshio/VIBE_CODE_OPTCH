@@ -30,6 +30,10 @@ export function publicTrainingStatus(source) {
     output.lanes[id] = {
       ...publicFields(lane, laneFields),
       lastGate: publicFields(lane.lastGate, ["wins","losses","draws","games","promoted"]),
+      ...(lane.lastProposal?.combined ? {lastProposal: {
+        ...publicFields(lane.lastProposal, ["promoted","status","finishedAt"]),
+        ...publicFields(lane.lastProposal.combined, ["wins","losses","draws","games"]),
+      }} : {}),
       lastFit: publicFields(lane.lastFit,sensitivityFields),
       history: Array.isArray(lane.history) ? lane.history.map(row => publicFields(row, historyFields)) : [],
     };

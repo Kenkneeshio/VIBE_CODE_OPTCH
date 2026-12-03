@@ -16,6 +16,10 @@ import time
 
 import numpy as np
 try:
+    from isal import igzip
+except ImportError:
+    igzip=None
+try:
     import orjson
     def encode(value): return orjson.dumps(value,option=orjson.OPT_SERIALIZE_NUMPY)
     decode=orjson.loads
@@ -200,8 +204,11 @@ class TimeLimit(Exception):
 
 def record(path, data):
     tmp=path.with_suffix(".part")
-    with gzip.open(tmp,"wb",compresslevel=1) as dest:
-        dest.write(encode(data))
+    payload=encode(data)
+    if igzip is None:
+        with gzip.open(tmp,"wb",compresslevel=1) as dest:dest.write(payload)
+    else:
+        tmp.write_bytes(igzip.compress(payload,compresslevel=1,mtime=0))
     os.replace(tmp,path)
 
 

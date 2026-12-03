@@ -48,6 +48,7 @@ function laneCard(id,lane={}) {
     ["Champion",lane.champion??empty],["Training challenger",lane.learnerVersion??empty],
     ["Learning progress",fmt(lane.learnerSteps)+" optimizer steps · "+fmt(lane.promotions)+" promotions"],
     ["Current batch",pods],["Latest evaluation",gateText(lane.lastGate)],
+    ...(lane.lastProposal?[["Frozen challenger",gateText(lane.lastProposal)]]:[]),
     ...(Number.isFinite(fit.validationHistoryTV)||Number.isFinite(fit.validationActionStatusTV)?
       [["Masked inputs","History "+sensitivity(fit.validationHistoryTV)+" · Status "+sensitivity(fit.validationActionStatusTV)],
        ["Policy change",(Number.isFinite(fit.validationApproxKL)?"Approx. KL "+precision(fit.validationApproxKL):"")+

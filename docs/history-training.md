@@ -16,6 +16,8 @@ Reusing a run ID resumes the original deadline and deals. A new ID starts a fres
 
 Every completed update fits a challenger using both winning and losing decisions. The challenger can carry its optimizer forward while a result is inconclusive. It must pass a paired screen and an independent confirmation on unseen deals before it replaces its format's champion. Both halves of each evaluation reuse the same deal and exchange which model controls which side. The monitor reports scores against that specific incumbent. The optimizer, resource adjustments, replay and checkpoint comparisons run on the local PC.
 
+Installing the optional Python package `isal` accelerates writing complete game replays. Both writers produce standard gzip files with the same decoded game data.
+
 At the end of the timed session, the local supervisor compares each promoted champion with its own starting model on 32 fresh pairs. These games are held out of training and promotion. Identical checkpoints skip the comparison. The report is `final-evaluation.json` in the run directory. To repeat or resume that exact exam, run `python scripts/dual_history_final.py RUN_DIRECTORY` using the CUDA Python installation.
 
 ## Buddy attack-target calibration
@@ -27,3 +29,17 @@ The fitted coefficient is in `data/training/calibrations/buddy-leader-target-v1.
 To stage that experiment for a matching campaign, copy the calibration to `RUN_DIRECTORY/buddy/challenger-calibration.json` before starting or resuming the trainer. The next newly fitted Buddy challenger inherits it. The current self-play champion serves every seat until a challenger earns promotion.
 
 The calibration used 24 archived matches and was checked against 12 other matches grouped by tournament pairing. It preferred the damageable Leader on 99.3% of 277 eligible held-out comparisons, up from 59.6%. Against the frozen Buddy founder on 22 supported deck lists, it won 39–9, 37–11 and 33–15 on three separate sets of 24 paired deals. The third set was scheduled after the first two passed a predefined score threshold. The production checkpoint reproduced all 48 game transcripts in the first set. These comparisons measure the calibrated policy against this founder. The end-of-run exam uses separate deals and the final promoted weights.
+
+## Scheduled duel strength audit
+
+During a four-hour run, a local audit can test smaller 1v1 improvements that a short promotion screen may miss. At 90 and 180 minutes after the recorded start, it pins the first completed duel epoch at or after that time. Each pin includes the epoch’s actual challenger, the incumbent it trained against, the ordered deck manifest and a runnable copy of the rules and scoring code. Changing the live champion or restarting the watcher keeps the original comparison intact.
+
+Run this from the project directory. It uses one low-priority rules process and batches up to 12 live games for shared GPU inference. It requires the trainer’s Python environment with SciPy. The watcher schedules both looks locally and exits at the run deadline. Reusing the command resumes finished game files and pending looks. Add `--register-only` to timestamp the plan without launching the watcher.
+
+```powershell
+& 'D:/Programs/Miniconda3/python.exe' scripts/dual_history_small_gains.py --run 'D:/OP-Sim-Game/training/dual-history/runs/history-20261203-dual-4h'
+```
+
+Each look draws 768 fresh random deals from the run's frozen deck pool. Each deal has two independently selected deck lists, a shuffled draw order and one choice of opening priority. Two games then swap the controllers on the same deal. Watch `duel-small-gains-v1/status.json` and each look’s `progress.json` for counts and estimated time. `minute-90/results.json` and `minute-180/results.json` contain the complete statistical results. Each look also retains its schedule, checkpoint hashes, per-game transcripts and a SHA-256 index.
+
+The challenger needs a positive score advantage and a one-sided exact paired sign-test p-value at or below 0.0125 to meet the prespecified threshold. Two scheduled looks cap the overall false-positive probability at 2.5% under their null hypotheses. A pair that splits its two games is uninformative for the sign test. The report gives win/loss/draw counts, paired score and win-rate intervals, and the exact interval for the fraction of informative deals favoring the challenger. An incomplete look reports progress only. A look registered after its scheduled time is marked retrospective. All audit outcomes stay outside self-play, checkpoint promotion and the independent final exam.
