@@ -1,18 +1,53 @@
 import {createHash} from "node:crypto";
-import {readFileSync} from "node:fs";
+import {existsSync,readFileSync} from "node:fs";
 import {createInterface} from "node:readline";
 import {resolve} from "node:path";
 import {pathToFileURL} from "node:url";
 import {once} from "node:events";
+import {gunzipSync} from "node:zlib";
 import {createCatalogMatch,catalogRulesAvailable,catalogRulesVersion} from "../catalog-game.mjs";
 import {createBuddyMatch,checkBuddyDeck,supportsBuddyCard,buddyRulesVersion} from "../buddy-match.mjs";
-import {eligibleForLeader} from "../deck-box.mjs";
+import {copyLimit,eligibleForLeader} from "../deck-box.mjs";
 import {historyDimensions,historyEncoder,encodeHistoryDecision,newPublicHistory,rememberPublicAction} from "../history-features.mjs";
 import {buildPool} from "./neural-deck-pool.mjs";
 
 const hash=s=>createHash("sha256").update(s).digest("hex");
 const cards=JSON.parse(readFileSync(new URL("../data/cards.json",import.meta.url)));
 const poolCache=new Map();
+const rulesFor=format=>format==="duel"?catalogRulesVersion:buddyRulesVersion;
+const sortedCards=list=>Object.fromEntries(Object.entries(list).sort(([a],[b])=>a<b?-1:a>b?1:0));
+const identity=d=>hash(JSON.stringify([d.leader,Object.entries(d.cards).sort()]));
+const canonicalDeckOrder="card-id-ascending-v1", legacyDeckOrder="recorded-object-order-v0";
+const orderHash=decks=>hash(JSON.stringify(decks.map(d=>[d.id,Object.keys(d.cards)])));
+export function readFrozenPool(path,format) {
+  const pool=JSON.parse(gunzipSync(readFileSync(path)));
+  if(pool.format!==format || pool.rulesVersion!==rulesFor(format) || pool.encoder!==historyEncoder)
+    throw Error("Frozen pool rules, format or encoder differ for "+format);
+  if(!Array.isArray(pool.decks)||!pool.decks.length)throw Error("Empty frozen deck pool");
+  const decks=new Set();
+  const order=pool.deckOrderVersion??legacyDeckOrder;
+  if(![legacyDeckOrder,canonicalDeckOrder].includes(order))throw Error("Unknown deck-order version");
+  for(const d of pool.decks) {
+    if(!Object.hasOwn(cards,d.leader)||cards[d.leader].kind!=="LEADER"||identity(d)!==d.id||decks.has(d.id))
+      throw Error("Frozen pool contains a duplicate or altered deck "+d.id);
+    if(format==="buddy")checkBuddyDeck(d);
+    else {
+      const main=Object.entries(d.cards);
+      if(!catalogRulesAvailable(d.leader) || main.some(([id,n])=>!catalogRulesAvailable(id)||
+        !eligibleForLeader(d.leader,cards[id],cards)||!Number.isInteger(n)||n<1||n>copyLimit(cards[id])) ||
+        main.reduce((count,[,n])=>count+n,0)!==50)throw Error("Frozen pool contains an ineligible deck "+d.id);
+    }
+    decks.add(d.id);
+    if(order===canonicalDeckOrder)d.cards=sortedCards(d.cards);
+  }
+  if(hash(pool.decks.map(d=>d.id).join("\n"))!==pool.poolHash)throw Error("Frozen pool fingerprint mismatch");
+  const fingerprint=orderHash(pool.decks);
+  if((order===canonicalDeckOrder || pool.deckOrderHash!==undefined) && pool.deckOrderHash!==fingerprint)
+    throw Error("Frozen deck-order fingerprint mismatch");
+  pool.deckOrderVersion=order;
+  pool.deckOrderHash=fingerprint;
+  return pool;
+}
 function addCoverageBuddy(decks) {
   const accepted=new Set(decks.map(d=>d.id));
   const leaders=Object.keys(cards).filter(id=>cards[id].kind==="LEADER"&&supportsBuddyCard(id)).sort();
@@ -33,8 +68,15 @@ function addCoverageBuddy(decks) {
   }
 }
 export function trainingPool(format) {
-  if(poolCache.has(format))return poolCache.get(format);
   if(format!=="duel"&&format!=="buddy")throw Error("Choose duel or buddy");
+  const frozen=process.env.OPAI_HISTORY_POOL_DIR && resolve(process.env.OPAI_HISTORY_POOL_DIR,format+"-pool.json.gz");
+  const key=frozen??format;
+  if(poolCache.has(key))return poolCache.get(key);
+  if(frozen&&existsSync(frozen)) {
+    const pool=readFrozenPool(frozen,format);
+    poolCache.set(key,pool);
+    return pool;
+  }
   const input=buildPool(format==="duel");
   let decks;
   if(format==="duel")
@@ -44,17 +86,21 @@ export function trainingPool(format) {
     addCoverageBuddy(decks);
   }
   decks.sort((a,b)=>a.id.localeCompare(b.id));
+  // The rules engine creates physical instances in the incoming card order. Canonical
+  // order makes a deal reproducible even when a JSON writer sorts dictionary keys.
+  for (const d of decks)d.cards=sortedCards(d.cards);
   const ids=new Set(decks.flatMap(d=>[d.leader,...Object.keys(d.cards)]));
   const includedDecks=new Set(decks.map(d=>d.id));
   const manifest={format,decks,poolHash:hash(decks.map(d=>d.id).join("\n")),cards:ids.size,
+    deckOrderVersion:canonicalDeckOrder,deckOrderHash:orderHash(decks),
     leaders:new Set(decks.map(d=>d.leader)).size,excludedLists:input.rejected.length+
       input.decks.filter(d=>!includedDecks.has(d.id)).length,
-    rulesVersion:format==="duel"?catalogRulesVersion:buddyRulesVersion,encoder:historyEncoder,dimensions:historyDimensions};
-  poolCache.set(format,manifest);
+    rulesVersion:rulesFor(format),encoder:historyEncoder,dimensions:historyDimensions};
+  poolCache.set(key,manifest);
   return manifest;
 }
 
-export function createRolloutService({maxMoves=2400}={}) {
+export function createRolloutService({maxMoves=2400,wire=process.env.OPAI_HISTORY_WIRE}={}) {
   const games=new Map();
   function take(g,index) {
     if(!Number.isInteger(index) || !g.view.legalActions[index])throw Error("Choice outside the current legal menu");
@@ -77,13 +123,14 @@ export function createRolloutService({maxMoves=2400}={}) {
       const winner=g.view.winner.replace(/^Team /,"");
       result.done.push({id:g.id,seed:g.seed,format:g.format,deckIndices:g.deckIndices,first:g.first??null,
         firstPlayer:g.view.firstPlayer,winner,moves:g.history.length,turn:g.view.turnSequence??g.view.turn,
-        trace:g.trace,rulesVersion:g.view.rulesVersion,encoder:historyEncoder,poolHash:g.poolHash});
+        trace:g.trace,rulesVersion:g.view.rulesVersion,encoder:historyEncoder,poolHash:g.poolHash,
+        deckOrderVersion:g.deckOrderVersion,deckOrderHash:g.deckOrderHash});
       games.delete(g.id);
       return;
     }
     const v=g.view;
     result.views.push({id:g.id,seat:v.activePlayer,revision:v.revision,turn:v.turnSequence??v.turn,phase:v.phase,
-      actions:v.legalActions.length,...encodeHistoryDecision(v,g.history)});
+      actions:v.legalActions.length,...encodeHistoryDecision(v,g.history,wire || true)});
   }
   function handle(req) {
     if(req.op==="pool")return trainingPool(req.format);
@@ -113,6 +160,7 @@ export function createRolloutService({maxMoves=2400}={}) {
           const match=format==="duel"?createCatalogMatch(...seats,seed,"coin",4,false,first):
             createBuddyMatch(seats,seed,first);
           g={id,seed,format,deckIndices,first,match,view:match.observe(false,true),poolHash:pool.poolHash,
+            deckOrderVersion:pool.deckOrderVersion,deckOrderHash:pool.deckOrderHash,
             history:newPublicHistory(),trace:[]};
           games.set(id,g);
         }else{

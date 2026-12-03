@@ -4,6 +4,7 @@ import gzip
 import json
 import tempfile
 import unittest
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -54,7 +55,7 @@ class HistoryPolicyTest(unittest.TestCase):
     def test_on_policy_updates_use_status_and_the_order_of_past_actions(self):
         base = np.tile(np.array(self.old["mean"],dtype="f4"),(2,1))
         opts = np.zeros((2,hp.STATUS),"f4")
-        opts[:,0] = [-1,1]
+        opts[:,9] = [0,1]
         def view(recent):
             c = np.zeros(hp.CONTEXT,"f4")
             # Same two observed actions in opposite order.
@@ -76,6 +77,27 @@ class HistoryPolicyTest(unittest.TestCase):
         self.assertGreaterEqual(stats["validationApproxKL"],0)
         self.assertLess(stats["behaviorMaxAbsLogPError"],.0001)
         self.assertTrue(all(torch.equal(x,y) for x,y in zip(before,self.duel.parameters())))
+        self.assertGreater(stats["validationHistoryTV"],0)
+        self.assertGreater(stats["validationActionStatusTV"],0)
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"trained.pt"
+            hp.save_policy(fitted,path)
+            resumed=hp.load_policy(path,"duel",DEVICE)
+            self.assertEqual(resumed.training_steps,stats["updates"])
+            self.assertTrue(resumed.optimizer_state["state"])
+            previous=[w.clone() for w in resumed.parameters()]
+            continued,follow=hp.fit_candidate(self.duel,games,seed=211,lr=.001,minibatch=16,passes=1,
+                                                starting_candidate=resumed)
+            self.assertEqual(follow["startingOptimizerSteps"],resumed.training_steps)
+            self.assertEqual(continued.training_steps,resumed.training_steps+follow["updates"])
+            self.assertLess(follow["behaviorMaxAbsLogPError"],.0001)
+            self.assertTrue(all(torch.equal(x,y) for x,y in zip(previous,resumed.parameters())))
+            self.assertTrue(all(torch.equal(x,y) for x,y in zip(before,self.duel.parameters())))
+            plain,_=hp.fit_candidate(self.duel,games,seed=211,lr=.001,minibatch=16,passes=1)
+            explicit,_=hp.fit_candidate(self.duel,games,seed=211,lr=.001,minibatch=16,passes=1,starting_candidate=None)
+            for x,y in zip(plain.parameters(),explicit.parameters()):
+                torch.testing.assert_close(x,y,rtol=1e-5,atol=1e-7)
+            self.assertTrue(any(not torch.allclose(x,y) for x,y in zip(continued.parameters(),plain.parameters())))
         with torch.no_grad():
             p=hp._pack([hp._decode(view(0)),hp._decode(view(1))],DEVICE)
             scores=fitted(*p[:-1])[0].reshape(2,2)
@@ -88,6 +110,26 @@ class HistoryPolicyTest(unittest.TestCase):
                 row["logp"]+=.1
         with self.assertRaisesRegex(ValueError,"Recorded behavior"):
             hp.fit_candidate(self.duel,games,seed=11,passes=1)
+
+    def test_lossless_wire_preserves_all_feature_bits_and_sampled_actions(self):
+        rng=np.random.default_rng(44)
+        base=rng.normal(size=(7,hp.BASE)).astype("<f4")
+        context=rng.normal(size=hp.CONTEXT).astype("<f4")
+        status=rng.normal(size=(7,hp.STATUS)).astype("<f4")
+        raw=base.tobytes()+context.tobytes()+status.tobytes()
+        codec=zlib.compressobj(1,wbits=-15)
+        codecs={"deflate-f32-v1":codec.compress(raw)+codec.flush()}
+        if hp.zstandard is not None:
+            codecs["zstd-f32-v1"]=hp.zstandard.ZstdCompressor(level=-5).compress(raw)
+        old=dict(actions=7,base=wire(base),context=wire(context),options=wire(status))
+        for name,compressed in codecs.items():
+            coded=dict(actions=7,codec=name,features=base64.b64encode(compressed).decode())
+            for a,b in zip(hp._decode(coded),hp._decode(old)):
+                np.testing.assert_array_equal(a.view("<u4"),b.view("<u4"))
+            for greedy in [True,False]:
+                first=hp.choose_batch(self.duel,[old],greedy=greedy,rng=np.random.default_rng(55))
+                second=hp.choose_batch(self.duel,[coded],greedy=greedy,rng=np.random.default_rng(55))
+                self.assertEqual(first,second)
 
 
 if __name__=="__main__":

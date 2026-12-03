@@ -12,10 +12,12 @@ function publicFields(source, names) {
 }
 
 const laneFields = ["phase", "epoch", "games", "decisions", "champion", "promotions", "workers",
-  "inFlight", "decisionsPerSecond", "optimization", "bottleneck"];
-const historyFields = ["epoch", "games", "decisions", "rate", "winRate", "promoted", "gateGames", "gateWins"];
+  "inFlight", "decisionsPerSecond", "optimization", "bottleneck", "podCount", "firstPod", "learnerVersion","learnerSteps"];
+const sensitivityFields = ["validationHistoryTV","validationActionStatusTV","validationApproxKL","ablationDecisions"];
+const historyFields = ["epoch", "games", "decisions", "rate", "winRate", "promoted", "gateGames", "gateWins",
+  "podCount", "learnerSteps", ...sensitivityFields];
 const hardwareFields = ["cpuPercent", "ramPercent", "ramAvailableGiB", "gpuPercent", "vramUsedMiB",
-  "vramTotalMiB", "gpuClockMHz"];
+  "vramTotalMiB", "gpuClockMHz","gpuWatts","gpuPowerLimitWatts"];
 
 // Only publish telemetry. Source records and diagnostics may contain private player data.
 export function publicTrainingStatus(source) {
@@ -28,6 +30,7 @@ export function publicTrainingStatus(source) {
     output.lanes[id] = {
       ...publicFields(lane, laneFields),
       lastGate: publicFields(lane.lastGate, ["wins","losses","draws","games","promoted"]),
+      lastFit: publicFields(lane.lastFit,sensitivityFields),
       history: Array.isArray(lane.history) ? lane.history.map(row => publicFields(row, historyFields)) : [],
     };
   }

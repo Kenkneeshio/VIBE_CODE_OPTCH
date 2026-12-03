@@ -1,4 +1,5 @@
 import {readFileSync} from "node:fs";
+import {constants,deflateRawSync,zstdCompressSync} from "node:zlib";
 import {encodeDecision, catalogEncoder} from "./neural-features.mjs";
 
 export const historyEncoder = "opai-public-history-20261203.1";
@@ -182,6 +183,14 @@ export function encodeHistoryDecision(view,history,packed=true) {
     options.set([normalizedId(actions,c.type),frac(c.count,10),number(replacement),frac(group.length,5),
       groupHash/4294967295,(state.layout.indexOf(c.choiceId)+1)/4,
       normalizedId(choices,String(c.choiceId??"").toUpperCase()),bit(c.reveal)],offset+40);
+  }
+  if(packed==="deflate"||["zstd","zstd1","zstd5"].includes(packed)) {
+    const parts=[base,context,options].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength));
+    const buf=Buffer.concat(parts);
+    if(packed==="deflate")return {codec:"deflate-f32-v1",features:deflateRawSync(buf,{level:1}).toString("base64")};
+    const level={zstd:-3,zstd1:1,zstd5:-5}[packed];
+    const zipped=zstdCompressSync(buf,{params:{[constants.ZSTD_c_compressionLevel]:level}});
+    return {codec:"zstd-f32-v1",features:zipped.toString("base64")};
   }
   return {base:packed?floatBuffer(base):base,context:packed?floatBuffer(context):context,
     options:packed?floatBuffer(options):options};

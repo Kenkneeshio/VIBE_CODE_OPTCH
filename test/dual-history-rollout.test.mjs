@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {readFileSync} from "node:fs";
+import {mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+import {gzipSync,inflateRawSync,zstdDecompressSync} from "node:zlib";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import {createCatalogMatch} from "../catalog-game.mjs";
 import {createBuddyMatch,supportsBuddyCard} from "../buddy-match.mjs";
 import {eligibleForLeader} from "../deck-box.mjs";
 import {encodeDecision,catalogEncoder} from "../neural-features.mjs";
 import {encodeHistoryDecision,newPublicHistory,rememberPublicAction} from "../history-features.mjs";
-import {trainingPool,createRolloutService} from "../scripts/dual-history-rollout.mjs";
+import {trainingPool,readFrozenPool,createRolloutService} from "../scripts/dual-history-rollout.mjs";
 
 const catalog=JSON.parse(readFileSync(new URL("../data/cards.json",import.meta.url)));
 function firstView() {
@@ -16,6 +19,15 @@ function firstView() {
 test("the history extension preserves the inherited duel features and includes current field statuses",()=>{
   const v=firstView(),history=newPublicHistory();
   const prior=encodeHistoryDecision(v,history,false);
+  const compressed=encodeHistoryDecision(v,history,"deflate");
+  assert.equal(compressed.codec,"deflate-f32-v1");
+  assert.deepEqual(inflateRawSync(Buffer.from(compressed.features,"base64")),
+    Buffer.concat([prior.base,prior.context,prior.options].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength))));
+  for(const wire of ["zstd","zstd1","zstd5"]) {
+    const packet=encodeHistoryDecision(v,history,wire);
+    assert.equal(packet.codec,"zstd-f32-v1");
+    assert.deepEqual(zstdDecompressSync(Buffer.from(packet.features,"base64")),inflateRawSync(Buffer.from(compressed.features,"base64")));
+  }
   assert.deepEqual(prior.base,Float32Array.from(encodeDecision(v,{},catalogEncoder).flat()));
   assert.equal(prior.options.length,v.legalActions.length*48);
   assert.deepEqual(prior.context.slice(96),new Float32Array(160));
@@ -58,8 +70,36 @@ test("published training pools cover every local duel identity and every Buddy i
   assert(buddy.decks.every(d=>[d.leader,...Object.keys(d.cards)].every(supportsBuddyCard)));
   assert.equal(buddy.poolHash,trainingPool("buddy").poolHash);
 });
+test("frozen manifests reproduce exact deck and card order across workers and reject a changed list",t=>{
+  const dir=mkdtempSync(join(tmpdir(),"opai-history-pool-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const filename=join(dir,"buddy-pool.json.gz"),source=trainingPool("buddy");
+  const saved=structuredClone(source);
+  saved.decks[0].cards=Object.fromEntries(Object.entries(saved.decks[0].cards).reverse());
+  writeFileSync(filename,gzipSync(JSON.stringify(saved)));
+  const prior=process.env.OPAI_HISTORY_POOL_DIR;
+  process.env.OPAI_HISTORY_POOL_DIR=dir;
+  try {
+    const frozen=trainingPool("buddy");
+    assert.equal(frozen.poolHash,source.poolHash);
+    assert.deepEqual(Object.keys(frozen.decks[0].cards),Object.keys(source.decks[0].cards));
+    const legacy=structuredClone(saved);
+    delete legacy.deckOrderVersion;delete legacy.deckOrderHash;
+    writeFileSync(filename,gzipSync(JSON.stringify(legacy)));
+    const old=readFrozenPool(filename,"buddy");
+    assert.equal(old.deckOrderVersion,"recorded-object-order-v0");
+    assert.deepEqual(Object.keys(old.decks[0].cards),Object.keys(legacy.decks[0].cards));
+    assert.notEqual(old.deckOrderHash,frozen.deckOrderHash);
+    const changed=structuredClone(saved);
+    changed.decks[0].cards[Object.keys(changed.decks[0].cards)[0]]++;
+    writeFileSync(filename,gzipSync(JSON.stringify(changed)));
+    assert.throws(()=>readFrozenPool(filename,"buddy"),/altered/);
+  } finally {
+    if(prior===undefined)delete process.env.OPAI_HISTORY_POOL_DIR;else process.env.OPAI_HISTORY_POOL_DIR=prior;
+  }
+});
 for(const format of ["duel","buddy"])test(format+" self-play archives an entire legal game, including forced actions, and can reproduce it",()=>{
-  const service=createRolloutService(),pool=trainingPool(format),deckIndices=format==="duel"?[0,1]:[0,1,2,3];
+  const service=createRolloutService({wire:""}),pool=trainingPool(format),deckIndices=format==="duel"?[0,1]:[0,1,2,3];
   const setup={id:"first",seed:"history-selfplay-replay",deckIndices,first:format==="duel"?"p2":"B1"};
   let result=service.handle({op:"start",format,games:[setup]});
   assert.deepEqual(result.failed,[]);

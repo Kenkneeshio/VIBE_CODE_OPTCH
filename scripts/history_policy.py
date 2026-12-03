@@ -14,6 +14,7 @@ import math
 import os
 import time
 import uuid
+import zlib
 from collections import Counter
 from pathlib import Path
 
@@ -21,6 +22,10 @@ import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
+try:
+    import zstandard
+except ImportError:
+    zstandard = None
 
 
 SCHEMA = "opai-history-v1"
@@ -123,6 +128,20 @@ def _decode(view):
     count = int(view["actions"])
     if count < 1:
         raise ValueError("Cannot score an empty legal menu")
+    if "codec" in view:
+        compressed = base64.b64decode(view["features"])
+        expected = 4 * (count*(BASE+STATUS)+CONTEXT)
+        if view["codec"] == "deflate-f32-v1":
+            raw = zlib.decompress(compressed, wbits=-15)
+        elif view["codec"] == "zstd-f32-v1" and zstandard is not None:
+            raw = zstandard.ZstdDecompressor().decompress(compressed, max_output_size=expected)
+        else:
+            raise ValueError("Unknown rollout feature codec")
+        if len(raw) != expected:
+            raise ValueError("Packed rollout feature length mismatch")
+        data = np.frombuffer(raw,dtype="<f4")
+        stop = count*BASE
+        return data[:stop].reshape(count,BASE), data[stop:stop+CONTEXT], data[stop+CONTEXT:].reshape(count,STATUS)
     return (_array(view["base"], (count, BASE)), _array(view["context"], (CONTEXT,)),
             _array(view["options"], (count, STATUS)))
 
@@ -149,10 +168,13 @@ def _chunks(sequence, max_rows, length):
         yield chunk
 
 
-def _log_probs(scores, owners, batch_size):
-    maximum = scores.new_full((batch_size,), -torch.inf).scatter_reduce_(0, owners, scores.detach(), reduce="amax")
+def _log_probs(scores, owners, starts):
+    # Each legal menu is contiguous. Segment sums keep the reduction order
+    # reproducible on CUDA when the same deal is replayed by another worker.
+    offsets = torch.cat((starts, starts.new_full((1,),len(scores))))
+    maximum = torch.segment_reduce(scores.detach(), "max", offsets=offsets, unsafe=True)
     shifted = scores - maximum[owners]
-    sums = scores.new_zeros(batch_size).index_add_(0, owners, shifted.exp())
+    sums = torch.segment_reduce(shifted.exp(), "sum", offsets=offsets, unsafe=True)
     return shifted - sums.log()[owners]
 
 
@@ -172,7 +194,7 @@ def choose_batch(model, views, *, temperature=0.8, greedy=False, rng=None):
     for rows in _chunks(views, 256, lambda v: int(v["actions"])):
         base, context, options, owners, starts = _pack([_decode(v) for v in rows], device)
         scores, values = model(base, context, options, owners)
-        logps = _log_probs(scores / temperature, owners, len(rows))
+        logps = _log_probs(scores / temperature, owners, starts)
         select = scores
         if not greedy:
             # Exponential race draws one sample independently from each ragged softmax.
@@ -236,14 +258,14 @@ def _training_menu(rows, device):
     *inputs, starts = _pack([r[0] for r in rows], device)
     target = [torch.as_tensor([r[i] for r in rows], device=device) for i in range(1,7)]
     target[0] = starts + target[0]
-    return inputs, target
+    return inputs, target, starts
 
 
 def _loss(model, batch):
-    inputs, (chosen, old, estimate, temp, outcome, weight) = batch
+    inputs, (chosen, old, estimate, temp, outcome, weight), starts = batch
     scores, values = model(*inputs)
     owners = inputs[3]
-    logps = _log_probs(scores / temp[owners], owners, len(chosen))
+    logps = _log_probs(scores / temp[owners], owners, starts)
     changes = logps[chosen] - old
     ratio = changes.clamp(-10,10).exp()
     weight = weight / weight.sum()
@@ -257,10 +279,10 @@ def _loss(model, batch):
 
 @torch.inference_mode()
 def _ablation(model, batch):
-    (base, context, option, owner), (_,_,_,temp,_,_) = batch
+    (base, context, option, owner), (_,_,_,temp,_,_), starts = batch
     def probs(c,o):
         scores,_=model(base,c,o,owner)
-        return _log_probs(scores/temp[owner],owner,len(context)).exp()
+        return _log_probs(scores/temp[owner],owner,starts).exp()
     full=probs(context,option)
     masked=context.clone()
     masked[:,69]=0  # Number of earlier actions.
@@ -273,7 +295,8 @@ def _ablation(model, batch):
     return ((full-no_history).abs().sum()/(2*len(context))).item(), ((full-no_status).abs().sum()/(2*len(context))).item()
 
 
-def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, temperature=.8, deadline=None):
+def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, temperature=.8, deadline=None,
+                  starting_candidate=None):
     """Fit complete games with terminal team rewards on a frozen policy's own sampled moves.
 
     Deadline is an optional monotonic timestamp. Partial passes are identified
@@ -284,7 +307,10 @@ def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, t
     train_games, held_games = _groups(games, seed)
     train = _positions(train_games, champion.format, temperature)
     held = _positions(held_games, champion.format, temperature)
-    net = copy.deepcopy(champion).train()
+    start = champion if starting_candidate is None else starting_candidate
+    if (start.format, start.baseline_sha) != (champion.format, champion.baseline_sha):
+        raise ValueError("Challenger lane or original transfer weights differ from the behavior policy")
+    net = copy.deepcopy(start).to(champion.mean.device).train()
     device = net.mean.device
     # Transfer training gently adapts the inherited board scorer as the history path learns.
     old_params = set(net.base.parameters())
@@ -300,6 +326,7 @@ def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, t
         *_, probability_drift = _loss(champion,anchor)[1]
         if probability_drift.item() > .01:
             raise ValueError(f"Recorded behavior probability differs from frozen policy by {probability_drift.item():.4g}")
+        starting_kl = _loss(net,anchor)[1][2].item() if starting_candidate is not None else 0.0
     updates, completed, observed, interrupted = 0, 0, 0, False
     for _ in range(passes):
         ordered = (train[i] for i in rng.permutation(len(train)))
@@ -333,4 +360,5 @@ def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, t
                  "validationDecisions":len(held), "updates":updates, "passesCompleted":completed, "examplesSeen":observed,
                  "interrupted":interrupted, "validationValueLoss":float(critic), "validationEntropy":float(entropy),
                  "validationApproxKL":float(kl), "behaviorMaxAbsLogPError":probability_drift.item(),
+                 "startingApproxKL":starting_kl, "startingOptimizerSteps":start.training_steps,
                  "ablationDecisions":len(anchor[1][0]),"validationHistoryTV":hist_tv,"validationActionStatusTV":status_tv}

@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import shutil
@@ -19,7 +18,7 @@ import psutil
 import torch
 from filelock import FileLock
 
-from dual_history_rollouts import Inference, RulesWorker, TimeLimit, arena, decode, record, run_games, stable_seed, tournament, winning_side
+from dual_history_rollouts import gate, Inference, RulesWorker, TimeLimit, arena, decode, record, run_games, stable_seed, tournament, winning_side
 from history_policy import initial_policy, load_policy, save_policy, choose_batch, fit_candidate, policy_info
 from neural_publication import publish_bytes
 
@@ -28,6 +27,7 @@ BASE=Path("D:/OP-Sim-Game/training/opai-starts-20261202-212051/warm/opai-starts-
 PACK=Path("D:/OP-Sim-Game/training/dual-history")
 DISPLAY=ROOT/"runtime/training/dual-history/status.json"
 iso=lambda timestamp: datetime.fromtimestamp(timestamp,timezone.utc).isoformat(timespec="seconds")
+learner_memory=threading.Lock()
 
 
 def write(path,obj):
@@ -42,23 +42,6 @@ def read(path):
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def gate(games):
-    pairs={}
-    wins=losses=draws=0
-    for game in games:
-        actual=winning_side(game["winner"])
-        score=0 if actual.lower()=="draw" else (1 if actual==game["candidateSide"] else -1)
-        wins+=score==1;losses+=score==-1;draws+=score==0
-        pairs.setdefault(game["seed"],[]).append(score)
-    if any(len(p)!=2 for p in pairs.values()):raise ValueError("Both sides of every arena deal must complete")
-    positive=sum(sum(p)>0 for p in pairs.values());negative=sum(sum(p)<0 for p in pairs.values())
-    n=positive+negative
-    p=sum(math.comb(n,k) for k in range(positive,n+1))/2**n
-    total=len(games)
-    return dict(wins=wins,losses=losses,draws=draws,games=total,pairWins=positive,pairLosses=negative,
-                pairedOneSidedP=p,score=(wins+.5*draws)/total)
 
 
 class Dashboard:
@@ -90,10 +73,10 @@ class Dashboard:
                 ram=psutil.virtual_memory()
                 h=dict(cpuPercent=psutil.cpu_percent(),ramPercent=ram.percent,ramAvailableGiB=round(ram.available/2**30,2))
                 try:
-                    report=subprocess.check_output(["nvidia-smi","-i","0","--query-gpu=utilization.gpu,memory.used,memory.total,clocks.sm,temperature.gpu,power.draw","--format=csv,noheader,nounits"],
+                    report=subprocess.check_output(["nvidia-smi","-i","0","--query-gpu=utilization.gpu,memory.used,memory.total,clocks.sm,temperature.gpu,power.draw,power.limit","--format=csv,noheader,nounits"],
                         text=True,timeout=4,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
                     values=[float(x) for x in report.strip().split(",")]
-                    h.update(zip(("gpuPercent","vramUsedMiB","vramTotalMiB","gpuClockMHz","gpuTempC","gpuWatts"),values))
+                    h.update(zip(("gpuPercent","vramUsedMiB","vramTotalMiB","gpuClockMHz","gpuTempC","gpuWatts","gpuPowerLimitWatts"),values))
                 except (OSError,ValueError,subprocess.SubprocessError):pass
                 with self.lock:
                     h["freeDiskGiB"]=round(shutil.disk_usage(self.path.parent).free/2**30,1)
@@ -115,6 +98,7 @@ class Lane:
         self.last_tick=time.monotonic()
         self.tick_decisions=0
         self.champ=None
+        self.learner=None
 
     def resize(self,count):
         while len(self.workers)<count:
@@ -128,8 +112,10 @@ class Lane:
         free=min([x["ramAvailableGiB"] for x in samples[-6:]] or [8])
         gpu=sum(x.get("gpuPercent",0) for x in samples)/max(1,len(samples))
         workers=self.state["workers"];flight=self.state["inFlight"]
+        pods=self.state.get("podCount",self.args.pods)
         if free<2.0:
             workers=max(1,workers-1);flight=max(2,flight//2)
+            pods=max(1,pods//2)
             why="Reduced resident games to preserve memory for the table."
         elif cpu>93:
             workers=max(1,workers-1)
@@ -137,11 +123,14 @@ class Lane:
         elif cpu<80 and free>3.0 and gpu<82 and workers<self.args.max_workers:
             workers+=1
             why="Added a rules worker to feed more independent decisions to the GPU."
+        elif free>3.3 and gpu<82 and pods<self.args.max_pods:
+            pods+=1
+            why="Added a complete tournament per update for broader experience and fuller GPU batches."
         elif gpu<82 and cpu<87 and flight<12 and free>3:
             flight=min(12,flight+2)
             why="Increased live games per worker to broaden inference batches."
         else:why="Retained measured concurrency and memory headroom."
-        self.display.update(self.name,workers=workers,inFlight=flight,optimization=why)
+        self.display.update(self.name,workers=workers,inFlight=flight,podCount=pods,optimization=why)
         self.resize(workers)
 
     def progress(self,game,eval_only):
@@ -187,42 +176,76 @@ class Lane:
             pointer={"path":str(path),"sha256":digest(path),"version":"founder-"+digest(path)[:10]}
         write(own,pointer)
         self.pointer=pointer
+        self.learner_file=self.folder/"learner.json"
+        if self.learner_file.exists():
+            latest=read(self.learner_file)
+            if latest.get("parentSha")==pointer["sha256"] and Path(latest["path"]).is_file() and digest(Path(latest["path"]))==latest["sha256"]:
+                self.learner=load_policy(latest["path"],self.name)
+        completed=[];games=arena_games=decisions=0
+        for f in sorted(self.folder.glob("epoch-*/attempt-*/epoch.json")):
+            h=read(f)
+            if h["status"]=="complete":
+                completed.append(h)
+                games+=h["completeGames"];decisions+=h["decisions"];arena_games+=h["lastGate"]["games"]
+            else:
+                for g in (f.parent/"selfplay").glob("*.json.gz"):
+                    with gzip.open(g,"rb") as stream:decisions+=len(decode(stream.read())["decisions"])
+                    games+=1
+                arena_games+=sum(1 for sub in ("arena","confirmation") for g in (f.parent/sub).glob("*.json.gz"))
+        next_pod=sum(h.get("podCount",1) for h in completed)
+        history=[h["summary"] for h in completed]
+        self.display.update(self.name,games=games,decisions=decisions,arenaGames=arena_games,completedEpochs=max((e["epoch"] for e in completed),default=0),
+            history=history,promotions=sum(h["promoted"] for h in history),firstPod=next_pod,podCount=self.state.get("podCount",self.args.pods))
         self.display.update(self.name,champion=pointer["version"],deckCount=self.size,cardCount=manifest["cards"],
             leaderCount=manifest["leaders"],poolHash=manifest["poolHash"],parameters=policy_info(self.champ),
-            rulesVersion=manifest["rulesVersion"])
+            rulesVersion=manifest["rulesVersion"],featureEncoder=manifest["encoder"])
 
     def epoch(self,number,attempt):
         start=time.monotonic()
         s=self.state
         key=f"{self.run['runId']}/{self.name}"
         folder=self.folder/f"epoch-{number:04}"/f"attempt-{attempt}"
-        folder.mkdir(parents=True,exist_ok=False)
+        folder.mkdir(parents=True,exist_ok=True)
         parent=self.pointer
-        pod=(number-1)*self.args.pods
-        specs=[g for n in range(pod,pod+self.args.pods) for g in tournament(self.name,self.size,key,number,n)]
+        previous=read(folder/"epoch.json") if (folder/"epoch.json").is_file() else None
+        pod=previous.get("firstPod",number-1) if previous else s["firstPod"]
+        pod_count=previous.get("podCount",1) if previous else s["podCount"]
+        specs=[g for n in range(pod,pod+pod_count) for g in tournament(self.name,self.size,key,number,n)]
         if attempt>1:
             for g in specs:g["seed"]+=f"/retry-{attempt}"
         self.display.update(self.name,phase="Self-play",epoch=number)
-        meta={"epoch":number,"attempt":attempt,"format":self.name,"champion":parent,"rulesVersion":s["rulesVersion"],
+        meta=previous or {"epoch":number,"attempt":attempt,"format":self.name,"champion":parent,"rulesVersion":s["rulesVersion"],
               "poolHash":s["poolHash"],"encoder":s["parameters"]["schema"],"startedAt":iso(time.time()),"status":"collecting"}
+        if meta["champion"]["sha256"]!=parent["sha256"] or meta["poolHash"]!=s["poolHash"]:
+            raise ValueError("Resume requires the original champion and deck pool")
+        meta.update(firstPod=pod,podCount=pod_count)
+        meta["featureEncoder"]=s["featureEncoder"]
+        meta["workerRevision"]=self.run["sessions"][-1]["commit"]
         write(folder/"epoch.json",meta)
         rows=self.play(specs,folder/"selfplay")
-        collection=time.monotonic()-start
+        collection=meta.get("collectionSeconds") or (time.monotonic()-start)
         decisions=sum(r["decisions"] for r in rows)
         self.display.update(self.name,phase="CUDA training",decisionsPerSecond=round(decisions/max(.01,collection),1))
-        meta.update(status="fitting",completeGames=len(rows),decisions=decisions,collectionSeconds=collection)
+        meta.update(completeGames=len(rows),decisions=decisions,collectionSeconds=collection)
         write(folder/"epoch.json",meta)
-        samples=[]
-        for row in rows:
-            with gzip.open(row["path"],"rb") as f:samples.append(decode(f.read()))
-        with self.broker.lock:
-            candidate,metrics=fit_candidate(self.champ,samples,seed=stable_seed(key,number,attempt)%2**31,
-                lr=self.state.get("learningRate",.00022),minibatch=96,passes=2,
-                deadline=time.monotonic()+max(0,self.run["endsUnix"]-time.time()))
-        del samples
-        if not metrics["updates"] or metrics["interrupted"]:raise TimeLimit()
         model=folder/"candidate.pt"
-        save_policy(candidate,model)
+        if model.is_file() and meta.get("candidateSha256")==digest(model) and "fit" in meta:
+            candidate,metrics=load_policy(model,self.name),meta["fit"]
+        else:
+            meta["status"]="fitting"
+            write(folder/"epoch.json",meta)
+            # Only one large batch holds decoded training tensors at a time. Frozen-policy
+            # inference for the other format may continue on CUDA during CPU data preparation.
+            with learner_memory:
+                samples=[]
+                for row in rows:
+                    with gzip.open(row["path"],"rb") as f:samples.append(decode(f.read()))
+                candidate,metrics=fit_candidate(self.champ,samples,seed=stable_seed(key,number,attempt)%2**31,
+                    lr=self.state.get("learningRate",.00022),minibatch=128,passes=2,starting_candidate=self.learner,
+                    deadline=time.monotonic()+max(0,self.run["endsUnix"]-time.time()))
+                del samples
+            if not metrics["updates"] or metrics["interrupted"]:raise TimeLimit()
+            save_policy(candidate,model)
         meta.update(status="evaluating",fit=metrics,candidateSha256=digest(model))
         write(folder/"epoch.json",meta)
         self.display.update(self.name,phase="Paired evaluation")
@@ -237,22 +260,34 @@ class Lane:
             score=gate(first+second)
             promoted=gate(second)["score"]>.5 and score["pairedOneSidedP"]<=.025
         score["promoted"]=promoted
+        kl=abs(metrics["validationApproxKL"])
+        learner={"path":str(model),"sha256":meta["candidateSha256"],"parentSha":parent["sha256"]}
         if promoted:
             self.champ=candidate
             self.pointer={"path":str(model),"sha256":meta["candidateSha256"],"version":f"{self.name}-e{number:04}-"+meta["candidateSha256"][:10]}
             write(self.folder/"champion.json",self.pointer)
             write(self.args.storage/"champions"/(self.name+".json"),self.pointer)
+            self.learner=None
+            self.learner_file.unlink(missing_ok=True)
+        elif kl>.035 or (score["score"]<=.30 and score["pairLosses"]>=score["pairWins"]+5):
+            self.learner=None
+            self.learner_file.unlink(missing_ok=True)
+        else:
+            self.learner=candidate
+            write(self.learner_file,learner)
         rate=round(decisions/max(.01,collection),1)
-        kl=abs(metrics["validationApproxKL"])
         lr=self.state.get("learningRate",.00022)
         next_lr=max(.00005,lr*.72) if kl>.035 else min(.00032,lr*1.08) if kl<.001 else lr
         line={"epoch":number,"games":s["games"],"decisions":s["decisions"],"rate":rate,"winRate":score["score"],
+              "podCount":pod_count,"learnerSteps":int(candidate.training_steps),
+              "validationHistoryTV":metrics.get("validationHistoryTV"),"validationActionStatusTV":metrics.get("validationActionStatusTV"),
               "gateGames":score["games"],"gateWins":score["wins"],"promoted":promoted,"seconds":round(time.monotonic()-start,1)}
         meta.update(status="complete",screen=screen,lastGate=score,finishedAt=iso(time.time()),summary=line)
         write(folder/"epoch.json",meta)
         with self.lock:
             s.update(champion=self.pointer["version"],promotions=s["promotions"]+int(promoted),lastGate=score,
-                     learningRate=next_lr,completedEpochs=number,history=[*s["history"],line],lastFit=metrics)
+                     learningRate=next_lr,completedEpochs=number,history=[*s["history"],line],lastFit=metrics,firstPod=pod+pod_count,
+                     learnerSteps=int((self.learner or self.champ).training_steps),learnerVersion=learner["sha256"][:12] if self.learner is not None else self.pointer["version"])
         self.tune();self.display.snapshot()
         print(self.name,number,line,flush=True)
 
@@ -262,7 +297,8 @@ class Lane:
             while not self.stop.is_set() and time.time()<self.run["endsUnix"]:
                 number=self.state["completedEpochs"]+1
                 root=self.folder/f"epoch-{number:04}"
-                attempt=1+len(list(root.glob("attempt-*"))) if root.exists() else 1
+                attempt=max((int(f.name.split("-")[-1]) for f in root.glob("attempt-*")),default=1)
+                if (root/f"error-{attempt}.json").exists():attempt+=1
                 try:self.epoch(number,attempt)
                 except TimeLimit:break
                 except Exception as e:
@@ -294,11 +330,12 @@ def main():
     p.add_argument("--max-workers",type=int,default=5)
     p.add_argument("--in-flight",type=int,default=5)
     p.add_argument("--pods",type=int,default=1,help="Complete 24-game tournaments per learner update")
+    p.add_argument("--max-pods",type=int,default=4)
     p.add_argument("--pairs",type=int,default=12)
     p.add_argument("--fresh",action="store_true",help="Start from the catalog baseline even if a history champion exists")
     p.add_argument("--no-dashboard",action="store_true")
     args=p.parse_args()
-    if not args.run_id.replace("-","").replace("_","").isalnum() or not (0<args.hours<=168) or not (1<=args.workers<=args.max_workers<=16) or not (1<=args.in_flight<=32) or not (1<=args.pods<=32) or args.pairs<2:
+    if not args.run_id.replace("-","").replace("_","").isalnum() or not (0<args.hours<=168) or not (1<=args.workers<=args.max_workers<=16) or not (1<=args.in_flight<=32) or not (1<=args.pods<=args.max_pods<=32) or args.pairs<2:
         p.error("Invalid training parameters")
     os.chdir(ROOT)
     path=args.storage/"runs"/args.run_id
@@ -315,6 +352,12 @@ def main():
                 baselineSha256=digest(args.baseline),policy="Same frozen format champion controls every self-play seat",
                 commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),pods=args.pods,pairs=args.pairs)
             write(config,run)
+        revision=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip()
+        if "sessions" not in run:
+            run["sessions"]=[{"commit":run["commit"],"startedAt":run["startedAt"]}]
+        run["sessions"].append({"commit":revision,"startedAt":iso(time.time()),"pid":os.getpid(),
+            "initialPods":args.pods,"maxPods":args.max_pods})
+        write(config,run)
         old=read(path/"status.json") if (path/"status.json").exists() else {}
         lanes=old.get("lanes") or {n:dict(phase="Loading",epoch=0,completedEpochs=0,games=0,decisions=0,arenaGames=0,
             champion="Initializing",promotions=0,workers=args.workers,inFlight=args.in_flight,decisionsPerSecond=0,history=[],
@@ -341,4 +384,10 @@ def main():
 
 
 if __name__=="__main__":
-    main()
+    if os.name=="nt":
+        # Keep the workstation awake for the requested timed run; allow the display to sleep.
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+    try:main()
+    finally:
+        if os.name=="nt":ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)

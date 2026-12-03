@@ -7,6 +7,7 @@ from queue import Empty, Queue
 import gzip
 import hashlib
 import json
+import math
 import os
 import random
 import subprocess
@@ -28,7 +29,41 @@ def stable_seed(*parts):
 
 
 def winning_side(seat):
-    return seat.replace("Team ", "")[0] if seat.startswith(("A", "B", "Team ")) else seat
+    if seat in ("A1","A2","Team A"):return "A"
+    if seat in ("B1","B2","Team B"):return "B"
+    return seat
+
+
+def gate(games):
+    """Use one independent observation per seat-swapped deal for the sign test."""
+    if not games:
+        raise ValueError("An arena gate requires complete paired deals")
+    pairs=defaultdict(list)
+    wins=losses=draws=0
+    for game in games:
+        side=game["candidateSide"]
+        sides={"A","B"} if side in ("A","B") else {"p1","p2"}
+        actual=winning_side(game["winner"])
+        if side not in sides or (actual not in sides and actual.lower()!="draw"):
+            raise ValueError("Invalid arena side or terminal winner")
+        score=0 if actual.lower()=="draw" else (1 if actual==side else -1)
+        wins+=score==1;losses+=score==-1;draws+=score==0
+        pairs[game["seed"]].append((game,score))
+    positive=negative=0
+    for entries in pairs.values():
+        if len(entries)!=2:
+            raise ValueError("Both sides of every arena deal must complete")
+        (a,left),(b,right)=entries
+        if {a["candidateSide"],b["candidateSide"]} not in ({"A","B"},{"p1","p2"}) or any(
+            a[key]!=b[key] for key in ("first","deckIndices","pair")):
+            raise ValueError("Arena pair must swap model assignments on the same deal")
+        positive+=left+right>0
+        negative+=left+right<0
+    n=positive+negative
+    p=sum(math.comb(n,k) for k in range(positive,n+1))/2**n
+    total=len(games)
+    return dict(wins=wins,losses=losses,draws=draws,games=total,pairWins=positive,pairLosses=negative,
+                pairedOneSidedP=p,score=(wins+.5*draws)/total)
 
 
 def deck_slots(size, key, start, count):
@@ -76,8 +111,9 @@ class RulesWorker:
     def __init__(self,root,folder,format_name,index):
         self.name = format_name
         self.log = (folder/f"worker-{index}.log").open("ab")
+        wire=os.environ.get("OPAI_HISTORY_"+format_name.upper()+"_WIRE",os.environ.get("OPAI_HISTORY_WIRE",""))
         self.process = subprocess.Popen(["node","scripts/dual-history-rollout.mjs"],cwd=root,
-            env={**os.environ,"OPAI_HISTORY_POOL_DIR":str(folder.parent/"pools")},
+            env={**os.environ,"OPAI_HISTORY_POOL_DIR":str(folder.parent/"pools"),"OPAI_HISTORY_WIRE":wire},
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,bufsize=0,
             creationflags=getattr(subprocess,"BELOW_NORMAL_PRIORITY_CLASS",0)|getattr(subprocess,"CREATE_NO_WINDOW",0))
         self.bytes = 0
@@ -173,58 +209,93 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
     """Persist each finished game immediately. Only terminal whole-game rows reach the learner."""
     out.mkdir(parents=True,exist_ok=True)
     todo=Queue()
-    for game in games:todo.put(game)
     results=[]
-    def play(worker):
-        records=[]
+    for game in games:
+        path=out/(game["id"]+".json.gz")
+        if not path.exists():
+            todo.put(game)
+            continue
+        with gzip.open(path,"rb") as f:stored=decode(f.read())
+        if any(stored[k]!=game[k] for k in ("id","seed","deckIndices","first")) or not stored["winner"]:
+            raise ValueError("Saved game disagrees with scheduled deal: "+game["id"])
+        results.append({**game,"winner":stored["winner"],"moves":stored["moves"],
+                        "decisions":len(stored["decisions"]),"path":str(path)})
+    # Preserve inter-game batching while distributing small arenas across every worker.
+    in_flight=min(in_flight,max(1,(todo.qsize()+len(workers)-1)//len(workers)))
+    initial = [[] for worker in workers]
+    for _ in range(in_flight):
+        for assignment in initial:
+            try: assignment.append(todo.get_nowait())
+            except Empty: break
+
+    def play(worker, first_games):
+        active, decisions, records = {}, {}, []
         def check_time():
             if stop.is_set() or time.time()>=until:raise TimeLimit()
-        while not todo.empty():
+
+        def receive(message, expected):
             check_time()
-            active={}
-            for _ in range(in_flight):
-                try: game=todo.get_nowait()
-                except Empty: break
-                active[game["id"]]=game
+            data=worker.request(message)
+            if data.get("failed"):raise RuntimeError("Unfinished or illegal simulation: "+str(data["failed"])[:300])
+            views=data.get("views",[])
+            done=data.get("done",[])
+            reported=[r["id"] for r in [*views,*done]]
+            if len(reported)!=len(expected) or set(reported)!=set(expected):
+                raise RuntimeError("Missing or duplicate game after advancing rules")
+            for outcome in done:
+                gid=outcome["id"]
+                spec=active.pop(gid)
+                winner=outcome.get("winner","")
+                if winning_side(winner) not in ("A","B","p1","p2","draw","DRAW"):
+                    raise ValueError("Missing terminal winner in "+gid)
+                game={**spec,**outcome,"decisions":decisions.pop(gid)}
+                path=out/(gid+".json.gz")
+                record(path,game)
+                item={**spec,"winner":winner,"moves":outcome.get("moves",len(outcome.get("trace",[]))),
+                      "decisions":len(game["decisions"]),"path":str(path)}
+                records.append(item);on_game(item)
+            return views
+
+        def start(batch):
+            if not batch:return []
+            deals=[]
+            for g in batch:
+                active[g["id"]]=g
+                decisions[g["id"]]=[]
+                deals.append({k:g[k] for k in ("id","seed","deckIndices","first")})
+            return receive({"op":"start","format":worker.name,"games":deals},[g["id"] for g in batch])
+
+        views=start(first_games)
+        while True:
+            # Node can deal new games while other boards await decisions. Top up
+            # those vacated slots before assembling the next shared GPU request.
+            while len(active)<in_flight:
+                refill=[]
+                for _ in range(in_flight-len(active)):
+                    try: refill.append(todo.get_nowait())
+                    except Empty: break
+                if not refill:break
+                views.extend(start(refill))
             if not active:break
-            decisions={gid:[] for gid in active}
-            def wire(game): return {k:game[k] for k in ("id","seed","deckIndices","first")}
-            msg={"op":"start","format":worker.name,"games":[wire(g) for g in active.values()]}
-            while active:
-                check_time()
-                data=worker.request(msg)
-                if data.get("failed"):raise RuntimeError("Unfinished or illegal simulation: "+str(data["failed"])[:300])
-                for outcome in data.get("done",[]):
-                    gid=outcome["id"]
-                    spec=active.pop(gid)
-                    winner=outcome.get("winner","")
-                    if winning_side(winner) not in ("A","B","p1","p2","draw","DRAW"):
-                        raise ValueError("Missing terminal winner in "+gid)
-                    game={**spec,**outcome,"decisions":decisions.pop(gid)}
-                    path=out/(gid+".json.gz")
-                    record(path,game)
-                    item={**spec,"winner":winner,"moves":outcome.get("moves",len(outcome.get("trace",[]))),
-                          "decisions":len(game["decisions"]),"path":str(path)}
-                    records.append(item);on_game(item)
-                if not active:break
-                views=data.get("views",[])
-                if {v["id"] for v in views}!=set(active):raise RuntimeError("Missing pending decision after advancing rules")
-                groups=defaultdict(list)
-                for v in views:
-                    spec=active[v["id"]]
-                    model=candidate if candidate is not None and winning_side(v["seat"])==spec["candidateSide"] else champion
-                    groups[model].append(v)
-                choices=[]
-                for model,group in groups.items():
-                    chosen=broker.score(model,group,temperature,candidate is not None)
-                    for v,pick in zip(group,chosen):
-                        choices.append({"id":v["id"],"index":int(pick["index"])})
-                        if candidate is None:
-                            decisions[v["id"]].append({**v,**pick,"temperature":temperature})
-                msg={"op":"step","choices":choices}
+            check_time()
+            if len(views)!=len(active) or {v["id"] for v in views}!=set(active):
+                raise RuntimeError("Missing pending decision for active game")
+            groups=defaultdict(list)
+            for v in views:
+                spec=active[v["id"]]
+                model=candidate if candidate is not None and winning_side(v["seat"])==spec["candidateSide"] else champion
+                groups[model].append(v)
+            choices=[]
+            for model,group in groups.items():
+                chosen=broker.score(model,group,temperature,candidate is not None)
+                for v,pick in zip(group,chosen,strict=True):
+                    choices.append({"id":v["id"],"revision":v["revision"],"index":int(pick["index"])})
+                    if candidate is None:
+                        decisions[v["id"]].append({**v,**pick,"temperature":temperature})
+            views=receive({"op":"step","choices":choices},list(active))
         return records
     with ThreadPoolExecutor(max_workers=len(workers)) as ex:
-        tasks=[ex.submit(play,w) for w in workers]
+        tasks=[ex.submit(play,w,assignment) for w,assignment in zip(workers,initial,strict=True)]
         for f in as_completed(tasks):
             results.extend(f.result())
     if len(results)!=len(games):raise RuntimeError("Incomplete tournament or evaluation")

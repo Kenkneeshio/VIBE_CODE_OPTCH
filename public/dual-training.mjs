@@ -4,6 +4,8 @@ const colors = {duel:"#84e3bf",buddy:"#f2b58a"};
 const empty = "—";
 const fmt = (n, digits=0) => Number.isFinite(n) ? n.toLocaleString(undefined,{maximumFractionDigits:digits}) : empty;
 const percent = ratio => Number.isFinite(ratio) ? fmt(100*ratio,1)+"%" : empty;
+const precision = n => Number.isFinite(n) ? n.toLocaleString(undefined,{maximumSignificantDigits:3}) : empty;
+const sensitivity = ratio => Number.isFinite(ratio) ? precision(100*ratio)+"%" : empty;
 const stamp = value => {
   if (value == null) return NaN;
   return typeof value === "number" ? (value < 1e12 ? value*1000 : value) : Date.parse(value);
@@ -38,8 +40,18 @@ function laneCard(id,lane={}) {
   for (const [key,value] of [["Epoch",lane.epoch],["Self-play games",lane.games],["Decisions/s",lane.decisionsPerSecond]])
     metrics.append(field(key,fmt(value,key==="Decisions/s"?1:0)));
   const info=el("dl",null,"detail");
+  const firstPod = Number.isInteger(lane.firstPod) ? lane.firstPod+1 : null;
+  const pods = !Number.isInteger(lane.podCount) ? empty : fmt(lane.podCount)+" tournament"+(lane.podCount===1?"":"s")+
+    (firstPod===null?"":lane.podCount===1?" · Pod "+fmt(firstPod):" · Pods "+fmt(firstPod)+"–"+fmt(firstPod+lane.podCount-1));
+  const fit=lane.lastFit??{};
   for (const [key,value] of [
-    ["Champion",lane.champion??empty],["Promotions",fmt(lane.promotions)],["Latest evaluation",gateText(lane.lastGate)],
+    ["Champion",lane.champion??empty],["Training challenger",lane.learnerVersion??empty],
+    ["Learning progress",fmt(lane.learnerSteps)+" optimizer steps · "+fmt(lane.promotions)+" promotions"],
+    ["Current batch",pods],["Latest evaluation",gateText(lane.lastGate)],
+    ...(Number.isFinite(fit.validationHistoryTV)||Number.isFinite(fit.validationActionStatusTV)?
+      [["Masked inputs","History "+sensitivity(fit.validationHistoryTV)+" · Status "+sensitivity(fit.validationActionStatusTV)],
+       ["Policy change",(Number.isFinite(fit.validationApproxKL)?"Approx. KL "+precision(fit.validationApproxKL):"")+
+         (Number.isFinite(fit.ablationDecisions)?" · "+fmt(fit.ablationDecisions)+" decisions in mask test":"")]]:[]),
     ["Collection",fmt(lane.decisions)+" decisions · "+fmt(lane.workers)+" workers · "+fmt(lane.inFlight)+" games in flight"],
     ["Adjustment",lane.optimization || "No adjustment recorded"],...(lane.bottleneck?[["Bottleneck",lane.bottleneck]]:[]),
   ]) info.append(field(key,value));
@@ -80,7 +92,8 @@ function plot() {
     .filter(p=>Number.isFinite(p.epoch)&&Number.isFinite(p[metric])).map(p=>[p.epoch,p[metric]])}));
   const points=lines.flatMap(l=>l.points), canvas=byId("trend");
   canvas.hidden=!points.length;
-  byId("chart-info").textContent=points.length ? (metric==="winRate" ? "Each point is the challenger’s result on held-out games against its own format champion." : "Collection throughput per training epoch.") :
+  const masked=metric==="validationHistoryTV"||metric==="validationActionStatusTV";
+  byId("chart-info").textContent=points.length ? (metric==="winRate" ? "Each point is the challenger’s result on held-out games against its own format champion." : masked ? "Mean change in action probabilities when the indicated inputs are masked, measured by total variation distance." : "Collection throughput per training epoch.") :
     "Waiting for a completed epoch with this metric.";
   if (!points.length) return;
   const width=canvas.clientWidth, height=145, scale=window.devicePixelRatio||1;
@@ -88,13 +101,13 @@ function plot() {
   canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
   const ctx=canvas.getContext("2d");ctx.scale(scale,scale);
   const first=Math.min(...points.map(p=>p[0])),last=Math.max(...points.map(p=>p[0]));
-  const max=metric==="winRate"?1:Math.max(1,...points.map(p=>p[1]));
-  const left=44,right=width-11,top=10,bottom=height-25;
+  const max=metric==="winRate"?1:Math.max(masked?1e-12:1,...points.map(p=>p[1]));
+  const left=masked?78:44,right=width-11,top=10,bottom=height-25;
   const x=v=>first===last?(left+right)/2:left+(v-first)/(last-first)*(right-left),y=v=>bottom-(v/max)*(bottom-top);
   ctx.font="11px system-ui";ctx.lineWidth=1;
   for (const value of [0,max/2,max]) {
     ctx.strokeStyle="#304148";ctx.beginPath();ctx.moveTo(left,y(value));ctx.lineTo(right,y(value));ctx.stroke();
-    ctx.textAlign="right";ctx.fillStyle="#adc0bf";ctx.fillText(metric==="winRate"?percent(value):fmt(value),left-5,y(value)+4);
+    ctx.textAlign="right";ctx.fillStyle="#adc0bf";ctx.fillText(metric==="winRate"?percent(value):masked?sensitivity(value):fmt(value),left-5,y(value)+4);
   }
   ctx.textAlign="left";ctx.fillText("Epoch "+first,first===last?x(first)-18:left,height-3);
   if (last!==first) {ctx.textAlign="right";ctx.fillText(String(last),right,height-3);}
@@ -110,7 +123,10 @@ function rows() {
   if (!history.length) {const row=el("tr"), cell=el("td","No completed epochs yet.");cell.colSpan=5;row.append(cell);table.replaceChildren(row);return;}
   table.replaceChildren(...history.slice().reverse().map(p=>{
     const row=el("tr");
-    for(const text of [fmt(p.epoch),fmt(p.games),fmt(p.rate,1),percent(p.winRate),p.promoted===true?"Promoted":p.promoted===false?"Kept champion":empty]) row.append(el("td",text));
+    const epoch=el("td",fmt(p.epoch));
+    if (Number.isFinite(p.podCount)) epoch.append(el("small"," · "+fmt(p.podCount)+(p.podCount===1?" pod":" pods")));
+    row.append(epoch);
+    for(const text of [fmt(p.games),fmt(p.rate,1),percent(p.winRate),p.promoted===true?"Promoted":p.promoted===false?"Kept champion":empty]) row.append(el("td",text));
     return row;
   }));
 }
@@ -118,7 +134,9 @@ function render() {
   const s=state, hw=s.hardware??{};
   byId("lanes").replaceChildren(...Object.keys(titles).map(id=>laneCard(id,s.lanes?.[id])));
   const vram=hw.vramTotalMiB>0 && Number.isFinite(hw.vramUsedMiB) ? hw.vramUsedMiB/hw.vramTotalMiB*100 : null;
-  byId("resources").replaceChildren(resource("CPU",hw.cpuPercent),resource("GPU",hw.gpuPercent,Number.isFinite(hw.gpuClockMHz)?fmt(hw.gpuClockMHz)+" MHz core":""),
+  const gpuDetails=[Number.isFinite(hw.gpuClockMHz)?fmt(hw.gpuClockMHz)+" MHz":"",
+    Number.isFinite(hw.gpuWatts)?fmt(hw.gpuWatts,1)+" W"+(Number.isFinite(hw.gpuPowerLimitWatts)?" / "+fmt(hw.gpuPowerLimitWatts,1)+" W limit":""):""].filter(Boolean).join(" · ");
+  byId("resources").replaceChildren(resource("CPU",hw.cpuPercent),resource("GPU",hw.gpuPercent,gpuDetails),
     resource("RAM",hw.ramPercent,Number.isFinite(hw.ramAvailableGiB)?fmt(hw.ramAvailableGiB,1)+" GiB available":""),
     resource("VRAM",vram,Number.isFinite(vram)?fmt(hw.vramUsedMiB/1024,1)+" of "+fmt(hw.vramTotalMiB/1024,1)+" GiB":""));
   byId("files").textContent=s.storagePath?"Run storage · "+s.storagePath:"";
