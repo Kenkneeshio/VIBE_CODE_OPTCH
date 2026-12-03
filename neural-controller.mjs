@@ -5,6 +5,21 @@ import {encodeDecision,encoderVersion,legacyEncoderVersion,catalogEncoder,public
 
 export const neuralName="localopaimodelv0";
 
+// During deterministic evaluation a policy can activate and then decline the
+// same optional effect indefinitely. Try another legal move after two cycles.
+export function evaluationMenu(match,view){
+  if(view.phase!=="MAIN" || view.legalActions.length<2 || match.trace.length<4)return view;
+  const [first,reply,second,last]=match.trace.slice(-4);
+  const effect=first.command;
+  if(effect.type!=="ACTIVATE_EFFECT" || second.command.type!==effect.type ||
+     effect.cardInstanceId!==second.command.cardInstanceId || effect.effectId!==second.command.effectId ||
+     ![first,reply,second,last].every(row=>row.turn===view.turn && row.player===view.activePlayer) ||
+     ![reply,last].every(row=>row.command.type==="PASS" || row.command.choiceId==="choose-value:0"))return view;
+  const legalActions=view.legalActions.filter(({command})=>command.type!==effect.type ||
+    command.cardInstanceId!==effect.cardInstanceId || command.effectId!==effect.effectId);
+  return legalActions.length && legalActions.length<view.legalActions.length?{...view,legalActions}:view;
+}
+
 export function loadNeuralPolicy(file){
   const raw=existsSync(file)?readFileSync(file):gunzipSync(readFileSync(file+".gz"));
   const model=JSON.parse(raw);

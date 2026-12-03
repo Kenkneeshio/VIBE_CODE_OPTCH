@@ -3,7 +3,7 @@ import {isMainThread,parentPort,workerData} from "node:worker_threads";
 import {existsSync,readFileSync,writeFileSync,renameSync} from "node:fs";
 import {createCatalogMatch,catalogDeck} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
-import {loadNeuralPolicy,neuralChoice,neuralScores} from "../neural-controller.mjs";
+import {loadNeuralPolicy,neuralChoice,neuralScores,evaluationMenu} from "../neural-controller.mjs";
 import {encodeDecision,legacyEncoderVersion,publicBattle} from "../neural-features.mjs";
 import {runShards,admission,gpuShare,inFlight} from "./neural-resource-pool.mjs";
 import {scoringService,scoreMenus} from "./neural-score-service.mjs";
@@ -73,7 +73,7 @@ async function gpuGames(){
       for(const game of group){
         const {match,seat}=game;
         while(!game.view.winner && game.steps<1500){
-          const v=game.view.activePlayer===seat?match.policyView(game.view):game.view;
+          const v=game.view.activePlayer===seat?evaluationMenu(match,match.policyView(game.view)):game.view;
           if(v.activePlayer===seat && v.legalActions.length>1){
             pending.push({game,actions:v.legalActions,menu:encodeDecision(v,publicBattle(match),model.encoderVersion??legacyEncoderVersion)});
             break;
@@ -132,7 +132,7 @@ else for(let n=workerData?.shard??0;n<pairs;n+=jobs){
         view=match.bot(true,engine,false,false,false,false,0);
         continue;
       }
-      view=match.act(view.revision,neuralChoice(match,model,view).actionId);
+      view=match.act(view.revision,neuralChoice(match,model,evaluationMenu(match,match.policyView(view))).actionId);
     }
     games.push(result(seed,seat,match,view,steps));
   }

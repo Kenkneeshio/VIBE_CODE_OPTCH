@@ -27,6 +27,8 @@ def main():
     p.add_argument("--seconds", type=int, default=3600)
     p.add_argument("--until", type=float, help="Absolute Unix deadline for training updates")
     p.add_argument("--initial-model", type=Path, help="Continue from compatible catalog policy weights")
+    p.add_argument("--shared-value-report",type=Path,help="Reuse a frozen simulator value prior for a controlled experiment")
+    p.add_argument("--defer-posttraining",action="store_true",help="Stop after the engine holdout and let the comparison driver run the replay gates")
     p.add_argument("--workers", type=int, default=12)
     p.add_argument("--games", type=int, default=192)
     p.add_argument("--epochs",type=int,default=4)
@@ -53,7 +55,7 @@ def main():
     if (root/"status.json").exists() and not a.resume:
         p.error("Use a fresh run directory")
     if a.resume and (root/"status.json").exists() and read(root/"status.json")["phase"] in ("post-training","finished"):
-        finish_run(root,not a.no_publish)
+        if not a.defer_posttraining:finish_run(root,not a.no_publish)
         return
     root.mkdir(parents=True, exist_ok=True)
     start = root/"start"
@@ -155,8 +157,11 @@ def main():
                 subprocess.Popen([sys.executable,"scripts/"+script,root])
         if not a.resume:
             reference=subprocess.Popen([sys.executable,"scripts/neural-background-reference.py",root,str(a.pairs)])
-            run(root,"corpus",["node","scripts/neural-game-corpus.mjs"])
-            run(root,"value",[sys.executable,"scripts/neural-game-value.py","--report",root/"value.json"])
+            if a.shared_value_report:
+                save(root/"value.json",read(a.shared_value_report))
+            else:
+                run(root,"corpus",["node","scripts/neural-game-corpus.mjs"])
+                run(root,"value",[sys.executable,"scripts/neural-game-value.py","--report",root/"value.json"])
         val=read(root/"value.json")
         prior=[]
         if val.get("status")=="trained":
@@ -281,7 +286,7 @@ def main():
     s["referenceWins"]=evaluate(start,label,a.pairs)
     s["candidateWins"]=evaluate(candidate,label,a.pairs) if candidate!=start else s["referenceWins"]
     s.update(phase="post-training",candidate=candidate.name,bestDevelopment=best.name,bestDevWins=score,holdoutGames=2*a.pairs,ended=time.time());record()
-    finish_run(root,not a.no_publish)
+    if not a.defer_posttraining:finish_run(root,not a.no_publish)
 
 
 if __name__=="__main__":

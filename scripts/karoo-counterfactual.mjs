@@ -6,7 +6,7 @@ import {join} from "node:path";
 import {Worker,isMainThread,workerData} from "node:worker_threads";
 import {catalogDeck,createCatalogMatch,hydrate} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
-import {neuralChoice,neuralScores,loadNeuralPolicy} from "../neural-controller.mjs";
+import {neuralChoice,neuralScores,loadNeuralPolicy,evaluationMenu} from "../neural-controller.mjs";
 import {encodeDecision,publicBattle} from "../neural-features.mjs";
 
 const out=process.env.OPAI_CF_WORK??"runtime/training/karoo-counterfactual-20261202", training=process.env.OPAI_CF_TRAINING??"runtime/training/karoo-independent-8h-20261202";
@@ -88,7 +88,7 @@ function loadHistorical(){return historical??=loadNeuralPolicy(schedule.neuralCh
 function finish(m,models,seed){
   const visits={p1:0,p2:0};
   for(let n=0;n<2000;n++){
-    const v=m.policyView(m.observe());if(v.winner)return v.winner;
+    const v=evaluationMenu(m,m.policyView(m.observe()));if(v.winner)return v.winner;
     let a=v.legalActions[0];
     if(v.legalActions.length>1){
       const model=models[v.activePlayer];

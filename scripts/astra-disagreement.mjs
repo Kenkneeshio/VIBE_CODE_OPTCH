@@ -7,7 +7,7 @@ import {Worker,isMainThread,parentPort,workerData} from "node:worker_threads";
 import {act,eligible,sampleWorld} from "./search-world.mjs";
 import {catalogDeck,createCatalogMatch,hydrate} from "../catalog-game.mjs";
 import {readDeck} from "../deck-box.mjs";
-import {neuralScores,loadNeuralPolicy} from "../neural-controller.mjs";
+import {neuralScores,loadNeuralPolicy,evaluationMenu} from "../neural-controller.mjs";
 import {encodeDecision,publicBattle} from "../neural-features.mjs";
 
 const root=process.env.OPAI_CF_WORK;
@@ -20,7 +20,7 @@ function continuation(snapshot,command,actor){
   const m=hydrate(structuredClone(snapshot));m.command(snapshot.revision,command);
   let minLife=Infinity,attacks=0,counters=0;
   for(let j=0;j<1500;j++){
-    const v=m.policyView(m.observe());
+    const v=evaluationMenu(m,m.policyView(m.observe()));
     if(v.winner)return {win:Number(v.winner===actor),minLife,attacks,counters};
     const p=v.activePlayer===actor?v.self:v.opponent;minLife=Math.min(minLife,p.lifeCount);
     let index=0;
