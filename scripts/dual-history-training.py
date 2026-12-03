@@ -19,7 +19,7 @@ import torch
 from filelock import FileLock
 
 from dual_history_rollouts import gate, Inference, RulesWorker, TimeLimit, arena, decode, record, run_games, stable_seed, tournament, winning_side
-from history_policy import initial_policy, load_policy, save_policy, choose_batch, fit_candidate, policy_info
+from history_policy import initial_policy, load_policy, save_policy, choose_batch, fit_candidate, policy_info, load_buddy_target_calibration
 from neural_publication import publish_bytes
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -99,6 +99,7 @@ class Lane:
         self.tick_decisions=0
         self.champ=None
         self.learner=None
+        self.target_calibration=None
 
     def resize(self,count):
         while len(self.workers)<count:
@@ -164,11 +165,16 @@ class Lane:
         record(pools/(self.name+"-pool.json.gz"),manifest)
         own=self.folder/"champion.json"
         shared=self.args.storage/"champions"/(self.name+".json")
+        founder=self.folder/"founder.pt"
         pointer=read(own) if own.exists() else read(shared) if shared.exists() and not self.args.fresh else None
         if pointer:
             path=Path(pointer["path"])
             if digest(path)!=pointer["sha256"]:raise ValueError("Champion hash disagrees with registry")
             self.champ=load_policy(path,self.name)
+            if not founder.exists():
+                if own.exists():raise ValueError("Run founder is missing from an existing training campaign")
+                if not publish_bytes(founder,path.read_bytes()) or digest(founder)!=pointer["sha256"]:
+                    raise IOError("Failed to preserve the original starting checkpoint")
         else:
             self.champ=initial_policy(self.name,self.args.baseline,seed=stable_seed(self.name,"start")%2**31)
             path=self.folder/"founder.pt"
@@ -176,6 +182,10 @@ class Lane:
             pointer={"path":str(path),"sha256":digest(path),"version":"founder-"+digest(path)[:10]}
         write(own,pointer)
         self.pointer=pointer
+        calibration=self.folder/"challenger-calibration.json"
+        if self.name=="buddy" and calibration.is_file():
+            self.target_calibration=load_buddy_target_calibration(calibration,founder_sha256=digest(founder),
+                pool_hash=manifest["poolHash"],rules_version=manifest["rulesVersion"],encoder=manifest["encoder"])
         self.learner_file=self.folder/"learner.json"
         if self.learner_file.exists():
             latest=read(self.learner_file)
@@ -243,10 +253,14 @@ class Lane:
                 samples=[]
                 for row in rows:
                     with gzip.open(row["path"],"rb") as f:samples.append(decode(f.read()))
+                staged=self.target_calibration if self.champ.buddy_target_prior is None else None
+                start=self.learner
+                if staged and start is not None and start.buddy_target_prior!=staged:start=None
                 candidate,metrics=fit_candidate(self.champ,samples,seed=stable_seed(key,number,attempt)%2**31,
-                    lr=self.state.get("learningRate",.00022),minibatch=128,passes=2,starting_candidate=self.learner,
+                    lr=self.state.get("learningRate",.00022),minibatch=128,passes=2,starting_candidate=start,buddy_target_prior=staged,
                     deadline=time.monotonic()+max(0,self.run["endsUnix"]-time.time()))
                 del samples
+                if staged:metrics["challengerCalibration"]={"schema":staged["schema"],"bias":staged["bias"],"founderSHA256":staged["founderSHA256"]}
             if not metrics["updates"] or metrics["interrupted"]:raise TimeLimit()
             save_policy(candidate,model)
         meta.update(status="evaluating",fit=metrics,candidateSha256=digest(model))

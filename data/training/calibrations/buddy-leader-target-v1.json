@@ -1,0 +1,14 @@
+{
+  "schema": "buddy-conditional-leader-target-v1",
+  "founderSHA256": "c993691090c5746da62750d30e1c1ab3e8f4df82223e279f5d7f51536beadd60",
+  "cardDatabaseSHA256": "bd6d99991aecab16cc2d3ac74a06ccff245001ff577bd89e09b3e65a67f13c8a",
+  "poolHash": "ed61d796e3246525b95e351be97de326c3ab1be32eda11d1a8ebf2ff81d257d4",
+  "rulesVersion": "buddy-20261203",
+  "encoder": "opai-public-history-20261203.1",
+  "bias": 4.082180377072429,
+  "inputDimensions": [
+    272,
+    256,
+    48
+  ]
+}

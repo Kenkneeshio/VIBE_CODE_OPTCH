@@ -100,6 +100,14 @@ def paired_summary(rows,seed):
             "evidenceMethod":"Exact directional sign tests on non-tied paired deals; no interim selection."}
 
 
+def identical_play(first,second):
+    first_bias=(first.buddy_target_prior or {}).get("bias",0.)
+    second_bias=(second.buddy_target_prior or {}).get("bias",0.)
+    if first_bias!=second_bias:return False
+    weights=second.state_dict()
+    return all(torch.equal(x,weights[k]) for k,x in first.state_dict().items())
+
+
 def evaluate_lane(spec,work,seed,pairs,worker_count,broker):
     fmt=spec["format"]
     folder=work/fmt
@@ -109,7 +117,7 @@ def evaluate_lane(spec,work,seed,pairs,worker_count,broker):
     if not same:
         founder=load_policy(spec["founder"]["path"],fmt,"cpu")
         current=load_policy(spec["champion"]["path"],fmt,"cpu")
-        same=all(torch.equal(x,current.state_dict()[name]) for name,x in founder.state_dict().items())
+        same=identical_play(founder,current)
     if same:
         return {**spec,"status":"identical","complete":True,"plannedPairs":pairs,"gamesPlayed":0,
                 "reason":"Founder and final champion have identical inference weights."}
@@ -147,7 +155,8 @@ def evaluate(run, *, pairs=32, seed="founder-holdout-v1", workers=3, output=None
     specs=[freeze_lane(run,lane) for lane in LANES]
     key=f"independent-final/{status['runId']}/{seed}"
     source_files=[ROOT/file for file in ("catalog-game.mjs","buddy-match.mjs","neural-features.mjs","history-features.mjs",
-        "scripts/dual-history-rollout.mjs","scripts/dual_history_rollouts.py","scripts/history_policy.py","scripts/dual_history_final.py")]
+        "scripts/dual-history-rollout.mjs","scripts/dual_history_rollouts.py","scripts/history_policy.py",
+        "scripts/buddy_target_prior.py","scripts/dual_history_final.py")]
     sources={str(p.relative_to(ROOT)).replace("\\","/"):sha(p) for p in source_files}
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     manifest={"benchmarkVersion":1,"seed":key,"pairsPerFormat":pairs,"gitCommit":commit,"sourceSHA256":sources,
