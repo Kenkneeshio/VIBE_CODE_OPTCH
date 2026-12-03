@@ -43,6 +43,7 @@ export function publicTrainingStatus(source) {
 }
 
 const lookMinutes = [90,180];
+const confirmationName = "duel-promotion-confirmation-v1";
 const finiteFields = (row, keys) => Object.fromEntries(
   keys.filter(key=>Number.isFinite(row?.[key])).map(key=>[key,row[key]]));
 const utc = value => typeof value==="string" && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
@@ -82,6 +83,23 @@ function lookProgress(raw) {
   if (!["running","deadline","complete"].includes(raw?.status)) return null;
   return {status:raw.status,...finiteFields(raw,["finishedGames","scheduled","gamesPerMinute","estimatedRemainingSeconds"])};
 }
+function confirmationReceipt(raw,runId) {
+  if (raw?.schema!==confirmationName || raw.runId!==runId || raw.format!=="duel" ||
+      raw.sourceLook!==180 || typeof raw.qualified!=="boolean") return null;
+  return {qualified:raw.qualified,...finiteFields(raw,[...counts,"pairedOneSidedP"])};
+}
+function adoptionReceipt(raw,runId) {
+  if (raw?.schema!=="independent-duel-adoption-v1" || raw.runId!==runId ||
+      !["promoted","rejected","superseded"].includes(raw.status) || raw.promoted!==(raw.status==="promoted")) return null;
+  return {status:raw.status,adopted:raw.promoted};
+}
+function promotionStatus(receipt,progress,adoption) {
+  if (!receipt && !progress && !adoption) return null;
+  const status=receipt?"complete":progress?.status==="complete"?"checking results":progress?.status??"awaiting receipt";
+  return {status,...finiteFields(progress,["finishedGames","scheduled"]),
+    ...(receipt?{...receipt,...(Number.isFinite(receipt.games)?{finishedGames:receipt.games}:{})}:{}),
+    ...(adoption?{adoption}:{})};
+}
 
 export function trainingStatusReader(dataDir, runsDir=process.env.OPAI_DUAL_RUNS_DIR || "D:/OP-Sim-Game/training/dual-history/runs") {
   const path = join(dataDir, "training", "dual-history", "status.json");
@@ -116,9 +134,13 @@ export function trainingStatusReader(dataDir, runsDir=process.env.OPAI_DUAL_RUNS
       if (selected!==data.runId) {files.clear();selected=data.runId;}
       const root=join(runsDir,data.runId);
       const checks=join(root,"duel-small-gains-v1");
-      const [founder,looks,...progress]=await Promise.all([
+      const confirmation=join(root,confirmationName);
+      const [founder,looks,receipt,confirmProgress,adoption,...progress]=await Promise.all([
         optional(join(root,"final-evaluation.json"),r=>founderResult(r,data.runId)),
         optional(join(checks,"status.json"),r=>lookStatus(r,data.runId)),
+        optional(join(confirmation,"receipt.json"),r=>confirmationReceipt(r,data.runId)),
+        optional(join(confirmation,"confirmation","progress.json"),lookProgress),
+        optional(join(root,"duel","adoptions",confirmationName,"result.json"),r=>adoptionReceipt(r,data.runId)),
         ...lookMinutes.map(minutes=>optional(join(checks,"minute-"+minutes,"progress.json"),lookProgress)),
       ]);
       const scheduled=(looks??[]).map(row=>{
@@ -128,7 +150,8 @@ export function trainingStatusReader(dataDir, runsDir=process.env.OPAI_DUAL_RUNS
         const state=["failed","deadline"].includes(row.status)?row.status:p.status==="complete"?"checking results":p.status;
         return {...row,...p,status:state,finishedGames:count};
       });
-      return {...data,evaluations:{founder,looks:scheduled}};
+      const promotion=promotionStatus(receipt,confirmProgress,adoption);
+      return {...data,evaluations:{founder,looks:scheduled,...(promotion?{promotion}:{})}};
     } catch (error) {
       if (error.code === "ENOENT") return {status:"idle", lanes:{}, hardware:{}};
       throw error;

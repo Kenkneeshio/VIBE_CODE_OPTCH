@@ -5,6 +5,45 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {trainingStatusReader} from "../dual-training-status.mjs";
 
+test("1v1 confirmation tracks games and qualification independently from the trainer's adoption receipt", async t=>{
+  const dir=await mkdtemp(join(tmpdir(),"opai-promotion-monitor-"));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const runId="promotion-fixture", runs=join(dir,"runs"), run=join(runs,runId);
+  const monitor=join(dir,"training","dual-history"), name="duel-promotion-confirmation-v1";
+  const source=join(run,name), progress=join(source,"confirmation"), adopter=join(run,"duel","adoptions",name);
+  await Promise.all([monitor,progress,adopter].map(path=>mkdir(path,{recursive:true})));
+  const set=async(path,body)=>{await writeFile(path+".next",JSON.stringify(body));await rename(path+".next",path);};
+  await set(join(monitor,"status.json"),{runId,status:"running",storagePath:run});
+  const read=trainingStatusReader(dir,runs), result=async()=>(await read()).evaluations.promotion;
+  const receiptPath=join(source,"receipt.json"), progressPath=join(progress,"progress.json"), adoptionPath=join(adopter,"result.json");
+  const receipt={schema:name,runId,format:"duel",sourceLook:180,qualified:true,games:1536,pairs:768,
+    wins:801,losses:735,draws:0,pairedOneSidedP:0.009,checkpointPath:"private",cardIds:["private"]};
+  const adoption={schema:"independent-duel-adoption-v1",runId,status:"promoted",promoted:true,
+    evidence:{trace:"private"},candidateSha256:"private",note:"private"};
+  assert.equal(await result(),undefined);
+  await set(progressPath,{status:"running",finishedGames:32,scheduled:1536,source:"private",gamesPerMinute:40});
+  assert.deepEqual(await result(),{status:"running",finishedGames:32,scheduled:1536});
+  await set(progressPath,{status:"complete",finishedGames:1536,scheduled:1536});
+  await set(receiptPath,{...receipt,runId:"stale"});
+  assert.deepEqual(await result(),{status:"checking results",finishedGames:1536,scheduled:1536});
+  await set(receiptPath,receipt);
+  const qualified={status:"complete",finishedGames:1536,scheduled:1536,qualified:true,games:1536,pairs:768,
+    wins:801,losses:735,draws:0,pairedOneSidedP:0.009};
+  assert.deepEqual(await result(),qualified);
+  await set(adoptionPath,{...adoption,runId:"stale"});
+  assert.deepEqual(await result(),qualified);
+  await set(adoptionPath,{...adoption,status:"superseded",promoted:false});
+  assert.deepEqual(await result(),{...qualified,adoption:{status:"superseded",adopted:false}});
+  await set(adoptionPath,{...adoption,promoted:false}); // A conflicting status must never report an adoption.
+  assert.deepEqual(await result(),qualified);
+  await set(adoptionPath,adoption);
+  assert.deepEqual(await result(),{...qualified,adoption:{status:"promoted",adopted:true}});
+  assert.doesNotMatch(JSON.stringify(await result()),/private|sha256|trace/i);
+  await set(receiptPath,{...receipt,qualified:false,pairedOneSidedP:.2});
+  await set(adoptionPath,{...adoption,status:"rejected",promoted:false});
+  assert.deepEqual(await result(),{...qualified,qualified:false,pairedOneSidedP:.2,adoption:{status:"rejected",adopted:false}});
+});
+
 test("independent checks follow their own files and expose only registered aggregate results", async t=>{
   const dir=await mkdtemp(join(tmpdir(),"opai-evaluation-monitor-"));
   t.after(()=>rm(dir,{recursive:true,force:true}));

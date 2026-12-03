@@ -137,6 +137,24 @@ function checkRow(title,status,detail="") {
   return row;
 }
 function recordLine(m) {return fmt(m.wins)+"W · "+fmt(m.losses)+"L · "+fmt(m.draws)+"D";}
+function showPromotion(promotion,look) {
+  const p=promotion??{};
+  let eligibility={"running":"Playing confirmation games","checking results":"Verifying confirmation games",
+    "deadline":"Confirmation time limit reached","awaiting receipt":"Awaiting confirmation receipt"}[p.status];
+  if (typeof p.qualified==="boolean") eligibility=p.qualified?"Qualified":"Did not qualify";
+  if (!eligibility) eligibility=look?.metrics?.confirmed===true?"Waiting for confirmation games":
+    look?.metrics?.confirmed===false?"180-minute threshold missed":"Awaiting 180-minute check";
+  const stats=[];
+  if ([p.wins,p.losses,p.draws].every(Number.isFinite)) stats.push(recordLine(p));
+  if (Number.isFinite(p.pairs)) stats.push(fmt(p.pairs)+" paired deals");
+  if (Number.isFinite(p.pairedOneSidedP)) stats.push("paired one-sided p "+precision(p.pairedOneSidedP));
+  if (!stats.length && Number.isFinite(p.finishedGames))
+    stats.push(fmt(p.finishedGames)+(Number.isFinite(p.scheduled)?" / "+fmt(p.scheduled):"")+" games");
+  const adoption={promoted:"1v1 champion adopted",rejected:"Challenger rejected",superseded:"Incumbent changed · adoption skipped"}[p.adoption?.status];
+  byId("promotion-check").replaceChildren(
+    checkRow("Confirmation",eligibility,stats.join(" · ")),
+    checkRow("Checkpoint adoption",adoption??(p.qualified===true?"Awaiting trainer decision":"No adoption recorded")));
+}
 function showEvaluations(s) {
   const source=s.evaluations??{}, looks=source.looks??[];
   byId("duel-checks").replaceChildren(...(looks.length ? looks.map(look=>{
@@ -152,6 +170,7 @@ function showEvaluations(s) {
     const status={"awaiting epoch":Date.now()<when?"Scheduled":"Awaiting completed epoch",pinned:"Checkpoint selected",running:"Playing",deadline:"Time limit reached",failed:"Evaluation failed","checking results":"Verifying complete games",complete:"Evaluation complete"};
     return checkRow(title,status[look.status]??"Waiting",extra.join(" · "));
   }):[el("p","Waiting for the duel evaluation schedule.","meta")]));
+  showPromotion(source.promotion,looks.find(look=>look.minutes===180));
   const lanes=source.founder?.lanes;
   const finalRows=Object.entries(titles).flatMap(([id,title])=>{
     const row=lanes?.[id];if (!row) return [];

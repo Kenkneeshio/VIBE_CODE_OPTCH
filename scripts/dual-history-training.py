@@ -20,6 +20,7 @@ from filelock import FileLock
 
 from dual_history_rollouts import gate, Inference, RulesWorker, TimeLimit, arena, buddy_learning_rate, decode, record, run_games, stable_seed, tournament, winning_side
 from dual_history_proposal import process_staged_proposal
+from dual_history_adoption import process_confirmed_duel
 from history_policy import initial_policy, load_policy, save_policy, choose_batch, fit_candidate, policy_info, load_buddy_target_calibration
 from neural_publication import publish_bytes
 
@@ -233,9 +234,10 @@ class Lane:
         if completed and "nextLearningRate" in completed[-1]:
             self.display.update(self.name,learningRate=completed[-1]["nextLearningRate"])
         proposals=[read(f) for f in self.folder.glob("proposals/*/result.json")]
+        adoptions=[read(f) for f in self.folder.glob("adoptions/*/result.json")]
         arena_games+=sum(1 for part in ("screen","confirmation") for _ in self.folder.glob(f"proposals/*/{part}/*.json.gz"))
         self.display.update(self.name,games=games,decisions=decisions,arenaGames=arena_games,completedEpochs=max((e["epoch"] for e in completed),default=0),
-            history=history,promotions=sum(h["promoted"] for h in history+proposals),firstPod=next_pod,podCount=self.state.get("podCount",self.args.pods))
+            history=history,promotions=sum(h["promoted"] for h in history+proposals+adoptions),firstPod=next_pod,podCount=self.state.get("podCount",self.args.pods))
         self.display.update(self.name,champion=pointer["version"],deckCount=self.size,cardCount=manifest["cards"],
             leaderCount=manifest["leaders"],poolHash=manifest["poolHash"],parameters=policy_info(self.champ),
             rulesVersion=manifest["rulesVersion"],featureEncoder=manifest["encoder"])
@@ -344,13 +346,14 @@ class Lane:
             while not self.stop.is_set() and time.time()<self.run["endsUnix"]:
                 number=self.state["completedEpochs"]+1
                 root=self.folder/f"epoch-{number:04}"
-                if self.name=="buddy" and not any(root.glob("attempt-*/epoch.json")):
-                    try:proposal=process_staged_proposal(self)
+                if not any(root.glob("attempt-*/epoch.json")):
+                    try:proposal=process_staged_proposal(self) if self.name=="buddy" else process_confirmed_duel(self)
                     except TimeLimit:break
                     if proposal is not None:
                         if proposal["promoted"]:self.buddy_screens=[]
                         promotions=sum(h["promoted"] for h in self.state["history"])
                         promotions+=sum(read(f)["promoted"] for f in self.folder.glob("proposals/*/result.json"))
+                        promotions+=sum(read(f)["promoted"] for f in self.folder.glob("adoptions/*/result.json"))
                         self.display.update(self.name,promotions=promotions)
                         self.display.snapshot()
                 attempt=max((int(f.name.split("-")[-1]) for f in root.glob("attempt-*")),default=1)
