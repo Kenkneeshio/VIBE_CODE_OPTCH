@@ -771,7 +771,7 @@ function restoreCatalog(snapshot, preparedDb, fixture) {
     activeDon: p.donCostArea.filter((d) => d.state === "ACTIVE").length,
     restedDon: p.donCostArea.filter((d) => d.state === "RESTED").length,
   });
-  function observe(withPlayerControls=false) {
+  function observe(withPlayerControls=false, withCardStatuses=withPlayerControls) {
     const available=moves();
     const playSlots=withPlayerControls?available.flatMap(([cmd])=>{
       if(cmd.type!=="PLAY_CARD" || cmd.position!==undefined)return [];
@@ -786,7 +786,8 @@ function restoreCatalog(snapshot, preparedDb, fixture) {
     };
     const battle = state.turn.battle;
     return {
-      ...(withPlayerControls?{playSlots, boardRestrictions:boardRestrictions()}:{}),
+      ...(withPlayerControls?{playSlots}:{}),
+      ...(withCardStatuses?{boardRestrictions:boardRestrictions()}:{}),
       format: "1v1",
       rulesVersion: catalogRulesVersion,
       revision,
@@ -813,8 +814,8 @@ function restoreCatalog(snapshot, preparedDb, fixture) {
             state.turn.battleSubPhase ??
             state.turn.phase),
       winner: state.winner == null ? null : state.winner ? "p2" : "p1",
-      self: { ...view(current(), withPlayerControls), hand: current().hand.map(c => card(c)) },
-      opponent: view(state.players[1 - seat()], withPlayerControls),
+      self: { ...view(current(), withCardStatuses), hand: current().hand.map(c => card(c)) },
+      opponent: view(state.players[1 - seat()], withCardStatuses),
       prompt: publicPrompt(),
       promptId: state.pendingPrompt?.promptId,
       legalActions: available.map(([command, summary, orderVariant], i) => ({

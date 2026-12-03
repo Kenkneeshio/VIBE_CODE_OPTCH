@@ -14,6 +14,13 @@ const types = ["ACTIVATE_EFFECT","ADVANCE_PHASE","ARRANGE_TOP_CARDS","ATTACH_DON
   "SELECT_TARGET","USE_COUNTER","USE_COUNTER_EVENT"];
 const bit = Boolean;
 const ratio = (n, divisor) => Math.round((n ?? 0) * 100 / divisor) / 100;
+const emptyFingerprint = Array(12).fill(0);
+const categorical = items => {
+  const vectors=new Map(items.map((v,i)=>[v,items.map((_,j)=>Number(i===j))]));
+  const empty=items.map(()=>0);
+  return v=>vectors.get(v)??empty;
+};
+const actionTypeVector=categorical(types);
 
 export function publicBattle(match) {
   const battle = match.snapshot().state.turn.battle;
@@ -24,7 +31,7 @@ export function publicBattle(match) {
 
 // Stable categorical fingerprint. Opaque runtime instance and prompt IDs never enter the model.
 function fingerprint(value) {
-  if (!value) return Array(12).fill(0);
+  if (!value) return emptyFingerprint;
   let hash = 2166136261;
   for (const ch of value) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619);
   return Array.from({length:12}, (_, i) => (hash >>> i) & 1);
@@ -69,13 +76,15 @@ const effect=c=>c?.effect??rogerCards[numberOf(c)]?.effect??"";
 const power=c=>c?.power??rogerCards[numberOf(c)]?.power??0;
 const cost=c=>c?.cost??rogerCards[numberOf(c)]?.cost??0;
 const counter=c=>c?.counter??rogerCards[numberOf(c)]?.counter??0;
-const identity=c=>rogerIds.map(id=>Number(numberOf(c)===id));
+const rogerIdentity=categorical(rogerIds);
+const identity=c=>rogerIdentity(numberOf(c));
 function inventory(cards){
   const counts=Array(rogerIds.length).fill(0);
   for(const c of cards){const i=rogerIndex.get(numberOf(c));if(i!==undefined)counts[i]+=.25;}
   return counts;
 }
 const choices=["KEEP","REDRAW","FIRST","SECOND","ACCEPT","DECLINE","YES","NO"];
+const choiceVector=categorical(choices);
 function publicDecision(view,battle){
   const {self,opponent}=view;
   const own=[self.leader,...self.board],enemy=[opponent.leader,...opponent.board];
@@ -112,7 +121,7 @@ function publicDecision(view,battle){
     const spend=paying?cost(src):c.type==="ATTACH_DON"?(c.count??0):0;
     const order=c.orderedInstanceIds??[];
     const swap=c.position===undefined?undefined:self.board[c.position];
-    return [...context,...types.map(t=>Number(t===c.type)),...identity(src),...identity(dest),
+    return [...context,...actionTypeVector(c.type),...identity(src),...identity(dest),
       ratio(cost(src),10),ratio(power(src),10000),ratio(counter(src),2000),ratio(src?.don,10),
       Number(Boolean(src?.rested)),Number(Boolean(src?.enteredThisTurn)),
       ratio(cost(dest),10),ratio(power(dest),10000),ratio(dest?.don,10),Number(Boolean(dest?.rested)),
@@ -123,11 +132,24 @@ function publicDecision(view,battle){
       ratio(countering?counter(src)-gap:0,10000),Number(c.type==="USE_COUNTER"&&counter(src)>gap),
       Number(Boolean(dest)&&dest.instanceId===battle.targetInstanceId),Number(Boolean(battle.attackerInstanceId)&&gap<0),
       Number(Boolean(recipient)&&ready(recipient)),idCode(swap),
-      Number(Boolean(c.reveal)),...choices.map(x=>Number(choice===x)),...fingerprint(c.effectId??(c.type==="PLAYER_CHOICE"?summary:undefined)),
+      Number(Boolean(c.reveal)),...choiceVector(choice),...fingerprint(c.effectId??(c.type==="PLAYER_CHOICE"?summary:undefined)),
       ratio(selected.length,5),ratio(kept.length,5),Number(c.destination==="top"),Number(c.destination==="bottom"),
       ...Array.from({length:3},(_,i)=>optionCode(selected[i])),...Array.from({length:2},(_,i)=>optionCode(kept[i])),
       ...Array.from({length:5},(_,i)=>optionCode(order[i]))];
   });
+}
+// These 24 values depend only on the imported card definition. Opposing
+// private zones and per-instance information never enter the shared cache.
+const catalogDescriptions=new Map();
+function catalogDescription(code) {
+  let description=catalogDescriptions.get(code);
+  if(!description) {
+    const c=allCards[code],text=c?.effect??"";
+    description=[...fingerprint(code),...["CHARACTER","EVENT","STAGE","LEADER"].map(k=>Number(c?.kind===k)),
+      ...["Blocker","Rush","On Play","When Attacking","Once Per Turn","On K.O.","Double Attack","Activate: Main"].map(k=>Number(text.includes("["+k+"]")))];
+    if(!code||c)catalogDescriptions.set(code,description);
+  }
+  return description;
 }
 export function encodeDecision(view,battle={},version=encoderVersion){
   if(version===catalogEncoder){
@@ -135,16 +157,13 @@ export function encodeDecision(view,battle={},version=encoderVersion){
     const units=[view.self.leader,view.opponent.leader,...view.self.hand,...view.self.board,...view.opponent.board,view.self.stage,view.opponent.stage,...(view.prompt?.cards??[])];
     const byId=new Map(units.filter(c=>c?.instanceId).map(c=>[c.instanceId,c]));
     const leaderBits=[...fingerprint(numberOf(view.self.leader)),...fingerprint(numberOf(view.opponent.leader))];
-    function describe(id){
-      const code=numberOf(byId.get(id)),c=allCards[code],text=c?.effect??"";
-      return [...fingerprint(code),...["CHARACTER","EVENT","STAGE","LEADER"].map(k=>Number(c?.kind===k)),
-        ...["Blocker","Rush","On Play","When Attacking","Once Per Turn","On K.O.","Double Attack","Activate: Main"].map(k=>Number(text.includes("["+k+"]")))];
-    }
-    return base.map((row,i)=>{
+    const describe=id=>catalogDescription(numberOf(byId.get(id)));
+    for(let i=0;i<base.length;i++){
       const c=view.legalActions[i].command;
-      return [...row,...leaderBits,...describe(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId),
-        ...describe(c.targetInstanceId??c.counterTargetInstanceId??c.selectedInstanceIds?.[0]??c.keptCardInstanceIds?.[0])];
-    });
+      base[i].push(...leaderBits,...describe(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId),
+        ...describe(c.targetInstanceId??c.counterTargetInstanceId??c.selectedInstanceIds?.[0]??c.keptCardInstanceIds?.[0]));
+    }
+    return base;
   }
   if(version===legacyEncoderVersion)return legacyDecision(view,battle);
   if(version===encoderVersion)return publicDecision(view,battle);
