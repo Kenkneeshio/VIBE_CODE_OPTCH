@@ -9,14 +9,20 @@ export const neuralName="localopaimodelv0";
 // same optional effect indefinitely. Try another legal move after two cycles.
 export function evaluationMenu(match,view){
   if(view.phase!=="MAIN" || view.legalActions.length<2 || match.trace.length<4)return view;
-  const [first,reply,second,last]=match.trace.slice(-4);
-  const effect=first.command;
-  if(effect.type!=="ACTIVATE_EFFECT" || second.command.type!==effect.type ||
-     effect.cardInstanceId!==second.command.cardInstanceId || effect.effectId!==second.command.effectId ||
-     ![first,reply,second,last].every(row=>row.turn===view.turn && row.player===view.activePlayer) ||
-     ![reply,last].every(row=>row.command.type==="PASS" || row.command.choiceId==="choose-value:0"))return view;
-  const legalActions=view.legalActions.filter(({command})=>command.type!==effect.type ||
-    command.cardInstanceId!==effect.cardInstanceId || command.effectId!==effect.effectId);
+  const declined=new Map();
+  const key=cmd=>JSON.stringify([cmd.cardInstanceId,cmd.effectId]);
+  for(let i=match.trace.length-1;i>=1;i-=2){
+    const activation=match.trace[i-1],reply=match.trace[i];
+    if(activation.turn!==view.turn || reply.turn!==view.turn ||
+       activation.player!==view.activePlayer || reply.player!==view.activePlayer ||
+       activation.command.type!=="ACTIVATE_EFFECT" ||
+       !(reply.command.type==="PASS" || reply.command.choiceId==="choose-value:0"))break;
+    const id=key(activation.command);
+    declined.set(id,(declined.get(id)??0)+1);
+  }
+  if(declined.size===0)return view;
+  const legalActions=view.legalActions.filter(({command})=>command.type!=="ACTIVATE_EFFECT" ||
+    (declined.get(key(command))??0)<2);
   return legalActions.length && legalActions.length<view.legalActions.length?{...view,legalActions}:view;
 }
 

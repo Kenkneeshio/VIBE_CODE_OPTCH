@@ -10,6 +10,10 @@ test("a deterministic evaluation tries a different move after two declined activ
   const view={phase:"MAIN",turn:4,activePlayer:"p2",legalActions:choices};
   const trace=[effect,{type:"PASS"},effect,{type:"PASS"}].map(command=>({turn:4,player:"p2",command}));
   assert.deepEqual(evaluationMenu({trace},view).legalActions,choices.slice(1));
+  const alternate=choices[1].command;
+  const alternating=[effect,alternate,effect,alternate].flatMap(command=>[
+    {command,turn:4,player:"p2"},{command:{type:"PASS"},turn:4,player:"p2"}]);
+  assert.deepEqual(evaluationMenu({trace:alternating},view).legalActions,choices.slice(2));
   assert.equal(view.legalActions.length,3);
   assert.equal(evaluationMenu({trace:trace.slice(0,2)},view),view);
   assert.equal(evaluationMenu({trace}, {...view,activePlayer:"p1"}).legalActions,choices);
