@@ -4,6 +4,7 @@ from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from itertools import combinations
 from pathlib import Path
 from queue import Empty, Queue
+import base64
 import gzip
 import hashlib
 import json
@@ -11,6 +12,7 @@ import math
 import os
 import random
 import subprocess
+import struct
 import threading
 import time
 
@@ -19,12 +21,21 @@ try:
     from isal import igzip
 except ImportError:
     igzip=None
+def archive_scalar(value):
+    # Binary pipes carry native little-endian observations; archives retain the
+    # original base64 JSON fields so existing trainers and replay tools work.
+    if isinstance(value,memoryview):
+        return base64.b64encode(value).decode("ascii")
+    raise TypeError(f"Cannot serialize {type(value).__name__}")
+
+MAX_FRAME_BYTES=512*1024**2
+
 try:
     import orjson
-    def encode(value): return orjson.dumps(value,option=orjson.OPT_SERIALIZE_NUMPY)
+    def encode(value): return orjson.dumps(value,option=orjson.OPT_SERIALIZE_NUMPY,default=archive_scalar)
     decode=orjson.loads
 except ImportError:
-    def encode(value): return json.dumps(value,separators=(",",":"),allow_nan=False).encode()
+    def encode(value): return json.dumps(value,separators=(",",":"),allow_nan=False,default=archive_scalar).encode()
     decode=json.loads
 
 
@@ -132,7 +143,8 @@ class RulesWorker:
         self.log = (folder/f"worker-{index}.log").open("ab")
         wire=os.environ.get("OPAI_HISTORY_"+format_name.upper()+"_WIRE",os.environ.get("OPAI_HISTORY_WIRE",""))
         self.process = subprocess.Popen(["node","scripts/dual-history-rollout.mjs"],cwd=root,
-            env={**os.environ,"OPAI_HISTORY_POOL_DIR":str(folder.parent/"pools"),"OPAI_HISTORY_WIRE":wire},
+            env={**os.environ,"OPAI_HISTORY_POOL_DIR":str(folder.parent/"pools"),"OPAI_HISTORY_WIRE":wire,
+                 "OPAI_HISTORY_FRAME":"1" if wire in ("","binary") else "0"},
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.log,bufsize=0,
             creationflags=getattr(subprocess,"BELOW_NORMAL_PRIORITY_CLASS",0)|getattr(subprocess,"CREATE_NO_WINDOW",0))
         self.bytes = 0
@@ -144,11 +156,44 @@ class RulesWorker:
             self.reader=io.BufferedReader(self.process.stdout,buffer_size=1024*256)
         self.process.stdin.write(encode(payload)+b"\n")
         self.process.stdin.flush()
-        line=self.reader.readline()
-        if not line:
+        marker=self.reader.read(1)
+        if not marker:
             raise RuntimeError(f"{self.name} rules process ended ({self.process.poll()})")
-        self.bytes += len(line)
-        result=decode(line)
+        if marker==b"\x1e":
+            sizes=self.reader.read(8)
+            if len(sizes)!=8:raise EOFError("Incomplete rules-worker frame header")
+            header_size,body_size=struct.unpack("<II",sizes)
+            if not header_size or header_size+body_size>MAX_FRAME_BYTES:raise ValueError("Invalid rules-worker frame size")
+            metadata=self.reader.read(header_size)
+            if len(metadata)!=header_size:raise EOFError("Incomplete rules-worker frame metadata")
+            result=decode(metadata)
+            if not isinstance(result,dict) or not isinstance(result.get("views",[]),list):
+                raise ValueError("Invalid rules-worker frame metadata")
+            expected=0
+            sections=[]
+            for view in result.get("views",[]):
+                actions=view.get("actions") if isinstance(view,dict) else None
+                if type(actions) is not int or actions<1:raise ValueError("Invalid rules-worker action count")
+                if any(k in view for k in ("base","context","options","codec","features","rawFeatures")):
+                    raise ValueError("Conflicting rules-worker observation encodings")
+                base_end=4*272*actions
+                context_end=base_end+4*256
+                size=context_end+4*48*actions
+                expected+=size
+                sections.append((view,base_end,context_end,size))
+            if expected!=body_size:raise ValueError("Inconsistent rules-worker feature dimensions")
+            for view,base_end,context_end,size in sections:
+                packet=memoryview(self.reader.read(size))
+                if len(packet)!=size:raise EOFError("Incomplete rules-worker feature payload")
+                view.update(base=packet[:base_end],context=packet[base_end:context_end],options=packet[context_end:])
+            self.bytes+=9+header_size+body_size
+        else:
+            # Older frozen runtimes and explicitly selected codecs use JSON lines.
+            line=marker+self.reader.readline(MAX_FRAME_BYTES)
+            if len(line)>MAX_FRAME_BYTES:raise ValueError("Invalid rules-worker JSON line size")
+            if not line.endswith(b"\n"):raise EOFError("Incomplete rules-worker JSON line")
+            self.bytes+=len(line)
+            result=decode(line)
         if result.get("error"):
             raise RuntimeError("Rules worker: "+str(result["error"])[:350])
         return result
@@ -172,28 +217,37 @@ class Inference:
         self.rng = np.random.default_rng(seed)
         self.queue = Queue()
         self.lock = threading.Lock()
+        self.queue_lock=threading.Lock()
+        self.closed=False
         self.thread = threading.Thread(target=self._serve,daemon=True)
         self.thread.start()
 
     def score(self,model,views,temperature,greedy):
+        return self.submit(model,views,temperature,greedy).result()
+
+    def submit(self,model,views,temperature,greedy):
         ticket = Future()
-        self.queue.put((model,views,temperature,greedy,ticket))
-        return ticket.result()
+        with self.queue_lock:
+            if self.closed:raise RuntimeError("Inference service is closed")
+            self.queue.put((model,views,temperature,greedy,ticket))
+        return ticket
 
     def _serve(self):
         while True:
             first = self.queue.get()
             if first is None: return
             batch=[first]
-            until=time.monotonic()+.0015
-            while time.monotonic()<until:
-                try: item=self.queue.get(timeout=max(.00001,until-time.monotonic()))
+            # Work queued while the GPU was busy is already available for batching.
+            # At the tail of a tournament a waiting game can be the only producer.
+            while True:
+                try: item=self.queue.get_nowait()
                 except Empty: break
                 if item is None: self.queue.put(None); break
                 batch.append(item)
             groups=defaultdict(list)
             for model,views,temp,greedy,ticket in batch:
-                groups[(model,temp,greedy)].append((views,ticket))
+                if ticket.set_running_or_notify_cancel():
+                    groups[(model,temp,greedy)].append((views,ticket))
             for (model,temp,greedy),requests in groups.items():
                 try:
                     views=[v for part,_ in requests for v in part]
@@ -209,7 +263,10 @@ class Inference:
                         if not ticket.done():ticket.set_exception(e)
 
     def close(self):
-        self.queue.put(None)
+        with self.queue_lock:
+            if not self.closed:
+                self.closed=True
+                self.queue.put(None)
         self.thread.join(timeout=8)
 
 
@@ -343,8 +400,10 @@ def run_games(workers,in_flight,games,champion,candidate,broker,out,until,stop,o
                 model=candidate if candidate is not None and winning_side(v["seat"])==spec["candidateSide"] else champion
                 groups[model].append(v)
             choices=[]
+            tickets={model:broker.submit(model,group,temperature,True) for model,group in groups.items()} if (
+                candidate is not None and len(groups)>1 and hasattr(broker,"submit")) else {}
             for model,group in groups.items():
-                chosen=broker.score(model,group,temperature,candidate is not None)
+                chosen=tickets[model].result() if tickets else broker.score(model,group,temperature,candidate is not None)
                 for v,pick in zip(group,chosen,strict=True):
                     choices.append({"id":v["id"],"revision":v["revision"],"index":int(pick["index"])})
                     if candidate is None:

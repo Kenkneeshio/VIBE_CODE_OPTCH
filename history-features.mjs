@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import {constants,deflateRawSync,zstdCompressSync} from "node:zlib";
-import {encodeDecision, catalogEncoder} from "./neural-features.mjs";
+import {writeCatalogDecision} from "./neural-features.mjs";
 
 export const historyEncoder = "opai-public-history-20261203.1";
 export const historyDimensions = {base:272, context:256, options:48};
@@ -45,7 +45,7 @@ function keyword(card, key) {
 }
 const statusKey = s => [s.source,s.condition,s.duration,...(s.effects??[])].filter(Boolean).join("/");
 const unitKey = c => c.cardNumber ?? c.cardId ?? "";
-function openState(view) {
+export function publicHistoryState(view) {
   const players=view.players ?? [view.self,view.opponent];
   const layout=seatLayout(view),units=new Map(),field=new Map();
   for(const p of players) {
@@ -86,12 +86,14 @@ function commandTarget(cmd) {
 // A joint transcript contains private resolutions. Build the policy's past from an explicit
 // public allowlist. Inside a search/reorder or declined Life Trigger the identities stay secret.
 export function rememberPublicAction(history, view, cmd, acceptedType=cmd.type, known) {
-  const state=known ?? openState(view);
-  const fieldSource=state.field.get(commandSource(cmd))?.c;
+  // A pass, end turn, or private prompt response records no card identity.
+  const sourceId=commandSource(cmd),targetId=commandTarget(cmd);
+  const hasPublicTarget=["ATTACH_DON","DECLARE_ATTACK","DECLARE_BLOCKER","USE_COUNTER","USE_COUNTER_EVENT"].includes(cmd.type);
+  const state=known??((sourceId || (hasPublicTarget&&targetId))?publicHistoryState(view):undefined);
+  const fieldSource=state?.field.get(sourceId)?.c;
   const played=["PLAY_CARD","USE_COUNTER","USE_COUNTER_EVENT"].includes(cmd.type)
-    ? state.units.get(cmd.cardInstanceId)?.c : undefined;
-  const publicTarget=["ATTACH_DON","DECLARE_ATTACK","DECLARE_BLOCKER","USE_COUNTER","USE_COUNTER_EVENT"].includes(cmd.type)
-    ? state.field.get(commandTarget(cmd))?.c : undefined;
+    ? state?.units.get(cmd.cardInstanceId)?.c : undefined;
+  const publicTarget=hasPublicTarget?state?.field.get(targetId)?.c:undefined;
   const publicChoice=["COIN","MULLIGAN"].includes(view.phase) || view.prompt?.effectDescription?.startsWith("PREGAME_")
     ? normalizedId(choices,String(cmd.choiceId??"").toUpperCase()) : 0;
   const source=number(fieldSource??played), target=number(publicTarget);
@@ -118,24 +120,28 @@ function cardFeatures(entry) {
     bit(keyword(c,"BLOCKER")),bit(keyword(c,"RUSH")||keyword(c,"RUSH_CHARACTER")),bit(keyword(c,"DOUBLE_ATTACK")),
     bit(keyword(c,"BANISH")),bit(keyword(c,"UNBLOCKABLE")),frac(c.statuses?.length,4),(status>>>0)/4294967295];
 }
-function encodeContext(view,state,history) {
-  const context=new Float32Array(256);
+function encodeContext(view,state,history,context) {
   for(const p of state.players) {
     const si=state.layout.indexOf(p.seat);
     const units=[p.leader,...p.board,...(p.stage?[p.stage]:[])];
-    context.set([number(p.leader),frac(p.lifeCount,6),frac(p.handCount,10),frac(p.deckCount,50),
-      frac(p.activeDon,10),frac(p.restedDon,10),frac(p.board.length,5),frac(p.leader.battlePower??p.leader.power,10000),
-      bit(p.leader.rested),frac(units.reduce((n,c)=>n+(c.don??0),0),10),
-      frac(units.filter(c=>c.rested).length,6),frac(units.filter(c=>c.enteredThisTurn).length,5),
-      frac(units.filter(c=>keyword(c,"BLOCKER")&&!c.rested).length,5),frac(units.filter(c=>c.effectsNegated).length,5),
-      frac(units.filter(c=>c.used||c.usedEffectIds?.length).length,6),frac(units.reduce((n,c)=>n+(c.statuses?.length??0),0),6)
-    ],si*16);
+    let don=0,rested=0,entered=0,blockers=0,negated=0,used=0,statuses=0;
     for(const c of units) {
+      don+=c.don??0;
+      rested+=bit(c.rested);
+      entered+=bit(c.enteredThisTurn);
+      blockers+=bit(!c.rested&&keyword(c,"BLOCKER"));
+      negated+=bit(c.effectsNegated);
+      used+=bit(c.used||c.usedEffectIds?.length);
+      statuses+=c.statuses?.length??0;
       const prefix=si+"/"+unitKey(c)+"/";
       for(const s of c.statuses??[])addSketch(context,72,12,prefix+statusKey(s),0.25);
       for(const k of c.effectiveKeywords??[])addSketch(context,72,12,prefix+k,0.125);
       for(const k of c.usedEffectIds??[])addSketch(context,72,12,prefix+k,0.25);
     }
+    context.set([number(p.leader),frac(p.lifeCount,6),frac(p.handCount,10),frac(p.deckCount,50),
+      frac(p.activeDon,10),frac(p.restedDon,10),frac(p.board.length,5),frac(p.leader.battlePower??p.leader.power,10000),
+      bit(p.leader.rested),frac(don,10),frac(rested,6),frac(entered,5),frac(blockers,5),frac(negated,5),frac(used,6),frac(statuses,6)
+    ],si*16);
     if(si===2)for(const c of p.hand??[])addSketch(context,72,12,"ally-hand/"+unitKey(c),0.125);
   }
   for (const r of view.boardRestrictions??[])
@@ -157,8 +163,17 @@ function encodeContext(view,state,history) {
   return context;
 }
 function floatBuffer(a) {return Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString("base64");}
-export function encodeHistoryDecision(view,history,packed=true) {
-  const state=openState(view),context=encodeContext(view,state,history);
+export function encodeHistoryDecision(view,history,packed=true,known) {
+  const state=known??publicHistoryState(view),amount=view.legalActions.length;
+  const compressed=packed==="deflate"||["zstd","zstd1","zstd5"].includes(packed);
+  const baseSize=amount*historyDimensions.base,contextSize=historyDimensions.context,optionSize=amount*historyDimensions.options;
+  // Compression reads the exact base/context/options layout consumed by the
+  // learner. Allocate it once instead of concatenating three intermediate buffers.
+  const packet=compressed||packed==="binary"?new Float32Array(baseSize+contextSize+optionSize):null;
+  const base=packet?packet.subarray(0,baseSize):new Float32Array(baseSize);
+  const context=packet?packet.subarray(baseSize,baseSize+contextSize):new Float32Array(contextSize);
+  const options=packet?packet.subarray(baseSize+contextSize):new Float32Array(optionSize);
+  encodeContext(view,state,history,context);
   const safeChoices=view.legalActions.map(a=>{
     if(a.command.type!=="PLAYER_CHOICE")return a;
     // Only stable labels affect legacy fingerprints. Strip tracking IDs from Buddy choices.
@@ -166,13 +181,10 @@ export function encodeHistoryDecision(view,history,packed=true) {
     return {...a,summary};
   });
   const primary=state.players.find(p=>p.seat===state.layout[1]);
-  const baseRows=encodeDecision({...view,opponent:primary,legalActions:safeChoices},state.battle,catalogEncoder);
-  const base=new Float32Array(baseRows.length*272), options=new Float32Array(baseRows.length*48);
+  writeCatalogDecision({...view,opponent:primary,legalActions:safeChoices},state.battle,base);
   const cache=new Map();
   const forId=id=>{if(!cache.has(id))cache.set(id,cardFeatures(state.units.get(id)));return cache.get(id);};
-  for (let i=0;i<baseRows.length;i++) {
-    if(baseRows[i].length!==272)throw Error("Catalog encoder dimensions changed");
-    base.set(baseRows[i],i*272);
+  for (let i=0;i<amount;i++) {
     const c=view.legalActions[i].command,offset=i*48;
     options.set(forId(commandSource(c)),offset);
     options.set(forId(commandTarget(c)),offset+20);
@@ -184,9 +196,9 @@ export function encodeHistoryDecision(view,history,packed=true) {
       groupHash/4294967295,(state.layout.indexOf(c.choiceId)+1)/4,
       normalizedId(choices,String(c.choiceId??"").toUpperCase()),bit(c.reveal)],offset+40);
   }
-  if(packed==="deflate"||["zstd","zstd1","zstd5"].includes(packed)) {
-    const parts=[base,context,options].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength));
-    const buf=Buffer.concat(parts);
+  if(packet) {
+    const buf=Buffer.from(packet.buffer,packet.byteOffset,packet.byteLength);
+    if(packed==="binary")return {rawFeatures:buf};
     if(packed==="deflate")return {codec:"deflate-f32-v1",features:deflateRawSync(buf,{level:1}).toString("base64")};
     const level={zstd:-3,zstd1:1,zstd5:-5}[packed];
     const zipped=zstdCompressSync(buf,{params:{[constants.ZSTD_c_compressionLevel]:level}});

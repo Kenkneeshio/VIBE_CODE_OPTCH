@@ -18,6 +18,10 @@ Every completed update fits a challenger using both winning and losing decisions
 
 Installing the optional Python package `isal` accelerates writing complete game replays. Both writers produce standard gzip files with the same decoded game data.
 
+Rules workers send float32 observations directly to the local inference process. The scorer batches requests already waiting on the GPU and can queue both policies in a paired evaluation together. Saved games retain the original portable gzip/JSON format. Set `OPAI_HISTORY_WIRE=legacy` before launching the trainer to use the text transport.
+
+During a model update the trainer decodes legal moves and public history into a bounded GPU cache. It leaves at least 2 GiB free when sizing that cache, caps the allocation at 2 GiB, and falls back to host memory or streamed minibatches under memory pressure. Both paths retain the original minibatch order, targets and optimizer.
+
 Buddy also adjusts the optimizer using four consecutive paired screens against the same incumbent. Repeated losses on both seats of a deal can reduce its learning rate. Split deals alone leave the rate unchanged. Each completed epoch records the rate used and the rate selected for the next batch.
 
 At the end of the timed session, the local supervisor compares each promoted champion with its own starting model on 32 fresh pairs. These games are held out of training and promotion. Identical checkpoints skip the comparison. The report is `final-evaluation.json` in the run directory. To repeat or resume that exact exam, run `python scripts/dual_history_final.py RUN_DIRECTORY` using the CUDA Python installation.
@@ -47,3 +51,33 @@ Each look draws 768 fresh random deals from the run's frozen deck pool. Each dea
 The challenger needs a positive score advantage and a one-sided exact paired sign-test p-value at or below 0.0125 to meet the prespecified threshold. Two scheduled looks cap the overall false-positive probability at 2.5% under their null hypotheses. A pair that splits its two games is uninformative for the sign test. The report gives win/loss/draw counts, paired score and win-rate intervals, and the exact interval for the fraction of informative deals favoring the challenger. An incomplete look reports progress only. A look registered after its scheduled time is marked retrospective. All audit outcomes stay outside self-play, checkpoint promotion and the independent final exam.
 
 A qualifying 180-minute challenger can enter a separate promotion test. Run `python scripts/dual_history_duel_confirmation.py --run RUN_DIRECTORY` with the trainer's Python environment. The test freezes the same checkpoints, registers 768 new paired deals and records both seat assignments. At an epoch boundary the trainer checks the full game transcripts, requires a score above 50% and a paired one-sided p-value at or below 0.0125, then verifies the incumbent still matches before publishing the winner. The dashboard shows the independent test and the trainer's adoption separately.
+
+## Measuring a training change
+
+The December 4 training report is available under **Dual training → System resources** at `/benchmarks/history-20261204.html`. Two counterbalanced runs on the local RTX 3090 cut the median time for 240 games and both model updates from 32.93 to 21.56 seconds. Throughput increased 52.7%. A separate test used 128 new deals per format, playing both seats on every deal.
+
+| Native checkpoint | Optimizer steps in this update | Wins–losses against parent | Score and paired 95% interval |
+| --- | ---: | ---: | --- |
+| `Opai20261204v1.0-1v1` | 134 | 131–125 | 51.2% (48.0–54.3%) |
+| `Opai20261204v1.0-Buddy` | 250 | 106–150 | 41.4% (37.1–45.7%) |
+
+Both incumbent champions retained their places. The 1v1 result was inconclusive. The Buddy parent won significantly more often on the paired deals (two-sided p = 0.000195).
+
+A separate worker-count test used the same decisions, with 12 games in flight per worker. Three workers per format took 22.63 seconds per update, five took 21.51 seconds, and six took 24.26 seconds (medians of two runs each). The adaptive trainer starts at three and can grow to five. At five, the training PC retained at least 3.32 GiB of available system RAM in these runs.
+
+The final production code, including stricter checks for incomplete frames and invalid training metrics, repeated the workload in 21.94 seconds. It reproduced all 49,001 accepted game actions, 6,885 greedy evaluation choices, trained weights and optimizer state. Peak GPU memory use across the system was 5,417 MiB.
+
+To compare another implementation on this machine, use a new output directory and select the baseline revision. This command runs complete training updates against copies of the champion checkpoints and ordered deck pools.
+
+```powershell
+& 'D:/Programs/Miniconda3/python.exe' scripts/dual-throughput-benchmark.py --ref 1e8627b57ecca7d7fb9cc20316a3934019b6e077 --output 'D:/OP-Sim-Game/training/benchmarks/my-comparison' --model-version Opai20261204v1.0
+```
+
+The benchmark captures a native batch, then repeats its decisions in both implementation orders. It checks the accepted game commands, model inputs, greedy evaluation choices and fitted checkpoints before reporting a matched speedup. It also trains fresh candidates with ordinary stochastic self-play. Only those native candidates receive the versioned model filenames. A separate, seat-swapped comparison measures their playing strength.
+
+To run that strength comparison, use the same benchmark directory and register a fresh seed before playing any comparison games. The defaults are 128 paired deals and four rules workers per format. The evaluator checks the candidate against its registered parent and stores the assignments, results and complete game transcripts in `strength/`. The live trainer manages champion promotions separately.
+
+```powershell
+& 'D:/Programs/Miniconda3/python.exe' scripts/dual_native_strength.py 'D:/OP-Sim-Game/training/benchmarks/my-comparison' --prepare --seed 'my-comparison-held-out-v1'
+& 'D:/Programs/Miniconda3/python.exe' scripts/dual_native_strength.py 'D:/OP-Sim-Game/training/benchmarks/my-comparison'
+```

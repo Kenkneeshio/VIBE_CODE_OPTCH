@@ -7,8 +7,7 @@ const allCards=JSON.parse(readFileSync(new URL("./data/cards.json",import.meta.u
 const rogerIds=["OP13-003","OP13-065","OP13-072","OP13-068","OP13-071","OP17-074","OP13-063",
   "OP13-067","ST23-001","EB04-007","OP16-003","P-107","OP09-004","OP13-076","OP13-075"];
 const rogerIndex=new Map(rogerIds.map((id,i)=>[id,i]));
-const rogerCards=(()=>{const all=JSON.parse(readFileSync(new URL("./data/cards.json",import.meta.url)));
-  return Object.fromEntries(rogerIds.map(id=>[id,all[id]]));})();
+const rogerCards=Object.fromEntries(rogerIds.map(id=>[id,allCards[id]]));
 const types = ["ACTIVATE_EFFECT","ADVANCE_PHASE","ARRANGE_TOP_CARDS","ATTACH_DON","DECLARE_ATTACK",
   "DECLARE_BLOCKER","PASS","PLAY_CARD","PLAYER_CHOICE","REDISTRIBUTE_DON","REVEAL_TRIGGER",
   "SELECT_TARGET","USE_COUNTER","USE_COUNTER_EVENT"];
@@ -30,11 +29,17 @@ export function publicBattle(match) {
 }
 
 // Stable categorical fingerprint. Opaque runtime instance and prompt IDs never enter the model.
+const fingerprints=new Map();
 function fingerprint(value) {
   if (!value) return emptyFingerprint;
+  const known=fingerprints.get(value);
+  if(known)return known;
   let hash = 2166136261;
   for (const ch of value) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619);
-  return Array.from({length:12}, (_, i) => (hash >>> i) & 1);
+  const bits=Array.from({length:12}, (_, i) => (hash >>> i) & 1);
+  // Card/phase/effect labels recur. Keep the cache bounded for free-form prompt labels.
+  if(fingerprints.size<4096 && value.length<=128)fingerprints.set(value,bits);
+  return bits;
 }
 
 function legacyDecision(view, battle) {
@@ -85,7 +90,8 @@ function inventory(cards){
 }
 const choices=["KEEP","REDRAW","FIRST","SECOND","ACCEPT","DECLINE","YES","NO"];
 const choiceVector=categorical(choices);
-function publicDecision(view,battle){
+const publicWidth=200,catalogWidth=272;
+function writePublicDecision(view,battle,output,width){
   const {self,opponent}=view;
   const own=[self.leader,...self.board],enemy=[opponent.leader,...opponent.board];
   // Full field records carry current power/cost, whereas prompt records can be just IDs.
@@ -93,12 +99,22 @@ function publicDecision(view,battle){
     .filter(c=>c?.instanceId).map(c=>[c.instanceId,c]));
   const inHand=new Set(self.hand.map(c=>c.instanceId));
   const ready=c=>!c.rested && (!c.enteredThisTurn || /\[Rush\]/i.test(effect(c)));
-  const blockers=p=>p.board.filter(c=>!c.rested && /\[Blocker\]/i.test(effect(c))).length;
-  const resources=p=>[ratio(p.lifeCount,6),ratio(p.handCount,10),ratio(p.activeDon,10),
-    ratio(p.restedDon,10),ratio(p.donDeckCount,10),ratio(p.deckCount,50),ratio(p.board.length,5),
-    ratio(blockers(p),5),ratio(power(p.leader),10000),Number(Boolean(p.leader.rested)),
-    ratio(p.board.filter(ready).length,5),ratio(p.board.filter(c=>ready(c)&&power(c)>=5000).length,5),
-    ratio(Math.max(0,...p.board.filter(ready).map(power)),10000),ratio(p.trash?.length,30)];
+  const resources=p=>{
+    let blockers=0,attackers=0,strong=0,maxPower=0;
+    for(const c of p.board){
+      if(!c.rested && /\[Blocker\]/i.test(effect(c)))blockers++;
+      if(ready(c)){
+        const strength=power(c);
+        attackers++;
+        if(strength>=5000)strong++;
+        maxPower=Math.max(maxPower,strength);
+      }
+    }
+    return [ratio(p.lifeCount,6),ratio(p.handCount,10),ratio(p.activeDon,10),
+      ratio(p.restedDon,10),ratio(p.donDeckCount,10),ratio(p.deckCount,50),ratio(p.board.length,5),
+      ratio(blockers,5),ratio(power(p.leader),10000),Number(Boolean(p.leader.rested)),
+      ratio(attackers,5),ratio(strong,5),ratio(maxPower,10000),ratio(p.trash?.length,30)];
+  };
   const gap=(battle.attackerPower??0)-(battle.defenderPower??0);
   const handPower=self.hand.reduce((n,c)=>n+counter(c),0);
   const context=[ratio(view.turn,20),Number(view.activePlayer===view.turnPlayer),
@@ -108,7 +124,11 @@ function publicDecision(view,battle){
     ratio(battle.attackerPower,10000),ratio(battle.defenderPower,10000),ratio(gap,10000),
     Number(battle.targetInstanceId===self.leader.instanceId),...fingerprint(view.battleStep||view.phase)];
   const optionCode=id=>idCode(cards.get(id));
-  return view.legalActions.map(({command:c,summary})=>{
+  const flat=ArrayBuffer.isView(output);
+  const prefix=flat?output.constructor.from(context):context;
+  for(let index=0;index<view.legalActions.length;index++) {
+    const {command:c,summary}=view.legalActions[index],start=flat?index*width:0;
+    const row=flat?output:(output[index]=new Array(width));
     const src=cards.get(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId);
     const kept=c.keptCardInstanceIds??(c.keptCardInstanceId?[c.keptCardInstanceId]:[]);
     const selected=c.selectedInstanceIds??[];
@@ -121,8 +141,12 @@ function publicDecision(view,battle){
     const spend=paying?cost(src):c.type==="ATTACH_DON"?(c.count??0):0;
     const order=c.orderedInstanceIds??[];
     const swap=c.position===undefined?undefined:self.board[c.position];
-    return [...context,...actionTypeVector(c.type),...identity(src),...identity(dest),
-      ratio(cost(src),10),ratio(power(src),10000),ratio(counter(src),2000),ratio(src?.don,10),
+    let cursor=start;
+    const write=flat?values=>{row.set(values,cursor);cursor+=values.length;}:
+      values=>{for(let i=0;i<values.length;i++)row[cursor++]=values[i];};
+    write(prefix);
+    write(actionTypeVector(c.type));write(identity(src));write(identity(dest));
+    write([ratio(cost(src),10),ratio(power(src),10000),ratio(counter(src),2000),ratio(src?.don,10),
       Number(Boolean(src?.rested)),Number(Boolean(src?.enteredThisTurn)),
       ratio(cost(dest),10),ratio(power(dest),10000),ratio(dest?.don,10),Number(Boolean(dest?.rested)),
       Number(own.includes(dest)),Number(enemy.includes(dest)),Number(dest===self.leader),Number(dest===opponent.leader),
@@ -132,11 +156,14 @@ function publicDecision(view,battle){
       ratio(countering?counter(src)-gap:0,10000),Number(c.type==="USE_COUNTER"&&counter(src)>gap),
       Number(Boolean(dest)&&dest.instanceId===battle.targetInstanceId),Number(Boolean(battle.attackerInstanceId)&&gap<0),
       Number(Boolean(recipient)&&ready(recipient)),idCode(swap),
-      Number(Boolean(c.reveal)),...choiceVector(choice),...fingerprint(c.effectId??(c.type==="PLAYER_CHOICE"?summary:undefined)),
-      ratio(selected.length,5),ratio(kept.length,5),Number(c.destination==="top"),Number(c.destination==="bottom"),
-      ...Array.from({length:3},(_,i)=>optionCode(selected[i])),...Array.from({length:2},(_,i)=>optionCode(kept[i])),
-      ...Array.from({length:5},(_,i)=>optionCode(order[i]))];
-  });
+      Number(Boolean(c.reveal))]);
+    write(choiceVector(choice));write(fingerprint(c.effectId??(c.type==="PLAYER_CHOICE"?summary:undefined)));
+    write([ratio(selected.length,5),ratio(kept.length,5),Number(c.destination==="top"),Number(c.destination==="bottom")]);
+    for(let i=0;i<3;i++)row[cursor++]=optionCode(selected[i]);
+    for(let i=0;i<2;i++)row[cursor++]=optionCode(kept[i]);
+    for(let i=0;i<5;i++)row[cursor++]=optionCode(order[i]);
+    if(cursor!==start+publicWidth)throw Error("Public encoder dimensions changed");
+  }
 }
 // These 24 values depend only on the imported card definition. Opposing
 // private zones and per-instance information never enter the shared cache.
@@ -151,21 +178,36 @@ function catalogDescription(code) {
   }
   return description;
 }
-export function encodeDecision(view,battle={},version=encoderVersion){
-  if(version===catalogEncoder){
-    const base=publicDecision(view,battle);
+export function writeCatalogDecision(view,battle,output) {
+    const flat=ArrayBuffer.isView(output);
+    if(output.length!==view.legalActions.length*(flat?catalogWidth:1))throw Error("Wrong catalog output size");
+    writePublicDecision(view,battle,output,catalogWidth);
     const units=[view.self.leader,view.opponent.leader,...view.self.hand,...view.self.board,...view.opponent.board,view.self.stage,view.opponent.stage,...(view.prompt?.cards??[])];
     const byId=new Map(units.filter(c=>c?.instanceId).map(c=>[c.instanceId,c]));
     const leaderBits=[...fingerprint(numberOf(view.self.leader)),...fingerprint(numberOf(view.opponent.leader))];
     const describe=id=>catalogDescription(numberOf(byId.get(id)));
-    for(let i=0;i<base.length;i++){
+    for(let i=0;i<view.legalActions.length;i++){
       const c=view.legalActions[i].command;
-      base[i].push(...leaderBits,...describe(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId),
-        ...describe(c.targetInstanceId??c.counterTargetInstanceId??c.selectedInstanceIds?.[0]??c.keptCardInstanceIds?.[0]));
+      const src=describe(c.cardInstanceId??c.attackerInstanceId??c.blockerInstanceId);
+      const target=describe(c.targetInstanceId??c.counterTargetInstanceId??c.selectedInstanceIds?.[0]??c.keptCardInstanceIds?.[0]);
+      if(flat){
+        const start=i*catalogWidth+publicWidth;
+        output.set(leaderBits,start);output.set(src,start+24);output.set(target,start+48);
+      } else {
+        const row=output[i];
+        for(let j=0;j<24;j++){
+          row[publicWidth+j]=leaderBits[j];row[publicWidth+24+j]=src[j];row[publicWidth+48+j]=target[j];
+        }
+      }
     }
-    return base;
-  }
+}
+export function encodeDecision(view,battle={},version=encoderVersion){
   if(version===legacyEncoderVersion)return legacyDecision(view,battle);
-  if(version===encoderVersion)return publicDecision(view,battle);
-  throw Error("Unsupported neural encoder: "+version);
+  if(version!==catalogEncoder && version!==encoderVersion)throw Error("Unsupported neural encoder: "+version);
+  // The existing JavaScript API returns full-precision number arrays. Training
+  // writes directly to its Float32 wire buffer using the same feature definition.
+  const rows=new Array(view.legalActions.length);
+  if(version===catalogEncoder)writeCatalogDecision(view,battle,rows);
+  else writePublicDecision(view,battle,rows,publicWidth);
+  return rows;
 }

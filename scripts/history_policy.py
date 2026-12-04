@@ -127,6 +127,8 @@ def load_policy(path, format, device="cuda"):
 
 
 def _array(value, shape):
+    if isinstance(value,memoryview):
+        return np.frombuffer(value,dtype="<f4").reshape(shape)
     if isinstance(value, str):
         return np.frombuffer(base64.b64decode(value), dtype="<f4").reshape(shape)
     return np.asarray(value, dtype=np.float32).reshape(shape)
@@ -264,25 +266,108 @@ def _positions(games, format, default_temperature):
         if not counts:
             raise ValueError("Completed game contains no stochastic decisions")
         for row in decisions:
-            menu = _decode(row)
             i = int(row["index"])
             old, estimate, temp = float(row["logp"]), float(row["value"]), float(row.get("temperature", default_temperature))
-            if not 0 <= i < len(menu[0]) or not all(map(math.isfinite,(old,estimate,temp))) or temp <= 0:
+            if not 0 <= i < int(row["actions"]) or not all(map(math.isfinite,(old,estimate,temp))) or temp <= 0:
                 raise ValueError("Invalid recorded action, probability, value, or temperature")
             outcome = _winner(format, game["winner"], row["seat"])
             # Give each completed game and each decision-making seat equal total loss weight.
             weight = 1.0 / (len(counts) * counts[row["seat"]])
-            data.append((menu, i, old, estimate, temp, outcome, weight))
+            data.append((row, i, old, estimate, temp, outcome, weight))
     return data
 
 
 def _training_menu(rows, device, need_pairs=False):
-    menus=[r[0] for r in rows]
+    menus=[_decode(r[0]) if isinstance(r[0],dict) else r[0] for r in rows]
     *inputs, starts = _pack(menus, device)
     pairs=buddy_target.packed_pairs(menus,device) if need_pairs else None
-    target = [torch.as_tensor([r[i] for r in rows], device=device) for i in range(1,7)]
-    target[0] = starts + target[0]
+    labels=torch.from_numpy(np.asarray([r[2:] for r in rows],dtype=np.float32).T.copy()).to(device=device,non_blocking=True)
+    chosen=torch.from_numpy(np.fromiter((r[1] for r in rows),dtype=np.int64,count=len(rows))).to(device=device,non_blocking=True)
+    target=[starts+chosen,*labels.unbind(0)]
     return inputs, target, starts, pairs
+
+
+class _DeviceReplay:
+    """Store each observation once and gather the original shuffled minibatches by row."""
+    def __init__(self, rows, device, need_pairs):
+        self.device=device
+        self.counts=np.fromiter((r[0]["actions"] for r in rows),dtype=np.int64,count=len(rows))
+        self.starts=np.cumsum(self.counts)-self.counts
+        n=int(self.counts.sum())
+        self.base=torch.empty((n,BASE),dtype=torch.float32,device=device)
+        self.status=torch.empty((n,STATUS),dtype=torch.float32,device=device)
+        self.context=torch.empty((len(rows),CONTEXT),dtype=torch.float32,device=device)
+        self.chosen=np.fromiter((r[1] for r in rows),dtype=np.int64,count=len(rows))
+        labels=np.array([r[2:] for r in rows],dtype=np.float32)
+        self.labels=torch.from_numpy(labels.T.copy()).to(device=device)
+        self.pairs={} if need_pairs else None
+        rule=buddy_target.current_rule() if need_pairs else None
+        # Decode bounded blocks. Source strings and arrays belong to the caller
+        # and stay untouched, including when fitting stops partway or runs twice.
+        for ids in _chunks(range(len(rows)),256,lambda i:self.counts[i]):
+            begin,end=ids[0],ids[-1]+1
+            start=int(self.starts[begin])
+            count=int(self.counts[begin:end].sum())
+            menus=[_decode(rows[i][0]) for i in ids]
+            base_block=np.concatenate([m[0] for m in menus])
+            option_block=np.concatenate([m[2] for m in menus])
+            states=np.stack([m[1] for m in menus])
+            if rule is not None:
+                for i,(_,context,options) in zip(ids,menus):
+                    pairs=rule.pairs(context,options)
+                    if pairs:self.pairs[i]=np.asarray(pairs,dtype=np.int64)
+            self.base[start:start+count].copy_(torch.from_numpy(base_block),non_blocking=True)
+            self.status[start:start+count].copy_(torch.from_numpy(option_block),non_blocking=True)
+            self.context[begin:end].copy_(torch.from_numpy(states),non_blocking=True)
+
+    def batch(self, indices):
+        ids=np.asarray(indices,dtype=np.int64)
+        counts=self.counts[ids]
+        starts=np.cumsum(counts)-counts
+        owners=np.repeat(np.arange(len(ids)),counts)
+        source=np.arange(len(owners))+(self.starts[ids]-starts)[owners]
+        chosen=starts+self.chosen[ids]
+        pair_parts=[self.pairs[i]+off for i,off in zip(ids,starts) if i in self.pairs] if self.pairs else []
+        # One small integer transfer per minibatch, irrespective of menu width.
+        parts=[source,owners,starts,ids,chosen]
+        if pair_parts:
+            a,b=np.concatenate(pair_parts).T
+            parts.extend((a,b))
+        packed=torch.from_numpy(np.concatenate(parts)).to(device=self.device,non_blocking=True)
+        source,owners,starts,ids,chosen,*pairs=packed.split([len(p) for p in parts])
+        base=self.base.index_select(0,source)
+        options=self.status.index_select(0,source)
+        context=self.context.index_select(0,ids)
+        labels=self.labels.index_select(1,ids)
+        return [base,context,options,owners], [chosen,*labels.unbind(0)], starts, tuple(pairs) or None
+
+
+def _replay_bytes(rows):
+    return sum(int(r[0]["actions"]) for r in rows)*(BASE+STATUS)*4+len(rows)*(CONTEXT+5)*4
+
+
+def _cache_limit(device):
+    # Leave room for the other lane's inference, the optimizer, and desktop
+    # graphics. Larger updates use the same bounded minibatch streaming path.
+    if device.type!="cuda":return 0
+    free,_=torch.cuda.mem_get_info(device)
+    return max(0,min(2*1024**3,free//3,free-2*1024**3))
+
+
+def _host_cache_limit():
+    try:
+        import psutil
+        free=psutil.virtual_memory().available
+    except (ImportError,OSError):
+        return 0
+    return max(0,min(256*1024**2,free//8,free-2*1024**3))
+
+
+def _check_gradient_norms(norms):
+    if norms:
+        if not torch.isfinite(torch.stack(norms)).all().item():
+            raise RuntimeError("Non-finite gradient norm in this fit")
+        norms.clear()
 
 
 def _loss(model, batch):
@@ -330,7 +415,7 @@ def _ablation(model, batch):
 
 
 def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, temperature=.8, deadline=None,
-                  starting_candidate=None, buddy_target_prior=None):
+                  starting_candidate=None, buddy_target_prior=None, replay_cache_bytes=None):
     """Fit complete games with terminal team rewards on a frozen policy's own sampled moves.
 
     Deadline is an optional monotonic timestamp. Partial passes are identified
@@ -353,6 +438,30 @@ def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, t
         net.buddy_target_prior=prior
     need_pairs=bool(_target_bias(champion) or _target_bias(net))
     device = net.mean.device
+    limit=_cache_limit(device)
+    if replay_cache_bytes is not None:limit=min(limit,max(0,int(replay_cache_bytes)))
+    cache_bytes=_replay_bytes(train)+_replay_bytes(held)
+    train_cache=held_cache=None
+    if cache_bytes<=limit and (deadline is None or time.monotonic()<deadline):
+        try:
+            train_cache=_DeviceReplay(train,device,need_pairs)
+            held_cache=_DeviceReplay(held,device,need_pairs)
+        except torch.cuda.OutOfMemoryError:
+            # Other GPU users may allocate between the free-memory check and
+            # these tensors. Streaming the same ordered samples is lossless.
+            train_cache=held_cache=None
+    host_cached=(train_cache is None and cache_bytes<=_host_cache_limit() and
+                 (deadline is None or time.monotonic()<deadline))
+    if host_cached:
+        train=[(_decode(r[0]),*r[1:]) for r in train]
+        held=[(_decode(r[0]),*r[1:]) for r in held]
+    def batch(rows,cache,ids):
+        if cache is not None:return cache.batch(ids)
+        return _training_menu([rows[i] for i in ids],device,need_pairs)
+
+    def batches(rows,indices):
+        return _chunks(indices,minibatch,lambda i:len(rows[i][0][0]) if host_cached else int(rows[i][0]["actions"]))
+
     # Transfer training gently adapts the inherited board scorer as the history path learns.
     old_params = set(net.base.parameters())
     optimizer = torch.optim.AdamW([{"params":list(net.base.parameters()),"lr":lr*.1},
@@ -361,46 +470,59 @@ def fit_candidate(champion, games, *, seed, lr=.00025, minibatch=96, passes=2, t
         optimizer.load_state_dict(net.optimizer_state)
         optimizer.param_groups[0]["lr"], optimizer.param_groups[1]["lr"] = lr*.1, lr
     rng = np.random.default_rng(seed)
-    batches = lambda seq: _chunks(seq,minibatch,lambda r:len(r[0][0]))
     with torch.no_grad():
-        anchor = _training_menu(next(iter(batches(held[:min(48,len(held))]))), device,need_pairs)
+        anchor = batch(held,held_cache,next(batches(held,range(min(48,len(held))))))
         *_, probability_drift = _loss(champion,anchor)[1]
-        if probability_drift.item() > .01:
-            raise ValueError(f"Recorded behavior probability differs from frozen policy by {probability_drift.item():.4g}")
+        behavior_error=probability_drift.item()
+        if not math.isfinite(behavior_error) or behavior_error > .01:
+            raise ValueError(f"Recorded behavior probability differs from frozen policy by {behavior_error:.4g}")
         starting_kl = _loss(net,anchor)[1][2].item() if starting_candidate is not None or buddy_target_prior is not None else 0.0
+        if not math.isfinite(starting_kl):raise ValueError("Non-finite starting policy KL")
     updates, completed, observed, interrupted = 0, 0, 0, False
+    norms=[]
     for _ in range(passes):
-        ordered = (train[i] for i in rng.permutation(len(train)))
-        for rows in batches(ordered):
+        for ids in batches(train,rng.permutation(len(train))):
             if deadline is not None and time.monotonic() >= deadline:
                 interrupted = True
                 break
-            batch = _training_menu(rows, device,need_pairs)
-            loss, _ = _loss(net,batch)
+            inputs=batch(train,train_cache,ids)
+            loss, _ = _loss(net,inputs)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
-            nn.utils.clip_grad_norm_(net.parameters(), 1.0, error_if_nonfinite=True)
+            # A synchronous host read on each CUDA step serializes the
+            # optimizer and CPU preparation. Check bounded groups before a
+            # candidate can be returned; the source champion remains frozen.
+            immediate=device.type!="cuda" or (deadline is not None and deadline-time.monotonic()<.5)
+            norm=nn.utils.clip_grad_norm_(net.parameters(), 1.0, error_if_nonfinite=immediate)
+            if not immediate:norms.append(norm)
+            if len(norms)>=8:_check_gradient_norms(norms)
             optimizer.step()
             updates += 1
-            observed += len(rows)
+            observed += len(ids)
         if interrupted:
             break
         completed += 1
+    _check_gradient_norms(norms)
     net.eval()
     net.training_steps += updates
     net.optimizer_state = optimizer.state_dict()
     optimizer.zero_grad(set_to_none=True)
     readings = []
     with torch.inference_mode():
-        for rows in batches(held):
-            _,stats = _loss(net,_training_menu(rows,device,need_pairs))
-            readings.append(torch.stack(stats[:3]).cpu().numpy()*len(rows))
-    critic, entropy, kl = np.sum(readings, axis=0)/len(held)
+        for ids in batches(held,range(len(held))):
+            _,stats = _loss(net,batch(held,held_cache,ids))
+            readings.append((torch.stack(stats[:3]),len(ids)))
+    measures=torch.stack([v for v,_ in readings]).cpu().numpy()
+    critic, entropy, kl = np.sum([v*n for v,(_,n) in zip(measures,readings)], axis=0)/len(held)
     hist_tv, status_tv = _ablation(net,anchor)
+    if not all(map(math.isfinite,(critic,entropy,kl,hist_tv,status_tv))):
+        raise ValueError("Non-finite held-out policy validation or ablation")
     return net, {"trainGames":len(train_games), "validationGames":len(held_games), "trainDecisions":len(train),
                  "validationDecisions":len(held), "updates":updates, "passesCompleted":completed, "examplesSeen":observed,
                  "interrupted":interrupted, "validationValueLoss":float(critic), "validationEntropy":float(entropy),
-                 "validationApproxKL":float(kl), "behaviorMaxAbsLogPError":probability_drift.item(),
+                 "validationApproxKL":float(kl), "behaviorMaxAbsLogPError":behavior_error,
                  "startingApproxKL":starting_kl, "startingOptimizerSteps":start.training_steps,
                  "buddyTargetBias":_target_bias(net),
+                 "replayCacheBytes":cache_bytes if train_cache is not None else 0,
+                 "replayHostCacheBytes":cache_bytes if host_cached else 0,
                  "ablationDecisions":len(anchor[1][0]),"validationHistoryTV":hist_tv,"validationActionStatusTV":status_tv}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c151a"><title>December 4 training benchmark · OPAI</title>
+  <link rel="stylesheet" href="/dual-training.css">
+</head><body><main>
+  <header><a href="/" class="brand" aria-label="OPAI home">OP<span>AI</span></a>
+    <nav aria-label="Training navigation"><a href="/dual-training.html">Training monitor</a><a href="/opai-history.html">Model history</a></nav>
+  </header>
+  <div class="title"><h1>Training benchmark</h1><time datetime="2026-12-04">December 4, 2026</time></div>
+  <p class="summary">The RTX 3090 completed the same training workload in 11.37 fewer seconds. The 1v1 candidate finished close to its incumbent. The Buddy Battle incumbent won 150 of 256 games.</p>
+
+  <section class="section" aria-labelledby="speed"><h2 id="speed">1.53× training throughput</h2>
+    <table aria-labelledby="speed">
+      <thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">Optimized</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Time per matched epoch</th><td>32.93 s</td><td>21.56 s</td></tr>
+        <tr><th scope="row">Games per second</th><td>7.29</td><td>11.13</td></tr>
+        <tr><th scope="row">Decisions per second</th><td>1,100</td><td>1,680</td></tr>
+        <tr><th scope="row">Average GPU use</th><td>12.5%</td><td>15.9%</td></tr>
+      </tbody>
+    </table>
+    <p class="meta">Each timed epoch covered 240 games and 36,204 decisions across both formats. Two matched comparisons ran in opposite orders with the same recorded moves and optimizer work. The table summarizes the two runs per version. A final run with stricter validation took 21.94 seconds and reproduced all 6,885 evaluation choices, the trained weights and the optimizer state.</p>
+    <p class="meta">Median epoch times with 3, 5 and 6 workers per format were 22.63, 21.51 and 24.26 seconds, respectively. With 5 workers per format, available system RAM reached a minimum of 3.32 GiB.</p>
+  </section>
+
+  <section class="section" aria-labelledby="strength"><h2 id="strength">How the new candidates played</h2>
+    <p class="summary">Each candidate trained for one epoch on newly sampled self-play. Each then faced its own incumbent on 128 fresh deals. The models switched sides on each deal for 256 games per format.</p>
+    <div class="lanes">
+      <article class="lane" data-lane="duel" aria-labelledby="duel">
+        <h3 id="duel">1v1</h3>
+        <dl class="metrics"><div><dt>Candidate wins</dt><dd>131</dd></div><div><dt>Losses</dt><dd>125</dd></div><div><dt>Win rate</dt><dd>51.2%</dd></div></dl>
+        <dl class="detail">
+          <div><dt>Candidate</dt><dd>Opai20261204v1.0-1v1</dd></div>
+          <div><dt>Incumbent</dt><dd>founder-2f39ddb7ab</dd></div>
+          <div><dt>Paired 95% interval</dt><dd>48.0%–54.3%</dd></div>
+          <div><dt>Two-sided p</dt><dd>0.629</dd></div>
+        </dl>
+        <p class="meta">The result is inconclusive. The candidate swept 10 deals, the incumbent swept 7, and they split 111.</p>
+      </article>
+      <article class="lane" data-lane="buddy" aria-labelledby="buddy">
+        <h3 id="buddy">Buddy Battle · 2v2</h3>
+        <dl class="metrics"><div><dt>Candidate wins</dt><dd>106</dd></div><div><dt>Losses</dt><dd>150</dd></div><div><dt>Win rate</dt><dd>41.4%</dd></div></dl>
+        <dl class="detail">
+          <div><dt>Candidate</dt><dd>Opai20261204v1.0-Buddy</dd></div>
+          <div><dt>Incumbent</dt><dd>buddy-proposal-2f1733f747</dd></div>
+          <div><dt>Paired 95% interval</dt><dd>37.1%–45.7%</dd></div>
+          <div><dt>Two-sided p</dt><dd>0.000195</dd></div>
+        </dl>
+        <p class="meta">The incumbent played better in this test. It swept 28 deals, the candidate swept 6, and they split 94.</p>
+      </article>
+    </div>
+    <p class="meta">Both formats recorded zero draws. Confidence intervals resample whole deals. The exact paired test compares deals swept by either side. Buddy Battle’s result also clears the two-format adjustment (p = 0.000390). Incumbents shown were active on December 4.</p>
+  </section>
+  <footer><a href="/dual-training.html">Return to the training monitor</a></footer>
+</main></body></html>

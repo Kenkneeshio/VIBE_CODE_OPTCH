@@ -8,7 +8,7 @@ import {gunzipSync} from "node:zlib";
 import {createCatalogMatch,catalogRulesAvailable,catalogRulesVersion} from "../catalog-game.mjs";
 import {createBuddyMatch,checkBuddyDeck,supportsBuddyCard,buddyRulesVersion} from "../buddy-match.mjs";
 import {copyLimit,eligibleForLeader} from "../deck-box.mjs";
-import {historyDimensions,historyEncoder,encodeHistoryDecision,newPublicHistory,rememberPublicAction} from "../history-features.mjs";
+import {historyDimensions,historyEncoder,encodeHistoryDecision,newPublicHistory,rememberPublicAction,publicHistoryState} from "../history-features.mjs";
 import {buildPool} from "./neural-deck-pool.mjs";
 
 const hash=s=>createHash("sha256").update(s).digest("hex");
@@ -119,7 +119,8 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
     if(rawIndex<0)throw Error("Scored choice missing from original legal menu");
     const next=g.match.command(before.revision,cmd);
     const accepted=g.match.trace.at(-1);
-    rememberPublicAction(g.history,before,cmd,accepted.action);
+    rememberPublicAction(g.history,before,cmd,accepted.action,g.publicState);
+    g.publicState=undefined;
     g.trace.push({revision:before.revision,seat:before.activePlayer,phase:before.phase,turn:before.turnSequence??before.turn,
       command:cmd,...(accepted.action!==cmd.type?{action:accepted.action}:{}),legal:before.legalActions.length,choice:rawIndex,
       ...(g.menu!==before?{policyMenu:{choice:index,legal:g.menu.legalActions.length}}:{})});
@@ -148,8 +149,11 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
       return;
     }
     const v=g.menu;
+    // Menu filtering only changes the action list. Reuse this player's visible
+    // card index when the accepted action is appended to public history.
+    g.publicState=publicHistoryState(v);
     result.views.push({id:g.id,seat:v.activePlayer,revision:v.revision,turn:v.turnSequence??v.turn,phase:v.phase,
-      actions:v.legalActions.length,...encodeHistoryDecision(v,g.history,wire || true)});
+      actions:v.legalActions.length,...encodeHistoryDecision(v,g.history,wire || true,g.publicState)});
   }
   function handle(req) {
     if(req.op==="pool")return trainingPool(req.format);
@@ -207,11 +211,27 @@ export function createRolloutService({maxMoves,maxBuddyMovesPerTurn=512,wire=pro
   return {handle};
 }
 if(process.argv[1] && pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
-  const service=createRolloutService();
+  const framed=process.env.OPAI_HISTORY_FRAME==="1";
+  const service=createRolloutService(framed?{wire:"binary"}:{});
   for await (const line of createInterface({input:process.stdin,crlfDelay:Infinity})) {
     let result;
     try{result=service.handle(JSON.parse(line));}
     catch(e){result={error:e.message};}
-    if(!process.stdout.write(JSON.stringify(result)+"\n"))await once(process.stdout,"drain");
+    let reply;
+    if(framed) {
+      const blocks=[];
+      for(const view of result.views??[]) {
+        blocks.push(view.rawFeatures);
+        delete view.rawFeatures;
+      }
+      const metadata=Buffer.from(JSON.stringify(result));
+      const prefix=Buffer.allocUnsafe(9);
+      prefix[0]=0x1e;
+      prefix.writeUInt32LE(metadata.length,1);
+      const size=blocks.reduce((total,b)=>total+b.length,0);
+      prefix.writeUInt32LE(size,5);
+      reply=Buffer.concat([prefix,metadata,...blocks],prefix.length+metadata.length+size);
+    } else reply=JSON.stringify(result)+"\n";
+    if(!process.stdout.write(reply))await once(process.stdout,"drain");
   }
 }

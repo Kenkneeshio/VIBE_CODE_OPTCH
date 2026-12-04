@@ -23,6 +23,9 @@ test("the history extension preserves the inherited duel features and includes c
   const prior=encodeHistoryDecision(v,history,false);
   const compressed=encodeHistoryDecision(v,history,"deflate");
   assert.equal(compressed.codec,"deflate-f32-v1");
+  const binary=encodeHistoryDecision(v,history,"binary");
+  assert.ok(Buffer.isBuffer(binary.rawFeatures));
+  assert.deepEqual(binary.rawFeatures,inflateRawSync(Buffer.from(compressed.features,"base64")));
   assert.deepEqual(inflateRawSync(Buffer.from(compressed.features,"base64")),
     Buffer.concat([prior.base,prior.context,prior.options].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength))));
   for(const wire of ["zstd","zstd1","zstd5"]) {
